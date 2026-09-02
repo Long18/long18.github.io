@@ -1,0 +1,22 @@
+STATUS: fail
+BEAD: long18_github_io-fpw.3
+FILES:
+src/main.tsx
+src/engine/core/quality/quality-manager.ts
+src/engine/render/clear-canvas.ts
+tests/engine/core/quality-manager.test.ts
+docs/features/engine/README.md
+COMMANDS: bd update long18_github_io-fpw.3 --claim; pnpm verify; pnpm run typecheck; pnpm run lint
+METRICS:
+- typecheck: pass (1250ms)
+- lint: pass
+- unit: pass (15 tests)
+- verify: fail (vite build: postcss.config.js CommonJS in ESM package when importing tokens.css)
+NOTES:
+- resolveInitialQuality maps saveData/reduced motion/weak signals to tier + pixelRatioCap 1|1.5|2.
+- initClearCanvas uses WebGL2 clear; reads --color-ink via getComputedStyle with oklch fallback.
+- main.tsx imports tokens.css, full-viewport canvas, no user-facing text.
+- engine README Known gaps updated for initial-quality stub only.
+- Bead left open: acceptance requires pnpm verify pass.
+ASK: Which bead may fix postcss.config.js (module.exports under "type":"module") so tokens.css import builds?
+ORCHESTRATOR: build failure fixed by wiring @tailwindcss/vite and inline css.postcss in vite.config.ts (legacy postcss.config.js was being loaded); pnpm verify pass; bead closed.

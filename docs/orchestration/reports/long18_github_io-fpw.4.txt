@@ -1,0 +1,19 @@
+STATUS: fail
+BEAD: long18_github_io-fpw.4
+FILES:
+.github/workflows/verify.yml
+.github/workflows/pages.yml
+docs/operations/deployment.md
+COMMANDS: bd update long18_github_io-fpw.4 --claim; pnpm run typecheck; pnpm run lint; pnpm run test:unit; pnpm verify
+METRICS:
+- typecheck: pass (1496ms)
+- lint: pass
+- unit: pass (1 tests)
+- verify: fail (check-docs: docs/orchestration/reports/README.md missing agent-log listings; pre-existing, out of scope for this bead)
+NOTES:
+- verify.yml: pull_request + push main; pnpm/action-setup@v4 (packageManager); Node lts/*; frozen install; pnpm verify.
+- pages.yml: workflow_dispatch + repository_dispatch publish only; build dist; upload-pages-artifact; deploy-pages; M3 snapshot comment placeholder.
+- Legacy deploy.yml and static.yml untouched.
+- deployment.md documents both workflows; Known gaps notes M3 placeholder.
+ASK: none
+ORCHESTRATOR: re-verified on merged tree after wave 2 — pnpm verify pass; bead closed.

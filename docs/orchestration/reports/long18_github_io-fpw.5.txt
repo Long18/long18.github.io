@@ -1,0 +1,32 @@
+STATUS: fail
+BEAD: long18_github_io-fpw.5
+FILES:
+public/archive/v3/
+eslint.config.js
+docs/features/version-archive/README.md
+next.config.js (deleted)
+next-env.d.ts (deleted)
+tailwind.config.js (deleted)
+postcss.config.js (deleted)
+package-lock.json (deleted)
+src/ legacy tracked paths (deleted; v4 scaffold kept)
+COMMANDS:
+git worktree add --detach .../scratchpad/v3-build HEAD
+npm ci (v3 worktree)
+npx next build (v3 worktree)
+rsync out/ → public/archive/v3/ (excluded public duplicates)
+git worktree remove --force .../scratchpad/v3-build
+rm legacy config + git ls-tree HEAD src paths
+pnpm verify
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (15 tests)
+- verify: fail (node scripts/check-docs.mjs: docs/orchestration/briefs/long18_github_io-fpw.5.md missing "## Known gaps"; not in worker owns)
+NOTES:
+- public/archive/v3 on disk: 2.3M, 48 files
+- v3 static export excludes root-duplicated public assets per brief
+- No serviceWorker/sw.js references under public/archive/v3 (sw.js not copied; no registration in HTML or _next bundles grep)
+- Legacy Next source removed; v4 untracked src files preserved
+ASK: Add "## Known gaps" to docs/orchestration/briefs/long18_github_io-fpw.5.md (or exclude briefs from check-docs) so verify can pass?
+ORCHESTRATOR: verify fail was the brief missing "## Known gaps" (orchestrator fault); fixed and re-verified — pass. Orchestrator then removed legacy deploy.yml/static.yml, set pages.yml to run on push to main, dropped the dead inline css.postcss; bead closed.

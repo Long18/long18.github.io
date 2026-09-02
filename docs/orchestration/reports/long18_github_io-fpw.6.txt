@@ -1,0 +1,19 @@
+STATUS: pass
+BEAD: long18_github_io-fpw.6
+FILES: src/engine/core/loading/loading-state.ts
+FILES: src/engine/assets/loader.ts
+FILES: tests/engine/core/loading-state.test.ts
+COMMANDS: bd update long18_github_io-fpw.6 --claim
+COMMANDS: pnpm verify
+COMMANDS: bd close long18_github_io-fpw.6
+METRICS:
+- typecheck: pass (~1100ms)
+- lint: pass
+- unit: pass (11 tests)
+- verify: pass
+NOTES:
+- createLoadingState exposes register, progress, done, fail, snapshot with idempotent per-id updates
+- percent averages per-asset contribution with failed/done weighted at 100%
+- loadAsset registers by url, fetch with optional AbortSignal, fail on non-ok response
+- Eight new tests in loading-state.test.ts (11 total in suite)
+ASK: none

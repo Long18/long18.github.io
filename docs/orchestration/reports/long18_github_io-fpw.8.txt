@@ -1,0 +1,24 @@
+STATUS: pass
+BEAD: long18_github_io-fpw.8
+FILES:
+public/sw.js
+tests/legacy-sw.test.ts
+docs/operations/deployment.md
+COMMANDS:
+bd update long18_github_io-fpw.8 --claim
+pnpm vitest run tests/legacy-sw.test.ts
+pnpm verify
+bd close long18_github_io-fpw.8
+METRICS:
+- typecheck: pass (~1500ms)
+- lint: pass
+- unit: pass (16 tests)
+- verify: pass
+NOTES:
+- Replaced legacy PWA worker with install skipWaiting + activate cache purge, unregister, client reload.
+- No fetch handler on public/sw.js; src/ does not register a service worker.
+- legacy-sw.test.ts stubs self/caches/clients in node:vm and asserts kill-switch behavior.
+- deployment.md Known gaps line updated to delete public/sw.js after old installs expire.
+- Test file uses @ts-nocheck until scaffold has @types/node.
+ASK: none
+ORCHESTRATOR: re-verified — pnpm verify pass (16 tests); sw.js reviewed.

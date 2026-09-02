@@ -1,0 +1,31 @@
+```
+STATUS: pass
+BEAD: long18_github_io-p1h.1
+FILES:
+package.json
+pnpm-lock.yaml
+index.html
+vite.config.ts
+vitest.config.ts
+tsconfig.json
+tsconfig.node.json
+eslint.config.js
+src/main.tsx
+src/vite-env.d.ts
+tests/toolchain.test.ts
+docs/foundation/toolchain.md
+docs/README.md
+COMMANDS: bd update long18_github_io-p1h.1 --claim; pnpm install; pnpm run build; pnpm verify; bd close long18_github_io-p1h.1
+METRICS:
+- typecheck: pass (2630ms)
+- lint: pass
+- unit: pass (1 tests)
+- verify: pass
+NOTES:
+- Root `packageManager` is pnpm@9.15.9; lockfile generated via `pnpm install`.
+- Placeholder `index.html` + `src/main.tsx`; legacy Next tree left untouched and excluded from tsconfig.
+- `lint` targets placeholder and Vite config only until fpw.1 repo-wide ESLint.
+- DevDeps include React 19, Vite 7, Vitest 4, Tailwind 4, Zod 4, ESLint 9 (resolved versions in lockfile).
+- `pnpm build` succeeds; no engine/three/howler packages installed.
+ASK: none
+```

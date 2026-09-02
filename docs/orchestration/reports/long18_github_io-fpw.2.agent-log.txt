@@ -1,0 +1,23 @@
+```
+STATUS: fail
+BEAD: long18_github_io-fpw.2
+FILES:
+src/styles/tokens.css
+docs/design/design-system/tokens.md
+COMMANDS: bd update long18_github_io-fpw.2 --claim; pnpm verify
+METRICS:
+- typecheck: fail (1863ms)
+- lint: pass
+- unit: pass (3 tests)
+- verify: fail (typecheck blocked; parallel tests/architecture.test.ts missing Node types)
+NOTES:
+- Port token names/values ported into Tailwind 4 @theme; @font-face omitted (fonts out of scope).
+- HUD light theme + reduced-motion overrides kept outside @theme per Port.
+- tokens.css not imported anywhere (fpw.3 owns entry wiring).
+- docs/design/design-system/tokens.md status + known gaps updated.
+- Bead not closed: acceptance requires pnpm verify pass.
+ASK: Should fpw.4 (or toolchain) add @types/node / tsconfig types so verify is green before fpw.2 close?
+```
+
+Skipped: `@theme` import smoke test and Tailwind utility name mapping — no entry wiring until fpw.3. Risk: verify stays red until another task fixes `tests/architecture.test.ts` Node typings; fpw.2 bead left open on purpose.
+EXIT 0

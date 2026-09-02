@@ -1,0 +1,43 @@
+```
+STATUS: pass
+BEAD: long18_github_io-fpw.1
+FILES:
+package.json
+eslint.config.js
+tests/architecture.test.ts
+src/engine/core/.gitkeep
+src/engine/input/.gitkeep
+src/engine/render/.gitkeep
+src/engine/render/passes/.gitkeep
+src/engine/render/materials/.gitkeep
+src/engine/render/shaders/.gitkeep
+src/engine/camera/.gitkeep
+src/engine/audio/.gitkeep
+src/engine/assets/.gitkeep
+src/engine/stages/.gitkeep
+src/store/.gitkeep
+src/hud/.gitkeep
+src/panels/.gitkeep
+src/plain/.gitkeep
+src/content/.gitkeep
+src/admin/.gitkeep
+src/components/ui/.gitkeep
+docs/foundation/project-structure.md
+docs/README.md
+docs/orchestration/reports/README.md
+docs/orchestration/reports/long18_github_io-fpw.1.txt
+COMMANDS: bd update long18_github_io-fpw.1 --claim; pnpm run typecheck; pnpm run lint; pnpm run test:unit; pnpm run verify; bd close long18_github_io-fpw.1
+METRICS:
+- typecheck: pass (1290ms)
+- lint: pass
+- unit: pass (3 tests)
+- verify: pass
+NOTES:
+- v4 layout dirs use `.gitkeep`; `src/styles/` omitted per brief.
+- ESLint ignores legacy Next tree; `no-restricted-imports` + `no-restricted-globals` on `src/engine/core/**`.
+- `pnpm verify` now runs `pnpm run build` after unit tests.
+- Architecture test checks placeholders and core import graph via `import.meta.glob`.
+- Reports README indexed so `check-docs` passes when this file lands.
+ASK: none
+```
+EXIT 0

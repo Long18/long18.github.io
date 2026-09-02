@@ -16,6 +16,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | [assets/](assets/README.md) | Pipeline and manifest |
 | [operations/](operations/README.md) | Deployment, performance, search |
 | [learning/](learning/README.md) | Lessons in Vietnamese |
+| [orchestration/](orchestration/README.md) | Orchestrator brief, worker briefs, METRICS reports |
 
 ## 2. Status
 

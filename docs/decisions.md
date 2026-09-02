@@ -24,8 +24,8 @@ One row per decision. A decision is added here in the same change that acts on i
 | D9 | 2026-11-22 | Shape | Modular monolith with a pure `engine/core`; intents in, snapshot out | Testable rules; React HUD without coupling to Three.js |
 | D10 | 2026-11-22 | Content store | Supabase (Auth, Postgres, Storage, Edge Functions); Refine admin at `/admin` | Owner stack; one deploy |
 | D11 | 2026-11-22 | Public reads | Build-time JSON snapshot per locale from published rows | Fast first paint; site works if Supabase is down |
-| D12 | 2026-11-22 | Host | GitHub Pages via GitHub Actions | This repository already serves from GitHub; no second host |
-| D13 | 2026-11-22 | Publish rebuild | Edge Function (owner-only) triggers a GitHub Actions workflow | Secret stays server-side |
+| D12 | 2026-11-22 | Host | GitHub Pages via GitHub Actions. **No Vercel.** Supersedes Port research D32 / W33 (Vercel deploy hook) for this build | This repository already serves from GitHub; one host only |
+| D13 | 2026-11-22 | Publish rebuild | Edge Function (owner-only) triggers a GitHub Actions workflow (`repository_dispatch` / `workflow_dispatch`), never a Vercel hook | Secret stays server-side; browser never sees it |
 | D14 | 2026-11-22 | Modes | Experience (WebGL) and Plain (accessible HTML) share one content source | Crawlers, reduced motion, no-WebGL |
 | D15 | 2026-11-22 | Admin placement | Lazy `/admin` in the same deployment; not in the public bundle | One pipeline, one domain |
 
@@ -36,7 +36,7 @@ One row per decision. A decision is added here in the same change that acts on i
 | D16 | 2026-11-22 | Tasks | beads (`bd`); `.beads/` export committed; no bead IDs in commits | Shared work across agents and machines |
 | D17 | 2026-11-22 | Cost tools | TokenEconomizer on; Ponytail `full` for code, `lite` for docs; this repo's rules win | Less waste, less code |
 | D18 | 2026-11-22 | Skills in repo | `.agents/skills/` once; `.claude/skills` links to it; start with `commit` and `beads` | One copy for every agent tool |
-| D19 | 2026-11-22 | Orchestration | Planning model splits beads; Cursor CLI workers use non-thinking models and return metrics only | Cut orchestrator tokens |
+| D19 | 2026-11-22 | Orchestration | Orchestrator = Claude Opus 5.5 (not Fable); splits beads. Cursor CLI workers use non-thinking models and return metrics only | Cut orchestrator tokens; owner model pick |
 | D20 | 2026-11-22 | Git author | Local `user.email` is the personal address `us.thanhlong18@gmail.com`; local `user.name` is `William`. Never commit as the company address | Public personal site; matches prior history on this repository |
 
 ## Known gaps
