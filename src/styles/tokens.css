@@ -1,0 +1,130 @@
+/*
+ * Design tokens for portfolio v4.
+ * Names match docs/design/design-system/tokens.md one to one (Port SSOT).
+ * Tailwind 4 @theme block; fpw.3 imports this file — do not wire elsewhere in this task.
+ * Font @face rules and assets land in the asset pipeline (out of scope here).
+ */
+
+@theme {
+  /* Colour: base */
+  --color-ink: oklch(0.189 0.01 107); /* near-black ink, #14140f */
+  --color-ink-raised: oklch(0.258 0.013 107); /* #24241d */
+  --color-paper: oklch(0.964 0.005 95); /* paper, #f4f3ef */
+  --color-paper-sunk: oklch(0.921 0.011 95); /* #e7e5dd */
+  --color-accent-soft: oklch(0.908 0.109 94); /* yellow 1, #f8e08a */
+  --color-accent: oklch(0.835 0.166 91); /* yellow 2, #f2c31a: the one accent */
+  --color-accent-strong: oklch(0.689 0.142 79); /* yellow 3, #c98f06; borders on dark only */
+  --color-on-accent: var(--color-ink);
+  --color-signal: oklch(0.538 0.178 29); /* red, #c0342a: small signals, never decoration */
+  --color-focus: oklch(0.78 0.15 230);
+
+  /* Colour: an application on paper (the admin) */
+  --color-ink-muted: oklch(0.189 0.01 107 / 0.64);
+  --color-line: oklch(0 0 0 / 0.1);
+  --color-line-strong: oklch(0 0 0 / 0.22);
+  --color-wash: oklch(0.908 0.109 94 / 0.22);
+
+  /* Colour: HUD, on a dark scene (default) */
+  --hud-fg: oklch(0.964 0.005 95 / 0.94);
+  --hud-fg-muted: oklch(0.964 0.005 95 / 0.64);
+  --hud-surface: oklch(0 0 0 / 0.38);
+  --hud-surface-hover: oklch(0 0 0 / 0.5);
+  --hud-border: oklch(1 0 0 / 0.12);
+  --hud-line: oklch(1 0 0 / 0.35);
+  --hud-line-strong: oklch(1 0 0 / 0.65);
+  --hud-shadow: 0 4px 16px oklch(0 0 0 / 0.3);
+  --hud-blur: 14px;
+
+  /* Shadow: Explore's controls and card (black at a fixed strength, the same on either scene) */
+  --shadow-inset: inset 0 2px 8px oklch(0 0 0 / 0.35);
+  --shadow-key-pressed: 0 1px 3px oklch(0 0 0 / 0.3);
+  --shadow-card: 0 24px 60px -12px oklch(0 0 0 / 0.35), 0 8px 24px oklch(0 0 0 / 0.16);
+
+  /* Type */
+  --font-display: 'Baloo 2 Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --font-ui: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --font-label: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+
+  --text-caption: 0.6875rem; /* 11px */
+  --text-label: 0.75rem; /* 12px */
+  --text-body-sm: 0.875rem; /* 14px */
+  --text-body: 1rem; /* 16px */
+  --text-lead: 1.25rem; /* 20px */
+  --text-title: 1.75rem; /* 28px */
+  --text-display: clamp(2.75rem, 7vw, 6.5rem);
+  --text-counter: 16.667svh; /* loader counter: 180 / 1080 of the small viewport height */
+  --text-counter-narrow: 10.185svh; /* 110 / 1080 */
+
+  --tracking-label: 0.08em;
+  --tracking-nav: 0.12em;
+
+  /* Space: 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Layout */
+  --hud-inset-x: var(--space-5); /* 20px from the left and right edges */
+  --hud-inset-y: var(--space-4); /* 16px from the top and bottom edges */
+  --hud-control: 2.75rem; /* 44px: minimum touch target */
+  --ruler-width: 18.75rem; /* 300px window onto the ruler track */
+  --ruler-tick-gap: 0.75rem; /* 12px between ticks */
+  --dock-width: 27.25rem; /* 436px */
+  --dock-height: 3.5rem; /* 56px */
+  --gate-size: 5.5rem; /* 88px press-and-hold button */
+  --panel-width: 25.25rem; /* 404px content card */
+  --breakpoint-narrow: 48rem; /* 768px; mirrored in @media rules because CSS cannot read it */
+
+  /* Shape */
+  --radius-sm: 0.625rem; /* 10px */
+  --radius-md: 1rem; /* 16px */
+  --radius-lg: 1.5rem; /* 24px */
+  --radius-pill: 999px;
+
+  /* Layer order: one value per folder under prototypes/layers */
+  --z-backdrop: 0;
+  --z-scene: 10;
+  --z-hud: 20;
+  --z-content: 30;
+  --z-overlay: 40;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --duration-theme: 600ms; /* HUD recolours when the scene behind it changes */
+  --duration-hold: 1500ms; /* default press-and-hold */
+  --duration-arrive: 900ms; /* an element arriving on a project page; the Deck's flip */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+/* HUD over a light scene. Set data-hud-theme="light" on the document element. */
+[data-hud-theme='light'] {
+  --hud-fg: oklch(0.189 0.01 107 / 0.94);
+  --hud-fg-muted: oklch(0.189 0.01 107 / 0.64);
+  --color-accent-strong: oklch(0.55 0.12 75); /* yellow 3 darkened: 3:1 on paper for borders */
+  --hud-surface: oklch(1 0 0 / 0.5);
+  --hud-surface-hover: oklch(1 0 0 / 0.66);
+  --hud-border: oklch(0 0 0 / 0.08);
+  --hud-line: oklch(0 0 0 / 0.22);
+  --hud-line-strong: oklch(0 0 0 / 0.45);
+  --hud-shadow: 0 4px 16px oklch(0 0 0 / 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-theme: 0ms;
+    --duration-arrive: 0ms;
+  }
+}

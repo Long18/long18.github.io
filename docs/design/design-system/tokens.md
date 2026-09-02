@@ -1,8 +1,8 @@
 # Tokens
 
-Status: Planned
+Status: Built
 
-Names that will live in `src/styles/tokens.css` as a Tailwind `@theme` block. Colours are OKLCH.
+Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (names match Port `prototypes/shared/tokens.css`). Colours are OKLCH. Nothing imports that file until fpw.3 wires the Vite entry.
 
 ## 1. Colour
 
@@ -34,5 +34,5 @@ Durations: 150, 200, 300, 600 ms (0 under reduced motion). Spacing on a 4 px sca
 
 ## Known gaps
 
-- Exact OKLCH values land with `tokens.css` in M1.
-- Font files and their licence records land with the asset pipeline.
+- Font `@font-face` rules and self-hosted files are not in `tokens.css`; they land with the asset pipeline.
+- `base.css` and stylesheet entry wiring are fpw.3 / later tasks.

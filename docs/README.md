@@ -25,7 +25,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | Agent governance | `CLAUDE.md`, `DESIGN.md`, beads, commit and beads skills, docs check scripts, `pnpm verify` | Full feature gates in CI |
 | Foundation designs | Architecture, project structure, toolchain list, testing rules, governance, pnpm lock, v4 `src/` tree placeholders, `no-restricted-imports` on `src/engine/core/**`, `tests/architecture.test.ts` | Engine packages; architecture lint in CI |
 | Feature plans | Index of planned features | Built features; schemas applied |
-| Design system | Contract and token names | `src/styles/tokens.css`; motion inventory filled |
+| Design system | Contract, token names, `src/styles/tokens.css` as a Tailwind `@theme` | Motion inventory filled |
 | Host | GitHub Pages planned | Actions workflow for v4; content snapshot script |
 | Data | Supabase planned as Auth/DB/Storage/Functions | Supabase project wired; migrations |
 | Legacy tree | Previous Next.js site still in the working tree | Archive under `public/archive/` |
