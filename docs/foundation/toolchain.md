@@ -1,8 +1,8 @@
 # Toolchain
 
-Status: Planned
+Status: Prototyped
 
-Target packages for the v4 scaffold. Versions are pinned only when install proves a need.
+Target packages for the v4 scaffold. M1 bead `p1h.1` installed the build and quality subset below via `pnpm install` (2026-11-22).
 
 ## 1. Build and language
 
@@ -51,5 +51,6 @@ Target packages for the v4 scaffold. Versions are pinned only when install prove
 
 ## Known gaps
 
-- Exact version pins wait for M1 install.
-- Compatibility between the newest React, Vite and Tailwind is verified at scaffold time.
+- Engine, interface, and admin packages (three, howler, gsap, shadcn, Refine, Supabase client) are not installed yet.
+- `vite-plugin-glsl` and Playwright wait for later beads.
+- Lockfile pins: see `pnpm-lock.yaml` after `pnpm install`.

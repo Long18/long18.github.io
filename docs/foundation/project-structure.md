@@ -1,6 +1,6 @@
 # Project structure
 
-Status: Planned
+Status: Draft
 
 Folder tree of the v4 application. Layers and import rules are in [architecture.md](architecture.md).
 
@@ -53,5 +53,5 @@ long18.github.io/
 
 ## Known gaps
 
-- Tree is not created on disk until M1.
+- v4 folders exist with `.gitkeep` placeholders only; no layer implementation files yet. `src/styles/` is not part of that placeholder tree.
 - Split between `hud/` and `panels/` may collapse if panels stay few.

@@ -1,6 +1,6 @@
 # Portfolio v4: documentation
 
-Status: Draft (governance and foundation plans exist; the Vite application is not scaffolded yet)
+Status: Draft (pnpm/Vite placeholder scaffold and `pnpm verify` exist; engine and features are not built)
 
 This folder holds what is planned and what is verified for portfolio v4. Documents describe the current state, not session history.
 
@@ -22,13 +22,14 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 
 | Area | Exists | Does not exist |
 |---|---|---|
-| Agent governance | `CLAUDE.md`, `DESIGN.md`, beads, commit and beads skills, docs check scripts | Vite app, `pnpm verify` |
-| Foundation designs | Architecture, project structure, toolchain list, testing rules, governance | Installed packages; architecture lint in CI |
+| Agent governance | `CLAUDE.md`, `DESIGN.md`, beads, commit and beads skills, docs check scripts, `pnpm verify` | Full feature gates in CI |
+| Foundation designs | Architecture, project structure, toolchain list, testing rules, governance, pnpm lock, v4 `src/` tree placeholders, `no-restricted-imports` on `src/engine/core/**`, `tests/architecture.test.ts` | Engine packages; architecture lint in CI |
 | Feature plans | Index of planned features | Built features; schemas applied |
 | Design system | Contract and token names | `src/styles/tokens.css`; motion inventory filled |
 | Host | GitHub Pages planned | Actions workflow for v4; content snapshot script |
 | Data | Supabase planned as Auth/DB/Storage/Functions | Supabase project wired; migrations |
-| Legacy tree | Previous Next.js site still in the working tree | Archive under `public/archive/`; v4 scaffold |
+| Legacy tree | Previous Next.js site still in the working tree | Archive under `public/archive/` |
+| Vite scaffold | `index.html`, placeholder `src/main.tsx`, v4 folder tree under `src/`, `pnpm dev` / `pnpm build`, `pnpm verify` includes build | Engine implementation, HUD, content modules |
 
 ## 3. Source of truth
 
