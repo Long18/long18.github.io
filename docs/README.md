@@ -1,0 +1,49 @@
+# Portfolio v4: documentation
+
+Status: Draft (governance and foundation plans exist; the Vite application is not scaffolded yet)
+
+This folder holds what is planned and what is verified for portfolio v4. Documents describe the current state, not session history.
+
+## 1. Contents
+
+| Entry | Holds |
+|---|---|
+| [decisions.md](decisions.md) | Every decision with its reason |
+| [roadmap.md](roadmap.md) | Milestones |
+| [foundation/](foundation/README.md) | Architecture, structure, toolchain, testing, governance |
+| [features/](features/README.md) | One folder per feature |
+| [design/](design/README.md) | Design contract, tokens, rules, motion |
+| [assets/](assets/README.md) | Pipeline and manifest |
+| [operations/](operations/README.md) | Deployment, performance, search |
+| [learning/](learning/README.md) | Lessons in Vietnamese |
+
+## 2. Status
+
+| Area | Exists | Does not exist |
+|---|---|---|
+| Agent governance | `CLAUDE.md`, `DESIGN.md`, beads, commit and beads skills, docs check scripts | Vite app, `pnpm verify` |
+| Foundation designs | Architecture, project structure, toolchain list, testing rules, governance | Installed packages; architecture lint in CI |
+| Feature plans | Index of planned features | Built features; schemas applied |
+| Design system | Contract and token names | `src/styles/tokens.css`; motion inventory filled |
+| Host | GitHub Pages planned | Actions workflow for v4; content snapshot script |
+| Data | Supabase planned as Auth/DB/Storage/Functions | Supabase project wired; migrations |
+| Legacy tree | Previous Next.js site still in the working tree | Archive under `public/archive/`; v4 scaffold |
+
+## 3. Source of truth
+
+When sources disagree: passing tests, then the public types of `src/engine/core` and `src/content`, then these documents, then `DESIGN.md`.
+
+## 4. Shape of a document
+
+- Title, then a `Status:` line: `Researched`, `Planned`, `Prototyped`, or `Draft`.
+- Numbered H2 sections, so `file.md §3` is a stable reference.
+- A final `## Known gaps` section.
+- Every folder has a `README.md` listing everything in it.
+
+`node scripts/check-docs.mjs` enforces all four and every relative link.
+
+## Known gaps
+
+- Feature documents are stubs; fill them as each milestone starts.
+- No diagrams yet.
+- Token CSS and fonts are not in the repository yet.

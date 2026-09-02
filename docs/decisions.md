@@ -1,0 +1,45 @@
+# Decisions
+
+Status: Draft
+
+One row per decision. A decision is added here in the same change that acts on it.
+
+## 1. Product
+
+| # | Date | Topic | Decision | Why |
+|---|---|---|---|---|
+| D1 | 2026-11-22 | Version | This site is portfolio v4, built from scratch in this repository | Clean runtime; earlier generations archive under `public/archive/` |
+| D2 | 2026-11-22 | Experience | Plain Three.js engine in TypeScript; interface in React 19 with Tailwind 4 and shadcn/ui | Learn the engine directly; keep the owner's interface stack |
+| D3 | 2026-11-22 | Package manager | pnpm | Owner default |
+| D4 | 2026-11-22 | Package versions | Newest of each package at scaffold time; pin only for compatibility | Fresh base |
+| D5 | 2026-11-22 | Narrative | Portfolio as a short game-like story: gate, then stages Player, Shipped, Stack, Timeline, Explore | Fast read for recruiters; depth for peers |
+| D6 | 2026-11-22 | Languages | English primary, Vietnamese secondary | Owner audience |
+| D7 | 2026-11-22 | Type and palette | Baloo 2 display, Nunito UI; paper and ink with a three-step yellow accent | Friendly, readable, distinct |
+| D8 | 2026-11-22 | Empty content | Published records may have empty fields; UI shows "Coming soon" / "Sắp có" | Ship what exists |
+
+## 2. Architecture and data
+
+| # | Date | Topic | Decision | Why |
+|---|---|---|---|---|
+| D9 | 2026-11-22 | Shape | Modular monolith with a pure `engine/core`; intents in, snapshot out | Testable rules; React HUD without coupling to Three.js |
+| D10 | 2026-11-22 | Content store | Supabase (Auth, Postgres, Storage, Edge Functions); Refine admin at `/admin` | Owner stack; one deploy |
+| D11 | 2026-11-22 | Public reads | Build-time JSON snapshot per locale from published rows | Fast first paint; site works if Supabase is down |
+| D12 | 2026-11-22 | Host | GitHub Pages via GitHub Actions | This repository already serves from GitHub; no second host |
+| D13 | 2026-11-22 | Publish rebuild | Edge Function (owner-only) triggers a GitHub Actions workflow | Secret stays server-side |
+| D14 | 2026-11-22 | Modes | Experience (WebGL) and Plain (accessible HTML) share one content source | Crawlers, reduced motion, no-WebGL |
+| D15 | 2026-11-22 | Admin placement | Lazy `/admin` in the same deployment; not in the public bundle | One pipeline, one domain |
+
+## 3. Agent tooling
+
+| # | Date | Topic | Decision | Why |
+|---|---|---|---|---|
+| D16 | 2026-11-22 | Tasks | beads (`bd`); `.beads/` export committed; no bead IDs in commits | Shared work across agents and machines |
+| D17 | 2026-11-22 | Cost tools | TokenEconomizer on; Ponytail `full` for code, `lite` for docs; this repo's rules win | Less waste, less code |
+| D18 | 2026-11-22 | Skills in repo | `.agents/skills/` once; `.claude/skills` links to it; start with `commit` and `beads` | One copy for every agent tool |
+| D19 | 2026-11-22 | Orchestration | Planning model splits beads; Cursor CLI workers use non-thinking models and return metrics only | Cut orchestrator tokens |
+| D20 | 2026-11-22 | Git author | Local `user.email` is the personal address `us.thanhlong18@gmail.com`; local `user.name` is `William`. Never commit as the company address | Public personal site; matches prior history on this repository |
+
+## Known gaps
+
+- XP / visitor accounts, analytics allowlist, and Game Design admin tables are planned later; record them when those features start.
+- Exact GitHub Actions secret names for the publish trigger are not written yet.

@@ -98,3 +98,25 @@ temp/
 *.njsproj
 *.sln
 *.sw?
+
+# Vite / v4
+dist/
+coverage/
+
+# Local agent overlays
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
+
+# Machine-local agent kits
+.omc/
+.serena/
+
+# Cursor local (hooks/rules from bd setup)
+.cursor/
