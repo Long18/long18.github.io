@@ -26,7 +26,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | Foundation designs | Architecture, project structure, toolchain list, testing rules, governance, pnpm lock, v4 `src/` tree placeholders, `no-restricted-imports` on `src/engine/core/**`, `tests/architecture.test.ts` | Engine packages; architecture lint in CI |
 | Feature plans | Index of planned features | Built features; schemas applied |
 | Design system | Contract, token names, `src/styles/tokens.css` as a Tailwind `@theme` | Motion inventory filled |
-| Host | GitHub Pages planned | Actions workflow for v4; content snapshot script |
+| Host | GitHub Pages; `verify.yml` on every pull request and push, `pages.yml` deploys on push to `main` and on `publish` dispatch | Content snapshot script |
 | Data | Supabase planned as Auth/DB/Storage/Functions | Supabase project wired; migrations |
 | Legacy tree | Next.js site (v3) archived as a static export at `public/archive/v3/`; source removed; `pages.yml` deploys on push | Delete kill-switch `public/sw.js` after old installs expire |
 | Vite scaffold | `index.html`, `src/main.tsx` entry (token-coloured clear canvas, quality tier), core quality and loading state, asset loader stub, v4 folder tree, `pnpm verify` includes build | Timeline, stages, HUD, content modules |
