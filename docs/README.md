@@ -28,7 +28,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | Design system | Contract, token names, `src/styles/tokens.css` as a Tailwind `@theme` | Motion inventory filled |
 | Host | GitHub Pages planned | Actions workflow for v4; content snapshot script |
 | Data | Supabase planned as Auth/DB/Storage/Functions | Supabase project wired; migrations |
-| Legacy tree | Previous Next.js site still in the working tree | Archive under `public/archive/` |
+| Legacy tree | Next.js site (v3) archived as a static export at `public/archive/v3/`; source removed; `pages.yml` deploys on push | Delete kill-switch `public/sw.js` after old installs expire |
 | Vite scaffold | `index.html`, `src/main.tsx` entry (token-coloured clear canvas, quality tier), core quality and loading state, asset loader stub, v4 folder tree, `pnpm verify` includes build | Timeline, stages, HUD, content modules |
 
 ## 3. Source of truth
