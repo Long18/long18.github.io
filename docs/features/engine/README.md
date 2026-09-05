@@ -1,6 +1,6 @@
 # Engine
 
-Status: Planned
+Status: In progress
 
 Virtual scroll, timeline, segments, gates, quality, loading state, and the store snapshot. Pure core with no Three.js or React imports.
 
@@ -14,4 +14,5 @@ Listed in `docs/foundation/project-structure.md`.
 
 ## Known gaps
 
-- Design detail for this feature is not written yet.
+- Initial quality tier from device signals exists in `src/engine/core/quality/quality-manager.ts`; frame-time tier stepping is not built.
+- Scroll, timeline, segments, gates, loading state, and the store snapshot are not built.
