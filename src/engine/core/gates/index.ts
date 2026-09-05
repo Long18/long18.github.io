@@ -1,0 +1,13 @@
+export {
+  autoGate,
+  autoGateMet,
+  clickGate,
+  clickGateMet,
+  holdGate,
+  type AutoGate,
+  type ClickGate,
+  type GateKind,
+  type HoldGate,
+} from './gate-kind';
+export { gateVisible } from './gate-visible';
+export { createHold, type HoldOptions, type HoldTimeline } from './hold';
