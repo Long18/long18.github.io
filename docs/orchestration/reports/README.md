@@ -20,6 +20,7 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-fpw.6.txt](long18_github_io-fpw.6.txt) | METRICS — loading state; pass |
 | [long18_github_io-fpw.5.txt](long18_github_io-fpw.5.txt) | METRICS — legacy Next archived as /archive/v3; closed after re-verify |
 | [long18_github_io-fpw.8.txt](long18_github_io-fpw.8.txt) | METRICS — legacy service worker kill switch; pass |
+| [long18_github_io-fpw.7.txt](long18_github_io-fpw.7.txt) | METRICS — Supabase env names; docs-only pass |
 
 ## Known gaps
 

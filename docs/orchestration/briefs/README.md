@@ -16,6 +16,7 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-fpw.6.md](long18_github_io-fpw.6.md) | Loading state + asset loader stub |
 | [long18_github_io-fpw.5.md](long18_github_io-fpw.5.md) | Archive legacy Next as /archive/v3 |
 | [long18_github_io-fpw.8.md](long18_github_io-fpw.8.md) | Legacy service worker kill switch |
+| [long18_github_io-fpw.7.md](long18_github_io-fpw.7.md) | Supabase env names, no runtime dependency |
 
 ## Known gaps
 

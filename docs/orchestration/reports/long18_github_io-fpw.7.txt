@@ -1,0 +1,22 @@
+STATUS: pass
+BEAD: long18_github_io-fpw.7
+FILES:
+.env.example
+docs/operations/deployment.md
+COMMANDS:
+bd update long18_github_io-fpw.7 --claim
+node scripts/check-docs.mjs
+bd close long18_github_io-fpw.7
+METRICS:
+- typecheck: skipped (docs/config only)
+- lint: skipped (no code changed)
+- unit: skipped (no code changed)
+- verify: skipped (brief scope: docs and .env.example only)
+- docs: pass (check-docs.mjs)
+NOTES:
+- Replaced legacy EmailJS `.env.example` with v4 Supabase/GitHub dispatch variable names and placement comments
+- `GITHUB_DISPATCH_TOKEN` is comment-only in `.env.example` per brief
+- deployment.md §3 secrets table now has Name column with four canonical names; contact-form row removed
+- Known gap updated to Supabase project ref not supplied
+ASK: none
+ORCHESTRATOR: reviewed diff; pnpm verify pass on merged tree; bead closed.

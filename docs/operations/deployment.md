@@ -26,12 +26,12 @@ Runs on push to `main`, `workflow_dispatch`, and `repository_dispatch` with type
 
 ## 3. Secrets
 
-| Secret | Used by | Kept in |
+| Name | Used by | Kept in |
 |---|---|---|
-| Supabase URL and anonymous key | Build and browser | Public by design; injected at build |
-| Supabase service-role key | Build only if needed for previews | Actions secret; never under a browser-exposed prefix |
-| GitHub publish trigger | `publish` Edge Function only | Supabase function secret |
-| Contact-form key | Form provider | Actions or provider public key |
+| `VITE_SUPABASE_URL` | Build and browser | Public by design; injected at build |
+| `VITE_SUPABASE_ANON_KEY` | Build and browser | Public by design; injected at build |
+| `SUPABASE_SERVICE_ROLE_KEY` | Build only if needed for previews | Actions secret; never under a browser-exposed prefix |
+| `GITHUB_DISPATCH_TOKEN` | `publish` Edge Function only | Supabase function secret |
 
 An environment check fails the build when a required variable is missing, mistyped, or when a service-role key would be exposed to the browser.
 
@@ -46,4 +46,4 @@ An environment check fails the build when a required variable is missing, mistyp
 - M3 content snapshot step in `pages.yml` is a placeholder only.
 - Rollback procedure not written.
 - Kill switch shipped at `public/sw.js`; delete that file after old installs expire.
-- Canonical variable name list not written.
+- Supabase project ref not supplied yet; no project is linked and no client package is installed.
