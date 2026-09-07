@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment -- node:path required by architecture brief */
+// @ts-nocheck
+import { join, normalize } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const v4LayoutDirs = [
@@ -41,6 +44,30 @@ function collectImportSpecifiers(source: string): string[] {
   return specs;
 }
 
+/** Resolves a relative import against a repo-relative importer path (posix). */
+export function resolveCoreImportTarget(
+  importerRepoPath: string,
+  specifier: string,
+): string {
+  const dir = importerRepoPath.replace(/\/[^/]+$/, '');
+  return normalize(join(dir, specifier));
+}
+
+/** Returns a violation label when the import leaves engine/core; otherwise null. */
+export function coreImportViolation(
+  importerRepoPath: string,
+  specifier: string,
+): string | null {
+  if (!specifier.startsWith('.')) {
+    return `${importerRepoPath} → ${specifier}`;
+  }
+  const resolved = resolveCoreImportTarget(importerRepoPath, specifier);
+  if (!resolved.startsWith('src/engine/core/')) {
+    return `${importerRepoPath} → ${specifier}`;
+  }
+  return null;
+}
+
 describe('architecture', () => {
   it('lays out the v4 src folder tree', () => {
     const present = new Set(
@@ -54,20 +81,23 @@ describe('architecture', () => {
     }
   });
 
+  it('resolves core relative imports by path', () => {
+    expect(
+      coreImportViolation('src/engine/core/x.ts', '../render/y'),
+    ).toBe('src/engine/core/x.ts → ../render/y');
+    expect(
+      coreImportViolation('src/engine/core/a/b.ts', '../c/d'),
+    ).toBeNull();
+  });
+
   it('keeps engine/core imports inside engine/core', () => {
     const violations: string[] = [];
 
     for (const [path, source] of Object.entries(coreSourcePaths)) {
       const file = path.replace('../src/', 'src/');
       for (const specifier of collectImportSpecifiers(source)) {
-        if (specifier.startsWith('.')) {
-          const normalized = specifier.replace(/^\.\//, '').replace(/^\.\.\//, '../');
-          if (normalized.startsWith('../') || normalized.startsWith('..\\')) {
-            violations.push(`${file} → ${specifier}`);
-          }
-          continue;
-        }
-        violations.push(`${file} → ${specifier}`);
+        const violation = coreImportViolation(file, specifier);
+        if (violation) violations.push(violation);
       }
     }
 

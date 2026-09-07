@@ -1,0 +1,118 @@
+import { defaultCover, type CoverKind } from '../covers/cover-kind';
+import { createHandover, type Handover } from '../covers/handover';
+import type { Segment } from '../timeline/timeline';
+import type { createScroll } from '../scroll/scroll';
+import type { createTimeline } from '../timeline/timeline';
+import { replayEarlierSegments } from './jump';
+import type { EngineHandoverSnapshot } from './snapshot';
+import {
+  applyClamp,
+  resetHold,
+  type GateAdvanceState,
+} from './stage-advance';
+
+const HANDOVER_S = 1.2;
+
+export type AdvanceMode = 'gate' | 'jump';
+
+export type HandoverMachine = {
+  active: Handover | null;
+  cover: CoverKind | null;
+  from: number;
+  to: number;
+  t: number;
+  swapped: boolean;
+  jumpTargetIndex: number | null;
+  advancing: AdvanceMode | null;
+};
+
+type Scroll = ReturnType<typeof createScroll>;
+type Timeline = ReturnType<typeof createTimeline>;
+
+export type HandoverRuntime = {
+  segments: Segment[];
+  reducedMotion: boolean;
+  scroll: Scroll;
+  timeline: Timeline;
+  machine: HandoverMachine;
+  gate: GateAdvanceState;
+  syncTimeline: (position: number) => void;
+  publish: () => void;
+};
+
+export function buildHandoverSnapshot(
+  machine: HandoverMachine,
+): EngineHandoverSnapshot | null {
+  if (!machine.active || !machine.cover) return null;
+  return { cover: machine.cover, t: machine.t, swapped: machine.swapped };
+}
+
+export function beginAdvance(
+  rt: HandoverRuntime,
+  mode: AdvanceMode,
+): void {
+  const { machine, scroll, timeline, segments, reducedMotion } = rt;
+  if (machine.active) return;
+  const { index } = timeline.locate(scroll.position);
+  const bounds = timeline.bounds();
+  let toIndex: number;
+  if (mode === 'jump' && machine.jumpTargetIndex !== null) {
+    toIndex = machine.jumpTargetIndex;
+  } else {
+    toIndex = index + 1;
+    if (toIndex >= segments.length) return;
+    machine.jumpTargetIndex = null;
+  }
+
+  machine.advancing = mode;
+  const cover = segments[index]?.cover ?? defaultCover(index);
+  machine.cover = reducedMotion ? 'cut' : cover;
+  machine.from = scroll.position;
+  machine.to = bounds[toIndex]?.start ?? machine.from;
+  machine.t = 0;
+  machine.swapped = false;
+
+  machine.active = createHandover(machine.cover, { reducedMotion });
+  scroll.hold(true);
+  scroll.driveTo(machine.to, machine.cover === 'cut' ? 0 : HANDOVER_S);
+  rt.publish();
+}
+
+export function finishSwap(rt: HandoverRuntime): void {
+  const { machine, scroll, timeline, segments, gate, syncTimeline } = rt;
+  const bounds = timeline.bounds();
+  if (machine.advancing === 'jump' && machine.jumpTargetIndex !== null) {
+    const target = machine.jumpTargetIndex;
+    replayEarlierSegments(segments, target);
+    const start = bounds[target]?.start ?? 0;
+    syncTimeline(start);
+    scroll.driveTo(start, 0);
+    applyClamp(scroll, timeline, target, segments);
+  } else {
+    const landed = timeline.locate(machine.to);
+    syncTimeline(machine.to);
+    applyClamp(scroll, timeline, landed.index, segments);
+  }
+  resetHold(gate);
+}
+
+export function tickHandover(rt: HandoverRuntime, dt: number): void {
+  const { machine, scroll } = rt;
+  if (!machine.active) return;
+  const step = machine.active.step(dt);
+  machine.t = step.t;
+  if (step.swapped && !machine.swapped) {
+    machine.swapped = true;
+    finishSwap(rt);
+  }
+  machine.swapped = step.swapped;
+  if (step.done) {
+    machine.active = null;
+    machine.cover = null;
+    machine.t = 0;
+    machine.swapped = false;
+    machine.jumpTargetIndex = null;
+    machine.advancing = null;
+    scroll.hold(false);
+  }
+}
