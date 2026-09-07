@@ -1,17 +1,31 @@
 # i18n
 
-Status: Planned
+Status: In progress (HUD interface strings)
 
 English and Vietnamese strings; live text, not baked textures.
 
 ## 1. Scope
 
-Settled during the milestone that builds this feature. Until then, follow `docs/foundation/architecture.md` and `docs/decisions.md`.
+| Kind | Location | Status |
+|---|---|---|
+| HUD interface strings | `src/i18n/en.json`, `src/i18n/vi.json` | Keys for sound, ruler, timeline, language, hints, keys line, gate, dock, loader |
+| Content (projects, profile, narrative) | Supabase, per-locale fields | Not in this milestone |
+| Non-HUD UI | Same `src/i18n/` files, later keys | Not yet |
 
-## 2. Source folders (planned)
+`src/i18n/index.ts` exports `Locale`, `I18nKey`, and `t(locale, key)` with English fallback when a Vietnamese key is missing or empty.
 
-Listed in `docs/foundation/project-structure.md`.
+`tests/i18n-parity.test.ts` checks both JSON files share one key set with no empty values.
+
+Source for HUD copy: Port `prototypes/layers/20-hud/demo.html` and Port `docs/features/hud/README.md` (read-only reference workspace).
+
+## 2. Rules (from architecture)
+
+- No user-facing string is hardcoded in a HUD component once wired.
+- English is required; Vietnamese may be reviewed where not taken from Port approved copy.
+- Locale routing and content snapshot parity are follow-up beads.
 
 ## Known gaps
 
-- Design detail for this feature is not written yet.
+- Date and number formatting rules are not written.
+- HUD React components do not read `t()` yet (strings only).
+- Explore-only hints (`hud.hint.pickProject`) and jump overlay copy are included for parity with the Port HUD behaviour; stage narrative is out of scope.
