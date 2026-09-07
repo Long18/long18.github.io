@@ -51,6 +51,7 @@ Target packages for the v4 scaffold. M1 bead `p1h.1` installed the build and qua
 
 ## Known gaps
 
+- `zustand` is installed (store bead `long18_github_io-3fm.8`).
 - Engine, interface, and admin packages (three, howler, gsap, shadcn, Refine, Supabase client) are not installed yet.
 - `vite-plugin-glsl` and Playwright wait for later beads.
 - Lockfile pins: see `pnpm-lock.yaml` after `pnpm install`.
