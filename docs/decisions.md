@@ -38,6 +38,7 @@ One row per decision. A decision is added here in the same change that acts on i
 | D18 | 2026-11-22 | Skills in repo | `.agents/skills/` once; `.claude/skills` links to it; start with `commit` and `beads` | One copy for every agent tool |
 | D19 | 2026-11-22 | Orchestration | Orchestrator = Claude Opus 5.5 (not Fable); splits beads. Cursor CLI workers use non-thinking models and return metrics only | Cut orchestrator tokens; owner model pick |
 | D20 | 2026-11-22 | Git author | Local `user.email` is the personal address `us.thanhlong18@gmail.com`; local `user.name` is `William`. Never commit as the company address | Public personal site; matches prior history on this repository |
+| D21 | 2026-11-22 | Milestone order | Plain mode and polish runs right after content: M3 → M6 → M4 → M5 → M7 | Real content can ship in an accessible site while stages are built; proves the content model before 3D work depends on it |
 
 ## Known gaps
 
