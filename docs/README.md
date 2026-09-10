@@ -22,6 +22,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 
 | Area | Exists | Does not exist |
 |---|---|---|
+| Engine and HUD (M2) | Pure core: scroll, timeline, gates, covers, quality stepper, loading, engine facade with payload intents; Zustand store; wheel/touch/keyboard input; empty stages from `src/content/stages.ts`; React HUD (gate, hint, loader, ruler, timeline, dock, sound, language); EN/VI interface strings | HUD tone flip on light scenes; camera rig applied to a camera; plain mode |
 | Agent governance | `CLAUDE.md`, `DESIGN.md`, beads, commit and beads skills, docs check scripts, `pnpm verify` | Full feature gates in CI |
 | Foundation designs | Architecture, project structure, toolchain list, testing rules, governance, pnpm lock, v4 `src/` tree placeholders, `no-restricted-imports` on `src/engine/core/**`, `tests/architecture.test.ts` | Engine packages; architecture lint in CI |
 | Feature plans | Index of planned features | Built features; schemas applied |
@@ -29,7 +30,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | Host | GitHub Pages; `verify.yml` on every pull request and push, `pages.yml` deploys on push to `main` and on `publish` dispatch | Content snapshot script |
 | Data | Supabase planned as Auth/DB/Storage/Functions | Supabase project wired; migrations |
 | Legacy tree | Next.js site (v3) archived as a static export at `public/archive/v3/`; source removed; `pages.yml` deploys on push | Delete kill-switch `public/sw.js` after old installs expire |
-| Vite scaffold | `index.html`, `src/main.tsx` entry (token-coloured clear canvas, quality tier), core quality and loading state, asset loader stub, v4 folder tree, `pnpm verify` includes build | Timeline, stages, HUD, content modules |
+| Vite scaffold | `index.html`, `src/app.tsx` (clear canvas, engine, store, input, frame loop, HUD), `src/styles/base.css` (Tailwind + tokens), v4 folder tree, `pnpm verify` includes build | Stage drawing (three), audio, content from Supabase |
 
 ## 3. Source of truth
 

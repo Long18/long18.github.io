@@ -1,0 +1,30 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.8
+FILES:
+package.json
+pnpm-lock.yaml
+src/store/engine-store.ts
+src/store/use-snapshot.ts
+src/store/.gitkeep
+tests/store/engine-store.test.ts
+docs/foundation/toolchain.md
+COMMANDS:
+bd update long18_github_io-3fm.8 --claim
+pnpm add zustand
+pnpm exec eslint src/store tests/store
+pnpm exec vitest run tests/store/engine-store.test.ts
+pnpm exec vitest run
+pnpm verify
+bd close long18_github_io-3fm.8
+METRICS:
+- typecheck: fail (~1020ms, parallel worker src/engine/input TS errors)
+- lint: pass (owned paths); repo lint fail on tests/engine/input (other worker)
+- unit: pass (3 store tests); full suite 88/91 (3 failures in tests/engine/input)
+- verify: fail (typecheck blocked by parallel 3fm.9 input work)
+NOTES:
+- zustand 5.1.0 added as runtime dependency; vanilla createStore + React useStore hook
+- dispatch maps EngineIntent names to engine methods; scrollBy/jumpTo need payload in a follow-up bead
+- kept src/store/.gitkeep so architecture layout test still sees the store folder
+- repo-wide verify not green until 3fm.9 input bead finishes
+ASK: none
+ORCHESTRATOR: merged verify pass (91 tests). dispatch drops scrollBy/jumpTo payloads because EngineIntent is a name-only union; fixed in bead 3fm.16.

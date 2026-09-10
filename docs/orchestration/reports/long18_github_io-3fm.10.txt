@@ -1,0 +1,35 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.10
+FILES:
+src/content/stages.ts
+src/engine/stages/empty-stage.ts
+src/engine/frame-loop.ts
+src/app.tsx
+src/main.tsx
+src/hud/hud-root.tsx
+tests/content/stages.test.ts
+tests/engine/stages/empty-stage.test.ts
+tests/engine/frame-loop.test.ts
+tests/hud/hud-root.test.tsx
+docs/features/engine/README.md
+docs/features/hud/README.md
+vitest.config.ts
+COMMANDS:
+bd update long18_github_io-3fm.10 --claim
+pnpm run typecheck
+pnpm run lint
+pnpm exec vitest run
+bd close long18_github_io-3fm.10
+METRICS:
+- typecheck: pass (1580ms)
+- lint: pass
+- unit: pass (107 tests)
+- verify: skipped (not named in brief)
+NOTES:
+- STAGES: six rows with zod parse, 1500 ms hold, lengths 100–250 vh per Port stages §1
+- App wires loading sentinel, createEngine, store, attachInput, startFrameLoop, HudRoot; tears down on unmount
+- buildGateSnapshot is null for kind stage; data-gate shown only on opening gate until a later bead
+- vitest.config.ts extended so hud-root.test.tsx runs (@vitejs/plugin-react)
+- auto end gates on stage rows are stored but maybeAutoAdvance only runs on gate segments (documented gap)
+ASK: none
+ORCHESTRATOR: merged verify pass (107 tests). Stage-end gates on kind "stage" are ignored by the engine — fixed in bead 3fm.17.

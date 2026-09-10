@@ -1,0 +1,26 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.6
+FILES:
+src/engine/camera/rig.ts
+tests/engine/camera/rig.test.ts
+COMMANDS:
+bd update long18_github_io-3fm.6 --claim
+pnpm verify
+sleep 60 && pnpm verify
+pnpm run typecheck
+pnpm exec vitest run tests/engine/camera/rig.test.ts
+pnpm exec eslint src/engine/camera/rig.ts tests/engine/camera/rig.test.ts
+bd close long18_github_io-3fm.6
+METRICS:
+- typecheck: pass (1320ms)
+- lint: fail
+- unit: pass (8 tests)
+- verify: fail (eslint: src/engine/core/gates/hold.ts unused var; tests/engine/core/covers.test.ts prefer-const)
+NOTES:
+- createRig uses exp smoothing k=1-exp(-dt/tau) and linear influence fade 0.85→1
+- setPointer clamps to -1..1; reducedMotion step always returns {x:0,y:0}
+- Output is smoothed pointer times maxOffset times influence
+- Owned files lint clean; full verify failed on parallel worker files after 60s retry
+- Bead claimed and closed
+ASK: none
+ORCHESTRATOR: wave verify fails were parallel races; merged tree pnpm verify pass (70 tests).

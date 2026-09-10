@@ -1,0 +1,30 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.11
+FILES:
+src/i18n/en.json
+src/i18n/vi.json
+src/i18n/index.ts
+tests/i18n-parity.test.ts
+docs/features/i18n/README.md
+COMMANDS:
+bd update long18_github_io-3fm.11 --claim
+pnpm run typecheck
+pnpm exec vitest run tests/i18n-parity.test.ts
+pnpm exec eslint src/i18n tests/i18n-parity.test.ts
+pnpm exec vitest run
+pnpm verify
+node scripts/check-docs.mjs
+bd close long18_github_io-3fm.11
+METRICS:
+- typecheck: pass (1220ms)
+- lint: pass
+- unit: pass (5 tests in i18n-parity; 82 total suite with 1 unrelated fail)
+- verify: fail (architecture.test.ts engine/core import rule; parallel worker tree)
+NOTES:
+- 39 flat hud.* keys cover sound, ruler, timeline, language, hints, keys line, gate, dock, loader
+- Vietnamese from Port: drawOrHold, gate start, tip.gateIdle, keys.hold, loader.unit, dock.cta/comingSoon/about/earlierVersions
+- Owner review VI (no Port copy): sound on/off, region/ruler/timeline aria, gate continue labels, dock mark/menu/resume/projects, language aria, keys scroll/hold/menu variants, hint scroll/hold/loading/keepHolding/almostThere/pickProject, ruler.jumping
+- t() and resolveHudString() fall back to English for missing or empty vi entries
+- docs check: pass
+ASK: none
+ORCHESTRATOR: verify fail was the parallel architecture-test change; merged tree pass. VI strings flagged for owner review.

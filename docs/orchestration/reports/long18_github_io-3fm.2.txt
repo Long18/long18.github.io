@@ -1,0 +1,23 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.2
+FILES:
+src/engine/core/timeline/timeline.ts
+tests/engine/core/timeline.test.ts
+COMMANDS:
+bd update long18_github_io-3fm.2 --claim
+pnpm run typecheck
+pnpm eslint src/engine/core/timeline tests/engine/core/timeline.test.ts
+pnpm vitest run tests/engine/core/timeline.test.ts
+pnpm run verify
+bd close long18_github_io-3fm.2
+METRICS:
+- typecheck: pass (2710ms)
+- lint: pass
+- unit: pass (7 tests)
+- verify: pass
+NOTES:
+- Exported Segment, createTimeline, bounds/locate/setPosition/update/resize in timeline.ts
+- Narrow layout multiplies segment lengths by 0.7; resize recomputes bounds
+- setPosition teardown/enter on index change; scrub only when position value changes
+- Seven spy-segment unit tests in timeline.test.ts
+ASK: none

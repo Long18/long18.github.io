@@ -1,0 +1,26 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.16
+FILES:
+src/engine/core/engine/snapshot.ts
+src/engine/core/engine/engine.ts
+src/store/engine-store.ts
+src/engine/input/attach-input.ts
+tests/store/engine-store.test.ts
+tests/engine/input/attach-input.test.ts
+COMMANDS:
+bd update long18_github_io-3fm.16 --claim
+pnpm run verify
+bd close long18_github_io-3fm.16
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (94 tests)
+- verify: pass
+NOTES:
+- EngineIntent is a discriminated union with scrollBy delta, jumpTo stageId, setSound on
+- createEngine exposes dispatch with exhaustive never switch; individual intent methods unchanged
+- engine-store dispatch forwards to engine.dispatch only
+- attachInput send callback takes EngineIntent; AttachInputSend removed
+- Store tests cover all eight intent kinds plus scrollBy/jumpTo/setSound behaviors
+ASK: none
+ORCHESTRATOR: engine.ts grew to 233 lines; orchestrator moved the dispatch switch to dispatch-intent.ts and typed Engine from IntentHandlers (198 lines). Verify pass, 94 tests.

@@ -1,0 +1,36 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.12
+FILES:
+src/hud/gate/gate-ring.ts
+src/hud/gate/gate-label-key.ts
+src/hud/gate/hint-key.ts
+src/hud/gate/loader-count.ts
+src/hud/gate/hud-gate.tsx
+src/hud/gate/hud-hint.tsx
+src/hud/gate/hud-loader.tsx
+tests/hud/gate/gate-helpers.test.ts
+tests/hud/gate/hud-gate.test.tsx
+tests/hud/gate/hud-hint.test.tsx
+tests/hud/gate/hud-loader.test.tsx
+docs/features/hud/README.md
+COMMANDS:
+bd update long18_github_io-3fm.12 --claim
+pnpm run typecheck (retry after 60s)
+pnpm run lint
+pnpm exec vitest run tests/hud/gate
+pnpm exec vitest run
+pnpm verify
+bd close long18_github_io-3fm.12
+METRICS:
+- typecheck: pass (~3600ms first fail in src/engine; pass after retry)
+- lint: pass
+- unit: pass (16 tests in tests/hud/gate; 143 pass / 1 fail repo-wide)
+- verify: fail (tests/hud/dock/hud-sound.test.tsx — parallel HUD dock worker, not owned here)
+NOTES:
+- HudGate 88px hold ring, holdStart/holdEnd via pointer and Space/Enter (no key repeat)
+- HudHint hidden when gate.shown; loading uses hud.hint.loading
+- HudLoader shows padded counter from loadProgress while phase loading
+- Start vs continue gate copy keyed off stageIndex === 0; no new i18n keys
+- Components not mounted in hud-root.tsx per brief (orchestrator wires next)
+ASK: none
+ORCHESTRATOR: merged verify pass (144 tests); mounted in hud-root.tsx and checked in the browser (scroll, hold, auto advance, jump).

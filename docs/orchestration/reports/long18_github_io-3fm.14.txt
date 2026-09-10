@@ -1,0 +1,31 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.14
+FILES:
+src/hud/dock/dock-helpers.ts
+src/hud/dock/hud-dock.tsx
+src/hud/dock/hud-language.tsx
+src/hud/dock/hud-sound.tsx
+tests/hud/dock/dock-helpers.test.ts
+tests/hud/dock/hud-dock.test.tsx
+tests/hud/dock/hud-language.test.tsx
+tests/hud/dock/hud-sound.test.tsx
+COMMANDS:
+bd update long18_github_io-3fm.14 --claim
+pnpm run typecheck
+pnpm run lint
+pnpm vitest run tests/hud/dock
+pnpm verify
+bd close long18_github_io-3fm.14
+METRICS:
+- typecheck: pass (~1750ms)
+- lint: pass
+- unit: pass (144 tests)
+- verify: pass (~8100ms)
+NOTES:
+- HudDock, HudSound, HudLanguage under src/hud/dock/; menu open is local state; CTA href #contact
+- Reused existing hud.dock.*, hud.sound.*, hud.language.* keys; no en/vi edits
+- HudSound dispatches setSound; aria-pressed follows snapshot.soundOn
+- HudLanguage calls onChange(nextLocale(locale)); pure helpers covered in dock-helpers.test.ts
+- SSR tests set soundOn via engine.dispatch before createEngineStore (zustand server snapshot)
+ASK: none
+ORCHESTRATOR: merged verify pass (144 tests); mounted in hud-root.tsx and checked in the browser (scroll, hold, auto advance, jump).

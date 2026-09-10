@@ -1,0 +1,24 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.3
+FILES:
+src/engine/core/gates/gate-kind.ts
+src/engine/core/gates/gate-visible.ts
+src/engine/core/gates/hold.ts
+src/engine/core/gates/index.ts
+tests/engine/core/gates.test.ts
+COMMANDS:
+bd update long18_github_io-3fm.3 --claim
+pnpm verify
+pnpm exec vitest run tests/engine/core/gates.test.ts
+bd close long18_github_io-3fm.3
+METRICS:
+- typecheck: pass (~1850ms)
+- lint: pass
+- unit: pass (15 tests)
+- verify: pass
+NOTES:
+- createHold: linear rise, 0.4s cancel, reduced-motion instant drop, onCancel/onComplete hooks, reset after complete
+- gateVisible hysteresis at 0.95 / 0.90
+- GateKind helpers: holdGate, clickGate, autoGate, autoGateMet, clickGateMet
+- First verify attempt failed on parallel workers scroll/timeline; passed after 60s wait
+ASK: none

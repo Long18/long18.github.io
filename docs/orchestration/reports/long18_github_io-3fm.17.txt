@@ -1,0 +1,27 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.17
+FILES:
+src/engine/core/engine/stage-advance.ts
+src/engine/core/engine/engine.ts
+src/engine/core/engine/compose-snapshot.ts
+src/engine/core/engine/handover-runtime.ts
+tests/engine/core/engine.test.ts
+docs/features/engine/README.md
+COMMANDS:
+bd update long18_github_io-3fm.17 --claim
+pnpm exec vitest run tests/engine/core/engine.test.ts
+pnpm verify
+bd close long18_github_io-3fm.17
+METRICS:
+- typecheck: pass (1280ms)
+- lint: pass
+- unit: pass (144 tests)
+- verify: pass
+NOTES:
+- maybeAutoAdvance and gate snapshot now apply to any segment with a gate, not only kind gate
+- applyClamp uses segment end when gated, timeline end when not; syncSegmentClamp on index change
+- compose-snapshot gate field is non-null whenever the active segment has a gate; phase gate still only for kind gate
+- Content STAGES integration tests cover shipped hold, player auto, explore clamp, timeline jump parity
+- Engine README gap for stage auto advance removed
+ASK: none
+ORCHESTRATOR: merged verify pass (144 tests); mounted in hud-root.tsx and checked in the browser (scroll, hold, auto advance, jump).

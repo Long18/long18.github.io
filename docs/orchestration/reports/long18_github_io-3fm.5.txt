@@ -1,0 +1,24 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.5
+FILES:
+src/engine/core/quality/quality-stepper.ts
+tests/engine/core/quality-stepper.test.ts
+COMMANDS:
+bd update long18_github_io-3fm.5 --claim
+pnpm exec vitest run tests/engine/core/quality-stepper.test.ts
+pnpm verify (twice; second after 60s wait)
+pnpm exec eslint src/engine/core/quality/quality-stepper.ts tests/engine/core/quality-stepper.test.ts
+pnpm run lint
+bd close long18_github_io-3fm.5
+METRICS:
+- typecheck: fail (parallel worker breakage in src/engine/core/gates/hold.ts)
+- lint: pass
+- unit: pass (7 tests)
+- verify: fail (typecheck fails on src/engine/core/gates/hold.ts; not in owns)
+NOTES:
+- createQualityStepper({ initial }) with sample(frameMs) and tier()
+- 60-frame rolling window; avg > 22 ms steps down, avg < 12 ms steps up
+- 180-frame cooldown after a tier change; history cleared on change
+- Tier bounded to low/medium/high; quality-manager.ts unchanged
+ASK: none
+ORCHESTRATOR: wave verify fails were parallel races; merged tree pnpm verify pass (70 tests).

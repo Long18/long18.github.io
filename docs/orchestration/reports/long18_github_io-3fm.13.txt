@@ -1,0 +1,29 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.13
+FILES:
+src/hud/ruler/ruler-ticks.ts
+src/hud/ruler/stage-label.ts
+src/hud/ruler/hud-ruler.tsx
+src/hud/ruler/hud-timeline.tsx
+tests/hud/ruler/ruler-ticks.test.ts
+tests/hud/ruler/hud-ruler.test.tsx
+tests/hud/ruler/hud-timeline.test.tsx
+COMMANDS:
+bd update long18_github_io-3fm.13 --claim
+pnpm exec vitest run tests/hud/ruler
+pnpm verify
+sleep 60 && pnpm verify
+bd close long18_github_io-3fm.13
+METRICS:
+- typecheck: pass (1360ms)
+- lint: pass
+- unit: pass (9 ruler tests; 144 total suite)
+- verify: pass (first attempt fail: src/engine/core/engine/engine.ts gateVisible TS2304 from parallel engine worker; second pass after 60s wait)
+NOTES:
+- rulerTicks maps STAGES lengthVh to 120 ticks wide / 84 narrow (12px gap, 300px window); five jump majors for kind=stage
+- HudRuler: totalProgress track, hover/focus jump buttons dispatch jumpTo, sr-only jumping line uses hud.ruler.jumping
+- HudTimeline: narrow bar flex weights from layout; title from STAGES title[locale]; aria hud.timeline.aria
+- Reused hud.ruler.*, hud.timeline.*, hud.stage.label; no new i18n keys
+- hud-root.tsx untouched per brief
+ASK: none
+ORCHESTRATOR: merged verify pass (144 tests); mounted in hud-root.tsx and checked in the browser (scroll, hold, auto advance, jump).

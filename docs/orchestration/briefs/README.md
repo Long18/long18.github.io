@@ -17,6 +17,23 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-fpw.5.md](long18_github_io-fpw.5.md) | Archive legacy Next as /archive/v3 |
 | [long18_github_io-fpw.8.md](long18_github_io-fpw.8.md) | Legacy service worker kill switch |
 | [long18_github_io-fpw.7.md](long18_github_io-fpw.7.md) | Supabase env names, no runtime dependency |
+| [long18_github_io-3fm.1.md](long18_github_io-3fm.1.md) | Core scroll |
+| [long18_github_io-3fm.2.md](long18_github_io-3fm.2.md) | Core timeline |
+| [long18_github_io-3fm.3.md](long18_github_io-3fm.3.md) | Core gates |
+| [long18_github_io-3fm.4.md](long18_github_io-3fm.4.md) | Core covers |
+| [long18_github_io-3fm.5.md](long18_github_io-3fm.5.md) | Quality stepper |
+| [long18_github_io-3fm.6.md](long18_github_io-3fm.6.md) | Camera rig math |
+| [long18_github_io-3fm.7.md](long18_github_io-3fm.7.md) | Engine facade |
+| [long18_github_io-3fm.11.md](long18_github_io-3fm.11.md) | HUD i18n strings |
+| [long18_github_io-3fm.15.md](long18_github_io-3fm.15.md) | Split engine facade, tighten import test |
+| [long18_github_io-3fm.8.md](long18_github_io-3fm.8.md) | Zustand snapshot store |
+| [long18_github_io-3fm.9.md](long18_github_io-3fm.9.md) | Wheel, touch, keyboard input |
+| [long18_github_io-3fm.16.md](long18_github_io-3fm.16.md) | Intents with payloads end to end |
+| [long18_github_io-3fm.10.md](long18_github_io-3fm.10.md) | Frame loop, stages from content, HUD root |
+| [long18_github_io-3fm.17.md](long18_github_io-3fm.17.md) | Stage-end gates on stage segments |
+| [long18_github_io-3fm.12.md](long18_github_io-3fm.12.md) | HUD gate, hint, loader |
+| [long18_github_io-3fm.13.md](long18_github_io-3fm.13.md) | HUD ruler, timeline, jump |
+| [long18_github_io-3fm.14.md](long18_github_io-3fm.14.md) | HUD dock, sound, language |
 
 ## Known gaps
 

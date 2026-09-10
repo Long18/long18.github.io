@@ -1,0 +1,24 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.9
+FILES:
+src/engine/input/attach-input.ts
+tests/engine/input/attach-input.test.ts
+COMMANDS:
+bd update long18_github_io-3fm.9 --claim
+pnpm run typecheck
+pnpm run lint
+pnpm exec vitest run
+bd close long18_github_io-3fm.9
+METRICS:
+- typecheck: pass (1310ms)
+- lint: pass
+- unit: pass (91 tests)
+- verify: skipped (not named in brief)
+NOTES:
+- attachInput maps wheel (±500 clamp ÷ viewport height), touch drag, and keys to scrollBy / holdStart / holdEnd
+- Gate shown: Space and Enter keydown/up hold; ignores key repeat
+- Editable targets (input, textarea, select, contenteditable) ignored for keys
+- detach removes all six listeners
+- Tests use FakeTarget EventTarget stub (no jsdom package)
+ASK: none
+ORCHESTRATOR: merged verify pass (91 tests). Input uses its own send object instead of EngineIntent; aligned in bead 3fm.16.

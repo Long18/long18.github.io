@@ -1,0 +1,22 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.15
+FILES:
+src/engine/core/engine/engine.ts
+src/engine/core/engine/stage-advance.ts
+src/engine/core/engine/handover-runtime.ts
+src/engine/core/engine/compose-snapshot.ts
+src/engine/core/engine/engine-intents.ts
+tests/architecture.test.ts
+COMMANDS: bd update long18_github_io-3fm.15 --claim; wc -l src/engine/core/engine/*.ts; pnpm verify; bd close long18_github_io-3fm.15
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (83 tests)
+- verify: pass
+NOTES:
+- Split engine facade into stage-advance, handover-runtime, compose-snapshot, engine-intents; createEngine and re-exports stay in engine.ts
+- wc -l src/engine/core/engine/*.ts: compose-snapshot 106, engine-intents 85, engine 197, handover-runtime 117, jump 11, snapshot 91, stage-advance 77 — all ≤200
+- architecture.test.ts uses node:path resolveCoreImportTarget/coreImportViolation with explicit violation cases
+- tests/engine/core/engine.test.ts untouched
+ASK: none
+ORCHESTRATOR: merged verify pass (83 tests); engine.test.ts unchanged.

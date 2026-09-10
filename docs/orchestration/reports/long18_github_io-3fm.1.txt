@@ -1,0 +1,20 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.1
+FILES:
+src/engine/core/scroll/scroll.ts
+tests/engine/core/scroll.test.ts
+COMMANDS:
+bd update long18_github_io-3fm.1 --claim
+pnpm vitest run tests/engine/core/scroll.test.ts
+pnpm verify
+bd close long18_github_io-3fm.1
+METRICS:
+- typecheck: pass (2140ms)
+- lint: pass
+- unit: pass (7 tests)
+- verify: pass
+NOTES:
+- createScroll: 7.5%/frame@60Hz easing, clamp, hold, driveTo, smoothed speed (0.9/frame@60Hz)
+- Seven tests cover frame-rate parity, clamp, hold, drive, speed sign/decay
+- First verify failed lint in src/engine/core/gates/hold.ts and tests/engine/core/covers.test.ts (not owned); passed after 60s rerun
+ASK: none

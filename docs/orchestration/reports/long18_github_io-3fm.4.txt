@@ -1,0 +1,24 @@
+STATUS: pass
+BEAD: long18_github_io-3fm.4
+FILES:
+src/engine/core/covers/cover-kind.ts
+src/engine/core/covers/handover.ts
+tests/engine/core/covers.test.ts
+COMMANDS:
+bd update long18_github_io-3fm.4 --claim
+pnpm verify (failed parallel lint; waited 60s, retried)
+pnpm run typecheck
+pnpm run test:unit -- tests/engine/core/covers.test.ts
+pnpm verify (failed src/engine/core/gates/hold.ts lint only)
+bd close long18_github_io-3fm.4
+METRICS:
+- typecheck: pass (~1270ms)
+- lint: pass (owned paths); repo lint fails on src/engine/core/gates/hold.ts (not owned)
+- unit: pass (10 tests in covers.test.ts)
+- verify: fail (eslint: unused sinceRelease in src/engine/core/gates/hold.ts)
+NOTES:
+- COVER_SPECS mirrors Port stage-scroll.js swapAt and capture→needsOutgoingFrame
+- createHandover uses 1.2s duration, 0.25s capture wait, reducedMotion→cut
+- defaultCover maps stage indices 1–4 to paper/shatter/tunnel/cut, else paper
+ASK: none
+ORCHESTRATOR: wave verify fails were parallel races; merged tree pnpm verify pass (70 tests).
