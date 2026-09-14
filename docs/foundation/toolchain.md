@@ -51,7 +51,10 @@ Target packages for the v4 scaffold. M1 bead `p1h.1` installed the build and qua
 
 ## Known gaps
 
+- Do not narrow `tsconfig` `include` to the entry file: code not yet imported is never typechecked and workers report a false pass.
 - `zustand` is installed (store bead `long18_github_io-3fm.8`).
-- Engine, interface, and admin packages (three, howler, gsap, shadcn, Refine, Supabase client) are not installed yet.
+- `@supabase/supabase-js` is installed for the build-time content snapshot (bead `long18_github_io-63z.8`).
+- Admin shell (bead `long18_github_io-63z.11`): `react-router` 7.6.2, `@refinedev/core` 5.0.12, `@refinedev/react-router` 2.0.4, `@refinedev/supabase` 6.0.2, `@tanstack/react-query` 5.81.5 — react-router 7 used because `@refinedev/react-router` peer range is `^7.0.2`, not 8.x.
+- Engine and experience packages (three, howler, gsap, shadcn) are not installed yet.
 - `vite-plugin-glsl` and Playwright wait for later beads.
 - Lockfile pins: see `pnpm-lock.yaml` after `pnpm install`.
