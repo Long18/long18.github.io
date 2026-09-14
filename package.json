@@ -11,7 +11,11 @@
     "lint": "eslint src tests vite.config.ts vitest.config.ts",
     "test": "vitest run",
     "test:unit": "vitest run",
-    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test:unit && pnpm run build && node scripts/check-docs.mjs"
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test:unit && pnpm run build && node scripts/check-docs.mjs",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db"
   },
   "dependencies": {
     "@refinedev/core": "5.0.12",
