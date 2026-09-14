@@ -102,6 +102,7 @@ temp/
 # Vite / v4
 dist/
 coverage/
+src/content/snapshot/generated/
 
 # Local agent overlays
 CLAUDE.local.md

@@ -1,0 +1,115 @@
+import type { RawContentRows } from './build-snapshot';
+
+const requiredI18n = { en: 'English copy', vi: 'Bản tiếng Việt' };
+const enOnlyI18n = { en: 'English only' };
+const optionalEmpty = { en: '' };
+
+const emptyMetrics = {
+  downloads: { mode: 'live' as const, sources: [] as [] },
+};
+
+export const snapshotFixture: RawContentRows = {
+  profile: [
+    {
+      id: 'profile-1',
+      display_name: 'Long',
+      full_name: 'Lê Nguyễn Thành Long',
+      role: enOnlyI18n,
+      location: requiredI18n,
+      statement: requiredI18n,
+      email: 'us.thanhlong18@gmail.com',
+      links: [{ label: 'GitHub', url: 'https://github.com/Long18' }],
+      avatar_path: null,
+      resume_path: null,
+      resume_url: null,
+    },
+  ],
+  experience: [],
+  education: [],
+  skill: [
+    {
+      id: 'skill-ts',
+      name: 'TypeScript',
+      group: 'language',
+      icon: 'typescript',
+      icon_path: null,
+      mark: 'TS',
+      featured: true,
+      sort: 2,
+    },
+    {
+      id: 'skill-react',
+      name: 'React',
+      group: 'engine',
+      icon: 'react',
+      icon_path: null,
+      mark: null,
+      featured: false,
+      sort: 1,
+    },
+  ],
+  category: [
+    {
+      id: 'cat-web',
+      slug: 'web',
+      label: requiredI18n,
+      sort: 2,
+      published: true,
+    },
+    {
+      id: 'cat-draft',
+      slug: 'draft',
+      label: { en: 'Draft', vi: 'Nháp' },
+      sort: 1,
+      published: false,
+    },
+  ],
+  project: [
+    {
+      id: 'proj-live',
+      slug: 'live-app',
+      title: 'Live App',
+      headline: requiredI18n,
+      category_id: 'cat-web',
+      engine: 'React',
+      started_on: '2024-01-01',
+      ended_on: null,
+      team_size: 1,
+      team_note: optionalEmpty,
+      role: optionalEmpty,
+      summary: optionalEmpty,
+      outcome: optionalEmpty,
+      highlights: [],
+      tech: ['TypeScript'],
+      links: { store: null, site: null, source: null, video: null },
+      metrics: emptyMetrics,
+      featured: true,
+      published: true,
+      sort: 2,
+    },
+    {
+      id: 'proj-hidden',
+      slug: 'hidden',
+      title: 'Hidden',
+      headline: { en: 'Hidden headline' },
+      category_id: 'cat-web',
+      engine: 'Unity',
+      started_on: '2023-01-01',
+      ended_on: null,
+      team_size: null,
+      team_note: optionalEmpty,
+      role: optionalEmpty,
+      summary: optionalEmpty,
+      outcome: optionalEmpty,
+      highlights: [],
+      tech: [],
+      links: { store: null, site: null, source: null, video: null },
+      metrics: emptyMetrics,
+      featured: false,
+      published: false,
+      sort: 1,
+    },
+  ],
+  stage_content: [],
+  site_text: [{ key: 'gate.hold', value: enOnlyI18n }],
+};

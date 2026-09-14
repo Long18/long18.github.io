@@ -1,0 +1,41 @@
+import { createClient } from '@supabase/supabase-js';
+
+import type { RawContentRows } from './build-snapshot';
+
+const CONTENT_TABLES = [
+  'profile',
+  'experience',
+  'education',
+  'skill',
+  'category',
+  'project',
+  'stage_content',
+  'site_text',
+] as const;
+
+export async function fetchRows(
+  supabaseUrl: string,
+  anonKey: string,
+): Promise<RawContentRows> {
+  const supabase = createClient(supabaseUrl, anonKey);
+  const rows: RawContentRows = {
+    profile: [],
+    experience: [],
+    education: [],
+    skill: [],
+    category: [],
+    project: [],
+    stage_content: [],
+    site_text: [],
+  };
+
+  for (const table of CONTENT_TABLES) {
+    const { data, error } = await supabase.from(table).select('*');
+    if (error) {
+      throw new Error(`Failed to fetch ${table}: ${error.message}`);
+    }
+    rows[table] = data ?? [];
+  }
+
+  return rows;
+}

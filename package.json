@@ -15,7 +15,8 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db"
+    "db:test": "supabase test db",
+    "content:snapshot": "node scripts/build-content-snapshot.mjs"
   },
   "dependencies": {
     "@refinedev/core": "5.0.12",
