@@ -46,7 +46,7 @@ Target packages for the v4 scaffold. M1 bead `p1h.1` installed the build and qua
 | Package | Role |
 |---|---|
 | `vitest` | Unit tests |
-| `eslint` | Lint, including import boundaries |
+| `eslint` | Lint, including import boundaries; any warning fails `pnpm run lint` (`--max-warnings 0`) |
 | Playwright (later) | End-to-end |
 
 ## Known gaps

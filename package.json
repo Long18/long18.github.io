@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/spa-fallback.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "lint": "eslint src tests vite.config.ts vitest.config.ts",
+    "lint": "eslint src tests vite.config.ts vitest.config.ts --max-warnings 0",
     "test": "vitest run",
     "test:unit": "vitest run",
     "content:snapshot": "node scripts/build-content-snapshot.mjs",
