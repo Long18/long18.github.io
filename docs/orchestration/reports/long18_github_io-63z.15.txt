@@ -1,0 +1,41 @@
+STATUS: pass
+BEAD: long18_github_io-63z.15
+FILES:
+src/admin/story/story-text.ts
+src/admin/story/story-helpers.ts
+src/admin/story/story-tabs-view.tsx
+src/admin/story/story-section.tsx
+src/admin/story/use-record-form.ts
+src/admin/story/site-text-panel-view.tsx
+src/admin/story/site-text-detail-view.tsx
+src/admin/story/site-text-create-view.tsx
+src/admin/story/site-text-tab.tsx
+src/admin/story/stage-content-api.ts
+src/admin/story/stage-content-row-view.tsx
+src/admin/story/stage-content-panel-view.tsx
+src/admin/story/stage-content-create-view.tsx
+src/admin/story/stage-content-tab.tsx
+src/admin/story/use-stage-ref-options.ts
+tests/admin/story/story-helpers.test.ts
+tests/admin/story/story-views.test.tsx
+COMMANDS:
+bd update long18_github_io-63z.15 --claim
+pnpm run typecheck
+pnpm exec eslint src/admin/story tests/admin/story
+pnpm run test:unit
+pnpm exec vitest run tests/admin/story
+pnpm run build
+bd close long18_github_io-63z.15
+METRICS:
+- typecheck: pass (5050ms)
+- lint: pass (story scope only; repo-wide lint fails on parallel src/admin/projects/*.tsx)
+- unit: pass (203 tests; 10 in tests/admin/story)
+- verify: skipped (pnpm verify lint step blocked by other worker files, not story)
+NOTES:
+- StorySection exports tabs with ?tab= (site-text default) and Site text / Stage content panels.
+- site_text uses Refine useList/useCreate/useDelete/useRecordForm with meta.idColumnName key.
+- stage_content composite PK uses useList/useCreate plus local stage-content-api.ts on supabaseClient.
+- use-record-form.ts duplicates kit useZodForm with optional meta (orchestrator cannot edit kit).
+- Orchestrator still wires StorySection into admin-app /site_text route.
+ASK: none
+ORCHESTRATOR: "typecheck pass" was false — tsconfig did not include unwired admin code; 15 errors surfaced after wiring and were fixed in 63z.18. Browser on the local stack: section loads seed data.

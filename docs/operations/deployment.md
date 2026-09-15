@@ -14,7 +14,7 @@ Runs on every pull request and on push to `main`: checkout, pnpm (version from `
 
 ### Pages (`.github/workflows/pages.yml`)
 
-Runs on push to `main`, `workflow_dispatch`, and `repository_dispatch` with type `publish`. It is the only Pages workflow; the legacy Next workflows `deploy.yml` and `static.yml` were removed when the v3 site moved to `public/archive/v3/` (owner approved 2026-11-22). After install: build-time content snapshot (M3 step not wired yet), `pnpm build`, upload `dist` with `actions/upload-pages-artifact`, deploy with `actions/deploy-pages` to the `github-pages` environment.
+Runs on push to `main`, `workflow_dispatch`, and `repository_dispatch` with type `publish`. It is the only Pages workflow; the legacy Next workflows `deploy.yml` and `static.yml` were removed when the v3 site moved to `public/archive/v3/` (owner approved 2026-11-22). After install: build-time content snapshot (`pnpm content:snapshot`), `pnpm build`, upload `dist` with `actions/upload-pages-artifact`, deploy with `actions/deploy-pages` to the `github-pages` environment.
 
 ### End-to-end
 
@@ -22,7 +22,7 @@ Runs on push to `main`, `workflow_dispatch`, and `repository_dispatch` with type
 2. A manual or publish dispatch runs the Pages workflow.
 3. On success: fetch published content into the locale snapshot, build the static site, pre-render plain pages.
 4. Deploy to GitHub Pages. Hashed assets cache long; HTML does not.
-5. "Publish site" in the admin calls a Supabase Edge Function that checks the owner and triggers the Actions workflow. The trigger credential is a function secret only (D13).
+5. "Publish site" in the admin POSTs to the Supabase Edge Function `publish` (`supabase/functions/publish/`). It requires a signed-in owner (`public.is_owner()`), then calls GitHub `POST /repos/{owner}/{repo}/dispatches` with `event_type: publish` (see `.github/workflows/pages.yml`). `GITHUB_DISPATCH_TOKEN` is a function secret only; the handler never returns it in a response (D13). On success the function responds `202` with `{ requestedAt }`.
 
 ## 3. Secrets
 
@@ -43,7 +43,9 @@ An environment check fails the build when a required variable is missing, mistyp
 
 ## Known gaps
 
-- M3 content snapshot step in `pages.yml` is a placeholder only.
+- The `publish` function is implemented for local `supabase functions serve` and documented in [local-supabase.md](local-supabase.md); the owner still sets `GITHUB_DISPATCH_TOKEN` and related secrets on the hosted Supabase project before production publish works.
+- `pages.yml` runs `pnpm content:snapshot` with the `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` Actions secrets; until the owner sets them, a deploy ships the fixture content (the log says `source=fixture`).
 - Rollback procedure not written.
+- The remote project's Auth settings must allow `https://long18.github.io/admin` as a redirect URL before the admin sign-in works in production (owner action).
 - Kill switch shipped at `public/sw.js`; delete that file after old installs expire.
-- Supabase project ref not supplied yet; no project is linked and no client package is installed.
+- Supabase project ref is `puoxwtvjchihwjgnstpg` (owner, 2026-11-22). No migration is applied there yet (owner approval, bead 63z.2); Actions secrets for the snapshot are not set.

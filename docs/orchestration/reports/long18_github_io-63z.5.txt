@@ -1,0 +1,31 @@
+STATUS: pass
+BEAD: long18_github_io-63z.5
+FILES:
+supabase/config.toml
+supabase/.gitignore
+supabase/migrations/.gitkeep
+supabase/tests/.gitkeep
+package.json
+docs/operations/local-supabase.md
+docs/operations/README.md
+COMMANDS:
+bd update long18_github_io-63z.5 --claim
+supabase init
+pnpm run typecheck
+pnpm run lint
+pnpm run test:unit
+pnpm run build
+node scripts/check-docs.mjs
+bd close long18_github_io-63z.5
+METRICS:
+- typecheck: pass (~1580ms)
+- lint: pass
+- unit: pass (144 tests)
+- verify: pass (typecheck, lint, unit, build, check-docs; db scripts excluded by design)
+NOTES:
+- `supabase init` without `-i` (no IDE settings prompts)
+- `project_id` set to `long18-portfolio` in config.toml
+- Local ignore rules live in `supabase/.gitignore` (`.branches`, `.temp`, env files)
+- Did not run `supabase start|link|login` or `pnpm db:*` per brief
+ASK: none
+ORCHESTRATOR: merged verify pass (154 tests).

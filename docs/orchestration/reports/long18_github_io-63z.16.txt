@@ -1,0 +1,37 @@
+STATUS: pass
+BEAD: long18_github_io-63z.16
+FILES:
+src/admin/overview-page.tsx
+src/admin/overview/coming-soon.ts
+src/admin/overview/overview-counts.ts
+src/admin/overview/publish-site.ts
+src/admin/overview/overview-counts-view.tsx
+src/admin/overview/coming-soon-view.tsx
+src/admin/overview/publish-site-view.tsx
+src/admin/overview/overview-content-view.tsx
+src/admin/overview/use-publish-site.ts
+src/admin/admin-text.ts
+tests/admin/overview/coming-soon.test.ts
+tests/admin/overview/overview-views.test.tsx
+tests/admin/overview/publish-site.test.ts
+docs/features/admin/README.md
+COMMANDS:
+bd update long18_github_io-63z.16 --claim
+pnpm run typecheck
+pnpm exec eslint src/admin/overview src/admin/overview-page.tsx src/admin/admin-text.ts tests/admin/overview
+pnpm exec vitest run tests/admin/overview
+pnpm run test:unit
+pnpm run verify
+bd close long18_github_io-63z.16
+METRICS:
+- typecheck: pass (2965ms)
+- lint: pass (overview scope)
+- unit: pass (239 tests; 19 in tests/admin/overview)
+- verify: pass
+NOTES:
+- OverviewPage loads six Refine lists, five count cards, D46 coming-soon items, and publish via functions.invoke('publish').
+- emptyFields covers project en fields + links and profile résumé; unpublished projects excluded from the list.
+- Publish UI is idle/pending/done/error; 403 maps to owner-only copy; note states request not build outcome.
+- View tests wrap MemoryRouter for react-router Link SSR.
+ASK: none
+ORCHESTRATOR: verify pass (239 tests). Browser on the local stack: counts 26/26 projects, 4 categories, 4 experience, 32 skills; Coming soon lists projects missing outcome/role. Publish click not exercised end to end (needs the function served and, for real, the owner token).

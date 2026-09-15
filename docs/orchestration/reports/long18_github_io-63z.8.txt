@@ -1,0 +1,34 @@
+STATUS: pass
+BEAD: long18_github_io-63z.8
+FILES:
+src/content/snapshot/resolve-i18n.ts
+src/content/snapshot/build-snapshot.ts
+src/content/snapshot/fetch-rows.ts
+src/content/snapshot/fixture.ts
+src/content/snapshot/load-snapshot.ts
+scripts/build-content-snapshot.mjs
+package.json
+pnpm-lock.yaml
+.gitignore
+tests/content/build-snapshot.test.ts
+docs/foundation/toolchain.md
+COMMANDS:
+bd update long18_github_io-63z.8 --claim
+pnpm install
+pnpm test -- tests/content/build-snapshot.test.ts
+pnpm content:snapshot
+pnpm verify
+bd close long18_github_io-63z.8
+METRICS:
+- typecheck: pass (~2s)
+- lint: pass
+- unit: pass (159 tests)
+- verify: pass
+NOTES:
+- `pnpm content:snapshot` without env vars prints `content:snapshot source=fixture` and writes `src/content/snapshot/generated/en.json` and `vi.json` (gitignored).
+- `buildSnapshot` filters unpublished category/project rows, sorts by `sort`, resolves i18n with empty/missing `vi` falling back to `en`.
+- Parse errors use `Parse failed for <table> row "<id>"` (site_text uses `key`).
+- `loadSnapshot` uses eager `import.meta.glob` on generated JSON with fixture fallback for fresh clones.
+- `@supabase/supabase-js` added as a runtime dependency; `fetchRows` selects all eight content tables.
+ASK: none
+ORCHESTRATOR: merged verify pass (159 tests); public bundle has no supabase-js.

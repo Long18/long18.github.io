@@ -1,0 +1,48 @@
+STATUS: pass
+BEAD: long18_github_io-63z.13
+FILES: src/admin/about/about-record-dialog.tsx
+FILES: src/admin/about/about-section-header-view.tsx
+FILES: src/admin/about/about-section.tsx
+FILES: src/admin/about/about-sort.ts
+FILES: src/admin/about/about-tab.ts
+FILES: src/admin/about/about-text.ts
+FILES: src/admin/about/education-form-view.tsx
+FILES: src/admin/about/education-list-view.tsx
+FILES: src/admin/about/education-tab.tsx
+FILES: src/admin/about/experience-form-view.tsx
+FILES: src/admin/about/experience-list-view.tsx
+FILES: src/admin/about/experience-tab.tsx
+FILES: src/admin/about/format-about-dates.ts
+FILES: src/admin/about/profile-form-view.tsx
+FILES: src/admin/about/profile-links-input.tsx
+FILES: src/admin/about/profile-tab.tsx
+FILES: src/admin/about/skill-group-filter.ts
+FILES: src/admin/about/skills-form-view.tsx
+FILES: src/admin/about/skills-list-view.tsx
+FILES: src/admin/about/skills-tab.tsx
+FILES: tests/admin/about/about-section-header-view.test.tsx
+FILES: tests/admin/about/about-sort.test.ts
+FILES: tests/admin/about/education-list-view.test.tsx
+FILES: tests/admin/about/experience-list-view.test.tsx
+FILES: tests/admin/about/format-about-dates.test.ts
+FILES: tests/admin/about/profile-form-view.test.tsx
+FILES: tests/admin/about/skill-group-filter.test.ts
+FILES: tests/admin/about/skills-list-view.test.tsx
+COMMANDS: bd update long18_github_io-63z.13 --claim
+COMMANDS: pnpm run typecheck
+COMMANDS: pnpm exec eslint src/admin/about tests/admin/about
+COMMANDS: pnpm run test:unit
+COMMANDS: bd close long18_github_io-63z.13
+METRICS:
+- typecheck: pass (~2.3s)
+- lint: pass (about paths only); repo-wide lint fail from parallel workers in src/admin/projects and src/admin/story
+- unit: pass (203 tests)
+- verify: skipped (not run; repo-wide lint would fail until other beads fix their paths)
+NOTES:
+- Exported AboutSection with ?tab= profile|experience|education|skills and mobile tab select.
+- Create flow uses local AboutRecordDialog; kit only has ConfirmDialog.
+- Experience list ↑↓ swaps sort via paired useUpdate calls.
+- Skills Simple Icons name validation and media pickers not implemented (plain text paths only).
+- Orchestrator must wire AboutSection into admin-app routing.
+ASK: none
+ORCHESTRATOR: "typecheck pass" was false — tsconfig did not include unwired admin code; 15 errors surfaced after wiring and were fixed in 63z.18. Browser on the local stack: section loads seed data.

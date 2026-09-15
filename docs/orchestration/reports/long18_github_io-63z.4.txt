@@ -1,0 +1,32 @@
+STATUS: pass
+BEAD: long18_github_io-63z.4
+FILES:
+src/content/schema/i18n-text.ts
+src/content/schema/profile.ts
+src/content/schema/experience.ts
+src/content/schema/education.ts
+src/content/schema/skill.ts
+src/content/schema/category.ts
+src/content/schema/project.ts
+src/content/schema/stage-content.ts
+src/content/schema/site-text.ts
+src/content/schema/index.ts
+tests/content/schema.test.ts
+docs/features/content/README.md
+COMMANDS:
+bd update long18_github_io-63z.4 --claim
+pnpm verify
+bd close long18_github_io-63z.4
+METRICS:
+- typecheck: pass (~2s within verify)
+- lint: pass
+- unit: pass (154 tests)
+- verify: pass
+NOTES:
+- Nine table schemas plus i18n helpers and index re-exports; snake_case column names match content-model §1.
+- `i18nOptionalTextSchema` allows empty English for D46 optional fields; required i18n still uses non-empty `en`.
+- Project metrics enforce `google_play` / `app_store` only; links use store/site/source/video nullable strings.
+- Profile links modeled as `{ label, url }[]` per admin README; not yet frozen in migrations.
+- `project_section`, `project_block`, `project_media` intentionally omitted per brief.
+ASK: none
+ORCHESTRATOR: merged verify pass (154 tests).

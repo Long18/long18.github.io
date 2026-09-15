@@ -1,0 +1,48 @@
+STATUS: pass
+BEAD: long18_github_io-63z.18
+FILES:
+src/admin/admin-text.ts
+src/admin/kit/month-value.ts
+src/admin/kit/month-input.tsx
+src/admin/kit/record-dialog.tsx
+src/admin/kit/use-zod-form.ts
+src/admin/kit/month-input.ts
+src/admin/about/education-form-view.tsx
+src/admin/about/education-tab.tsx
+src/admin/about/experience-form-view.tsx
+src/admin/about/experience-tab.tsx
+src/admin/about/format-about-dates.ts
+src/admin/about/profile-form-view.tsx
+src/admin/about/skills-form-view.tsx
+src/admin/about/skills-tab.tsx
+src/admin/about/about-record-dialog.tsx
+src/admin/projects/categories-tab.tsx
+src/admin/projects/category-create-form.tsx
+src/admin/projects/category-form.tsx
+src/admin/projects/project-create-form.tsx
+src/admin/projects/project-form-view.tsx
+src/admin/projects/project-form.tsx
+src/admin/projects/projects-tab.tsx
+src/admin/projects/record-dialog-view.tsx
+src/admin/story/site-text-tab.tsx
+src/admin/story/use-record-form.ts
+tests/admin/kit/month-value.test.ts
+tests/admin/kit/month-input.test.ts
+docs/foundation/toolchain.md
+COMMANDS:
+bd update long18_github_io-63z.18 --claim
+pnpm verify
+pnpm exec tsc --noEmit
+bd close long18_github_io-63z.18 --reason="Admin typecheck fixes and kit consolidation"
+METRICS:
+- typecheck: pass (2380ms)
+- lint: pass
+- unit: pass (214 tests)
+- verify: pass
+NOTES:
+- Renamed month helper module to month-value.ts; MonthInput component stays in month-input.tsx.
+- Refine 5: useForm uses HttpError; create/update/updateMany read mutation.isPending.
+- Merged about and projects record dialogs into kit/record-dialog.tsx; site text uses useZodForm + meta.
+- toolchain Known gaps documents full tsconfig include rule.
+ASK: none
+ORCHESTRATOR: verify pass with full-src typecheck (214 tests); no any / ts-expect-error; no leftover local dialogs.

@@ -34,6 +34,20 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-3fm.12.md](long18_github_io-3fm.12.md) | HUD gate, hint, loader |
 | [long18_github_io-3fm.13.md](long18_github_io-3fm.13.md) | HUD ruler, timeline, jump |
 | [long18_github_io-3fm.14.md](long18_github_io-3fm.14.md) | HUD dock, sound, language |
+| [long18_github_io-63z.4.md](long18_github_io-63z.4.md) | Content zod schemas |
+| [long18_github_io-63z.5.md](long18_github_io-63z.5.md) | Local Supabase scaffold |
+| [long18_github_io-63z.6.md](long18_github_io-63z.6.md) | Migration 0001 with RLS |
+| [long18_github_io-63z.8.md](long18_github_io-63z.8.md) | Build-time content snapshot |
+| [long18_github_io-63z.11.md](long18_github_io-63z.11.md) | Lazy /admin with Refine shell |
+| [long18_github_io-63z.7.md](long18_github_io-63z.7.md) | Seed from the old portfolio |
+| [long18_github_io-63z.12.md](long18_github_io-63z.12.md) | Admin sign-in and owner guard |
+| [long18_github_io-63z.17.md](long18_github_io-63z.17.md) | Admin form kit |
+| [long18_github_io-63z.13.md](long18_github_io-63z.13.md) | Admin About |
+| [long18_github_io-63z.14.md](long18_github_io-63z.14.md) | Admin Projects and categories |
+| [long18_github_io-63z.15.md](long18_github_io-63z.15.md) | Admin Story |
+| [long18_github_io-63z.18.md](long18_github_io-63z.18.md) | Typecheck all admin code, fold duplicates into kit |
+| [long18_github_io-63z.10.md](long18_github_io-63z.10.md) | publish Edge Function |
+| [long18_github_io-63z.16.md](long18_github_io-63z.16.md) | Admin overview and Publish site |
 
 ## Known gaps
 

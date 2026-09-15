@@ -1,0 +1,33 @@
+STATUS: pass
+BEAD: long18_github_io-63z.7
+FILES:
+supabase/seed.sql
+docs/features/content/README.md
+supabase/tests/content_rls.test.sql
+COMMANDS:
+git show adb8e27:src/data/personal.ts
+git show adb8e27:src/data/experience.ts
+git show adb8e27:src/data/skills.ts
+git show adb8e27:src/data/portfolio-data.json
+supabase start
+supabase db reset
+supabase test db
+VITE_SUPABASE_URL=http://127.0.0.1:55321 VITE_SUPABASE_ANON_KEY=<anon> pnpm content:snapshot
+supabase stop
+bd update long18_github_io-63z.7 --claim
+bd close long18_github_io-63z.7
+METRICS:
+- typecheck: skipped (not in brief)
+- lint: skipped (not in brief)
+- unit: skipped (not in brief)
+- verify: skipped (not in brief)
+- db-test: pass (24)
+- snapshot-local: pass (26 projects)
+NOTES:
+- Seeded 1 profile, 4 experiences, 1 education, 32 skills (7 featured), 4 categories, 26 published projects with fixed IDs.
+- Heroic Defense metrics use com.hd.heroic.defense; Mugen Horror 2023-06..2023-11 per migration §3.
+- pgTAP truncates seeded rows inside a rolled-back transaction so RLS fixtures stay isolated.
+- Local snapshot printed source=supabase; generated locale JSON not committed.
+- README Known gaps records pruned skills and missing Vietnamese scope.
+ASK: none
+ORCHESTRATOR: seed run left a local generated snapshot that broke the loadSnapshot test (disk-dependent); orchestrator split pickSnapshot so the test injects modules. Verify pass, 163 tests.

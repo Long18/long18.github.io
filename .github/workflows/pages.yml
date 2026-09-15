@@ -36,7 +36,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # M3: fetch published content rows into locale JSON snapshot before build
+      # Without the two secrets the snapshot falls back to the committed fixture (logged as source=fixture).
+      - name: Content snapshot
+        run: pnpm content:snapshot
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Build
         run: pnpm build

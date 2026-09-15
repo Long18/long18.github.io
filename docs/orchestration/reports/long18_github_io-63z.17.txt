@@ -1,0 +1,38 @@
+STATUS: pass
+BEAD: long18_github_io-63z.17
+FILES:
+src/admin/kit/confirm-dialog.tsx
+src/admin/kit/field.tsx
+src/admin/kit/i18n-text-array-input.tsx
+src/admin/kit/i18n-text-input.tsx
+src/admin/kit/list-detail-layout.tsx
+src/admin/kit/month-input.ts
+src/admin/kit/month-input.tsx
+src/admin/kit/resource-table-state.ts
+src/admin/kit/resource-table.tsx
+src/admin/kit/text-array-input.tsx
+src/admin/kit/use-zod-form.ts
+src/admin/kit/zod-form-errors.ts
+src/admin/admin-text.ts
+tests/admin/kit/i18n-text-input.test.tsx
+tests/admin/kit/month-input.test.ts
+tests/admin/kit/resource-table-state.test.ts
+tests/admin/kit/zod-form-errors.test.ts
+docs/features/admin/README.md
+COMMANDS:
+bd update long18_github_io-63z.17 --claim
+pnpm run verify
+bd close long18_github_io-63z.17
+METRICS:
+- typecheck: pass (~2500ms)
+- lint: pass
+- unit: pass (181 tests; 12 in tests/admin/kit)
+- verify: pass
+NOTES:
+- src/admin/kit/ holds i18n inputs, arrays, month field, Field, ResourceTable + state helpers, ListDetailLayout (80rem split), ConfirmDialog, useZodForm.
+- Kit strings live in adminText.kit; no src/engine imports.
+- Drag reorder, density switch, and shadcn left for later beads (documented in README Known gaps).
+- useZodForm syncs draft from Refine query via render-time key; save runs schema.safeParse then onFinish.
+- Column headers in ResourceTable use column id as label until resource pages wire display names.
+ASK: none
+ORCHESTRATOR: verify pass (181 tests); orchestrator added an optional column label to ResourceTable before the section wave.

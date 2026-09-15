@@ -38,6 +38,20 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-3fm.12.txt](long18_github_io-3fm.12.txt) | METRICS — HUD gate, hint, loader; pass |
 | [long18_github_io-3fm.13.txt](long18_github_io-3fm.13.txt) | METRICS — HUD ruler, timeline, jump; pass |
 | [long18_github_io-3fm.14.txt](long18_github_io-3fm.14.txt) | METRICS — HUD dock, sound, language; pass |
+| [long18_github_io-63z.4.txt](long18_github_io-63z.4.txt) | METRICS — content zod schemas; pass |
+| [long18_github_io-63z.5.txt](long18_github_io-63z.5.txt) | METRICS — local Supabase scaffold; pass |
+| [long18_github_io-63z.6.txt](long18_github_io-63z.6.txt) | METRICS — migration 0001 + RLS; db-test 24 pass |
+| [long18_github_io-63z.8.txt](long18_github_io-63z.8.txt) | METRICS — content snapshot; pass |
+| [long18_github_io-63z.7.txt](long18_github_io-63z.7.txt) | METRICS — seed from old portfolio; db-test 24, 26 projects |
+| [long18_github_io-63z.11.txt](long18_github_io-63z.11.txt) | METRICS — lazy /admin Refine shell; pass |
+| [long18_github_io-63z.12.txt](long18_github_io-63z.12.txt) | METRICS — admin sign-in + owner guard; pass after E2E fixes |
+| [long18_github_io-63z.17.txt](long18_github_io-63z.17.txt) | METRICS — admin form kit; pass |
+| [long18_github_io-63z.13.txt](long18_github_io-63z.13.txt) | METRICS — admin About; typecheck gap fixed in 63z.18 |
+| [long18_github_io-63z.14.txt](long18_github_io-63z.14.txt) | METRICS — admin Projects + categories; typecheck gap fixed in 63z.18 |
+| [long18_github_io-63z.15.txt](long18_github_io-63z.15.txt) | METRICS — admin Story; typecheck gap fixed in 63z.18 |
+| [long18_github_io-63z.18.txt](long18_github_io-63z.18.txt) | METRICS — full typecheck + kit consolidation; pass |
+| [long18_github_io-63z.10.txt](long18_github_io-63z.10.txt) | METRICS — publish Edge Function; local 401/403/202 |
+| [long18_github_io-63z.16.txt](long18_github_io-63z.16.txt) | METRICS — admin overview + Publish site; pass |
 
 ## Known gaps
 

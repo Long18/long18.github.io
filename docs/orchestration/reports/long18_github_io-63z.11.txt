@@ -1,0 +1,39 @@
+STATUS: pass
+BEAD: long18_github_io-63z.11
+FILES:
+src/main.tsx
+src/admin/supabase-client.ts
+src/admin/admin-text.ts
+src/admin/admin-resources.ts
+src/admin/admin-not-configured.tsx
+src/admin/admin-top-bar.tsx
+src/admin/admin-layout.tsx
+src/admin/overview-page.tsx
+src/admin/resource-list-page.tsx
+src/admin/admin-app.tsx
+scripts/spa-fallback.mjs
+scripts/check-admin-split.mjs
+vite.config.ts
+package.json
+pnpm-lock.yaml
+tests/admin/supabase-client.test.ts
+docs/features/admin/README.md
+docs/foundation/toolchain.md
+COMMANDS:
+bd update long18_github_io-63z.11 --claim
+pnpm add react-router@7.6.2 @refinedev/core@5.0.12 @refinedev/react-router@2.0.4 @refinedev/supabase@6.0.2 @tanstack/react-query@5.81.5
+pnpm verify
+bd close long18_github_io-63z.11
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (161 tests)
+- verify: pass
+NOTES:
+- react-router 7.6.2 (not Port 8.5.2): @refinedev/react-router@2.0.4 peers ^7.0.2
+- Entry chunk assets/index-B-Q06qB_.js: 376.37 kB raw / 117.43 kB gzip
+- Admin lazy chunk assets/admin-app-CMf6SaCa.js: 190.06 kB raw / 62.91 kB gzip
+- check-admin-split uses @refinedev|supabase-js markers (zod “refinements” false-positive on bare “refine”)
+- manifest dynamicImports: admin-app separate from entry
+ASK: none
+ORCHESTRATOR: verify pass incl. check-admin-split; browser: / runs the experience, /admin shows the not-configured screen, no console errors after clearing the stale Vite dep cache. react-router 7.6.2 instead of Port 8.5.2 (binding peer range).

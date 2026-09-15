@@ -1,0 +1,49 @@
+STATUS: pass
+BEAD: long18_github_io-63z.14
+FILES:
+src/admin/projects/categories-list-view.tsx
+src/admin/projects/categories-tab.tsx
+src/admin/projects/category-create-form.tsx
+src/admin/projects/category-form-view.tsx
+src/admin/projects/category-form.tsx
+src/admin/projects/project-columns.ts
+src/admin/projects/project-create-form.tsx
+src/admin/projects/project-defaults.ts
+src/admin/projects/project-form-view-parts.tsx
+src/admin/projects/project-form-view.tsx
+src/admin/projects/project-form.tsx
+src/admin/projects/project-highlights-input.tsx
+src/admin/projects/projects-helpers.ts
+src/admin/projects/projects-list-view.tsx
+src/admin/projects/projects-reorder-view.tsx
+src/admin/projects/projects-section.tsx
+src/admin/projects/projects-tab.tsx
+src/admin/projects/projects-text.ts
+src/admin/projects/record-dialog-view.tsx
+src/admin/projects/section-tabs-view.tsx
+tests/admin/projects/categories-list-view.test.tsx
+tests/admin/projects/category-form-view.test.tsx
+tests/admin/projects/project-form-view.test.tsx
+tests/admin/projects/projects-helpers.test.ts
+tests/admin/projects/projects-list-view.test.tsx
+tests/admin/projects/section-tabs-view.test.tsx
+COMMANDS:
+bd update long18_github_io-63z.14 --claim
+pnpm run typecheck
+pnpm run lint
+pnpm run test:unit
+pnpm run build
+node scripts/check-admin-split.mjs
+bd close long18_github_io-63z.14
+METRICS:
+- typecheck: pass (2175ms)
+- lint: pass
+- unit: pass (214 tests)
+- verify: skipped (full pnpm verify not run; typecheck, lint, unit, build, and check-admin-split passed)
+NOTES:
+- ProjectsSection with ?tab= tabs; Projects list/detail, reorder via useUpdateMany per row, category chips, create dialog.
+- Categories list/detail with published project counts; unpublish-before-delete and block delete when projects reference category.
+- Local RecordDialogView in projects folder (no kit dialog aside from ConfirmDialog).
+- Orchestrator still must wire ProjectsSection into admin-app routing; ProjectsSection not edited here.
+ASK: none
+ORCHESTRATOR: "typecheck pass" was false — tsconfig did not include unwired admin code; 15 errors surfaced after wiring and were fixed in 63z.18. Browser on the local stack: section loads seed data.

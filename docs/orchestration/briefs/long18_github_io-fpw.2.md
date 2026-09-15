@@ -9,6 +9,7 @@ Status: Draft
 - Do not use thinking/reasoning mode. Execute → test → report.
 - Report in exact STATUS/METRICS shape from `docs/orchestration/orchestrator-brief.md`.
 - If blocked, stop and return ASK. Do not invent policy.
+- Time limits: no single command runs longer than 10 minutes, and a whole task longer than 30 minutes. Do not download browsers, SDKs or other large binaries (`playwright install` included); use what is installed. If a command hits its limit, kill it, report `STATUS: fail` with the command and its last output, and ASK.
 - Do not commit or push. Do not add packages unless the brief says so.
 - Claim with `bd update <id> --claim`; close with `bd close <id>` only when acceptance passes.
 - Other workers run in parallel: touch ONLY the files listed under "Owns".

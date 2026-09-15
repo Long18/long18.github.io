@@ -1,0 +1,30 @@
+STATUS: pass
+BEAD: long18_github_io-63z.12
+FILES:
+src/admin/auth-provider.ts
+src/admin/sign-in-page.tsx
+src/admin/not-owner-page.tsx
+src/admin/admin-app.tsx
+src/admin/admin-top-bar.tsx
+src/admin/admin-text.ts
+tests/admin/auth-provider.test.ts
+tests/admin/sign-in-page.test.tsx
+docs/operations/local-supabase.md
+docs/features/admin/README.md
+COMMANDS:
+pnpm verify
+bd update long18_github_io-63z.12 --claim
+bd close long18_github_io-63z.12
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (169 tests)
+- verify: pass
+NOTES:
+- Refine AuthProvider: OTP login, is_owner RPC gate, not-owner → /admin/not-owner
+- SignInPageView split for renderToString (useLogin needs Router in SSR)
+- Top bar shows owner email and Sign out via useGetIdentity / useLogout
+- local-supabase.md documents .env.local, Inbucket 55324, private.owner SQL
+- Owner RPC/table still depends on migration bead 63z.6
+ASK: none
+ORCHESTRATOR: browser E2E on the local stack found two bugs, both fixed by the orchestrator: (1) useLogin followed ?to= after sending, the guard bounced back and the "check your email" state was lost — SignInPage now calls authProvider.login directly; (2) local Auth rejected the /admin redirect — supabase/config.toml site_url and additional_redirect_urls now allow localhost:5173/admin. Then: link → not-owner page → owner row added → admin shell with owner email. Verify pass, 169 tests.

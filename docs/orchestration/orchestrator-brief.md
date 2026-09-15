@@ -35,6 +35,7 @@ ASK: <one question or none>
 ```
 
 - If blocked, stop and return ASK. Do not invent policy.
+- Time limits: no single command runs longer than 10 minutes, and a whole task longer than 30 minutes. Do not download browsers, SDKs or other large binaries (`playwright install` included); use what is installed. If a command hits its limit, kill it, report `STATUS: fail` with the command and its last output, and ASK.
 
 ## Absolute sources of truth
 

@@ -1,0 +1,33 @@
+STATUS: pass
+BEAD: long18_github_io-63z.10
+FILES:
+supabase/functions/publish/handler.ts
+supabase/functions/publish/index.ts
+supabase/config.toml
+tests/functions/publish-handler.test.ts
+docs/operations/deployment.md
+docs/operations/local-supabase.md
+COMMANDS:
+bd update long18_github_io-63z.10 --claim
+pnpm exec vitest run tests/functions/publish-handler.test.ts
+pnpm run typecheck
+pnpm run lint
+pnpm run test:unit
+pnpm run verify
+supabase status
+node /tmp/github-mock-publish.mjs + supabase functions serve publish --env-file (scratch publish-local.env); curl 401/403/202
+bd close long18_github_io-63z.10
+METRICS:
+- typecheck: pass (~3500ms)
+- lint: pass
+- unit: pass (220 tests; +6 publish-handler)
+- verify: pass
+- local-function: pass (401/403/202)
+NOTES:
+- handlePublish: CORS for long18.github.io and localhost:5173; owner gate; GitHub dispatch via injected deps; 502 includes upstream status only.
+- index.ts Deno entry: createClient + rpc is_owner; repository_dispatch event_type publish.
+- config.toml [functions.publish] verify_jwt = true.
+- Local mock recorded Bearer test-token and event_type publish on owner POST.
+- deployment.md and local-supabase.md document serve path and D13 secrets.
+ASK: none
+ORCHESTRATOR: verify pass (220 tests); token only read in index.ts, never in a response; orchestrator stopped a leftover functions serve process. 63z.9 (pages.yml snapshot step) done by the orchestrator directly.

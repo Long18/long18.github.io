@@ -28,7 +28,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | Feature plans | Index of planned features | Built features; schemas applied |
 | Design system | Contract, token names, `src/styles/tokens.css` as a Tailwind `@theme` | Motion inventory filled |
 | Host | GitHub Pages; `verify.yml` on every pull request and push, `pages.yml` deploys on push to `main` and on `publish` dispatch | Content snapshot script |
-| Data | Supabase planned as Auth/DB/Storage/Functions | Supabase project wired; migrations |
+| Data (M3) | zod schemas, migration 0001 with RLS (pgTAP 24), seed from the old portfolio, build-time snapshot, `publish` Edge Function, lazy `/admin` (sign-in, owner guard, About, Projects, Story, Overview) — all verified on the local stack | Migration applied to the personal project; owner row; Actions secrets; function secret; project editor (sections, blocks, media) |
 | Legacy tree | Next.js site (v3) archived as a static export at `public/archive/v3/`; source removed; `pages.yml` deploys on push | Delete kill-switch `public/sw.js` after old installs expire |
 | Vite scaffold | `index.html`, `src/app.tsx` (clear canvas, engine, store, input, frame loop, HUD), `src/styles/base.css` (Tailwind + tokens), v4 folder tree, `pnpm verify` includes build | Stage drawing (three), audio, content from Supabase |
 
