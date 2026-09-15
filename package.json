@@ -6,17 +6,17 @@
   "packageManager": "pnpm@9.15.9",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/spa-fallback.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
     "lint": "eslint src tests vite.config.ts vitest.config.ts",
     "test": "vitest run",
     "test:unit": "vitest run",
-    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test:unit && pnpm run build && node scripts/check-docs.mjs",
+    "content:snapshot": "node scripts/build-content-snapshot.mjs",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test:unit && pnpm run build && node scripts/check-admin-split.mjs && node scripts/check-docs.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db",
-    "content:snapshot": "node scripts/build-content-snapshot.mjs"
+    "db:test": "supabase test db"
   },
   "dependencies": {
     "@refinedev/core": "5.0.12",

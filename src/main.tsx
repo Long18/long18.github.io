@@ -1,9 +1,12 @@
 import './styles/base.css';
 
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Route, Routes } from 'react-router';
 
 import { App } from './app';
+
+const AdminApp = lazy(() => import('./admin/admin-app'));
 
 const root = document.getElementById('root');
 if (root) {
@@ -22,7 +25,25 @@ if (root) {
 
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <BrowserRouter>
+        <Routes>
+          <Route
+            path="/admin/*"
+            element={
+              <Suspense
+                fallback={
+                  <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-sm text-zinc-400">
+                    Loading admin…
+                  </div>
+                }
+              >
+                <AdminApp />
+              </Suspense>
+            }
+          />
+          <Route path="/*" element={<App />} />
+        </Routes>
+      </BrowserRouter>
     </StrictMode>,
   );
 }
