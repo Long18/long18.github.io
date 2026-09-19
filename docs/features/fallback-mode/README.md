@@ -1,8 +1,18 @@
 # Fallback mode
 
-Status: Planned
+Status: In progress
 
 Plain accessible HTML for no-WebGL, reduced motion, crawlers, and opt-in.
+
+## Implementation status
+
+| Piece | State |
+|---|---|
+| D22 route map (`src/plain/routes.ts`) | Built |
+| Plain pages (`src/plain/*`) | Built |
+| Pre-render script (D22) (`scripts/prerender.mjs`, `src/plain/plain-page-render.ts`) | Built |
+| Home mode selection (`src/plain/mode/`, `src/main.tsx`) | Built |
+| Prerender verify (`scripts/check-prerender.mjs`) | Built |
 
 ## 1. Scope
 
@@ -14,4 +24,4 @@ Listed in `docs/foundation/project-structure.md`.
 
 ## Known gaps
 
-- Design detail for this feature is not written yet.
+- Dedicated `plain.*` SEO title/description keys are not in i18n; prerender derives them from snapshot fields and existing plain headings.

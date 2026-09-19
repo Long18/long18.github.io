@@ -5,45 +5,95 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 
 import { App } from './app';
+import { chooseMode, nextStoredChoice } from './plain/mode/choose-mode';
+import { readStoredMode, writeStoredMode } from './plain/mode/mode-storage';
 
 const AdminApp = lazy(() => import('./admin/admin-app'));
 
+function detectWebgl(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return canvas.getContext('webgl2') !== null;
+  } catch {
+    return false;
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
+function isPlainHomePath(pathname: string): boolean {
+  return pathname === '/' || pathname === '/vi' || pathname === '/vi/';
+}
+
 const root = document.getElementById('root');
 if (root) {
-  document.documentElement.style.height = '100%';
-  document.body.style.margin = '0';
-  document.body.style.height = '100%';
-  root.style.height = '100%';
+  const pathname = window.location.pathname;
+  const plainHome = isPlainHomePath(pathname);
+  const plainOnly =
+    root.hasAttribute('data-plain') &&
+    !plainHome &&
+    !pathname.startsWith('/admin');
 
-  const style = document.createElement('style');
-  style.textContent = [
-    '.app-shell{position:relative;width:100%;height:100%;}',
-    '.scene-canvas{display:block;width:100%;height:100%;}',
-    '.hud{position:absolute;inset:0;pointer-events:none;}',
-  ].join('');
-  document.head.append(style);
+  let mountExperience = !plainOnly;
+  if (plainHome) {
+    const query = new URLSearchParams(window.location.search);
+    const stored = readStoredMode();
+    if (query.has('plain') || query.has('experience')) {
+      writeStoredMode(nextStoredChoice(query, stored)!);
+    }
+    const mode = chooseMode({
+      webgl: detectWebgl(),
+      reducedMotion: prefersReducedMotion(),
+      stored: readStoredMode(),
+      query,
+    });
+    if (mode === 'plain') {
+      mountExperience = false;
+    }
+  }
 
-  createRoot(root).render(
-    <StrictMode>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/admin/*"
-            element={
-              <Suspense
-                fallback={
-                  <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-sm text-zinc-400">
-                    Loading admin…
-                  </div>
-                }
-              >
-                <AdminApp />
-              </Suspense>
-            }
-          />
-          <Route path="/*" element={<App />} />
-        </Routes>
-      </BrowserRouter>
-    </StrictMode>,
-  );
+  if (mountExperience) {
+    document.documentElement.style.height = '100%';
+    document.body.style.margin = '0';
+    document.body.style.height = '100%';
+    root.style.height = '100%';
+
+    const style = document.createElement('style');
+    style.textContent = [
+      '.app-shell{position:relative;width:100%;height:100%;}',
+      '.scene-canvas{display:block;width:100%;height:100%;}',
+      '.hud{position:absolute;inset:0;pointer-events:none;}',
+    ].join('');
+    document.head.append(style);
+
+    createRoot(root).render(
+      <StrictMode>
+        <BrowserRouter>
+          <Routes>
+            <Route
+              path="/admin/*"
+              element={
+                <Suspense
+                  fallback={
+                    <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-sm text-zinc-400">
+                      Loading admin…
+                    </div>
+                  }
+                >
+                  <AdminApp />
+                </Suspense>
+              }
+            />
+            <Route path="/*" element={<App />} />
+          </Routes>
+        </BrowserRouter>
+      </StrictMode>,
+    );
+  }
 }

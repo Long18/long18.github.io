@@ -39,6 +39,7 @@ One row per decision. A decision is added here in the same change that acts on i
 | D19 | 2026-11-22 | Orchestration | Orchestrator = Claude Opus 5.5 (not Fable); splits beads. Cursor CLI workers use non-thinking models and return metrics only | Cut orchestrator tokens; owner model pick |
 | D20 | 2026-11-22 | Git author | Local `user.email` is the personal address `us.thanhlong18@gmail.com`; local `user.name` is `William`. Never commit as the company address | Public personal site; matches prior history on this repository |
 | D21 | 2026-11-22 | Milestone order | Plain mode and polish runs right after content: M3 → M6 → M4 → M5 → M7 | Real content can ship in an accessible site while stages are built; proves the content model before 3D work depends on it |
+| D22 | 2026-11-22 | Plain pre-render | After `vite build`, a script renders the plain React pages with Vite `ssrLoadModule` + `react-dom/server` into `dist/<path>/index.html`; no new package. URLs: `/` and `/vi/` (plain home in the HTML; the experience mounts over it when the browser can run it), `/about/`, `/projects/`, `/projects/<slug>/`, `/contact/`, `/versions/`, each also under `/vi/` | One URL to index and share; content in the page source; crawlers and no-WebGL visitors get the same address |
 
 ## Known gaps
 

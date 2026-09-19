@@ -24,7 +24,19 @@ export const snapshotFixture: RawContentRows = {
       resume_url: null,
     },
   ],
-  experience: [],
+  experience: [
+    {
+      id: 'exp-fixture',
+      company: 'Fixture Co',
+      role: enOnlyI18n,
+      started_on: '2020-01-01',
+      ended_on: null,
+      summary: optionalEmpty,
+      highlights: [],
+      tech: [],
+      sort: 1,
+    },
+  ],
   education: [],
   skill: [
     {
