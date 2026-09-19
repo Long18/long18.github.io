@@ -1,17 +1,35 @@
 # Loader
 
-Status: Planned
+Status: In progress (core groups, progress tween, wait cap, asset stub, upload queue)
 
 Boot sequence, progress counter, and asset loading before the gate.
 
 ## 1. Scope
 
-Settled during the milestone that builds this feature. Until then, follow `docs/foundation/architecture.md` and `docs/decisions.md`.
+Loading groups, weighted progress, tweened counter, wait cap, and upload queue per `docs/foundation/architecture.md`. HUD reads `loadProgress` and `phase === 'loading'` (including per-stage pins).
 
-## 2. Source folders (planned)
+## 2. Built in core
 
-Listed in `docs/foundation/project-structure.md`.
+| Piece | Location | Notes |
+|---|---|---|
+| Groups | `src/engine/core/loading/loading-state.ts` | `critical`, `stage:<id>`, `late:<id>`; per-entry `weight` (default 1) |
+| Group progress | same | Empty group counts as 100% |
+| Stage ready | same | `stage:<id>` complete; `late:<id>` does not block |
+| Weighted progress | same | Σ(weight × contribution) / Σ(weight), 0–100 |
+| Progress tween | `src/engine/core/loading/progress-tween.ts` | Time constant **0.22 s**; monotonic 0→100 |
+| Wait cap | `src/engine/core/loading/wait-cap.ts` | **8000 ms**; opens when critical is done or time elapses |
+| Display | `src/engine/core/loading/loading-display.ts` | Tweened `loadProgress`; boot gate + stage pin for snapshot phase |
+| Asset fetch | `src/engine/assets/loader.ts` | `loadAsset(url, loading, { group, signal })` |
+| Upload queue | `src/engine/assets/upload-queue.ts` | Idle scheduler injection; `flush()` before stage show |
+
+## 3. Numbers
+
+- Wait cap: **8000 ms**
+- Tween time constant: **0.22 s** (frame-rate-independent exponential ease toward target)
+- Default entry weight: **1**; default group: **critical**
 
 ## Known gaps
 
-- Design detail for this feature is not written yet.
+- Group weights are uniform (1); no per-milestone tuning yet
+- Atlas tiling and hidden warm-up render are not implemented
+- Offline / cache behaviour not designed

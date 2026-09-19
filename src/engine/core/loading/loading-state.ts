@@ -1,3 +1,12 @@
+import { percentFromEntries, type WeightedEntry } from './loading-contribution';
+import {
+  DEFAULT_ENTRY_WEIGHT,
+  DEFAULT_LOADING_GROUP,
+  stageGroupId,
+  type LoadingGroup,
+  type RegisterOptions,
+} from './loading-types';
+
 export type LoadingSnapshot = {
   total: number;
   done: number;
@@ -5,19 +14,19 @@ export type LoadingSnapshot = {
   percent: number;
 };
 
-type EntryStatus = 'pending' | 'loading' | 'done' | 'failed';
-
-type Entry = {
-  status: EntryStatus;
-  progress: number;
+type Entry = WeightedEntry & {
+  group: LoadingGroup;
 };
 
 export type LoadingState = {
-  register: (id: string) => void;
+  register: (id: string, options?: RegisterOptions) => void;
   progress: (id: string, value: number) => void;
   done: (id: string) => void;
   fail: (id: string) => void;
   snapshot: () => LoadingSnapshot;
+  groupProgress: (group: LoadingGroup) => number;
+  stageReady: (stageId: string) => boolean;
+  weightedProgress: () => number;
 };
 
 function clamp01(value: number): number {
@@ -32,18 +41,28 @@ function clampPercent(value: number): number {
   return value;
 }
 
-function contribution(entry: Entry): number {
-  if (entry.status === 'done' || entry.status === 'failed') return 1;
-  if (entry.status === 'loading') return entry.progress;
-  return 0;
+function entriesInGroup(
+  entries: Map<string, Entry>,
+  group: LoadingGroup,
+): WeightedEntry[] {
+  const list: WeightedEntry[] = [];
+  for (const entry of entries.values()) {
+    if (entry.group === group) list.push(entry);
+  }
+  return list;
 }
 
 export function createLoadingState(): LoadingState {
   const entries = new Map<string, Entry>();
 
-  const register = (id: string): void => {
+  const register = (id: string, options?: RegisterOptions): void => {
     if (entries.has(id)) return;
-    entries.set(id, { status: 'pending', progress: 0 });
+    entries.set(id, {
+      status: 'pending',
+      progress: 0,
+      weight: options?.weight ?? DEFAULT_ENTRY_WEIGHT,
+      group: options?.group ?? DEFAULT_LOADING_GROUP,
+    });
   };
 
   const progress = (id: string, value: number): void => {
@@ -69,16 +88,14 @@ export function createLoadingState(): LoadingState {
   const snapshot = (): LoadingSnapshot => {
     let doneCount = 0;
     let failedCount = 0;
-    let sum = 0;
 
     for (const entry of entries.values()) {
       if (entry.status === 'done') doneCount += 1;
       if (entry.status === 'failed') failedCount += 1;
-      sum += contribution(entry);
     }
 
     const total = entries.size;
-    const rawPercent = total === 0 ? 0 : (sum / total) * 100;
+    const rawPercent = percentFromEntries(entries.values());
 
     return {
       total,
@@ -88,5 +105,26 @@ export function createLoadingState(): LoadingState {
     };
   };
 
-  return { register, progress, done, fail, snapshot };
+  const groupProgress = (group: LoadingGroup): number => {
+    const grouped = entriesInGroup(entries, group);
+    if (grouped.length === 0) return 100;
+    return clampPercent(percentFromEntries(grouped));
+  };
+
+  const stageReady = (stageId: string): boolean =>
+    groupProgress(stageGroupId(stageId)) >= 100;
+
+  const weightedProgress = (): number =>
+    clampPercent(percentFromEntries(entries.values()));
+
+  return {
+    register,
+    progress,
+    done,
+    fail,
+    snapshot,
+    groupProgress,
+    stageReady,
+    weightedProgress,
+  };
 }

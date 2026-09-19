@@ -1,4 +1,4 @@
-import type { LoadingState } from '../loading/loading-state';
+import type { LoadingDisplay } from '../loading/loading-display';
 import type { createScroll } from '../scroll/scroll';
 import type { createTimeline, Segment } from '../timeline/timeline';
 import {
@@ -12,7 +12,7 @@ type Scroll = ReturnType<typeof createScroll>;
 type Timeline = ReturnType<typeof createTimeline>;
 
 export type IntentBindings = {
-  loading: LoadingState;
+  loading: LoadingDisplay;
   scroll: Scroll;
   timeline: Timeline;
   segments: Segment[];
@@ -44,7 +44,15 @@ export function createEngineIntents(bind: IntentBindings) {
 
   return {
     scrollBy: (delta: number) => {
-      if (machine.active || loading.snapshot().percent < 100) return;
+      const { index } = timeline.locate(scroll.position);
+      const stageId = segments[index]?.id ?? '';
+      if (
+        machine.active ||
+        !loading.bootGateOpen() ||
+        loading.stagePinned(stageId)
+      ) {
+        return;
+      }
       scroll.scrollBy(delta);
       publish();
     },

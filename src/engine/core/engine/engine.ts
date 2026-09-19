@@ -1,3 +1,4 @@
+import { createLoadingDisplay } from '../loading/loading-display';
 import type { LoadingState } from '../loading/loading-state';
 import { createQualityStepper } from '../quality/quality-stepper';
 import { createScroll } from '../scroll/scroll';
@@ -71,8 +72,10 @@ export function createEngine(options: CreateEngineOptions): Engine {
     timeline.setPosition(position);
   };
 
+  const loadingDisplay = createLoadingDisplay(loading, segments.map((s) => s.id));
+
   const snapshotCtx = () => ({
-    loading,
+    loading: loadingDisplay,
     scroll,
     timeline,
     quality,
@@ -106,10 +109,13 @@ export function createEngine(options: CreateEngineOptions): Engine {
   let clampedIndex = 0;
   applyClamp(scroll, timeline, 0, segments);
   syncTimeline(0);
+  loadingDisplay.tick(0, segments[0]?.id ?? '');
   cachedSnapshot = freezeSnapshot(composeEngineSnapshot(snapshotCtx()));
 
   const step = (dt: number): void => {
     if (paused || dt <= 0) return;
+
+    loadingDisplay.tick(dt, segments[timeline.locate(scroll.position).index]?.id ?? '');
 
     const before = scroll.position;
 
@@ -141,7 +147,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
   };
 
   const intents = createEngineIntents({
-    loading,
+    loading: loadingDisplay,
     scroll,
     timeline,
     segments,

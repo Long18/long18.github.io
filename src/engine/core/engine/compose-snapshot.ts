@@ -1,6 +1,6 @@
 import { defaultCover } from '../covers/cover-kind';
 import { gateVisible } from '../gates';
-import type { LoadingState } from '../loading/loading-state';
+import type { LoadingDisplay } from '../loading/loading-display';
 import type { createQualityStepper } from '../quality/quality-stepper';
 import type { createScroll } from '../scroll/scroll';
 import type { createTimeline, Segment } from '../timeline/timeline';
@@ -19,7 +19,7 @@ type Timeline = ReturnType<typeof createTimeline>;
 type Quality = ReturnType<typeof createQualityStepper>;
 
 export type SnapshotComposeCtx = {
-  loading: LoadingState;
+  loading: LoadingDisplay;
   scroll: Scroll;
   timeline: Timeline;
   quality: Quality;
@@ -55,10 +55,11 @@ function buildGateSnapshot(
 
 function resolvePhase(
   ctx: SnapshotComposeCtx,
-  loadProgress: number,
   index: number,
+  stageId: string,
 ): EnginePhase {
-  if (loadProgress < 100) return 'loading';
+  if (!ctx.loading.bootGateOpen()) return 'loading';
+  if (ctx.loading.stagePinned(stageId)) return 'loading';
   if (
     ctx.machine.advancing === 'jump' ||
     (ctx.machine.active && ctx.machine.jumpTargetIndex !== null)
@@ -82,18 +83,19 @@ function resolveHint(
 }
 
 export function composeEngineSnapshot(ctx: SnapshotComposeCtx): EngineSnapshot {
-  const load = ctx.loading.snapshot();
+  const loadProgress = ctx.loading.loadProgress();
   const position = ctx.scroll.position;
   const { index, local } = ctx.timeline.locate(position);
   const segment = ctx.segments[index];
+  const stageId = segment?.id ?? '';
   const span = totalSpan(ctx.timeline);
-  const phase = resolvePhase(ctx, load.percent, index);
+  const phase = resolvePhase(ctx, index, stageId);
   const tone: SceneTone = segment?.tone ?? 'dark';
 
   return {
     phase,
-    loadProgress: load.percent,
-    stageId: segment?.id ?? '',
+    loadProgress,
+    stageId,
     stageIndex: index,
     totalProgress: span === 0 ? 0 : position / span,
     localProgress: local,
