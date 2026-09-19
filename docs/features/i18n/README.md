@@ -1,6 +1,6 @@
 # i18n
 
-Status: In progress (HUD interface strings)
+Status: In progress (HUD strings + locale routing)
 
 English and Vietnamese strings; live text, not baked textures.
 
@@ -22,10 +22,14 @@ Source for HUD copy: Port `prototypes/layers/20-hud/demo.html` and Port `docs/fe
 
 - No user-facing string is hardcoded in a HUD component once wired.
 - English is required; Vietnamese may be reviewed where not taken from Port approved copy.
-- Locale routing and content snapshot parity are follow-up beads.
+- URL locale: `/` (and English paths) vs `/vi/` prefix for Vietnamese. `localeFromPath`, `pathForLocale`, and `initialLocale` live under `src/i18n/`.
+- Explicit locale choice is stored in `localStorage` key `portfolio.locale` (`readStoredLocale` / `writeStoredLocale`).
+- Experience HUD: `HudRoot` runs `initialLocale` once (redirect via `history.replaceState`, keeping `location.search`), switches locale in place with `pathForLocale` (no reload; stage progress unchanged), and sets `document.documentElement.lang`.
+- Content snapshot parity per locale remains a follow-up bead.
 
 ## Known gaps
 
 - Date and number formatting rules are not written.
 - HUD React components do not read `t()` yet (strings only).
+- Pre-rendered plain pages link locales with normal `<a href>` navigation; they do not yet write `portfolio.locale` on click (static HTML has no inline handler).
 - Explore-only hints (`hud.hint.pickProject`) and jump overlay copy are included for parity with the Port HUD behaviour; stage narrative is out of scope.

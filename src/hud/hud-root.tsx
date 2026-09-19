@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { EnginePhase } from '../engine/core/engine/engine';
 import type { Locale } from '../i18n';
+import { initialLocale } from '../i18n/initial-locale';
+import { readStoredLocale, replaceUrlForLocale } from '../i18n/locale-storage';
 import type { EngineStore } from '../store/engine-store';
 import { useSnapshot } from '../store/use-snapshot';
 import { HudDock } from './dock/hud-dock';
@@ -18,9 +20,16 @@ function hudState(phase: EnginePhase): 'loading' | 'gate' | 'running' {
   return 'running';
 }
 
-// shortcut: browser language only, not remembered; upgrade with the i18n URL routing bead.
-function initialLocale(): Locale {
-  return typeof navigator !== 'undefined' && navigator.language.startsWith('vi') ? 'vi' : 'en';
+function resolveClientLocale(): Locale {
+  if (typeof window === 'undefined') {
+    return 'en';
+  }
+  return initialLocale({
+    pathname: window.location.pathname,
+    stored: readStoredLocale(),
+    browserLanguage:
+      typeof navigator !== 'undefined' ? navigator.language : 'en',
+  }).locale;
 }
 
 export type HudRootProps = {
@@ -31,11 +40,39 @@ export function HudRoot({ store }: HudRootProps) {
   const phase = useSnapshot(store, (snapshot) => snapshot.phase);
   const gateShown = useSnapshot(store, (snapshot) => snapshot.gate?.shown ?? false);
   const tone = useSnapshot(store, (snapshot) => snapshot.sceneTone);
-  const [locale, setLocale] = useState<Locale>(initialLocale);
+  const [locale, setLocale] = useState<Locale>(resolveClientLocale);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const { redirectPath, locale: resolved } = initialLocale({
+      pathname: window.location.pathname,
+      stored: readStoredLocale(),
+      browserLanguage: navigator.language,
+    });
+    if (redirectPath !== null) {
+      history.replaceState(
+        null,
+        '',
+        `${redirectPath}${window.location.search}`,
+      );
+    }
+    document.documentElement.lang = resolved;
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  const onLocaleChange = (next: Locale) => {
+    if (typeof window === 'undefined') {
+      setLocale(next);
+      return;
+    }
+    replaceUrlForLocale(next, window.location.pathname, window.location.search);
+    setLocale(next);
+  };
 
   return (
     <div
@@ -55,7 +92,7 @@ export function HudRoot({ store }: HudRootProps) {
           <HudTimeline store={store} locale={locale} />
         </div>
         <div className="pointer-events-auto">
-          <HudLanguage locale={locale} onChange={setLocale} />
+          <HudLanguage locale={locale} onChange={onLocaleChange} />
         </div>
       </div>
       <HudGate store={store} locale={locale} />

@@ -16,7 +16,7 @@ Sound, language, ruler, timeline, gate hint, dock and menus over the experience.
 
 `HudRoot` renders `<div class="hud">` with `data-state` (`loading` \| `gate` \| `running`), `data-gate` (`shown` \| `hidden`), and `data-tone` from the engine snapshot via `useSnapshot`.
 
-`HudGate`, `HudHint`, and `HudLoader` take `{ store, locale }`, read the snapshot with `useSnapshot`, and dispatch intents from the gate button. `HudRoot` composes every control: sound, ruler (wide) or timeline (narrow) and language along the top, gate in the centre, hint above the dock, loader bottom-left, dock bottom-centre. It holds the locale (browser language on first load).
+`HudGate`, `HudHint`, and `HudLoader` take `{ store, locale }`, read the snapshot with `useSnapshot`, and dispatch intents from the gate button. `HudRoot` composes every control: sound, ruler (wide) or timeline (narrow) and language along the top, gate in the centre, hint above the dock, loader bottom-left, dock bottom-centre. It holds the locale, resolved from the URL and the remembered choice (`src/i18n/initial-locale.ts`).
 
 ## 2. Scope
 
@@ -24,6 +24,5 @@ Sound, language, ruler, timeline, and dock follow Port `docs/features/hud/README
 
 ## Known gaps
 
-- The locale is not remembered and not in the URL.
 - No on-screen keys line or gate idle tip.
 - `data-state` does not yet expose a `menu` phase (menu is not in the engine snapshot).

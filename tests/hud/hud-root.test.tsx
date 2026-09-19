@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 
 import { createEngine } from '../../src/engine/core/engine/engine';
@@ -6,6 +6,7 @@ import { createLoadingState } from '../../src/engine/core/loading/loading-state'
 import { holdGate } from '../../src/engine/core/gates';
 import type { Segment } from '../../src/engine/core/timeline/timeline';
 import { HudRoot } from '../../src/hud/hud-root';
+import { replaceUrlForLocale } from '../../src/i18n/locale-storage';
 import { createEngineStore } from '../../src/store/engine-store';
 
 function readyLoading() {
@@ -36,6 +37,10 @@ function scrollToGate(engine: ReturnType<typeof createEngine>, bounds: number) {
     engine.step(1 / 60);
   }
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('HudRoot', () => {
   it('reflects snapshot phase, gate visibility, and tone', () => {
@@ -91,5 +96,48 @@ describe('HudRoot', () => {
     const store = createEngineStore(engine);
     const html = renderToString(<HudRoot store={store} />);
     expect(html).toContain('data-state="loading"');
+  });
+
+  it('language switch uses replaceState without resetting engine snapshot', () => {
+    const storage = new Map<string, string>();
+    const localStorageStub: Storage = {
+      get length() {
+        return storage.size;
+      },
+      clear() {
+        storage.clear();
+      },
+      getItem(key: string) {
+        return storage.get(key) ?? null;
+      },
+      key() {
+        return null;
+      },
+      removeItem(key: string) {
+        storage.delete(key);
+      },
+      setItem(key: string, value: string) {
+        storage.set(key, value);
+      },
+    };
+    vi.stubGlobal('localStorage', localStorageStub);
+    const replaceState = vi.fn();
+    vi.stubGlobal('history', { replaceState });
+    vi.stubGlobal('location', { pathname: '/', search: '' });
+    vi.stubGlobal('document', { documentElement: { lang: 'en' } });
+
+    const engine = createEngine({
+      segments: [noopSegment({ id: 'player', kind: 'stage', length: 100 })],
+      narrow: false,
+      reducedMotion: false,
+      loading: readyLoading(),
+    });
+    engine.dispatch({ type: 'scrollBy', delta: 0.25 });
+    engine.step(1 / 60);
+    const before = engine.getSnapshot();
+
+    replaceUrlForLocale('vi', '/', '');
+    expect(replaceState).toHaveBeenCalledWith(null, '', '/vi/');
+    expect(engine.getSnapshot()).toEqual(before);
   });
 });
