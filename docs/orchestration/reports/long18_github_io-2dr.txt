@@ -1,0 +1,23 @@
+STATUS: pass
+BEAD: long18_github_io-2dr
+FILES:
+src/styles/tokens.css
+tests/styles/hud-tone.test.ts
+docs/features/hud/README.md
+COMMANDS:
+bd update long18_github_io-2dr --claim
+pnpm verify
+bd close long18_github_io-2dr
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (252 tests)
+- verify: pass
+NOTES:
+- Light-scene HUD colours now override under `.hud[data-tone='light']` (Port prototype values); removed obsolete `[data-hud-theme]`.
+- `.hud` descendants transition colour-related properties over `--duration-theme` (0 ms when `prefers-reduced-motion`).
+- HUD React components already use `--hud-*` tokens; no component colour edits.
+- Added `tests/styles/hud-tone.test.ts` asserting eight colour tokens have light overrides and theme duration wiring.
+- Removed the `data-tone` known gap from `docs/features/hud/README.md`.
+ASK: none
+ORCHESTRATOR: merged verify pass (252 tests).

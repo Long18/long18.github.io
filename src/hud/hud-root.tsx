@@ -13,6 +13,9 @@ import { HudHint } from './gate/hud-hint';
 import { HudLoader } from './gate/hud-loader';
 import { HudRuler } from './ruler/hud-ruler';
 import { HudTimeline } from './ruler/hud-timeline';
+import { HudPlainOffer } from './a11y/hud-plain-offer';
+import { HudStageAlternative } from './a11y/hud-stage-alternative';
+import { HudStageAnnouncer } from './a11y/hud-stage-announcer';
 
 function hudState(phase: EnginePhase): 'loading' | 'gate' | 'running' {
   if (phase === 'loading') return 'loading';
@@ -105,6 +108,9 @@ export function HudRoot({ store }: HudRootProps) {
       <div className="pointer-events-auto absolute inset-x-4 bottom-4 flex justify-center md:bottom-5">
         <HudDock store={store} locale={locale} />
       </div>
+      <HudStageAlternative store={store} locale={locale} />
+      <HudStageAnnouncer store={store} locale={locale} />
+      <HudPlainOffer locale={locale} />
     </div>
   );
 }

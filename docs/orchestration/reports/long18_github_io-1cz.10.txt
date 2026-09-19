@@ -1,0 +1,27 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.10
+FILES:
+playwright.config.ts
+tests/e2e/plain-a11y.spec.ts
+tests/e2e/list-plain-page-paths.mjs
+tests/e2e/list-plain-page-paths.d.ts
+tests/e2e/plain-static-context.ts
+package.json
+pnpm-lock.yaml
+eslint.config.js
+tsconfig.json
+.github/workflows/verify.yml
+docs/foundation/testing.md
+COMMANDS: pnpm run typecheck; pnpm run lint; node scripts/check-docs.mjs; playwright test (6-minute watchdog)
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: skipped (unchanged)
+- verify: skipped (typecheck, lint, docs run separately)
+- a11y: pass (125 tests, 21.9s)
+NOTES:
+- Worker stalled about 40 minutes on `playwright install chromium`; the orchestrator killed it and finished the bead.
+- The root cause of the hang that followed: @playwright/test 1.49.1 hangs on Node 26 before listing tests. Upgraded to 1.65.1 (Port pin).
+- Time limits now set in playwright.config.ts (5-minute run, 30-second test, 60-second server).
+- Local runs use the installed Chrome; CI installs Chromium.
+ASK: none

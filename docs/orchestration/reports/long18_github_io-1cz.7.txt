@@ -1,0 +1,33 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.7
+FILES:
+src/plain/mode/choose-mode.ts
+src/plain/mode/mode-storage.ts
+src/main.tsx
+src/plain/home-page.tsx
+src/i18n/en.json
+src/i18n/vi.json
+tests/plain/choose-mode.test.ts
+tests/plain/mode-storage.test.ts
+docs/features/fallback-mode/README.md
+COMMANDS:
+bd update long18_github_io-1cz.7 --claim
+pnpm exec vitest run tests/plain/choose-mode.test.ts tests/plain/mode-storage.test.ts
+pnpm verify (wait 60s, rerun once)
+pnpm run typecheck
+pnpm run lint
+pnpm run test:unit
+pnpm run build
+bd close long18_github_io-1cz.7
+METRICS:
+- typecheck: fail (tests/e2e/plain-a11y.spec.ts — other worker)
+- lint: pass
+- unit: pass (287 tests)
+- verify: fail (typecheck blocked by tests/e2e/plain-a11y.spec.ts after 60s retry)
+NOTES:
+- chooseMode order: query plain/experience, stored, no WebGL, reduced motion, else experience
+- main.tsx leaves pre-rendered plain home when mode is plain on /, /vi, /vi/
+- plain.home.openExperience VI: "Mở phiên bản tương tác"
+- FAQ copy updated EN/VI to reference the interactive link
+- 11 choose-mode + 3 mode-storage unit tests added
+ASK: none

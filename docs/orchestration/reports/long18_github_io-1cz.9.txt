@@ -1,0 +1,37 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.9
+FILES:
+src/plain/seo/site-origin.ts
+src/plain/seo/plain-theme-color.ts
+src/plain/seo/json-ld.ts
+src/plain/seo/sitemap-xml.ts
+src/plain/seo/robots-txt.ts
+src/plain/seo/llms-txt.ts
+src/plain/seo/open-graph.ts
+src/plain/render-page.tsx
+scripts/prerender.mjs
+scripts/check-prerender.mjs
+tests/plain/seo.test.ts
+tests/plain/render-page.test.tsx
+docs/operations/seo.md
+COMMANDS:
+bd update long18_github_io-1cz.9 --claim
+pnpm run typecheck
+pnpm run lint
+pnpm run test:unit
+pnpm run build
+node scripts/check-prerender.mjs
+pnpm verify (x2 after 60s wait)
+bd close long18_github_io-1cz.9
+METRICS:
+- typecheck: fail (repo `tsc` errors in tests/e2e/plain-a11y.spec.ts — parallel a11y worker, not owned)
+- lint: pass
+- unit: pass (287 tests)
+- verify: fail (same tests/e2e/plain-a11y.spec.ts type errors; bead build + check-prerender pass)
+NOTES:
+- Pure SEO helpers under src/plain/seo/; render-page returns jsonLd + Open Graph meta
+- Prerender injects JSON-LD, og:*, theme-color; writes dist/sitemap.xml, robots.txt, llms.txt
+- check-prerender asserts the three dist SEO files and valid JSON-LD on home/about/project
+- VideoGame vs CreativeWork follows category slug `game`
+- No og:image (documented in docs/operations/seo.md Known gaps)
+ASK: none

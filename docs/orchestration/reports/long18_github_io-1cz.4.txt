@@ -1,0 +1,25 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.4
+FILES:
+src/plain/about-format-dates.ts
+src/plain/about-page.tsx
+tests/plain/about-page.test.tsx
+COMMANDS:
+bd update long18_github_io-1cz.4 --claim
+pnpm exec vitest run tests/plain/about-page.test.tsx
+pnpm exec tsc --noEmit
+pnpm exec eslint src/plain/about-page.tsx src/plain/about-format-dates.ts tests/plain/about-page.test.tsx
+bd close long18_github_io-1cz.4
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (3 tests)
+- verify: skipped (brief scope; plain about tests + tsc + eslint on owned files only)
+NOTES:
+- Résumé label uses hud.dock.menu.resume (no plain.about.resume key in i18n)
+- Skill group headings are English enum title case only (no i18n keys for groups)
+- loadSnapshot en uses generated snapshot with résumé link and full experience data
+- Empty optional text and missing résumé render plain.comingSoon muted or disabled button
+- Dates use Intl month + year and plain.about.present for open-ended ranges
+ASK: none
+ORCHESTRATOR: merged verify pass (262 tests); hardcoded English labels, a 202-line file and disk-dependent tests moved to bead 1cz.11.

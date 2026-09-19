@@ -86,7 +86,7 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <canvas ref={canvasRef} className="scene-canvas" />
+      <canvas ref={canvasRef} className="scene-canvas" aria-hidden="true" />
       {store ? <HudRoot store={store} /> : null}
     </div>
   );

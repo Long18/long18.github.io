@@ -1,0 +1,27 @@
+STATUS: pass
+BEAD: long18_github_io-0dj
+FILES:
+src/i18n/locale-from-path.ts
+src/i18n/locale-storage.ts
+src/i18n/initial-locale.ts
+src/hud/hud-root.tsx
+tests/i18n/locale-from-path.test.ts
+tests/i18n/initial-locale.test.ts
+tests/i18n/locale-storage.test.ts
+tests/hud/hud-root.test.tsx
+docs/features/i18n/README.md
+COMMANDS:
+bd update long18_github_io-0dj --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-0dj
+METRICS:
+- typecheck: pass (~3s)
+- lint: pass
+- unit: pass (303 tests)
+- verify: pass (~11s)
+NOTES:
+- Pure URL helpers: localeFromPath, pathForLocale, initialLocale; storage key portfolio.locale
+- HudRoot applies initial redirect via replaceState (keeps search); language toggle uses replaceUrlForLocale (no reload)
+- Plain locale links unchanged; Known gap documents missing localStorage write on prerendered plain pages
+- HUD locale test stubs history/localStorage and asserts engine getSnapshot unchanged
+ASK: none

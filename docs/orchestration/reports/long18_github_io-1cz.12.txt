@@ -1,0 +1,36 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.12
+FILES:
+public/icons/apple-touch-icon.png
+public/icons/icon-192.png
+public/icons/icon-512.png
+public/manifest.json
+index.html
+scripts/prerender.mjs
+src/plain/seo/open-graph.ts
+src/plain/render-page.tsx
+src/hud/dock/hud-dock.tsx
+src/admin/admin-top-bar.tsx
+src/admin/admin-text.ts
+tests/plain/seo.test.ts
+tests/plain/render-page.test.tsx
+tests/hud/dock/hud-dock.test.tsx
+docs/assets/manifest.md
+docs/features/hud/README.md
+COMMANDS:
+sips -s format png -z 192 192 public/favicon.ico --out public/icons/icon-192.png
+sips -s format png -z 512 512 public/favicon.ico --out public/icons/icon-512.png
+sips -s format png -z 180 180 public/favicon.ico --out public/icons/apple-touch-icon.png
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (288 tests)
+- verify: pass
+NOTES:
+- Derived PNGs from 256px favicon; icon-512 is upscaled (noted in docs/assets/manifest.md Known gaps).
+- index.html links favicon, apple-touch-icon, manifest (prerender leaves those links intact).
+- og:image and og:image:alt injected in prerender head block from open-graph.ts `og.image` and profile display_name.
+- manifest.json v4: two PNG icons, ink/accent hex from tokens.css comments; shortcuts/screenshots removed.
+- HUD dock and admin top bar use `/favicon.ico` instead of letter mark; brandMark removed from admin-text.
+ASK: none

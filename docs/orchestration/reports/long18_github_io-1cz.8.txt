@@ -1,0 +1,36 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.8
+FILES:
+src/hud/a11y/plain-offer-storage.ts
+src/hud/a11y/stage-plain-route.ts
+src/hud/a11y/hud-stage-alternative.tsx
+src/hud/a11y/hud-stage-announcer.tsx
+src/hud/a11y/hud-plain-offer.tsx
+src/hud/hud-root.tsx
+src/app.tsx
+src/content/stages.ts
+src/i18n/en.json
+src/i18n/vi.json
+tests/hud/a11y/hud-stage-alternative.test.tsx
+tests/hud/a11y/hud-stage-announcer.test.tsx
+tests/hud/a11y/hud-plain-offer.test.tsx
+tests/content/stages.test.ts
+docs/features/fallback-mode/README.md
+docs/features/hud/README.md
+COMMANDS:
+bd update long18_github_io-1cz.8 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-1cz.8
+METRICS:
+- typecheck: pass (~3s)
+- lint: pass (6 existing react-refresh warnings incl. 2 new a11y exports)
+- unit: pass (310 tests)
+- verify: pass (~11s)
+NOTES:
+- plainRoute map: press-start→home; player/stack/timeline→about; shipped/explore→projects
+- Plain offer placement: narrow `bottom-[4.75rem]` centred (375px clears dock); md+ `top-[4.75rem]` centred (1280px clears top HUD row)
+- VI hud strings: plainOffer.aria/prompt/link/close; stage.announce/canvasAlt/plainLink
+- Announcer/offer helpers tested in node (no happy-dom); live mount behaviour not browser-tested
+- `hud-root.tsx` 116 lines
+ASK: none

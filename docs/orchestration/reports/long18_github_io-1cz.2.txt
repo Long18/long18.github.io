@@ -1,0 +1,34 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.2
+FILES:
+public/fonts/baloo-2-latin-ext-wght-normal.woff2
+public/fonts/baloo-2-latin-wght-normal.woff2
+public/fonts/baloo-2-vietnamese-wght-normal.woff2
+public/fonts/nunito-latin-ext-wght-normal.woff2
+public/fonts/nunito-latin-wght-normal.woff2
+public/fonts/nunito-vietnamese-wght-normal.woff2
+public/fonts/LICENSE-baloo-2.txt
+public/fonts/LICENSE-nunito.txt
+src/styles/base.css
+docs/assets/manifest.md
+COMMANDS:
+bd update long18_github_io-1cz.2 --claim
+cp Port/prototypes/shared/fonts/*.woff2 LICENSE-*.txt → public/fonts/
+pnpm build
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm test
+ls dist/fonts/
+bd close long18_github_io-1cz.2
+METRICS:
+- typecheck: pass (3031ms)
+- lint: pass
+- unit: pass (239 tests)
+- verify: skipped (brief required pnpm build only; build/lint/test/tsc all pass)
+NOTES:
+- Six woff2 + two OFL licence files copied from Port prototypes/shared/fonts.
+- Six @font-face rules in base.css match tokens (--font-display, --font-ui, --font-label).
+- manifest.md: two font-family rows; Known gaps no longer lists fonts.
+- dist/fonts/ contains all eight font assets after build.
+ASK: none
+ORCHESTRATOR: merged verify pass (252 tests).

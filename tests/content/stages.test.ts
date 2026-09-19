@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   STAGES,
   defaultHoldDurationMs,
+  plainRouteIdSchema,
   stageContentSchema,
 } from '../../src/content/stages';
+import { plainRoutes } from '../../src/plain/routes';
 
 describe('content stages', () => {
   it('parses every row through the schema', () => {
@@ -22,6 +24,17 @@ describe('content stages', () => {
     for (const stage of STAGES) {
       expect(stage.title.en.length).toBeGreaterThan(0);
       expect(stage.title.vi.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('uses only valid plain route ids when plainRoute is set', () => {
+    const valid = new Set(plainRoutes.map((route) => route.id));
+    for (const stage of STAGES) {
+      if (stage.plainRoute === undefined) {
+        continue;
+      }
+      plainRouteIdSchema.parse(stage.plainRoute);
+      expect(valid.has(stage.plainRoute)).toBe(true);
     }
   });
 

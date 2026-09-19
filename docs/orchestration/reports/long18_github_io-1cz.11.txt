@@ -1,0 +1,32 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.11
+FILES:
+src/i18n/en.json
+src/i18n/vi.json
+src/plain/about-page.tsx
+src/plain/about-experience.tsx
+src/plain/about-education.tsx
+src/plain/about-skills.tsx
+src/plain/about-plain-helpers.ts
+src/plain/project-links.tsx
+src/content/snapshot/fixture.ts
+tests/plain/about-page.test.tsx
+tests/plain/plain-pages.test.tsx
+tests/plain/projects-pages.test.tsx
+COMMANDS:
+bd update long18_github_io-1cz.11 --claim
+pnpm verify
+mv src/content/snapshot/generated generated.bak && pnpm verify && mv generated.bak src/content/snapshot/generated
+bd close long18_github_io-1cz.11
+METRICS:
+- typecheck: pass (2500ms)
+- lint: pass
+- unit: pass (262 tests)
+- verify: pass
+NOTES:
+- Added plain.about.resume, skillGroup.*, projects.summary|tech|years, link.store|site|source|video in en/vi (VI: Sơ yếu lý lịch, Ngôn ngữ, Công cụ, Nguyên tắc, Kỹ năng mềm, Tóm tắt, Công nghệ, Năm, Cửa hàng, Trang web, Mã nguồn).
+- Split about page into experience/education/skills sections; about-page.tsx is 67 lines.
+- Plain tests use buildSnapshot(snapshotFixture, locale); fixture gains one open-ended experience row for Present.
+- Résumé label uses plain.about.resume; Google Play/App Store left as brand names in project-links.
+ASK: none
+ORCHESTRATOR: verify pass (262 tests); no hardcoded labels left in src/plain; no plain test reads loadSnapshot.

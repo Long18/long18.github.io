@@ -1,0 +1,26 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.6
+FILES:
+src/plain/render-page.tsx
+scripts/prerender.mjs
+scripts/check-prerender.mjs
+src/main.tsx
+package.json
+tests/plain/render-page.test.tsx
+docs/features/fallback-mode/README.md
+COMMANDS:
+pnpm verify
+ls dist/vi dist/projects | head
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (267 tests)
+- verify: pass
+NOTES:
+- prerender wrote 62 pages (generated snapshot published project slugs)
+- listPages/renderPage use fixture in unit tests; dist uses loadSnapshot at build time
+- No dedicated plain.* SEO title/description keys; titles use snapshot + existing plain headings
+- main.tsx skips React mount when data-plain is set and path is not /, /vi/, or /admin
+- dist listing sample: dist/projects includes amakara, betakuma, … plus index.html; dist/vi has locale subpages
+ASK: none
+ORCHESTRATOR: browser on vite preview: /about/ and /vi/projects/amakara/ render plain markup with no React mount; / serves the plain home in the source and mounts the experience. Orchestrator fixed base.css: html/body overflow hidden blocked scrolling on plain pages (now only when the experience canvas exists) and body had no UI font. Verify pass (267 tests, 62 pages).

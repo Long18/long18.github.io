@@ -1,0 +1,36 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.13
+FILES:
+package.json
+docs/foundation/toolchain.md
+src/hud/a11y/hud-plain-offer.tsx
+src/hud/a11y/hud-stage-announcer.tsx
+src/hud/a11y/plain-offer-key-dismiss.ts
+src/hud/a11y/stage-announce.ts
+src/plain/plain-page-list.ts
+src/plain/plain-page-render.ts
+src/plain/render-page.tsx
+tests/e2e/list-plain-page-paths.mjs
+tests/hud/a11y/hud-plain-offer.test.tsx
+tests/hud/a11y/hud-stage-announcer.test.tsx
+tests/plain/render-page.test.tsx
+tests/plain/seo.test.ts
+scripts/prerender.mjs
+scripts/check-prerender.mjs
+COMMANDS:
+bd update long18_github_io-1cz.13 --claim
+pnpm run lint
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-1cz.13
+METRICS:
+- typecheck: pass
+- lint: pass (0 warnings, --max-warnings 0)
+- unit: pass (310 tests)
+- verify: pass (prerender 62 pages)
+NOTES:
+- lint script appends --max-warnings 0
+- Helper modules: plain-offer-key-dismiss.ts, stage-announce.ts, plain-page-list.ts, plain-page-render.ts; render-page.tsx removed
+- renderBody uses createElement so plain-page-render stays .ts (no react-refresh warnings)
+- Removed deprecated /* eslint-env node */ from list-plain-page-paths.mjs; e2e mjs block already in eslint.config.js
+- toolchain.md: lint fails on any warning
+ASK: none

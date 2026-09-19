@@ -48,6 +48,20 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-63z.18.md](long18_github_io-63z.18.md) | Typecheck all admin code, fold duplicates into kit |
 | [long18_github_io-63z.10.md](long18_github_io-63z.10.md) | publish Edge Function |
 | [long18_github_io-63z.16.md](long18_github_io-63z.16.md) | Admin overview and Publish site |
+| [long18_github_io-1cz.3.md](long18_github_io-1cz.3.md) | Plain shell, home, contact, versions |
+| [long18_github_io-1cz.2.md](long18_github_io-1cz.2.md) | Self-hosted fonts |
+| [long18_github_io-2dr.md](long18_github_io-2dr.md) | HUD tone |
+| [long18_github_io-1cz.4.md](long18_github_io-1cz.4.md) | Plain about page |
+| [long18_github_io-1cz.5.md](long18_github_io-1cz.5.md) | Plain projects pages |
+| [long18_github_io-1cz.11.md](long18_github_io-1cz.11.md) | Plain i18n gaps, split, fixture tests |
+| [long18_github_io-1cz.6.md](long18_github_io-1cz.6.md) | Pre-render every plain page |
+| [long18_github_io-1cz.7.md](long18_github_io-1cz.7.md) | Mode selection |
+| [long18_github_io-1cz.9.md](long18_github_io-1cz.9.md) | SEO files |
+| [long18_github_io-1cz.10.md](long18_github_io-1cz.10.md) | Accessibility checks |
+| [long18_github_io-1cz.12.md](long18_github_io-1cz.12.md) | App icon for favicon, marks and social preview |
+| [long18_github_io-0dj.md](long18_github_io-0dj.md) | Locale in URL and remembered |
+| [long18_github_io-1cz.8.md](long18_github_io-1cz.8.md) | Plain offer, canvas text alternative, stage announcements |
+| [long18_github_io-1cz.13.md](long18_github_io-1cz.13.md) | Zero lint warnings in verify |
 
 ## Known gaps
 

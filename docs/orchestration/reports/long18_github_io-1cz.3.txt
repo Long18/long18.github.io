@@ -1,0 +1,32 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.3
+FILES:
+src/plain/routes.ts
+src/plain/plain-layout.tsx
+src/plain/home-page.tsx
+src/plain/contact-page.tsx
+src/plain/versions-page.tsx
+src/plain/.gitkeep
+src/i18n/en.json
+src/i18n/vi.json
+tests/plain/routes.test.ts
+tests/plain/plain-pages.test.tsx
+docs/features/fallback-mode/README.md
+COMMANDS:
+bd update long18_github_io-1cz.3 --claim
+pnpm verify (failed: tests/architecture.test.ts plain gitkeep, tests/styles/hud-tone.test.ts)
+sleep 60 && pnpm verify
+bd close long18_github_io-1cz.3
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (252 tests; +10 in tests/plain)
+- verify: pass (first run failed only in tests/styles/hud-tone.test.ts and tests/architecture.test.ts before plain .gitkeep restored; after 60s wait, all gates green)
+NOTES:
+- D22 route map in `src/plain/routes.ts`; nav links and locale switch derive from it.
+- `plain.*` i18n keys cover about/projects labels for parallel workers; VI: Học vấn, Kinh nghiệm, Giới thiệu, Hiện tại, Kỹ năng, Sắp có, Hỏi đáp, Dự án nổi bật, Trang chủ, Về danh sách dự án, Nhảy tới nội dung chính, archive intro strings.
+- Home FAQ `<details>` answers “experience does not start” with plain About/Projects/Contact links (W31).
+- Kept `src/plain/.gitkeep` so `tests/architecture.test.ts` layout check still passes.
+- Pre-render and about/project pages remain out of scope (documented in fallback-mode README).
+ASK: none
+ORCHESTRATOR: merged verify pass (252 tests).

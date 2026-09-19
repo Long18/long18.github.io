@@ -52,6 +52,20 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-63z.18.txt](long18_github_io-63z.18.txt) | METRICS — full typecheck + kit consolidation; pass |
 | [long18_github_io-63z.10.txt](long18_github_io-63z.10.txt) | METRICS — publish Edge Function; local 401/403/202 |
 | [long18_github_io-63z.16.txt](long18_github_io-63z.16.txt) | METRICS — admin overview + Publish site; pass |
+| [long18_github_io-1cz.3.txt](long18_github_io-1cz.3.txt) | METRICS — plain shell, home, contact, versions; pass |
+| [long18_github_io-1cz.2.txt](long18_github_io-1cz.2.txt) | METRICS — self-hosted fonts; pass |
+| [long18_github_io-2dr.txt](long18_github_io-2dr.txt) | METRICS — HUD tone; pass |
+| [long18_github_io-1cz.4.txt](long18_github_io-1cz.4.txt) | METRICS — plain about; fixes in 1cz.11 |
+| [long18_github_io-1cz.5.txt](long18_github_io-1cz.5.txt) | METRICS — plain projects; fixes in 1cz.11 |
+| [long18_github_io-1cz.11.txt](long18_github_io-1cz.11.txt) | METRICS — plain i18n, split, fixture tests; pass |
+| [long18_github_io-1cz.6.txt](long18_github_io-1cz.6.txt) | METRICS — pre-render 62 pages; pass after scroll fix |
+| [long18_github_io-1cz.7.txt](long18_github_io-1cz.7.txt) | METRICS — mode selection; verify failed only on e2e types, clean after merge |
+| [long18_github_io-1cz.9.txt](long18_github_io-1cz.9.txt) | METRICS — SEO metadata; verify failed only on e2e types, clean after merge |
+| [long18_github_io-1cz.10.txt](long18_github_io-1cz.10.txt) | METRICS — Playwright + axe, 125 pass; finished by orchestrator after a hang |
+| [long18_github_io-1cz.12.txt](long18_github_io-1cz.12.txt) | METRICS — app icon for favicon, marks, og:image; pass |
+| [long18_github_io-0dj.txt](long18_github_io-0dj.txt) | METRICS — locale in URL and remembered; pass |
+| [long18_github_io-1cz.8.txt](long18_github_io-1cz.8.txt) | METRICS — plain offer, canvas alternative, announcements; pass; orchestrator fixed narrow offer overlap and LV numbering; lint warnings fixed in 1cz.13 |
+| [long18_github_io-1cz.13.txt](long18_github_io-1cz.13.txt) | METRICS — lint fails on any warning; pass |
 
 ## Known gaps
 

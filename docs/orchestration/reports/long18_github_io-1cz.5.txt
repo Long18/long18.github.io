@@ -1,0 +1,26 @@
+STATUS: pass
+BEAD: long18_github_io-1cz.5
+FILES:
+src/plain/project-years.ts
+src/plain/plain-optional-text.tsx
+src/plain/project-links.tsx
+src/plain/projects-index-page.tsx
+src/plain/project-page.tsx
+tests/plain/projects-pages.test.tsx
+COMMANDS:
+bd update long18_github_io-1cz.5 --claim
+pnpm exec vitest run tests/plain/projects-pages.test.tsx
+pnpm verify
+bd close long18_github_io-1cz.5
+METRICS:
+- typecheck: pass (~2s)
+- lint: pass
+- unit: pass (262 tests)
+- verify: pass
+NOTES:
+- Projects index groups published projects by published category sort; featured uses plain.home.featured parenthetical
+- Missing i18n keys not owned by this worker: plain.projects.summary, plain.projects.tech, link type labels (Store/Site/Source/Video), plain.projects.years
+- Store Coming soon uses metrics download sources when links.store is empty
+- projectYears is in src/plain/project-years.ts (year or start–end range)
+ASK: none
+ORCHESTRATOR: merged verify pass (262 tests); hardcoded English labels, a 202-line file and disk-dependent tests moved to bead 1cz.11.

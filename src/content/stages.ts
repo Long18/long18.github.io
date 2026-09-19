@@ -5,6 +5,15 @@ export const localizedTitleSchema = z.object({
   vi: z.string().min(1),
 });
 
+export const plainRouteIdSchema = z.enum([
+  'home',
+  'about',
+  'projects',
+  'project',
+  'contact',
+  'versions',
+]);
+
 export const stageContentSchema = z.object({
   id: z.string().min(1),
   kind: z.enum(['gate', 'stage']),
@@ -13,6 +22,7 @@ export const stageContentSchema = z.object({
   end: z.enum(['hold', 'auto', 'none']),
   holdDurationMs: z.number().positive().optional(),
   title: localizedTitleSchema,
+  plainRoute: plainRouteIdSchema.optional(),
 });
 
 export type StageContent = z.infer<typeof stageContentSchema>;
@@ -28,6 +38,7 @@ const rawStages: StageContent[] = [
     end: 'hold',
     holdDurationMs: HOLD_MS,
     title: { en: 'Press start', vi: 'Press start' },
+    plainRoute: 'home',
   },
   {
     id: 'player',
@@ -36,6 +47,7 @@ const rawStages: StageContent[] = [
     lengthVh: 175,
     end: 'auto',
     title: { en: 'Player', vi: 'Player' },
+    plainRoute: 'about',
   },
   {
     id: 'shipped',
@@ -45,6 +57,7 @@ const rawStages: StageContent[] = [
     end: 'hold',
     holdDurationMs: HOLD_MS,
     title: { en: 'Shipped', vi: 'Shipped' },
+    plainRoute: 'projects',
   },
   {
     id: 'stack',
@@ -54,6 +67,7 @@ const rawStages: StageContent[] = [
     end: 'hold',
     holdDurationMs: HOLD_MS,
     title: { en: 'Stack', vi: 'Stack' },
+    plainRoute: 'about',
   },
   {
     id: 'timeline',
@@ -62,6 +76,7 @@ const rawStages: StageContent[] = [
     lengthVh: 250,
     end: 'auto',
     title: { en: 'Timeline', vi: 'Timeline' },
+    plainRoute: 'about',
   },
   {
     id: 'explore',
@@ -70,6 +85,7 @@ const rawStages: StageContent[] = [
     lengthVh: 100,
     end: 'none',
     title: { en: 'Explore', vi: 'Explore' },
+    plainRoute: 'projects',
   },
 ];
 
