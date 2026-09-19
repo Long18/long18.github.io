@@ -106,8 +106,8 @@
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
 }
 
-/* HUD over a light scene. Set data-hud-theme="light" on the document element. */
-[data-hud-theme='light'] {
+/* HUD over a light scene. HudRoot sets data-tone on .hud from sceneTone. */
+.hud[data-tone='light'] {
   --hud-fg: oklch(0.189 0.01 107 / 0.94);
   --hud-fg-muted: oklch(0.189 0.01 107 / 0.64);
   --color-accent-strong: oklch(0.55 0.12 75); /* yellow 3 darkened: 3:1 on paper for borders */
@@ -117,6 +117,19 @@
   --hud-line: oklch(0 0 0 / 0.22);
   --hud-line-strong: oklch(0 0 0 / 0.45);
   --hud-shadow: 0 4px 16px oklch(0 0 0 / 0.08);
+}
+
+/* Recolour controls when sceneTone flips; duration-theme is 0 under reduced motion. */
+.hud,
+.hud :where(*) {
+  transition:
+    color var(--duration-theme) var(--ease-out),
+    background var(--duration-theme) var(--ease-out),
+    background-color var(--duration-theme) var(--ease-out),
+    border-color var(--duration-theme) var(--ease-out),
+    box-shadow var(--duration-theme) var(--ease-out),
+    stroke var(--duration-theme) var(--ease-out),
+    fill var(--duration-theme) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

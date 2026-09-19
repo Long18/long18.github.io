@@ -23,7 +23,6 @@ Sound, language, ruler, timeline, and dock follow Port `docs/features/hud/README
 
 ## Known gaps
 
-- `data-tone` follows `sceneTone`, but no HUD token switches on it yet, so controls keep the dark-scene colours on light stages.
 - The locale is not remembered and not in the URL.
 - No on-screen keys line or gate idle tip.
 - `data-state` does not yet expose a `menu` phase (menu is not in the engine snapshot).
