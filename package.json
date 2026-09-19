@@ -13,7 +13,7 @@
     "test:unit": "vitest run",
     "test:a11y": "playwright test",
     "content:snapshot": "node scripts/build-content-snapshot.mjs",
-    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test:unit && pnpm run build && node scripts/check-admin-split.mjs && node scripts/check-prerender.mjs && node scripts/check-docs.mjs",
+    "verify": "pnpm run typecheck && pnpm run lint && node scripts/check-file-length.mjs && pnpm run test:unit && pnpm run build && node scripts/check-admin-split.mjs && node scripts/check-prerender.mjs && node scripts/check-docs.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",

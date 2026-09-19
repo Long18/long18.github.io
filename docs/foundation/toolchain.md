@@ -47,6 +47,7 @@ Target packages for the v4 scaffold. M1 bead `p1h.1` installed the build and qua
 |---|---|
 | `vitest` | Unit tests |
 | `eslint` | Lint, including import boundaries; any warning fails `pnpm run lint` (`--max-warnings 0`) |
+| `scripts/check-file-length.mjs` | Fails verify when any `src/` or `scripts/` `.ts`/`.tsx`/`.mjs`/`.css` file exceeds 200 lines |
 | Playwright (later) | End-to-end |
 
 ## Known gaps
