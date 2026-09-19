@@ -43,10 +43,16 @@ export function HudDock({ locale }: HudDockProps) {
       <div className="flex items-center gap-2">
         <a
           href="#"
-          className="inline-flex min-h-[var(--hud-control)] min-w-[var(--hud-control)] items-center justify-center rounded-full border border-[var(--hud-border)] font-[family-name:var(--font-display)] text-lg"
+          className="inline-flex min-h-[var(--hud-control)] min-w-[var(--hud-control)] items-center justify-center overflow-hidden rounded-full border border-[var(--hud-border)]"
           aria-label={t(locale, 'hud.dock.mark.aria')}
         >
-          L
+          <img
+            src="/favicon.ico"
+            alt=""
+            width={28}
+            height={28}
+            className="h-[calc(var(--hud-control)-6px)] w-[calc(var(--hud-control)-6px)] object-cover"
+          />
         </a>
         <a
           href="#contact"

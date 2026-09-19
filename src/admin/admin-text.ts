@@ -1,5 +1,4 @@
 export const adminText = {
-  brandMark: 'L',
   brandTitle: 'Admin',
   sections: {
     overview: 'Overview',

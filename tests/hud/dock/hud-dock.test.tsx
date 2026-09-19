@@ -45,6 +45,7 @@ describe('HudDock', () => {
     const html = renderToString(<HudDock store={store} locale="en" />);
 
     expect(html).toContain(`aria-label="${t('en', 'hud.dock.mark.aria')}"`);
+    expect(html).toContain('src="/favicon.ico"');
     expect(html).toContain('href="#contact"');
     expect(html).toContain(t('en', 'hud.dock.cta'));
     expect(html).toContain(`aria-label="${t('en', 'hud.dock.menu.aria')}"`);

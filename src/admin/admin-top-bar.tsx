@@ -24,9 +24,13 @@ export function AdminTopBar() {
     <header className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <a href="/admin" className="flex items-center gap-2 text-sm font-medium text-white">
-          <span className="flex h-7 w-7 items-center justify-center rounded bg-amber-500 font-bold text-zinc-950">
-            {adminText.brandMark}
-          </span>
+          <img
+            src="/favicon.ico"
+            alt=""
+            width={28}
+            height={28}
+            className="h-7 w-7 rounded object-cover"
+          />
           {adminText.brandTitle}
         </a>
         <nav className="flex flex-wrap items-center gap-1">

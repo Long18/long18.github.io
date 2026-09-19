@@ -12,6 +12,7 @@ Sound, language, ruler, timeline, gate hint, dock and menus over the experience.
 | Gate hold control | `src/hud/gate/hud-gate.tsx` |
 | Hint line | `src/hud/gate/hud-hint.tsx` |
 | Loader counter | `src/hud/gate/hud-loader.tsx` |
+| Dock | `src/hud/dock/hud-dock.tsx` — home mark is `/favicon.ico`, not a letter |
 
 `HudRoot` renders `<div class="hud">` with `data-state` (`loading` \| `gate` \| `running`), `data-gate` (`shown` \| `hidden`), and `data-tone` from the engine snapshot via `useSnapshot`.
 
