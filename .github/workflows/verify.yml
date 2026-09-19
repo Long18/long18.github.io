@@ -27,3 +27,9 @@ jobs:
 
       - name: Verify
         run: pnpm verify
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Accessibility (pre-rendered plain)
+        run: pnpm test:a11y

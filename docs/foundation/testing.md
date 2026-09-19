@@ -1,6 +1,6 @@
 # Testing
 
-Status: Planned
+Status: Draft
 
 What must pass before a task is done.
 
@@ -10,7 +10,8 @@ What must pass before a task is done.
 |---|---|---|
 | Docs | `node scripts/check-docs.mjs` | Every docs change; always before claiming docs are current |
 | Commits | `node scripts/check-commits.mjs` | Before the owner pushes; after a commit request |
-| Full verify | `pnpm verify` | After M1 exists: typecheck, lint (zero warnings), unit tests, build, docs |
+| Full verify | `pnpm verify` | Typecheck, lint (zero warnings), unit tests, build, docs |
+| Accessibility | `pnpm test:a11y` | After `pnpm build`: Playwright + axe on pre-rendered plain HTML in `dist` (Chromium). Not part of `pnpm verify` locally; CI runs it after verify |
 
 ## 2. Rules
 
@@ -27,5 +28,8 @@ What must pass before a task is done.
 
 ## Known gaps
 
-- `pnpm verify` does not exist until M1.
-- Playwright suite is not designed yet.
+- `test:a11y` uses script-aborted contexts for axe because `@axe-core/playwright` hangs when `javaScriptEnabled` is false; document structure checks still use no-JS contexts.
+- `test:a11y` needs a prior `pnpm build`. CI installs Chromium (`playwright install --with-deps chromium`); locally the config uses the installed Chrome (`channel: 'chrome'`) when `CI` is unset.
+- Do not run `playwright install` locally: the download stalled for 24 minutes. Use the installed Chrome.
+- Do not pin `@playwright/test` below 1.65: 1.49 hangs before listing tests on Node 26 (`module.register()`), with no output.
+- `playwright.config.ts` caps a run at 5 minutes and a test at 30 seconds; a hang fails fast instead of stalling.

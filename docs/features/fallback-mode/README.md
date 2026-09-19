@@ -13,6 +13,7 @@ Plain accessible HTML for no-WebGL, reduced motion, crawlers, and opt-in.
 | Pre-render script (D22) (`scripts/prerender.mjs`, `src/plain/plain-page-render.ts`) | Built |
 | Home mode selection (`src/plain/mode/`, `src/main.tsx`) | Built |
 | Prerender verify (`scripts/check-prerender.mjs`) | Built |
+| `@axe-core/playwright` over pre-rendered HTML (D23, `tests/e2e/plain-a11y.spec.ts`) | Built |
 
 ## 1. Scope
 

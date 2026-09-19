@@ -121,3 +121,7 @@ CLAUDE.local.md
 
 # Cursor local (hooks/rules from bd setup)
 .cursor/
+
+# Playwright output
+test-results/
+playwright-report/

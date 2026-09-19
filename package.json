@@ -8,9 +8,10 @@
     "dev": "vite",
     "build": "vite build && node scripts/spa-fallback.mjs && node scripts/prerender.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "lint": "eslint src tests vite.config.ts vitest.config.ts --max-warnings 0",
+    "lint": "eslint src tests vite.config.ts vitest.config.ts playwright.config.ts --max-warnings 0",
     "test": "vitest run",
     "test:unit": "vitest run",
+    "test:a11y": "playwright test",
     "content:snapshot": "node scripts/build-content-snapshot.mjs",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run test:unit && pnpm run build && node scripts/check-admin-split.mjs && node scripts/check-prerender.mjs && node scripts/check-docs.mjs",
     "db:start": "supabase start",
@@ -28,7 +29,9 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.10.1",
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "^4.1.17",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
