@@ -15,7 +15,23 @@ Row shapes match [content-model.md](https://github.com/Long18/Port/blob/main/doc
 | Path | Holds |
 |---|---|
 | `src/content/stages.ts` | Scroll segment metadata for the engine (not the `stage_content` table) |
+| `src/content/stage-copy.ts` | `stageCopy` and `stageRefs` over the locale snapshot |
 | `src/content/schema/` | Zod schemas for Supabase content tables (M3) |
+
+## Stage strings and `stage_content`
+
+Approved stage UI copy lives in `site_text` with keys `stage.<stage-id>.<field>`, where `<stage-id>` matches `src/content/stages.ts` (`press-start`, `player`, `shipped`, `stack`, `timeline`, `explore`) and `<field>` is kebab-case from the Port stage docs (for example `stage.player.headline`). Values are i18n JSON `{ "en": "…", "vi": "…" }`.
+
+`stage_content` rows bind a stage to ordered records in other tables:
+
+| Stage id | Slot | `ref_table` | Purpose |
+|---|---|---|---|
+| `shipped` | `featured` | `project` | Three D40 featured projects, in order |
+| `stack` | `coins` | `skill` | Featured skills on the coin ring (W41; sixteen in the Port seed list) |
+| `timeline` | `entries` | `experience` | Work history lines, newest first |
+| `explore` | — | — | No rows; the stage lists all published projects |
+
+`src/content/snapshot/fixture.ts` mirrors the same keys and minimal `stage_content` for builds and tests without Supabase.
 
 ## Known gaps
 
