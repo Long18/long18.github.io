@@ -95,12 +95,12 @@ describe('createTimeline', () => {
     const timeline = createTimeline([a.segment, b.segment], { narrow: false });
 
     timeline.setPosition(10);
-    timeline.update(0.016);
-    expect(a.update).toHaveBeenCalledWith(0.016);
+    timeline.update(0.016, 1.2);
+    expect(a.update).toHaveBeenCalledWith(0.016, 1.2);
     expect(b.update).not.toHaveBeenCalled();
 
     timeline.setPosition(120);
-    timeline.update(0.008);
-    expect(b.update).toHaveBeenCalledWith(0.008);
+    timeline.update(0.008, 0.4);
+    expect(b.update).toHaveBeenCalledWith(0.008, 0.4);
   });
 });

@@ -1,0 +1,73 @@
+import { Group, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry } from 'three';
+
+import type { StageContext } from '../../stage-context';
+import type { TimelineConfig } from '../timeline-config';
+
+export type MapPoseParams = {
+  flight: number;
+  mapFade: number;
+  intro: number;
+  camera: PerspectiveCamera;
+};
+
+export type MapSubject = {
+  group: Group;
+  landmarkCount: number;
+  pose: (params: MapPoseParams) => void;
+};
+
+function viewHalfExtents(camera: PerspectiveCamera, z: number): { halfW: number; halfH: number } {
+  const tan = Math.tan((camera.fov * Math.PI) / 360);
+  const halfH = Math.abs(z) * tan;
+  return { halfH, halfW: halfH * camera.aspect };
+}
+
+export function buildMapSubject(ctx: StageContext, config: TimelineConfig, showLandmarks: boolean): MapSubject {
+  const { palette, tracker } = ctx;
+  const group = new Group();
+
+  const mapMat = tracker.track(
+    new MeshStandardMaterial({
+      color: palette.paperSunk,
+      roughness: 0.95,
+      transparent: true,
+      opacity: 0,
+    }),
+  );
+  const mapMesh = new Mesh(tracker.track(new PlaneGeometry(1, 1)), mapMat);
+  mapMesh.position.z = config.map.z;
+  group.add(mapMesh);
+
+  const landmarks: Mesh[] = [];
+  const landmarkColors = [palette.accentSoft, palette.accent, palette.signal, palette.inkRaised];
+  const spots: Array<[number, number]> = [
+    [0, 0],
+    [-0.22, 0.14],
+    [0.18, -0.12],
+    [0.05, 0.2],
+  ];
+  for (let i = 0; i < spots.length; i += 1) {
+    const mat = tracker.track(
+      new MeshStandardMaterial({ color: landmarkColors[i % landmarkColors.length], roughness: 1 }),
+    );
+    const box = new Mesh(tracker.track(new PlaneGeometry(0.08, 0.06)), mat);
+    box.position.set(spots[i][0], spots[i][1], 0.01);
+    mapMesh.add(box);
+    landmarks.push(box);
+    box.visible = showLandmarks || i === 0;
+  }
+
+  return {
+    group,
+    landmarkCount: landmarks.length,
+    pose({ flight, mapFade, intro, camera }) {
+      const { halfW, halfH } = viewHalfExtents(camera, config.map.z);
+      const mapAspect = 16 / 9;
+      const cover = Math.max(halfW * 2, halfH * 2 * mapAspect) * config.map.coverPad;
+      const zoom = 1 + (config.map.endZoom - 1) * flight;
+      mapMesh.scale.set(cover * zoom, (cover / mapAspect) * zoom, 1);
+      const fadeIn = Math.min(Math.max(intro, 0), 1);
+      mapMat.opacity = mapFade * fadeIn * 0.94;
+    },
+  };
+}

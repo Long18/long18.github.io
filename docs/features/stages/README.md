@@ -1,17 +1,64 @@
 # Stages
 
-Status: Planned
+Status: In progress
 
-Opening gate and stages Player, Shipped, Stack, Timeline, Explore.
+Opening gate and stages Player, Shipped, Stack, Timeline, Explore. Each stage is one timeline segment with scene hooks, beat windows, tiered configuration and explicit teardown.
 
-## 1. Scope
+## 1. Stage view contract
 
-Settled during the milestone that builds this feature. Until then, follow `docs/foundation/architecture.md` and `docs/decisions.md`.
+`StageView<Ctx>` in `src/engine/stages/stage-view.ts`:
 
-## 2. Source folders (planned)
+| Hook | Role |
+|---|---|
+| `build(ctx, signal)` | Prebuild everything the stage needs; may be async; abort when `signal` aborts |
+| `enter()` | Called when the segment becomes active |
+| `scrub(t)` | Local progress 0–1 on every eased scroll frame |
+| `update(dt, speed)` | Per-frame tick; `speed` is smoothed scroll speed |
+| `teardown()` | Release everything the stage created |
+| `hold(p)` (optional) | Hold timeline progress while the gate is held |
+| `holdCancel()` (optional) | Hold released before completion |
+| `holdLook(p)` (optional) | Visual look driven by hold progress |
 
-Listed in `docs/foundation/project-structure.md`.
+Rule: **enter plus a full scrub must leave the stage in its end state** (same rule as jump replay in the engine).
+
+Segments are built with `toStageSegment(stage, view?)` in `src/engine/stages/stage-segment.ts`; `toSegment` in `empty-stage.ts` is a no-view wrapper for the content catalog.
+
+## 2. Beat windows
+
+Pure helpers in `src/engine/stages/beat-window.ts`:
+
+- `beatWindow(t, a, b)` — `clamp((t − a) / (b − a), 0, 1)` for a beat’s local range
+- `beatActive(t, a, b)` — whether local progress `t` lies in `[a, b]`
+
+Each part of a scene reads its own window from the stage’s beats table; windows may overlap. Text and cards use triggered windows (not continuous scrub) per Port F50.
+
+## 3. Configuration and quality
+
+`resolveStageConfig(base, low, tier)` in `src/engine/stages/stage-config.ts` returns `base` on `medium` and `high`, and deep-merges the `low` plain object into `base` on the `low` tier. One typed config object per stage; no tuning literals scattered in stage code.
+
+## 4. Disposal
+
+`createDisposalTracker()` in `src/engine/stages/disposal-tracker.ts` tracks `{ dispose(): void }` objects, DOM listeners, timers and an `AbortSignal`. `release()` disposes once, clears listeners and timers, aborts the signal, and is safe to call twice.
+
+**Do not create in `update`:** allocate in `build` (or synchronous setup from `build`), track disposables, and release in `teardown` via the tracker.
+
+## 6. Source folders
+
+| Area | Path |
+|---|---|
+| View contract | `src/engine/stages/stage-view.ts` |
+| Segment wiring | `src/engine/stages/stage-segment.ts` |
+| Beat windows | `src/engine/stages/beat-window.ts` |
+| Config merge | `src/engine/stages/stage-config.ts` |
+| Disposal | `src/engine/stages/disposal-tracker.ts` |
+| Content-backed empty segments | `src/engine/stages/empty-stage.ts` |
+| Stage text panels | `src/panels/**` |
 
 ## Known gaps
 
-- Design detail for this feature is not written yet.
+- Every stage subject is a primitive placeholder built in code; Port's models and generated art are not brought over because their licences are not recorded in `docs/assets/manifest.md`.
+- Framing is crude: Stage 0 shows a grey wash over a dark lower plane, Stage 4 is empty at its start, Stage 2's panes reach the hint. A visual pass is pending.
+- Subject touch (hover lift, drag turn, click poke) and its keyboard equivalent are not built.
+- Stack coins have no skill icons (W41 needs Simple Icons data; owner approval for the package).
+- Lighting is a placeholder hemisphere and key light (`src/engine/render/placeholder-lights.ts`), not matcaps and baked light.
+- Do not spread a list that may be empty into `Object3D.add(...)`: with no arguments three logs an error for every build (Stack with no featured skills did this).

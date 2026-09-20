@@ -1,0 +1,158 @@
+import type { StageRef } from '../../../content/stage-copy';
+import { beatWindow } from '../beat-window';
+import type { StageContext } from '../stage-context';
+import type { StageView } from '../stage-view';
+import { featuredIndex, scrollEased } from './shipped-motion';
+import { getShippedConfig, type ShippedCamera, type ShippedConfig } from './shipped-config';
+import { buildShippedBackdropSubject } from './subjects/backdrop-subject';
+import { buildDustSubject } from './subjects/dust-subject';
+import { buildPaneSubject } from './subjects/pane-subject';
+import { buildRaysSubject } from './subjects/rays-subject';
+
+export type ShippedViewData = {
+  featuredRefs?: StageRef[];
+};
+
+const DEFAULT_PANE_COLORS = ['#3d4f6f', '#4a6b7c', '#5c4a7a'];
+
+function paneColorsFromData(data: ShippedViewData | undefined, palette: StageContext['palette']): string[] {
+  if (!data?.featuredRefs?.length) return DEFAULT_PANE_COLORS;
+  return data.featuredRefs.map((_, i) =>
+    [palette.inkRaised, palette.signal, palette.accent][i] ?? palette.inkRaised,
+  );
+}
+
+export type ShippedStageView = StageView<StageContext> & {
+  readonly look: number;
+  readonly camera: ShippedCamera;
+};
+
+export function createShippedView(data?: ShippedViewData): ShippedStageView {
+  let ctx: StageContext | null = null;
+  let config: ShippedConfig = getShippedConfig('high');
+  let progress = 0;
+  let time = 0;
+  let scrollSpeed = 0;
+  let holdTarget = 0;
+  let holdSmoothed = 0;
+  let lookAmount = 0;
+  let trackerBound = false;
+
+  const backdrop = { current: null as ReturnType<typeof buildShippedBackdropSubject> | null };
+  const panes = { current: null as ReturnType<typeof buildPaneSubject> | null };
+  const dust = { current: null as ReturnType<typeof buildDustSubject> | null };
+  const rays = { current: null as ReturnType<typeof buildRaysSubject> | null };
+
+  const applyScrub = (): void => {
+    if (!ctx || !backdrop.current || !panes.current || !dust.current || !rays.current) return;
+
+    const arrival = beatWindow(progress, config.beats.arrival.from, config.beats.arrival.to);
+    const rayStrength =
+      config.rays.maxStrength *
+      beatWindow(progress, config.beats.rays.from, config.beats.rays.to);
+    const eased = scrollEased(progress);
+    const current = featuredIndex(progress, config.beats.featuredThirds);
+    const narrow = Math.min(Math.max((ctx.camera.aspect - 0.7) / 0.6, 0), 1);
+
+    backdrop.current.pose({ reveal: arrival });
+    panes.current.pose({
+      scrollEased: eased,
+      currentFeatured: current,
+      held: holdSmoothed,
+      energy: scrollSpeed,
+      time,
+      reducedMotion: ctx.reducedMotion,
+      narrowFactor: narrow,
+    });
+    dust.current.pose({
+      visible: Math.max(arrival, 0.3),
+      driftPhase: time + scrollSpeed * 0.25,
+    });
+    rays.current.pose({ strength: rayStrength });
+  };
+
+  const view: ShippedStageView = {
+  get look() {
+    return lookAmount;
+  },
+  get camera() {
+    return config.camera;
+  },
+
+  build(stageCtx) {
+    ctx = stageCtx;
+    config = getShippedConfig(stageCtx.tier);
+    trackerBound = true;
+    const colors = paneColorsFromData(data, stageCtx.palette);
+
+    backdrop.current = buildShippedBackdropSubject(stageCtx);
+    panes.current = buildPaneSubject(stageCtx, config, colors);
+    dust.current = buildDustSubject(stageCtx, config);
+    rays.current = buildRaysSubject(stageCtx);
+
+    stageCtx.root.add(
+      backdrop.current.group,
+      rays.current.group,
+      dust.current.group,
+      panes.current.group,
+    );
+  },
+
+  enter() {
+    progress = 0;
+    time = 0;
+    holdSmoothed = 0;
+    holdTarget = 0;
+    lookAmount = 0;
+    applyScrub();
+  },
+
+  scrub(t) {
+    progress = Math.min(Math.max(t, 0), 1);
+    applyScrub();
+  },
+
+  update(dt, speed) {
+    if (!ctx) return;
+    const k = dt > 0 ? 1 - Math.exp(-dt / 0.2) : 1;
+    holdSmoothed += (holdTarget - holdSmoothed) * k;
+    if (dt > 0 && !ctx.reducedMotion) {
+      time += dt;
+    }
+    scrollSpeed = speed;
+    applyScrub();
+  },
+
+  hold(p) {
+    holdTarget = Math.min(Math.max(p, 0), 1);
+    lookAmount = holdTarget;
+    if (ctx?.reducedMotion) {
+      holdSmoothed = holdTarget;
+      applyScrub();
+    }
+  },
+
+  holdCancel() {
+    holdTarget = 0;
+    lookAmount = 0;
+  },
+
+  holdLook(p) {
+    lookAmount = Math.min(Math.max(p, 0), 1);
+  },
+
+  teardown() {
+    if (trackerBound && ctx) {
+      ctx.tracker.release();
+      trackerBound = false;
+    }
+    backdrop.current = null;
+    panes.current = null;
+    dust.current = null;
+    rays.current = null;
+    ctx = null;
+  },
+};
+
+  return view;
+}

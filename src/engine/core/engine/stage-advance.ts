@@ -78,7 +78,7 @@ export function tickRunningFrame(opts: {
   const { index, local } = timeline.locate(scroll.position);
   gate.gateShown = gateVisible(gate.gateShown, local);
   ensureHold(gate, index, segments, reducedMotion, advanceGate)?.step(dt);
-  timeline.update(dt);
+  timeline.update(dt, scroll.speed);
   maybeAutoAdvance(gate, false, local, index, segments, advanceGate);
   return indexAfterClamp;
 }

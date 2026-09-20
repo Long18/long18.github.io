@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { STAGES } from './content/stages';
 import { createEngine } from './engine/core/engine/engine';
 import { createLoadingState } from './engine/core/loading/loading-state';
 import {
@@ -9,9 +8,13 @@ import {
 } from './engine/core/quality/quality-manager';
 import { startFrameLoop } from './engine/frame-loop';
 import { attachInput } from './engine/input/attach-input';
-import { initClearCanvas } from './engine/render/clear-canvas';
-import { toSegment } from './engine/stages/empty-stage';
+import {
+  createSceneRuntime,
+  renderSceneFrame,
+} from './engine/render/attach-scene-runtime';
+import { createRendererHost } from './engine/render/renderer-host';
 import { HudRoot } from './hud/hud-root';
+import { writeStoredMode } from './plain/mode/mode-storage';
 import { createEngineStore, type EngineStore } from './store/engine-store';
 
 function readQualitySignals(): QualitySignals {
@@ -37,6 +40,13 @@ function markLoadingReadyWhenEmpty(): ReturnType<typeof createLoadingState> {
   return loading;
 }
 
+function redirectToPlainMode(): void {
+  writeStoredMode('plain');
+  const url = new URL(window.location.href);
+  url.searchParams.set('plain', '');
+  window.location.replace(url.toString());
+}
+
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [store, setStore] = useState<EngineStore | null>(null);
@@ -45,42 +55,103 @@ export function App() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const { pixelRatioCap } = resolveInitialQuality(readQualitySignals());
-    const pixelRatio = Math.min(window.devicePixelRatio, pixelRatioCap);
-    const releaseCanvas = initClearCanvas({ canvas, pixelRatio });
+    let cancelled = false;
+    let loopStop: (() => void) | null = null;
+    let teardown: (() => void) | null = null;
 
-    const loading = markLoadingReadyWhenEmpty();
-    const segments = STAGES.map((stage) => toSegment(stage));
-    const narrow = window.matchMedia('(max-width: 48rem)').matches;
-    const reducedMotion = readQualitySignals().prefersReducedMotion;
+    const run = async (): Promise<void> => {
+      const quality = resolveInitialQuality(readQualitySignals());
+      const narrow = window.matchMedia('(max-width: 48rem)').matches;
+      const reducedMotion = readQualitySignals().prefersReducedMotion;
 
-    const engine = createEngine({
-      segments,
-      narrow,
-      reducedMotion,
-      loading,
-    });
-    const engineStore = createEngineStore(engine);
-    setStore(engineStore);
+      let contextLost = false;
+      let host: ReturnType<typeof createRendererHost>;
+      try {
+        host = createRendererHost({
+          canvas,
+          tier: quality.tier,
+          onContextLost: () => {
+            contextLost = true;
+          },
+          onContextRestored: () => {
+            contextLost = false;
+          },
+        });
+      } catch {
+        redirectToPlainMode();
+        return;
+      }
 
-    const input = attachInput(window, engineStore.dispatch, {
-      viewportHeight: () => window.innerHeight,
-      gateShown: () => engine.getSnapshot().gate?.shown ?? false,
-    });
+      const loading = markLoadingReadyWhenEmpty();
+      const runtime = await createSceneRuntime({
+        host,
+        loading,
+        tier: quality.tier,
+        reducedMotion,
+        narrow,
+      });
 
-    const loop = startFrameLoop({
-      step: (dt) => engine.step(dt),
-      raf: (cb) => requestAnimationFrame(cb),
-      caf: (id) => cancelAnimationFrame(id),
-      doc: document,
-    });
+      if (cancelled) {
+        runtime.director.dispose();
+        host.dispose();
+        return;
+      }
+
+      const syncCamera = (): void => {
+        host.resize();
+        runtime.director.resizePasses();
+        const w = canvas.clientWidth;
+        const h = Math.max(1, canvas.clientHeight);
+        runtime.director.camera.aspect = w / h;
+        runtime.director.camera.updateProjectionMatrix();
+      };
+      syncCamera();
+      window.addEventListener('resize', syncCamera);
+
+      const engine = createEngine({
+        segments: runtime.segments,
+        narrow,
+        reducedMotion,
+        loading,
+      });
+      const engineStore = createEngineStore(engine);
+      queueMicrotask(() => setStore(engineStore));
+
+      const input = attachInput(window, engineStore.dispatch, {
+        viewportHeight: () => window.innerHeight,
+        gateShown: () => engine.getSnapshot().gate?.shown ?? false,
+      });
+
+      const loop = startFrameLoop({
+        step: (dt) => {
+          engine.step(dt);
+          if (!contextLost) {
+            renderSceneFrame(runtime.director, engine.getSnapshot(), dt, engine.frameKept);
+          }
+        },
+        raf: (cb) => requestAnimationFrame(cb),
+        caf: (id) => cancelAnimationFrame(id),
+        doc: document,
+      });
+      loopStop = loop.stop;
+
+      teardown = () => {
+        loop.stop();
+        input.detach();
+        engineStore.destroy();
+        setStore(null);
+        window.removeEventListener('resize', syncCamera);
+        runtime.director.dispose();
+        host.dispose();
+      };
+    };
+
+    void run();
 
     return () => {
-      loop.stop();
-      input.detach();
-      engineStore.destroy();
-      setStore(null);
-      releaseCanvas();
+      cancelled = true;
+      loopStop?.();
+      teardown?.();
     };
   }, []);
 

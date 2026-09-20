@@ -11,7 +11,7 @@ export type Segment = {
   kind: 'stage' | 'gate';
   enter: () => void;
   scrub: (p: number) => void;
-  update: (dt: number) => void;
+  update: (dt: number, speed: number) => void;
   teardown: () => void;
   gate?: SegmentGate;
   cover?: CoverKind;
@@ -32,7 +32,7 @@ export type Timeline = {
   bounds: () => SegmentBounds[];
   locate: (position: number) => TimelineLocation;
   setPosition: (position: number) => void;
-  update: (dt: number) => void;
+  update: (dt: number, speed: number) => void;
   resize: (narrow: boolean) => void;
 };
 
@@ -112,9 +112,9 @@ export function createTimeline(
     lastPosition = position;
   };
 
-  const update = (dt: number): void => {
+  const update = (dt: number, speed: number): void => {
     if (activeIndex < 0) return;
-    segments[activeIndex]?.update(dt);
+    segments[activeIndex]?.update(dt, speed);
   };
 
   const resize = (nextNarrow: boolean): void => {

@@ -1,8 +1,27 @@
 # Rendering
 
-Status: Planned
+Status: In progress
 
 Three.js renderer, composer passes, materials and shaders.
+
+## As built
+
+| Piece | Status |
+|---|---|
+| `createRendererHost` (`renderer-host.ts`) | Built — WebGLRenderer, tier pixel-ratio caps, resize, context loss/restored, render scale |
+| `pixelRatioFor` (`pixel-ratio.ts`) | Built — pure min(device, tier cap) × scale |
+| Tier caps (`render-config.ts`) | Built — high 2, medium 1.75, low 1.5 |
+| Scene director (`scene-director.ts`) | Built — one scene and camera, prebuilds stage views, subject swap scales, ink/paper backdrop crossfade |
+| `readPalette` / `scene-director-config` | Built — token palette once per build; swap timings from stages spec §6 |
+| Pass chain (`passes/pass-chain.ts`) | Built — RenderPass → grade → cover → OutputPass; resizes with host |
+| Grade pass (`passes/grade-pass.ts`, `shaders/grade.glsl.ts`) | Built — exposure, contrast, tint, vignette, grain, paper; eases 0.25 s (0.05 s on hold) |
+| Cover pass (`passes/cover-pass.ts`) | Built — paper/shatter/tunnel; outgoing RT + `frameKept`; disabled for cut |
+| Hold look feed (`scene-director-frame.ts`, `hold-grade-target.ts`) | Built — gate cover defaults + view `look`; camera zoom for shatter/tunnel |
+| Handover render scale (`handover-render.ts`) | Built — 0.8× for non-cut covers; reduced motion forces cut at core |
+| Materials / shaders (subjects) | Not built |
+| Ink outlines, shadows by tier | Not built |
+
+`App` builds stage segments with `viewFor`, prebuilds registered views in the scene director, and renders each frame through the director host.
 
 ## 1. Scope
 
@@ -14,4 +33,6 @@ Listed in `docs/foundation/project-structure.md`.
 
 ## Known gaps
 
-- Design detail for this feature is not written yet.
+- Context-loss HUD hint and full GPU re-upload after restore are not built (engine spec §6).
+- Shatter cells and tunnel rings are shader approximations; not tuned on device GPUs.
+- Subject materials and ink outlines are not built yet.

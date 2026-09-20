@@ -1,0 +1,102 @@
+import {
+  CylinderGeometry,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+} from 'three';
+
+import { beatWindow } from '../../beat-window';
+import type { StageContext } from '../../stage-context';
+import type { StackCoinSkill } from '../stack-data';
+import type { StackConfig } from '../stack-config';
+
+export type CoinRingPoseParams = {
+  progress: number;
+  coinWindow: { from: number; to: number };
+  orbitTurn: number;
+  tuck: number;
+  unit: number;
+};
+
+export type CoinRingSubject = {
+  group: Group;
+  pose: (params: CoinRingPoseParams) => void;
+};
+
+function coinBeatFrom(index: number, total: number, from: number, to: number): number {
+  if (total <= 1) return from;
+  return from + ((to - from) * index) / (total - 1);
+}
+
+export function buildCoinRingSubject(
+  ctx: StageContext,
+  config: StackConfig,
+  skills: StackCoinSkill[],
+): CoinRingSubject {
+  const { palette, tracker } = ctx;
+  const rim = tracker.track(new MeshStandardMaterial({ color: palette.accent, metalness: 0.2 }));
+  const geo = tracker.track(
+    new CylinderGeometry(config.coinRadius, config.coinRadius, 0.02, 24),
+  );
+
+  const beats = skills.map((_, i) =>
+    coinBeatFrom(i, skills.length, config.beats.coins.from, config.beats.coins.to),
+  );
+
+  const coins = skills.map((skill, i) => {
+    const coinMat = tracker.track(
+      new MeshStandardMaterial({ color: palette.paper, roughness: 0.85 }),
+    );
+    const coin = new Mesh(geo, coinMat);
+    const rimMesh = new Mesh(
+      tracker.track(new CylinderGeometry(config.coinRadius * 1.04, config.coinRadius * 1.04, 0.024, 24)),
+      rim,
+    );
+    const holder = new Group();
+    holder.add(coin, rimMesh);
+    holder.visible = false;
+    holder.userData.group = skill.group;
+    holder.userData.beat = beats[i];
+    return holder;
+  });
+
+  const group = new Group();
+  if (coins.length > 0) group.add(...coins);
+
+  const placeOnOrbit = (
+    holder: Group,
+    angle: number,
+    orbit: (typeof config.orbits)['engine'],
+    pop: number,
+  ): void => {
+    const [tiltX, tiltZ] = orbit.tilt;
+    const r = orbit.radius * (1 - 0.35 * 0);
+    const x = Math.cos(angle) * r;
+    const z = Math.sin(angle) * r;
+    const y = Math.sin(tiltX) * r * 0.3;
+    holder.position.set(x, y, z);
+    holder.rotation.set(tiltX, angle, tiltZ);
+    const s = Math.max(0.08, pop);
+    holder.scale.setScalar(s);
+    holder.visible = pop > 0.02;
+  };
+
+  return {
+    group,
+    pose({ progress, coinWindow, orbitTurn, tuck, unit }) {
+      group.scale.setScalar((1 - 0.35 * tuck) * unit);
+      let idx = 0;
+      for (const holder of coins) {
+        const beat = holder.userData.beat as number;
+        const local = beatWindow(progress, beat, beat + config.coinPopDuration * 0.12);
+        const pop = local <= 0 ? 0 : 0.1 + 0.9 * local;
+        const groupKey = holder.userData.group as keyof typeof config.orbits;
+        const orbit = config.orbits[groupKey];
+        const baseAngle = orbitTurn * orbit.direction + (idx / Math.max(coins.length, 1)) * Math.PI * 2;
+        placeOnOrbit(holder, baseAngle, orbit, pop);
+        if (progress < coinWindow.from) holder.visible = false;
+        idx += 1;
+      }
+    },
+  };
+}
