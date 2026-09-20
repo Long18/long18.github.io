@@ -1,0 +1,29 @@
+STATUS: fail
+BEAD: long18_github_io-kab.11
+FILES:
+src/engine/stages/shipped/index.ts
+src/engine/stages/shipped/shipped-config.ts
+src/engine/stages/shipped/shipped-motion.ts
+src/engine/stages/shipped/shipped-view.ts
+src/engine/stages/shipped/subjects/backdrop-subject.ts
+src/engine/stages/shipped/subjects/dust-subject.ts
+src/engine/stages/shipped/subjects/pane-subject.ts
+src/engine/stages/shipped/subjects/rays-subject.ts
+tests/engine/stages/shipped/shipped-view.test.ts
+COMMANDS:
+bd update long18_github_io-kab.11 --claim
+pnpm exec vitest run tests/engine/stages/shipped/shipped-view.test.ts
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2 after 60s wait)
+pnpm run test:unit (full suite tail)
+METRICS:
+- typecheck: fail (repo-wide: src/panels/stage-panels.tsx, tests/panels/stage-panels.test.tsx; not in Owns)
+- lint: pass (no warnings on shipped paths)
+- unit: pass (5/5 tests/engine/stages/shipped; full suite 415 pass / 1 fail in panels — not in Owns)
+- verify: fail (blocked by parallel workers outside Owns; shipped slice clean after pane-subject fix)
+NOTES:
+- Stage 2 view: 16 panes, backdrop curtains, dust instancing, ray fan; beats 0–15% / 15–38% / 38–62% / 62%+ from spec §4.
+- Glass shader approximated as tracked primitive planes tinted from palette and featuredRefs (no textures).
+- Skipped: custom glass shader, pane poke flip, pointer-rig pane shift, hover brighten, live project JPEG stills.
+- hold/holdLook/holdCancel + `look` getter on view; camera keyframes in config for director worker.
+- Not registered in stage-registry (out of Owns); kab.10 wires views.
+ASK: none

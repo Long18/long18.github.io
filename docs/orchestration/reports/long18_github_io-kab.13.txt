@@ -1,0 +1,30 @@
+STATUS: fail
+BEAD: long18_github_io-kab.13
+FILES:
+src/engine/stages/timeline/timeline-config.ts
+src/engine/stages/timeline/timeline-view.ts
+src/engine/stages/timeline/index.ts
+src/engine/stages/timeline/subjects/cloud-layout.ts
+src/engine/stages/timeline/subjects/map-subject.ts
+src/engine/stages/timeline/subjects/clouds-subject.ts
+tests/engine/stages/timeline/timeline-view.test.ts
+COMMANDS:
+bd update long18_github_io-kab.13 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm exec vitest run tests/engine/stages/timeline
+pnpm exec eslint src/engine/stages/timeline tests/engine/stages/timeline
+node scripts/check-file-length.mjs (timeline paths only)
+bd close long18_github_io-kab.13
+METRICS:
+- typecheck: fail (repo-wide; timeline paths clean on vitest/import)
+- lint: pass (timeline-owned paths)
+- unit: pass (5 tests in tests/engine/stages/timeline)
+- verify: fail (parallel workers: shipped/subjects/pane-subject.ts, stack/stack-view.ts, stack/subjects/coin-ring-subject.ts, panels/stage-panels.tsx)
+NOTES:
+- Clouds are instanced paper-coloured planes; map is a scaled plane plus accent landmark quads (low tier hides distant landmarks).
+- Skipped: atlas/town-map art, canvas years line, DoF, sound s45, hold/holdLook (spec §5 gate none).
+- Camera keyframes sit in timeline-config; view does not drive the camera.
+- Entry beats (0.1–0.9) reserved for DOM panels; scene uses fly/zoom/thin only.
+- ~200 clouds high tier / reduced counts on low per layerCounts override.
+ASK: none

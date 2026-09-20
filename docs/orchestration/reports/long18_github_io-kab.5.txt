@@ -1,0 +1,34 @@
+STATUS: pass
+BEAD: long18_github_io-kab.5
+FILES:
+src/engine/core/timeline/timeline.ts
+src/engine/core/engine/stage-advance.ts
+src/engine/stages/stage-segment.ts
+src/engine/stages/stage-registry.ts
+src/engine/render/scene-director.ts
+src/engine/render/scene-director-config.ts
+src/engine/render/scene-director-swap.ts
+src/engine/render/read-palette.ts
+src/engine/render/attach-scene-runtime.ts
+src/app.tsx
+tests/engine/core/timeline.test.ts
+tests/engine/stages/stage-segment.test.ts
+tests/engine/render/scene-director.test.ts
+docs/features/rendering/README.md
+COMMANDS:
+bd update long18_github_io-kab.5 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-kab.5
+METRICS:
+- typecheck: pass (~4500ms)
+- lint: pass
+- unit: pass (384 tests)
+- verify: pass (~38000ms)
+NOTES:
+- Timeline and segment update forward smoothed scroll.speed from stage-advance.
+- Scene director prebuilds registered views, stage loading groups, swap scales, ink/paper backdrop crossfade.
+- stageViewFactories is empty; orchestrator can register stage views without touching the director.
+- App wires createSceneRuntime, async director.build, renderSceneFrame each frame.
+- Framing ease timing is in config only; camera path easing not implemented yet.
+ASK: none

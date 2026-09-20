@@ -1,0 +1,36 @@
+STATUS: pass
+BEAD: long18_github_io-kab.1
+FILES:
+package.json
+pnpm-lock.yaml
+src/app.tsx
+src/engine/render/render-config.ts
+src/engine/render/pixel-ratio.ts
+src/engine/render/renderer-host.ts
+src/engine/render/scene-backdrop-color.ts
+src/engine/render/clear-canvas.ts (deleted)
+tests/engine/render/pixel-ratio.test.ts
+tests/engine/render/renderer-host.test.ts
+docs/features/rendering/README.md
+COMMANDS:
+bd update long18_github_io-kab.1 --claim
+pnpm install
+pnpm vitest run tests/engine/render
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-kab.1
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (349 tests)
+- verify: pass
+- a11y: pass (125 tests; first run failed with net::ERR_HTTP_RESPONSE_CODE_FAILURE during parallel verify preview, rerun passed)
+NOTES:
+- Added three@0.187.0 and @types/three@0.187.0 as dependencies.
+- Renderer host: alpha true, antialias false, tier caps 2 / 1.75 / 1.5, context loss pauses render, injectable factory for tests.
+- App: empty Scene + PerspectiveCamera in frame loop; plain fallback via ?plain + writeStoredMode.
+- Initial verify typecheck failed in loading files owned by parallel worker; passed after 60s wait.
+- docs/decisions.md unchanged (no open spec choices).
+ASK: none

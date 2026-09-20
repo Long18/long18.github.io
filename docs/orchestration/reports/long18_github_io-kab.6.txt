@@ -1,0 +1,28 @@
+STATUS: fail
+BEAD: long18_github_io-kab.6
+FILES:
+docs/features/camera/README.md
+src/engine/camera/apply-camera.ts
+src/engine/camera/camera-config.ts
+src/engine/camera/camera-path.ts
+src/engine/camera/framing.ts
+tests/engine/camera/apply-camera.test.ts
+tests/engine/camera/camera-path.test.ts
+tests/engine/camera/framing.test.ts
+COMMANDS:
+bd update long18_github_io-kab.6 --claim
+perl -e 'alarm 120; exec @ARGV' pnpm exec vitest run tests/engine/camera
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+METRICS:
+- typecheck: pass (9408ms on failed lint run; pass on final run)
+- lint: pass
+- unit: pass (384 tests in final verify; 19 in tests/engine/camera)
+- verify: fail (check-prerender: missing sitemap.xml — outside owns)
+NOTES:
+- Added fovFor, sampleCameraPath (smoothstep), applyCamera (rig + zoom share, no accumulation), camera-config 30°/40° defaults.
+- Existing rig.test.ts stays green with 85–100% fade and reduced-motion zero offset.
+- Parallel-workers policy: waited 60s and reran verify twice before reporting non-owned failures.
+- Bead not closed: full pnpm verify did not pass.
+ASK: none

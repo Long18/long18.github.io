@@ -62,6 +62,24 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-0dj.md](long18_github_io-0dj.md) | Locale in URL and remembered |
 | [long18_github_io-1cz.8.md](long18_github_io-1cz.8.md) | Plain offer, canvas text alternative, stage announcements |
 | [long18_github_io-1cz.13.md](long18_github_io-1cz.13.md) | Zero lint warnings in verify |
+| [long18_github_io-kab.1.md](long18_github_io-kab.1.md) | Three.js renderer host with tiers, resize and context loss |
+| [long18_github_io-kab.2.md](long18_github_io-kab.2.md) | Stage view contract, beat windows and disposal tracker |
+| [long18_github_io-kab.3.md](long18_github_io-kab.3.md) | Loading groups: critical, per stage, heavy late |
+| [long18_github_io-kab.7.md](long18_github_io-kab.7.md) | Stage 0 Press start scene from primitives |
+| [long18_github_io-kab.8.md](long18_github_io-kab.8.md) | Stage 1 Player scene from primitives |
+| [long18_github_io-kab.4.md](long18_github_io-kab.4.md) | Stage copy and stage records as content |
+| [long18_github_io-kab.5.md](long18_github_io-kab.5.md) | Scene director: prebuild stage views, swap subjects, pass scroll speed |
+| [long18_github_io-kab.6.md](long18_github_io-kab.6.md) | Camera: framed field of view, per-stage path, pointer rig fade |
+| [long18_github_io-kab.9.md](long18_github_io-kab.9.md) | Check the 200-line file rule in verify |
+| [long18_github_io-kab.11.md](long18_github_io-kab.11.md) | Stage 2 Shipped scene from primitives |
+| [long18_github_io-kab.12.md](long18_github_io-kab.12.md) | Stage 3 Stack scene from primitives |
+| [long18_github_io-kab.13.md](long18_github_io-kab.13.md) | Stage 4 Timeline scene from primitives |
+| [long18_github_io-kab.14.md](long18_github_io-kab.14.md) | Stage 5 Explore scene from primitives |
+| [long18_github_io-kab.10.md](long18_github_io-kab.10.md) | Director drives the camera from each stage's path and the pointer rig |
+| [long18_github_io-kab.15.md](long18_github_io-kab.15.md) | Stage text panels: headline, subtitle and card per stage |
+| [long18_github_io-kab.16.md](long18_github_io-kab.16.md) | Hand-over covers and hold look in the render pass chain |
+| [long18_github_io-kab.17.md](long18_github_io-kab.17.md) | Stages read their records from the content snapshot |
+| [long18_github_io-kab.18.md](long18_github_io-kab.18.md) | Explore interface: grid with quick-look card, deck on narrow |
 
 ## Known gaps
 

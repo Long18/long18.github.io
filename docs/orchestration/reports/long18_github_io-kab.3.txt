@@ -1,0 +1,35 @@
+STATUS: pass
+BEAD: long18_github_io-kab.3
+FILES:
+src/engine/core/loading/loading-contribution.ts
+src/engine/core/loading/loading-display.ts
+src/engine/core/loading/loading-state.ts
+src/engine/core/loading/loading-types.ts
+src/engine/core/loading/progress-tween.ts
+src/engine/core/loading/wait-cap.ts
+src/engine/core/engine/compose-snapshot.ts
+src/engine/core/engine/engine.ts
+src/engine/core/engine/engine-intents.ts
+src/engine/assets/loader.ts
+src/engine/assets/upload-queue.ts
+tests/engine/core/loading/loading-groups.test.ts
+tests/engine/core/loading/progress-tween.test.ts
+tests/engine/core/loading/wait-cap.test.ts
+tests/engine/assets/upload-queue.test.ts
+docs/features/loader/README.md
+COMMANDS:
+bd update long18_github_io-kab.3 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-kab.3
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (349 tests)
+- verify: pass
+NOTES:
+- Loading groups: critical, stage:<id>, late:<id>; weightedProgress; stageReady ignores late
+- Tween time constant 0.22 s; wait cap 8000 ms; snap progress at target within 1e-6
+- Snapshot loadProgress is tweened; phase loading uses bootGateOpen and stagePinned (HUD phase field for loading hint)
+- loadAsset third arg is { group, signal }; upload queue uses injected idle scheduler plus flush
+- Existing tests/engine/core/loading-state.test.ts unchanged and green
+ASK: none

@@ -1,0 +1,32 @@
+STATUS: fail
+BEAD: long18_github_io-kab.10
+FILES:
+src/engine/render/scene-director.ts
+src/engine/render/scene-director-camera.ts
+src/engine/stages/stage-view.ts
+src/engine/stages/press-start/press-start-config.ts
+src/engine/stages/press-start/press-start-view.ts
+src/engine/stages/player/player-config.ts
+src/engine/stages/player/player-view.ts
+src/engine/input/attach-pointer.ts
+tests/engine/render/scene-director.test.ts
+tests/engine/input/attach-pointer.test.ts
+docs/features/camera/README.md
+COMMANDS:
+bd update long18_github_io-kab.10 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (twice, 60s apart)
+pnpm exec vitest run tests/engine/render/scene-director.test.ts tests/engine/input/attach-pointer.test.ts
+pnpm exec eslint src/engine/render/scene-director.ts src/engine/render/scene-director-camera.ts src/engine/input/attach-pointer.ts src/engine/stages/stage-view.ts
+bd close long18_github_io-kab.10
+METRICS:
+- typecheck: fail (unused vars in src/panels/stage-panels.tsx, src/panels/stage-card.tsx, src/engine/stages/timeline/timeline-view.ts — not owned)
+- lint: pass (owned files)
+- unit: pass (10 tests in owned suites)
+- verify: fail (blocked by typecheck in parallel worker files)
+NOTES:
+- Director samples StageView.camera paths, applies rig + fovFor, eases framing over 0.45s on stage swap
+- press-start and player configs export coded camera keyframes; views expose camera on the view object
+- attach-pointer normalises pointer; director exposes onPointer and bindPointer; dispose detaches listeners
+- App still does not bindPointer to the canvas (panels bead)
+- Owned unit tests cover path t=0/t=1, rig non-accumulation, reduced motion, framing ease
+ASK: none

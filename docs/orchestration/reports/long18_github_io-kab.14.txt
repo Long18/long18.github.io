@@ -1,0 +1,29 @@
+STATUS: fail
+BEAD: long18_github_io-kab.14
+FILES:
+src/engine/stages/explore/explore-config.ts
+src/engine/stages/explore/explore-data.ts
+src/engine/stages/explore/explore-view.ts
+src/engine/stages/explore/index.ts
+src/engine/stages/explore/subjects/map-subject.ts
+src/engine/stages/explore/subjects/markers-subject.ts
+src/engine/stages/explore/subjects/plaza-subject.ts
+src/engine/stages/explore/subjects/rim-subject.ts
+tests/engine/stages/explore/explore-view.test.ts
+COMMANDS:
+bd update long18_github_io-kab.14 --claim
+pnpm exec vitest run tests/engine/stages/explore
+pnpm exec eslint src/engine/stages/explore tests/engine/stages/explore
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x3; waited 60s once between attempts 1–2)
+METRICS:
+- typecheck: fail (repo: tests/panels/stage-panels.test.tsx syntax/type errors from kab.15)
+- lint: pass (owned paths only; explore-view unused-signal fixed)
+- unit: pass (5 tests in tests/engine/stages/explore)
+- verify: fail (blocked by parallel kab.15 panel test file; explore slice passes locally)
+NOTES:
+- Placeholder map from palette-coloured primitives; districts approximate town-map layout, not licensed art.
+- Entry beats on scrub: framing from Stage 4, rim, ring fade, column grow; ripples animate in update when not reduced-motion.
+- Camera path in explore-config only; view exposes `camera` getter; no pan/zoom/input/card DOM.
+- Skipped §4: drag/glide, wheel/joystick/pad, marker pick/fit card, filters, list mode, hover labels, project flight.
+- Low tier drops ripple meshes (count 0 vs 3).
+ASK: none

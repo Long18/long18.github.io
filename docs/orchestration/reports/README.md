@@ -66,6 +66,24 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-0dj.txt](long18_github_io-0dj.txt) | METRICS — locale in URL and remembered; pass |
 | [long18_github_io-1cz.8.txt](long18_github_io-1cz.8.txt) | METRICS — plain offer, canvas alternative, announcements; pass; orchestrator fixed narrow offer overlap and LV numbering; lint warnings fixed in 1cz.13 |
 | [long18_github_io-1cz.13.txt](long18_github_io-1cz.13.txt) | METRICS — lint fails on any warning; pass |
+| [long18_github_io-kab.1.txt](long18_github_io-kab.1.txt) | METRICS — renderer host; pass |
+| [long18_github_io-kab.2.txt](long18_github_io-kab.2.txt) | METRICS — stage view contract; pass |
+| [long18_github_io-kab.3.txt](long18_github_io-kab.3.txt) | METRICS — loading groups; pass |
+| [long18_github_io-kab.4.txt](long18_github_io-kab.4.txt) | METRICS — stage copy as content; race fail, merged tree pass |
+| [long18_github_io-kab.5.txt](long18_github_io-kab.5.txt) | METRICS — scene director; pass |
+| [long18_github_io-kab.6.txt](long18_github_io-kab.6.txt) | METRICS — camera framing and path; race fail, merged tree pass |
+| [long18_github_io-kab.7.txt](long18_github_io-kab.7.txt) | METRICS — Stage 0 primitives; race fail, merged tree pass |
+| [long18_github_io-kab.8.txt](long18_github_io-kab.8.txt) | METRICS — Stage 1 primitives; pass |
+| [long18_github_io-kab.9.txt](long18_github_io-kab.9.txt) | METRICS — 200-line check; race fail, merged tree pass |
+| [long18_github_io-kab.10.txt](long18_github_io-kab.10.txt) | METRICS — camera in the director; race fail, merged tree pass |
+| [long18_github_io-kab.11.txt](long18_github_io-kab.11.txt) | METRICS — Stage 2 primitives; race fail, merged tree pass |
+| [long18_github_io-kab.12.txt](long18_github_io-kab.12.txt) | METRICS — Stage 3 primitives; race fail, merged tree pass |
+| [long18_github_io-kab.13.txt](long18_github_io-kab.13.txt) | METRICS — Stage 4 primitives; race fail, merged tree pass |
+| [long18_github_io-kab.14.txt](long18_github_io-kab.14.txt) | METRICS — Stage 5 primitives; race fail, merged tree pass |
+| [long18_github_io-kab.15.txt](long18_github_io-kab.15.txt) | METRICS — stage text panels; race fail, merged tree pass |
+| [long18_github_io-kab.16.txt](long18_github_io-kab.16.txt) | METRICS — covers and hold look; pass |
+| [long18_github_io-kab.17.txt](long18_github_io-kab.17.txt) | METRICS — stage data from snapshot; race fail, merged tree pass |
+| [long18_github_io-kab.18.txt](long18_github_io-kab.18.txt) | METRICS — Explore interface; race fail, merged tree pass |
 
 ## Known gaps
 

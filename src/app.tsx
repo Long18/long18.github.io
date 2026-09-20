@@ -14,6 +14,8 @@ import {
 } from './engine/render/attach-scene-runtime';
 import { createRendererHost } from './engine/render/renderer-host';
 import { HudRoot } from './hud/hud-root';
+import { StagePanels } from './panels/stage-panels';
+import { useDocumentLocale } from './panels/use-document-locale';
 import { writeStoredMode } from './plain/mode/mode-storage';
 import { createEngineStore, type EngineStore } from './store/engine-store';
 
@@ -47,9 +49,16 @@ function redirectToPlainMode(): void {
   window.location.replace(url.toString());
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [store, setStore] = useState<EngineStore | null>(null);
+  const locale = useDocumentLocale();
+  const [reducedMotion] = useState(prefersReducedMotion);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -158,7 +167,16 @@ export function App() {
   return (
     <div className="app-shell">
       <canvas ref={canvasRef} className="scene-canvas" aria-hidden="true" />
-      {store ? <HudRoot store={store} /> : null}
+      {store ? (
+        <>
+          <HudRoot store={store} />
+          <StagePanels
+            store={store}
+            locale={locale}
+            reducedMotion={reducedMotion}
+          />
+        </>
+      ) : null}
     </div>
   );
 }

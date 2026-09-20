@@ -1,0 +1,26 @@
+STATUS: fail
+BEAD: long18_github_io-kab.4
+FILES:
+supabase/seed.sql
+src/content/snapshot/fixture.ts
+src/content/stage-copy.ts
+tests/content/stage-copy.test.ts
+docs/features/content/README.md
+COMMANDS:
+bd update long18_github_io-kab.4 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm exec vitest run tests/content/stage-copy.test.ts
+pnpm exec vitest run tests/content
+node scripts/check-docs.mjs
+METRICS:
+- typecheck: fail (parallel workers: src/engine/render/scene-director.ts, src/engine/stages/press-start/**, src/engine/core/timeline/**, tests/engine/**)
+- lint: fail (same parallel areas plus tests/scripts/check-file-length.test.ts)
+- unit: pass (6 stage-copy tests; 28 total content tests)
+- verify: fail (typecheck blocked; waited 60s and reran once per brief)
+NOTES:
+- All D39 stage strings seeded under stage.<id>.<field> with en/vi; fixture mirrors them.
+- stage_content: shipped 3× featured projects; stack 12× coins (skipped Lua, React, Supabase, vIbEcOdE — not in seed skill rows); timeline 4× experience entries; explore has no rows.
+- stageCopy / stageRefs exported from src/content/stage-copy.ts.
+- No repo seed SQL syntax check; seed.sql was not executed against Postgres.
+- Bead left open: full pnpm verify did not pass.
+ASK: none

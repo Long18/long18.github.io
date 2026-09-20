@@ -1,0 +1,35 @@
+STATUS: fail
+BEAD: long18_github_io-kab.12
+FILES:
+src/engine/stages/stack/index.ts
+src/engine/stages/stack/stack-config.ts
+src/engine/stages/stack/stack-data.ts
+src/engine/stages/stack/stack-view.ts
+src/engine/stages/stack/subjects/coin-ring-subject.ts
+src/engine/stages/stack/subjects/code-sheets-subject.ts
+src/engine/stages/stack/subjects/embers-subject.ts
+src/engine/stages/stack/subjects/tunnel-backdrop-subject.ts
+src/engine/stages/stack/subjects/tunnel-rings-subject.ts
+src/engine/stages/stack/subjects/workshop-subject.ts
+tests/engine/stages/stack/stack-view.test.ts
+COMMANDS:
+bd update long18_github_io-kab.12 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm exec vitest run tests/engine/stages/stack
+pnpm exec eslint src/engine/stages/stack tests/engine/stages/stack
+bd close long18_github_io-kab.12
+METRICS:
+- typecheck: fail (TS6133 scrollSpeed in src/engine/stages/timeline/timeline-view.ts — kab.13, not owned)
+- lint: pass (eslint on stack paths only; repo verify lint blocked by same typecheck gate)
+- unit: pass (6/6 tests in tests/engine/stages/stack)
+- verify: fail (typecheck stops at timeline-view.ts after two 60s reruns per brief)
+NOTES:
+- Stage 3 stack view: workshop primitive, coin ring, tunnel rings/sheets/embers/backdrop; beats §4; camera keyframes in stack-config; hold/holdLook + look getter
+- Headline (0–20%) and card-at-20% beats are DOM-only; not implemented in the canvas view
+- Coin faces are paper discs without icons or letter marks; chip/coin icon art deferred
+- Code sheets are tinted paper planes without pseudo-code canvas textures
+- Coin hover, flip, and forge wave clicks skipped (input / interaction worker)
+- Tunnel-cover flight multiplier not applied (flight held at 0 until cover hooks exist)
+ASK: none

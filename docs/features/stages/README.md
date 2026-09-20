@@ -42,6 +42,19 @@ Each part of a scene reads its own window from the stage’s beats table; window
 
 **Do not create in `update`:** allocate in `build` (or synchronous setup from `build`), track disposables, and release in `teardown` via the tracker.
 
+## 5. Stage text panels
+
+DOM headline, subtitle and cards over the canvas (`src/panels/**`). They read `EngineSnapshot` for `stageId`, `localProgress` and `sceneTone`, and copy from `stageCopy(snapshot, locale, stageId)` via `loadSnapshot`.
+
+| Piece | Path |
+|---|---|
+| Beat table (Port §4 windows and anchors) | `stage-text-beats.ts` |
+| Trigger hysteresis | `triggered-visibility.ts`, `use-triggered.ts` |
+| Layout + stage bodies | `stage-panels.tsx`, `stage-panel-slots.tsx`, `stage-headline.tsx`, `stage-card.tsx` |
+| Mount | `App` renders `StagePanels` beside `HudRoot`; locale follows `initialLocale` and `document.documentElement.lang` |
+
+Text uses triggered windows (not scrubbed): CSS arrival uses `--duration-arrive` and exit `--duration-slow`; reduced motion shows instantly. Layer `z-content` sits above the scene and below overlays; anchors clear the HUD top row, hint, loader and dock.
+
 ## 6. Source folders
 
 | Area | Path |

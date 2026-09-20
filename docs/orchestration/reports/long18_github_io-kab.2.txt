@@ -1,0 +1,31 @@
+STATUS: pass
+BEAD: long18_github_io-kab.2
+FILES:
+src/engine/stages/stage-view.ts
+src/engine/stages/beat-window.ts
+src/engine/stages/stage-config.ts
+src/engine/stages/disposal-tracker.ts
+src/engine/stages/stage-segment.ts
+src/engine/stages/empty-stage.ts
+tests/engine/stages/beat-window.test.ts
+tests/engine/stages/stage-config.test.ts
+tests/engine/stages/disposal-tracker.test.ts
+tests/engine/stages/stage-segment.test.ts
+docs/features/stages/README.md
+COMMANDS:
+bd update long18_github_io-kab.2 --claim
+pnpm exec vitest run tests/engine/stages
+pnpm run typecheck
+pnpm run lint
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-kab.2
+METRICS:
+- typecheck: pass (~3s)
+- lint: pass
+- unit: pass (349 tests)
+- verify: pass (~23s)
+NOTES:
+- StageView, beatWindow/beatActive, resolveStageConfig, disposal tracker and toStageSegment implemented per brief; toSegment remains a thin wrapper (app.tsx unchanged).
+- Segment update forwards speed as 0 until core wires scroll speed (documented in stages README).
+- First verify attempt failed on src/app.tsx lint (parallel worker); after 60s wait verify passed (349 unit tests).
+ASK: none

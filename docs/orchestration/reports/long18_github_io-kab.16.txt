@@ -1,0 +1,38 @@
+STATUS: pass
+BEAD: long18_github_io-kab.16
+FILES:
+src/engine/render/grade-config.ts
+src/engine/render/shaders/grade.glsl.ts
+src/engine/render/shaders/cover.glsl.ts
+src/engine/render/passes/grade-ease.ts
+src/engine/render/passes/grade-pass.ts
+src/engine/render/passes/cover-pass.ts
+src/engine/render/passes/pass-chain.ts
+src/engine/render/passes/handover-render.ts
+src/engine/render/passes/hold-grade-target.ts
+src/engine/render/passes/tunnel-zoom.ts
+src/engine/render/scene-director-frame.ts
+src/engine/render/scene-director-render.ts
+src/engine/render/scene-director.ts
+src/engine/render/scene-director-camera.ts
+src/engine/render/attach-scene-runtime.ts
+src/app.tsx
+tests/engine/render/pass-chain.test.ts
+tests/engine/render/scene-director.test.ts
+docs/features/rendering/README.md
+COMMANDS:
+bd update long18_github_io-kab.16 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-kab.16
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (444 tests)
+- verify: pass
+NOTES:
+- EffectComposer chain: RenderPass → grade → cover → OutputPass; lazy-init when WebGL renderer exposes getPixelRatio
+- Hold look from gate cover + view `look`; grade eases 0.25 s / 0.05 s on hold; camera zoom for shatter/tunnel
+- Shatter captures outgoing frame once and calls engine.frameKept; render scale 0.8× for non-cut handovers
+- Reduced motion: no grain animation; effectiveCoverForRender maps covers to cut at render policy layer
+ASK: none

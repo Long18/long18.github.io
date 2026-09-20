@@ -1,0 +1,35 @@
+STATUS: fail
+BEAD: long18_github_io-kab.18
+FILES:
+src/panels/explore/explore-projects.ts
+src/panels/explore/use-narrow-viewport.ts
+src/panels/explore/explore-chips.tsx
+src/panels/explore/explore-grid.tsx
+src/panels/explore/explore-card.tsx
+src/panels/explore/explore-deck.tsx
+src/panels/explore/explore-panel.tsx
+src/panels/stage-panels.tsx
+src/i18n/en.json
+src/i18n/vi.json
+src/styles/base.css
+tests/panels/explore/explore-projects.test.ts
+tests/panels/explore/explore-ui.test.tsx
+docs/features/projects/README.md
+COMMANDS:
+bd update long18_github_io-kab.18 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm vitest run tests/panels/explore
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: fail (436 passed, 8 failed in tests/engine/render/scene-director.test.ts — not owned)
+- verify: fail (scene-director pass-chain mock lacks renderer.getPixelRatio; kab.16/kab.17 render passes)
+NOTES:
+- Explore stage mounts category chips (All + counts), wide grid with arrow/Enter keyboard nav, narrow deck with prev/next and pointer swipe, quick-look dialog reusing ProjectLinks and project-years.
+- Replaced explore-intro slot with ExplorePanel; headline stays top-right; panel sits bottom-left inset above dock (375px and 1280px avoid HUD top row and bottom dock).
+- Category filters per Port §2/§5 explore (not skipped).
+- test:a11y: 125 passed.
+- panels/explore unit: 9 passed.
+ASK: Re-run verify after kab.16 fixes scene-director/pass-chain tests?

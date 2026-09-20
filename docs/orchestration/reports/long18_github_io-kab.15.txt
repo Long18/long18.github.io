@@ -1,0 +1,40 @@
+STATUS: fail
+BEAD: long18_github_io-kab.15
+FILES:
+src/panels/stage-text-beats.ts
+src/panels/triggered-visibility.ts
+src/panels/use-triggered.ts
+src/panels/use-document-locale.ts
+src/panels/panel-anchors.ts
+src/panels/stage-panel-copy.ts
+src/panels/stage-panel-snapshot.ts
+src/panels/stage-headline.tsx
+src/panels/stage-card.tsx
+src/panels/stage-panel-slots.tsx
+src/panels/stage-panels.tsx
+src/app.tsx
+src/styles/base.css
+tests/panels/stage-text-beats.test.ts
+tests/panels/triggered-visibility.test.ts
+tests/panels/stage-panels.test.tsx
+tests/panels/load-snapshot-smoke.test.ts
+docs/features/stages/README.md
+COMMANDS:
+bd update long18_github_io-kab.15 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (fail; retried after 60s)
+pnpm exec eslint src/panels src/app.tsx
+perl -e 'alarm 120; exec @ARGV' pnpm exec vitest run tests/panels
+pnpm run test:unit
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+METRICS:
+- typecheck: fail (unowned `src/engine/stages/timeline/timeline-view.ts` unused `scrollSpeed`)
+- lint: fail (same file; owned `src/panels/**` and `src/app.tsx` clean)
+- unit: pass (422 tests; panels 12/12)
+- verify: fail (blocked by kab.13 timeline-view typecheck/lint)
+- test:a11y: pass (125 passed, ~21s)
+NOTES:
+- Stage panels mounted in App with locale via MutationObserver on `document.documentElement.lang`.
+- `loadPanelSnapshot` merges fixture `site_text` when generated snapshots lack stage keys (local dev).
+- Anchors: headline top row inset below HUD (~76px top); cards ~108px above bottom dock at 375px and 1280px widths.
+- Triggered windows per Port §4; shipped cards 15–38 / 38–62 / 62–100.
+ASK: Should kab.13 fix `timeline-view.ts` scrollSpeed so verify can close kab.15, or may kab.15 prefix that unused param?

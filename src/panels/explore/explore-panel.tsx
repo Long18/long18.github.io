@@ -1,0 +1,133 @@
+import { useMemo, useRef, useState } from 'react';
+
+import type { ContentSnapshot } from '../../content/snapshot/build-snapshot';
+import type { Locale } from '../../i18n';
+import { t } from '../../i18n';
+import { anchorClass } from '../panel-anchors';
+import { useTriggered } from '../use-triggered';
+
+import { ExploreCard } from './explore-card';
+import { ExploreChips } from './explore-chips';
+import { ExploreDeck } from './explore-deck';
+import { ExploreGrid } from './explore-grid';
+import {
+  exploreCategoryChips,
+  filterExploreByCategory,
+  publishedExploreProjects,
+} from './explore-projects';
+import { useNarrowViewport } from './use-narrow-viewport';
+
+export type ExplorePanelProps = {
+  locale: Locale;
+  snapshot: ContentSnapshot;
+  allChipLabel: string;
+  localProgress: number;
+  beatStart: number;
+  beatEnd: number;
+};
+
+export function ExplorePanel({
+  locale,
+  snapshot,
+  allChipLabel,
+  localProgress,
+  beatStart,
+  beatEnd,
+}: ExplorePanelProps) {
+  const narrow = useNarrowViewport();
+  const phase = useTriggered(localProgress, beatStart, beatEnd);
+  const allProjects = useMemo(
+    () => publishedExploreProjects(snapshot),
+    [snapshot],
+  );
+  const chips = useMemo(
+    () => exploreCategoryChips(snapshot, allProjects),
+    [snapshot, allProjects],
+  );
+  const [categoryId, setCategoryId] = useState<string | 'all'>('all');
+  const filtered = useMemo(
+    () => filterExploreByCategory(allProjects, categoryId),
+    [allProjects, categoryId],
+  );
+  const [focusedIndex, setFocusedIndex] = useState(0);
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [openProjectId, setOpenProjectId] = useState<string | null>(null);
+  const [returnTileIndex, setReturnTileIndex] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const openProject = filtered.find((p) => p.id === openProjectId) ?? null;
+  const visible = phase === 'in';
+
+  const handleCategory = (id: string | 'all') => {
+    setCategoryId(id);
+    setFocusedIndex(0);
+    setDeckIndex(0);
+    setOpenProjectId(null);
+  };
+
+  const handleOpen = (projectId: string, tileIndex: number) => {
+    setReturnTileIndex(tileIndex);
+    setOpenProjectId(projectId);
+  };
+
+  const handleClose = (tileIndex: number) => {
+    setOpenProjectId(null);
+    requestAnimationFrame(() => {
+      const root = panelRef.current;
+      if (!root) {
+        return;
+      }
+      const project = filtered[tileIndex];
+      if (!project) {
+        return;
+      }
+      const tile = root.querySelector<HTMLElement>(
+        `[data-project-id="${project.id}"]`,
+      );
+      tile?.focus();
+    });
+  };
+
+  return (
+    <div
+      ref={panelRef}
+      className={`explore-panel pointer-events-auto ${anchorClass('bottom-left')}`}
+      data-visible={visible ? 'true' : 'false'}
+    >
+      <ExploreChips
+        allLabel={allChipLabel}
+        ariaLabel={t(locale, 'panels.explore.chips.aria')}
+        chips={chips}
+        selectedId={categoryId}
+        onSelect={handleCategory}
+      />
+      {narrow ? (
+        <ExploreDeck
+          locale={locale}
+          projects={filtered}
+          index={Math.min(deckIndex, Math.max(0, filtered.length - 1))}
+          ariaLabel={t(locale, 'panels.explore.deck.aria')}
+          onIndexChange={setDeckIndex}
+          onOpenProject={handleOpen}
+        />
+      ) : (
+        <ExploreGrid
+          projects={filtered}
+          ariaLabel={t(locale, 'panels.explore.grid.aria')}
+          focusedIndex={Math.min(focusedIndex, Math.max(0, filtered.length - 1))}
+          onFocusIndexChange={setFocusedIndex}
+          onOpenProject={handleOpen}
+        />
+      )}
+      {openProject ? (
+        <ExploreCard
+          locale={locale}
+          snapshot={snapshot}
+          project={openProject}
+          returnTileIndex={returnTileIndex}
+          onClose={handleClose}
+        />
+      ) : null}
+    </div>
+  );
+}

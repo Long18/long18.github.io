@@ -1,0 +1,25 @@
+STATUS: fail
+BEAD: long18_github_io-kab.17
+FILES:
+src/engine/stages/stage-data.ts
+src/engine/stages/stage-registry.ts
+src/engine/render/attach-scene-runtime.ts
+tests/engine/stages/stage-data.test.ts
+COMMANDS:
+bd update long18_github_io-kab.17 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm exec vitest run tests/engine/stages/stage-data.test.ts
+pnpm exec eslint src/engine/stages/stage-data.ts src/engine/stages/stage-registry.ts src/engine/render/attach-scene-runtime.ts tests/engine/stages/stage-data.test.ts
+METRICS:
+- typecheck: fail (~4s repo-wide; no errors in owned files)
+- lint: pass (owned files)
+- unit: pass (6 tests in stage-data.test.ts)
+- verify: fail (parallel workers: src/engine/render/passes/*, src/panels/explore/*, tests/engine/render/pass-chain.test.ts)
+NOTES:
+- stage-data.ts resolves shipped/stack/timeline/explore from ContentSnapshot via stageRefs; explore uses all published projects
+- stageViewFactories take snapshot; bindStageSnapshot(loadSnapshot('en')) in createSceneRuntime
+- viewFor uses bound snapshot (fixture fallback when unbound for tests)
+- shortcut comment removed from registry
+- Bead left open: pnpm verify did not pass
+ASK: none

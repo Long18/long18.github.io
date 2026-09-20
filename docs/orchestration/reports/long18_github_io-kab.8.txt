@@ -1,0 +1,31 @@
+STATUS: pass
+BEAD: long18_github_io-kab.8
+FILES:
+src/engine/stages/player/player-config.ts
+src/engine/stages/player/player-view.ts
+src/engine/stages/player/index.ts
+src/engine/stages/player/subjects/backdrop-subject.ts
+src/engine/stages/player/subjects/hands-subject.ts
+src/engine/stages/player/subjects/knight-subject.ts
+src/engine/stages/player/subjects/sparks-subject.ts
+src/engine/stages/player/subjects/god-rays-subject.ts
+src/engine/stages/player/subjects/paper-subject.ts
+tests/engine/stages/player/player-view.test.ts
+COMMANDS:
+bd update long18_github_io-kab.8 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm exec vitest run tests/engine/stages/player
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm run typecheck
+bd close long18_github_io-kab.8
+METRICS:
+- typecheck: pass (22430ms)
+- lint: pass
+- unit: pass (384 tests)
+- verify: pass
+NOTES:
+- Stage 1 uses primitive subjects (backdrop planes, box hands, block knight, instanced sparks, plane god rays, paper sheet); palette from ctx.palette.
+- Skipped §4 coin ring beats (10–45%); not in player prototype.
+- Skipped exit look (70–88%), scroll hand smoothing, camera view/rig; camera and grade live outside this view.
+- Profile card at 30% is DOM; cheer/hop click poke not wired.
+- Low tier halves spark count (70 → 35) per D27 quality tiers.
+ASK: none
