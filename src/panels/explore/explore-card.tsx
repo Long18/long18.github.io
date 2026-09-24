@@ -7,6 +7,8 @@ import { ProjectLinks } from '../../plain/project-links';
 import { projectYears } from '../../plain/project-years';
 import { routePath } from '../../plain/routes';
 
+import { dispatchPortfolioMuffle, dispatchPortfolioUiClick } from '../../engine/audio/attach-audio';
+
 import {
   categoryLabelForProject,
   shouldCloseExploreCard,
@@ -31,13 +33,21 @@ export function ExploreCard({
   const titleId = useId();
   useEffect(() => {
     closeRef.current?.focus();
+    dispatchPortfolioMuffle(true);
+    return () => dispatchPortfolioMuffle(false);
   }, [project.id]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (shouldCloseExploreCard(event.key)) {
       event.preventDefault();
+      dispatchPortfolioUiClick();
       onClose(returnTileIndex);
     }
+  };
+
+  const handleClose = () => {
+    dispatchPortfolioUiClick();
+    onClose(returnTileIndex);
   };
 
   const category = categoryLabelForProject(snapshot, project.category_id);
@@ -60,7 +70,7 @@ export function ExploreCard({
           ref={closeRef}
           type="button"
           className="explore-card__close"
-          onClick={() => onClose(returnTileIndex)}
+          onClick={handleClose}
         >
           {t(locale, 'panels.explore.card.close')}
         </button>

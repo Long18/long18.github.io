@@ -1,3 +1,5 @@
+import { dispatchPortfolioUiClick } from '../../engine/audio/attach-audio';
+
 import type { ExploreCategoryChip } from './explore-projects';
 
 export type ExploreChipsProps = {
@@ -15,6 +17,11 @@ export function ExploreChips({
   selectedId,
   onSelect,
 }: ExploreChipsProps) {
+  const select = (id: string | 'all') => {
+    dispatchPortfolioUiClick();
+    onSelect(id);
+  };
+
   return (
     <div className="explore-chips" role="radiogroup" aria-label={ariaLabel}>
       <label className="explore-chips__item">
@@ -22,7 +29,7 @@ export function ExploreChips({
           type="radio"
           name="explore-category"
           checked={selectedId === 'all'}
-          onChange={() => onSelect('all')}
+          onChange={() => select('all')}
         />
         <span>{allLabel}</span>
       </label>
@@ -32,7 +39,7 @@ export function ExploreChips({
             type="radio"
             name="explore-category"
             checked={selectedId === chip.id}
-            onChange={() => onSelect(chip.id)}
+            onChange={() => select(chip.id)}
           />
           <span>
             {chip.label} ({chip.count})
