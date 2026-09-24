@@ -16,6 +16,9 @@ export type Segment = {
   gate?: SegmentGate;
   cover?: CoverKind;
   tone?: 'dark' | 'light';
+  hold?: (p: number) => void;
+  holdCancel?: () => void;
+  holdLook?: (p: number) => void;
 };
 
 export type SegmentBounds = {

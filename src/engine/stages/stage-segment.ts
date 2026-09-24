@@ -53,5 +53,9 @@ export function toStageSegment<Ctx>(stage: StageContent, view?: StageView<Ctx>):
   if (gate) segment.gate = gate;
   if (index > 0) segment.cover = defaultCover(index);
 
+  if (view?.hold) segment.hold = (p) => view.hold!(p);
+  if (view?.holdCancel) segment.holdCancel = () => view.holdCancel!();
+  if (view?.holdLook) segment.holdLook = (p) => view.holdLook!(p);
+
   return segment;
 }

@@ -21,17 +21,27 @@ function fakeView(): { view: StageView<unknown>; state: { endState: boolean } } 
 describe('toStageSegment', () => {
   it('forwards hooks to the view when present', () => {
     const { view } = fakeView();
-    const segment = toStageSegment(STAGES[1], view);
+    const hold = vi.fn();
+    const holdCancel = vi.fn();
+    const holdLook = vi.fn();
+    const viewWithHold = { ...view, hold, holdCancel, holdLook };
+    const segment = toStageSegment(STAGES[1], viewWithHold);
 
     segment.enter();
     segment.scrub(0.5);
     segment.update(0.016, 2);
     segment.teardown();
+    segment.hold?.(0.4);
+    segment.holdCancel?.();
+    segment.holdLook?.(0.4);
 
     expect(view.enter).toHaveBeenCalledTimes(1);
     expect(view.scrub).toHaveBeenCalledWith(0.5);
     expect(view.update).toHaveBeenCalledWith(0.016, 2);
     expect(view.teardown).toHaveBeenCalledTimes(1);
+    expect(hold).toHaveBeenCalledWith(0.4);
+    expect(holdCancel).toHaveBeenCalledTimes(1);
+    expect(holdLook).toHaveBeenCalledWith(0.4);
   });
 
   it('no-ops hooks without a view', () => {

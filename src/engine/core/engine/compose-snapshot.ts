@@ -5,6 +5,7 @@ import type { createQualityStepper } from '../quality/quality-stepper';
 import type { createScroll } from '../scroll/scroll';
 import type { createTimeline, Segment } from '../timeline/timeline';
 import { buildHandoverSnapshot, type HandoverMachine } from './handover-runtime';
+import type { IdleHintCue } from './idle-hint-cue';
 import type { GateAdvanceState } from './stage-advance';
 import type {
   EngineGateSnapshot,
@@ -28,6 +29,7 @@ export type SnapshotComposeCtx = {
   machine: HandoverMachine;
   gateHolding: boolean;
   soundOn: boolean;
+  idleHint: IdleHintCue;
 };
 
 function totalSpan(timeline: Timeline): number {
@@ -75,9 +77,13 @@ function resolveHint(
   ctx: SnapshotComposeCtx,
   phase: EnginePhase,
   local: number,
+  holdGateActive: boolean,
 ): EngineHint {
   if (phase === 'loading' || phase === 'jumping') return null;
-  if (gateVisible(ctx.gate.gateShown, local) && phase === 'gate') return 'hold';
+  if (ctx.machine.active) return null;
+  if (holdGateActive && gateVisible(ctx.gate.gateShown, local)) return null;
+  if (!ctx.idleHint.ready()) return null;
+  if (phase === 'gate') return 'hold';
   if (phase === 'running') return 'scroll';
   return null;
 }
@@ -91,6 +97,7 @@ export function composeEngineSnapshot(ctx: SnapshotComposeCtx): EngineSnapshot {
   const span = totalSpan(ctx.timeline);
   const phase = resolvePhase(ctx, index, stageId);
   const tone: SceneTone = segment?.tone ?? 'dark';
+  const holdGateActive = segment?.gate?.kind === 'hold';
 
   return {
     phase,
@@ -101,7 +108,7 @@ export function composeEngineSnapshot(ctx: SnapshotComposeCtx): EngineSnapshot {
     localProgress: local,
     gate: buildGateSnapshot(ctx, index, local),
     handover: buildHandoverSnapshot(ctx.machine),
-    hint: resolveHint(ctx, phase, local),
+    hint: resolveHint(ctx, phase, local, holdGateActive),
     tier: ctx.quality.tier(),
     soundOn: ctx.soundOn,
     sceneTone: tone,

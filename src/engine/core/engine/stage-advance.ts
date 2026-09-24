@@ -77,7 +77,10 @@ export function tickRunningFrame(opts: {
   );
   const { index, local } = timeline.locate(scroll.position);
   gate.gateShown = gateVisible(gate.gateShown, local);
-  ensureHold(gate, index, segments, reducedMotion, advanceGate)?.step(dt);
+  const hold = ensureHold(gate, index, segments, reducedMotion, advanceGate);
+  hold?.step(dt);
+  const segment = segments[index];
+  if (segment && hold) tickSegmentHoldHooks(segment, hold);
   timeline.update(dt, scroll.speed);
   maybeAutoAdvance(gate, false, local, index, segments, advanceGate);
   return indexAfterClamp;
@@ -100,6 +103,14 @@ export function syncSegmentClamp(
   return clampedIndex;
 }
 
+export function tickSegmentHoldHooks(segment: Segment, hold: HoldTimeline): void {
+  if (hold.completed) return;
+  const p = hold.progress;
+  if (p <= 0) return;
+  segment.hold?.(p);
+  segment.holdLook?.(p);
+}
+
 export function ensureHold(
   state: GateAdvanceState,
   index: number,
@@ -114,6 +125,9 @@ export function ensureHold(
     duration: segment.gate.duration,
     reducedMotion,
     onComplete,
+    onCancel: () => {
+      segment.holdCancel?.();
+    },
   });
   return state.hold;
 }

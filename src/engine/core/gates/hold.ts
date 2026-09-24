@@ -5,6 +5,7 @@ export type HoldTimeline = {
   release: () => void;
   step: (dt: number) => void;
   readonly progress: number;
+  readonly completed: boolean;
   reset: () => void;
 };
 
@@ -97,6 +98,9 @@ export function createHold(options: HoldOptions): HoldTimeline {
     step,
     get progress() {
       return progress;
+    },
+    get completed() {
+      return completed;
     },
     reset,
   };

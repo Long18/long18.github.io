@@ -1,8 +1,7 @@
 import { createLoadingDisplay } from '../loading/loading-display';
-import type { LoadingState } from '../loading/loading-state';
 import { createQualityStepper } from '../quality/quality-stepper';
 import { createScroll } from '../scroll/scroll';
-import { createTimeline, type Segment } from '../timeline/timeline';
+import { createTimeline } from '../timeline/timeline';
 import { composeEngineSnapshot } from './compose-snapshot';
 import { dispatchIntent, type IntentHandlers } from './dispatch-intent';
 import { createEngineIntents } from './engine-intents';
@@ -11,6 +10,7 @@ import {
   tickHandover,
   type HandoverMachine,
 } from './handover-runtime';
+import { createIdleHintCue, SCENE_MOVE_EPS } from './idle-hint-cue';
 import {
   applyClamp,
   tickRunningFrame,
@@ -19,30 +19,19 @@ import {
 import {
   freezeSnapshot,
   snapshotChanged,
-  type EngineIntent,
   type EngineSnapshot,
 } from './snapshot';
 
-export type Engine = IntentHandlers & {
-  dispatch: (intent: EngineIntent) => void;
-  frameKept: () => void;
-  step: (dt: number) => void;
-  getSnapshot: () => EngineSnapshot;
-  subscribe: (listener: (snapshot: EngineSnapshot) => void) => () => void;
-};
+import type { CreateEngineOptions, Engine } from './engine-types';
 
-export type CreateEngineOptions = {
-  segments: Segment[];
-  narrow: boolean;
-  reducedMotion: boolean;
-  loading: LoadingState;
-};
+export type { CreateEngineOptions, Engine } from './engine-types';
 
 export function createEngine(options: CreateEngineOptions): Engine {
   const { segments, reducedMotion, loading } = options;
   const scroll = createScroll();
   const timeline = createTimeline(segments, { narrow: options.narrow });
   const quality = createQualityStepper({ initial: 'high' });
+  const idleHint = createIdleHintCue();
 
   let paused = false;
   let soundOn = false;
@@ -84,6 +73,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
     machine,
     gateHolding,
     soundOn,
+    idleHint,
   });
 
   const publish = (): void => {
@@ -122,6 +112,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
     if (machine.active) {
       tickHandover(handoverRt(), dt);
       scroll.step(dt);
+      idleHint.tick(dt, Math.abs(scroll.position - before) > SCENE_MOVE_EPS);
       if (scroll.position !== before) syncTimeline(scroll.position);
       quality.sample(dt * 1000);
       publish();
@@ -130,6 +121,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
 
     scroll.step(dt);
     const after = scroll.position;
+    idleHint.tick(dt, Math.abs(after - before) > SCENE_MOVE_EPS);
     if (after !== before) syncTimeline(after);
 
     clampedIndex = tickRunningFrame({
