@@ -18,6 +18,7 @@ Three.js renderer, composer passes, materials and shaders.
 | Cover pass (`passes/cover-pass.ts`) | Built — paper/shatter/tunnel; outgoing RT + `frameKept`; disabled for cut |
 | Hold look feed (`scene-director-frame.ts`, `hold-grade-target.ts`) | Built — gate cover defaults + view `look`; camera zoom for shatter/tunnel |
 | Handover render scale (`handover-render.ts`) | Built — 0.8× for non-cut covers; reduced motion forces cut at core |
+| Context loss recovery (`context-recovery.ts`, `App`) | Built — pause render, `dataset.webgl=lost`, director dispose/rebuild on restore |
 | Materials / shaders (subjects) | Not built |
 | Ink outlines, shadows by tier | Not built |
 
@@ -33,6 +34,6 @@ Listed in `docs/foundation/project-structure.md`.
 
 ## Known gaps
 
-- Context-loss HUD hint and full GPU re-upload after restore are not built (engine spec §6).
+- GPU re-upload after context restore relies on director rebuild; subject textures may need explicit reload when subject assets land.
 - Shatter cells and tunnel rings are shader approximations; not tuned on device GPUs.
 - Subject materials and ink outlines are not built yet.

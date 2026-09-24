@@ -60,6 +60,9 @@ describe('HudHint', () => {
       reducedMotion: false,
       loading: readyLoading(),
     });
+    for (let i = 0; i < 120; i += 1) {
+      engine.step(1 / 60);
+    }
     const html = renderToString(
       <HudHint store={createEngineStore(engine)} locale="en" />,
     );
@@ -81,4 +84,5 @@ describe('HudHint', () => {
     );
     expect(html).toContain('Đang tải');
   });
+
 });

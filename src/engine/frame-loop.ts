@@ -25,16 +25,25 @@ export function startFrameLoop(options: StartFrameLoopOptions): { stop: () => vo
   let lastTime: number | null = null;
   let active = true;
 
+  const schedule = (): void => {
+    if (active && frameId === null) {
+      frameId = raf(tick);
+    }
+  };
+
   const onVisibility = (): void => {
-    if (doc.visibilityState === 'visible') lastTime = null;
+    if (doc.visibilityState === 'visible') {
+      lastTime = null;
+      schedule();
+    }
   };
 
   const tick = (time: number): void => {
     if (!active) return;
+    frameId = null;
 
     if (doc.visibilityState === 'hidden') {
       lastTime = null;
-      frameId = raf(tick);
       return;
     }
 
@@ -42,11 +51,11 @@ export function startFrameLoop(options: StartFrameLoopOptions): { stop: () => vo
       lastTime === null ? 0 : Math.min(Math.max(0, (time - lastTime) / 1000), MAX_DT_S);
     lastTime = time;
     if (dt > 0) step(dt);
-    frameId = raf(tick);
+    schedule();
   };
 
   doc.addEventListener('visibilitychange', onVisibility);
-  frameId = raf(tick);
+  schedule();
 
   return {
     stop() {

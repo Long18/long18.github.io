@@ -120,4 +120,41 @@ describe('startFrameLoop', () => {
     expect(step.mock.calls[1][0]).toBeCloseTo(0.016, 3);
     loop.stop();
   });
+
+  it('does not schedule rAF while hidden', () => {
+    const step = vi.fn();
+    const fake = createFakeRaf();
+    let visible = true;
+    const doc = {
+      get visibilityState() {
+        return visible ? 'visible' : 'hidden';
+      },
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+
+    const loop = startFrameLoop({
+      step,
+      raf: fake.raf,
+      caf: fake.caf,
+      doc,
+    });
+
+    fake.flush(0);
+    fake.flush(16);
+    const rafCallsAfterVisible = fake.raf.mock.calls.length;
+
+    visible = false;
+    fake.flush(1000);
+    expect(fake.raf.mock.calls.length).toBe(rafCallsAfterVisible);
+
+    visible = true;
+    const listener = doc.addEventListener.mock.calls.find(
+      (call) => call[0] === 'visibilitychange',
+    )?.[1] as (() => void) | undefined;
+    listener?.();
+    fake.flush(1032);
+    expect(fake.raf.mock.calls.length).toBeGreaterThan(rafCallsAfterVisible);
+    loop.stop();
+  });
 });

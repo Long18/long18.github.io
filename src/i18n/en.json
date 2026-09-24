@@ -16,6 +16,7 @@
   "hud.hint.hold": "Hold",
   "hud.hint.keepHolding": "Keep holding",
   "hud.hint.loading": "Loading",
+  "hud.hint.restoring": "Restoring…",
   "hud.hint.pickProject": "Pick a project",
   "hud.hint.scroll": "Scroll",
   "hud.keys.hold": "space hold",

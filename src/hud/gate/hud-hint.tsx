@@ -1,8 +1,30 @@
+import { useEffect, useState } from 'react';
+
 import type { Locale } from '../../i18n';
 import { t } from '../../i18n';
+import {
+  isWebglContextLost,
+  WEBGL_CONTEXT_EVENT,
+} from '../../engine/render/context-recovery';
 import type { EngineStore } from '../../store/engine-store';
 import { useSnapshot } from '../../store/use-snapshot';
 import { hintVisible, resolveHintI18nKey } from './hint-key';
+
+function useWebglContextLost(): boolean {
+  const [lost, setLost] = useState(() =>
+    typeof document !== 'undefined' ? isWebglContextLost() : false,
+  );
+
+  useEffect(() => {
+    const sync = () => setLost(isWebglContextLost());
+    document.documentElement.addEventListener(WEBGL_CONTEXT_EVENT, sync);
+    return () => {
+      document.documentElement.removeEventListener(WEBGL_CONTEXT_EVENT, sync);
+    };
+  }, []);
+
+  return lost;
+}
 
 export type HudHintProps = {
   store: EngineStore;
@@ -10,13 +32,14 @@ export type HudHintProps = {
 };
 
 export function HudHint({ store, locale }: HudHintProps) {
+  const webglContextLost = useWebglContextLost();
   const phase = useSnapshot(store, (s) => s.phase);
   const hint = useSnapshot(store, (s) => s.hint);
   const gateShown = useSnapshot(store, (s) => s.gate?.shown ?? false);
 
-  if (!hintVisible(phase, hint, gateShown)) return null;
+  if (!hintVisible(phase, hint, gateShown, webglContextLost)) return null;
 
-  const key = resolveHintI18nKey(phase, hint, gateShown)!;
+  const key = resolveHintI18nKey(phase, hint, gateShown, webglContextLost)!;
   const text = t(locale, key);
 
   return (
