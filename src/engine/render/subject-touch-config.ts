@@ -6,4 +6,5 @@ export const SUBJECT_TOUCH_CONFIG = {
   inertiaDecayPerS: 5,
   easeBackTimeConstantS: 0.32,
   pokeFlipDurationS: 0.45,
+  keyboardYawStepNormalized: 0.08,
 } as const;

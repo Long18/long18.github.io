@@ -20,6 +20,8 @@ export type SubjectTouch = {
   pointerDown: (x: number, y: number) => void;
   pointerMove: (x: number, y: number) => void;
   pointerUp: () => void;
+  pokeMain: () => void;
+  turnBy: (step: number) => void;
   frame: (dt: number, camera: PerspectiveCamera) => void;
   dispose: () => void;
 };
@@ -32,6 +34,12 @@ function restLift(object: Object3D): LiftRest {
   const rest = { scale: object.scale.x, y: object.position.y };
   object.userData.touchLiftRest = rest;
   return rest;
+}
+
+function readPickId(object: Object3D): string {
+  const fromData = object.userData.pickId;
+  if (typeof fromData === 'string' && fromData.length > 0) return fromData;
+  return object.name;
 }
 
 function applyHoverLift(object: Object3D | null, hover: boolean): void {
@@ -60,6 +68,22 @@ export function createSubjectTouch(): SubjectTouch {
   const yawState: SubjectYawState = { offset: 0, velocity: 0 };
 
   const pickables = (): Object3D[] => view?.pickables?.() ?? [];
+
+  const mainPickable = (): { object: Object3D; id: string } | null => {
+    const first = pickables()[0];
+    if (!first) return null;
+    const id = readPickId(first);
+    if (!id) return null;
+    return { object: first, id };
+  };
+
+  const armMainYaw = (object: Object3D, id: string): void => {
+    dragObject = object;
+    dragId = id;
+    dragging = false;
+    object.userData.touchBaseYaw = object.rotation.y;
+    resetSubjectYaw(yawState);
+  };
 
   const hitAt = (camera: PerspectiveCamera) =>
     picker.pick(camera, pointerX, pointerY, pickables());
@@ -116,6 +140,22 @@ export function createSubjectTouch(): SubjectTouch {
         dragObject.userData.touchBaseYaw =
           (dragObject.userData.touchBaseYaw as number | undefined) ?? dragObject.rotation.y;
       }
+    },
+
+    pokeMain() {
+      const main = mainPickable();
+      if (!main?.id || !view?.poke) return;
+      view.poke(main.id);
+    },
+
+    turnBy(step) {
+      if (step === 0) return;
+      const main = mainPickable();
+      if (!main) return;
+      if (dragObject !== main.object) armMainYaw(main.object, main.id);
+      const delta = step * SUBJECT_TOUCH_CONFIG.keyboardYawStepNormalized;
+      dragSubjectYaw(yawState, delta, reducedMotion);
+      dragObject!.rotation.y = (dragObject!.userData.touchBaseYaw as number) + yawState.offset;
     },
 
     frame(dt, camera) {

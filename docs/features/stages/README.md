@@ -71,7 +71,6 @@ Text uses triggered windows (not scrubbed): CSS arrival uses `--duration-arrive`
 
 - Stages load Port's CC0 models and the owner's generated art (D24) through `ctx.assets`, with primitive subjects as the fallback; the prototype's custom materials (glass shader, knitted sleeve, finger curl, knight animations) are not rebuilt yet.
 - Framing still needs a pass: Stage 0 shows a dark frame with the hand out of view; Stage 2's panes reach the hint.
-- Subject touch has no keyboard equivalent yet (proposal: Enter/Space on a focused pickable pokes it, arrow keys turn it).
 - Frame rate is unmeasured: the in-app browser throttles to 2–6 fps when the window is not in view, even on a static plain page. Measure on a real mid-range phone (M4 done-when).
 - Lighting is a placeholder hemisphere and key light (`src/engine/render/placeholder-lights.ts`), not matcaps and baked light.
 - Do not spread a list that may be empty into `Object3D.add(...)`: with no arguments three logs an error for every build (Stack with no featured skills did this).

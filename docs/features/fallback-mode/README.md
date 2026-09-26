@@ -30,7 +30,7 @@ Listed in `docs/foundation/project-structure.md`.
 
 | Piece | State |
 |---|---|
-| Canvas `aria-hidden` + sr-only stage alternative | Built |
+| Focusable canvas (`role="application"`, keyboard poke and turn) + sr-only stage alternative | Built |
 | `aria-live` stage change announcer | Built |
 | One-time plain offer (`portfolio.plainOffer`) | Built |
 | Stage → plain route map on content stages | Built |
