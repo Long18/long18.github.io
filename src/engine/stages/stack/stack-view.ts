@@ -6,8 +6,10 @@ import { getStackConfig } from './stack-config';
 import { buildCodeSheetsSubject } from './subjects/code-sheets-subject';
 import { buildCoinRingSubject } from './subjects/coin-ring-subject';
 import { buildEmbersSubject } from './subjects/embers-subject';
+import { buildTunnelBackdropModelSubject } from './subjects/tunnel-backdrop-model-subject';
 import { buildTunnelBackdropSubject } from './subjects/tunnel-backdrop-subject';
 import { buildTunnelRingsSubject } from './subjects/tunnel-rings-subject';
+import { buildWorkshopModelSubject } from './subjects/workshop-model-subject';
 import { buildWorkshopSubject } from './subjects/workshop-subject';
 
 function smoothstep(t: number): number {
@@ -22,6 +24,8 @@ export type StackViewData = {
 export type StackView = StageView<StageContext> & {
   camera: ReturnType<typeof getStackConfig>['camera'];
   look: number;
+  pickables: () => import('three').Object3D[];
+  poke: (id: string) => void;
 };
 
 export function createStackView(data: StackViewData = { coins: stackTestCoins }): StackView {
@@ -76,19 +80,42 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
   let lookAmount = 0;
 
   const view: StackView = {
+    pickables() {
+      return coins.current?.pickables() ?? [];
+    },
+    poke(id) {
+      coins.current?.pokeFlip(id);
+      applyScrub();
+    },
     get look() {
       return lookAmount;
     },
     camera: config.camera,
 
-    build(stageCtx) {
+    async build(stageCtx, signal) {
       ctx = stageCtx;
       config = getStackConfig(stageCtx.tier);
       view.camera = config.camera;
       trackerBound = true;
 
-      backdrop.current = buildTunnelBackdropSubject(stageCtx);
-      workshop.current = buildWorkshopSubject(stageCtx, config);
+      if (stageCtx.assets) {
+        try {
+          backdrop.current = await buildTunnelBackdropModelSubject(stageCtx);
+        } catch (error) {
+          if (signal.aborted) throw error;
+          backdrop.current = buildTunnelBackdropSubject(stageCtx);
+        }
+        try {
+          workshop.current = await buildWorkshopModelSubject(stageCtx, config);
+        } catch (error) {
+          if (signal.aborted) throw error;
+          workshop.current = buildWorkshopSubject(stageCtx, config);
+        }
+      } else {
+        backdrop.current = buildTunnelBackdropSubject(stageCtx);
+        workshop.current = buildWorkshopSubject(stageCtx, config);
+      }
+
       coins.current = buildCoinRingSubject(stageCtx, config, data.coins);
       rings.current = buildTunnelRingsSubject(stageCtx, config);
       sheets.current = buildCodeSheetsSubject(stageCtx, config);

@@ -4,8 +4,10 @@ import type { StageContext } from '../stage-context';
 import type { StageView } from '../stage-view';
 import { featuredIndex, scrollEased } from './shipped-motion';
 import { getShippedConfig, type ShippedCamera, type ShippedConfig } from './shipped-config';
+import { buildShippedBackdropArtSubject } from './subjects/backdrop-art-subject';
 import { buildShippedBackdropSubject } from './subjects/backdrop-subject';
 import { buildDustSubject } from './subjects/dust-subject';
+import { buildPaneArtSubject } from './subjects/pane-art-subject';
 import { buildPaneSubject } from './subjects/pane-subject';
 import { buildRaysSubject } from './subjects/rays-subject';
 
@@ -25,6 +27,8 @@ function paneColorsFromData(data: ShippedViewData | undefined, palette: StageCon
 export type ShippedStageView = StageView<StageContext> & {
   readonly look: number;
   readonly camera: ShippedCamera;
+  pickables: () => import('three').Object3D[];
+  poke: (id: string) => void;
 };
 
 export function createShippedView(data?: ShippedViewData): ShippedStageView {
@@ -72,6 +76,15 @@ export function createShippedView(data?: ShippedViewData): ShippedStageView {
   };
 
   const view: ShippedStageView = {
+  pickables() {
+    return panes.current?.pickables() ?? [];
+  },
+  poke(id) {
+    const match = /^pane-(\d+)$/.exec(id);
+    if (!match || !panes.current) return;
+    panes.current.pokeFlip(Number(match[1]));
+    applyScrub();
+  },
   get look() {
     return lookAmount;
   },
@@ -79,14 +92,30 @@ export function createShippedView(data?: ShippedViewData): ShippedStageView {
     return config.camera;
   },
 
-  build(stageCtx) {
+  async build(stageCtx, signal) {
     ctx = stageCtx;
     config = getShippedConfig(stageCtx.tier);
     trackerBound = true;
     const colors = paneColorsFromData(data, stageCtx.palette);
 
-    backdrop.current = buildShippedBackdropSubject(stageCtx);
-    panes.current = buildPaneSubject(stageCtx, config, colors);
+    if (stageCtx.assets) {
+      try {
+        backdrop.current = await buildShippedBackdropArtSubject(stageCtx);
+      } catch (error) {
+        if (signal.aborted) throw error;
+        backdrop.current = buildShippedBackdropSubject(stageCtx);
+      }
+      try {
+        panes.current = await buildPaneArtSubject(stageCtx, config, colors);
+      } catch (error) {
+        if (signal.aborted) throw error;
+        panes.current = buildPaneSubject(stageCtx, config, colors);
+      }
+    } else {
+      backdrop.current = buildShippedBackdropSubject(stageCtx);
+      panes.current = buildPaneSubject(stageCtx, config, colors);
+    }
+
     dust.current = buildDustSubject(stageCtx, config);
     rays.current = buildRaysSubject(stageCtx);
 

@@ -1,0 +1,33 @@
+STATUS: fail
+BEAD: long18_github_io-kab.21
+FILES:
+src/app.tsx
+src/engine/render/context-recovery.ts
+src/engine/frame-loop.ts
+src/hud/gate/hud-hint.tsx
+src/hud/gate/hint-key.ts
+src/i18n/en.json
+src/i18n/vi.json
+tests/engine/render/context-recovery.test.ts
+tests/engine/frame-loop.test.ts
+tests/hud/gate/hud-hint.test.tsx
+tests/hud/gate/hint-key.test.ts
+docs/features/rendering/README.md
+COMMANDS:
+bd update long18_github_io-kab.21 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (multiple runs; final blocker src/engine/core/engine/engine.ts 207 lines)
+pnpm run test:unit (473 tests)
+pnpm run build
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y (125 passed)
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (473 tests)
+- verify: fail (check-file-length: src/engine/core/engine/engine.ts has 207 lines — file not in kab.21 owns list; waited 60s and reran twice per brief)
+NOTES:
+- Context loss pauses scene render via createContextRecovery; director dispose/rebuild on webglcontextrestored.
+- HUD reads restoring state from document.documentElement.dataset.webgl=lost (not engine snapshot); useWebglContextLost hook listens for portfolio:webgl-context.
+- Frame loop cancels hidden-tab rAF and reschedules on visibilitychange when visible.
+- hud.hint.restoring added in en + vi.
+- a11y suite passes locally after owned changes.
+ASK: Should kab.23 trim src/engine/core/engine/engine.ts below 200 lines so verify unblocks before closing this bead?

@@ -2,8 +2,10 @@ import { beatWindow } from '../beat-window';
 import type { StageContext } from '../stage-context';
 import type { StageView } from '../stage-view';
 import { getTimelineConfig, type TimelineConfig } from './timeline-config';
+import { buildCloudsAtlasSubject } from './subjects/clouds-atlas-subject';
 import { buildCloudsSubject, type CloudsSubject } from './subjects/clouds-subject';
 import { buildMapSubject, type MapSubject } from './subjects/map-subject';
+import { buildTownMapSubject } from './subjects/town-map-subject';
 
 export type TimelineViewData = {
   entryCount: number;
@@ -25,7 +27,13 @@ function thinEnvelope(progress: number, from: number, to: number): number {
   return (1 - beatWindow(progress, from, to)) ** 1.3;
 }
 
-export function createTimelineView(data?: TimelineViewData): StageView<StageContext> {
+export type TimelineStageView = StageView<StageContext> & {
+  pickables: () => import('three').Object3D[];
+  poke: (id: string) => void;
+  consumePlaceScroll: () => number | null;
+};
+
+export function createTimelineView(data?: TimelineViewData): TimelineStageView {
   let ctx: StageContext | null = null;
   let config: TimelineConfig;
   let map: MapSubject | null = null;
@@ -35,6 +43,7 @@ export function createTimelineView(data?: TimelineViewData): StageView<StageCont
   let drift = 0;
   let intro = 0;
   let trackerBound = false;
+  let placeScroll: number | null = null;
   const entryCount = data?.entryCount ?? defaultData.entryCount;
 
   const applyScrub = (): void => {
@@ -64,15 +73,46 @@ export function createTimelineView(data?: TimelineViewData): StageView<StageCont
   };
 
   return {
-    build(stageCtx) {
+    pickables() {
+      return map?.pickables() ?? [];
+    },
+    poke(id) {
+      const match = /^place-(\d+)$/.exec(id);
+      if (!match || !map) return;
+      const index = Number(match[1]);
+      map.pokeBump(index);
+      placeScroll = index;
+      applyScrub();
+    },
+    consumePlaceScroll() {
+      const next = placeScroll;
+      placeScroll = null;
+      return next;
+    },
+    async build(stageCtx, signal) {
       ctx = stageCtx;
       config = getTimelineConfig(stageCtx.tier);
       config = { ...config, entryCount };
       trackerBound = true;
 
       const showLandmarks = stageCtx.tier !== 'low';
-      map = buildMapSubject(stageCtx, config, showLandmarks);
-      clouds = buildCloudsSubject(stageCtx, config);
+      if (stageCtx.assets) {
+        try {
+          map = await buildTownMapSubject(stageCtx, config, showLandmarks);
+        } catch (error) {
+          if (signal.aborted) throw error;
+          map = buildMapSubject(stageCtx, config, showLandmarks);
+        }
+        try {
+          clouds = await buildCloudsAtlasSubject(stageCtx, config);
+        } catch (error) {
+          if (signal.aborted) throw error;
+          clouds = buildCloudsSubject(stageCtx, config);
+        }
+      } else {
+        map = buildMapSubject(stageCtx, config, showLandmarks);
+        clouds = buildCloudsSubject(stageCtx, config);
+      }
 
       stageCtx.root.add(map.group, clouds.group);
     },

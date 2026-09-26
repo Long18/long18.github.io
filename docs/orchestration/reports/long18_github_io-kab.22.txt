@@ -1,0 +1,31 @@
+STATUS: fail
+BEAD: long18_github_io-kab.22
+FILES:
+package.json
+pnpm-lock.yaml
+src/engine/stages/stack/skill-icons.ts
+src/engine/stages/stack/coin-face-texture.ts
+src/engine/stages/stack/stack-data.ts
+src/engine/stages/stack/subjects/coin-ring-subject.ts
+tests/engine/stages/stack/skill-icons.test.ts
+tests/engine/stages/stack/coin-ring-subject.test.ts
+COMMANDS:
+bd update long18_github_io-kab.22 --claim
+pnpm add simple-icons@16.38.1
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm run test:unit -- tests/engine/stages/stack/
+pnpm run build
+pnpm run typecheck
+METRICS:
+- typecheck: pass (~3300ms)
+- lint: pass
+- unit: fail (507 tests; 506 pass; parallel failure tests/engine/assets/model-loader.test.ts)
+- verify: fail (check-file-length: src/engine/render/scene-director.ts 203 lines; unit failure above)
+NOTES:
+- resolveSkillCoinFace: slug map, name map (13 simple-icons named imports), else ≤3 letters from mark or name
+- Each coin gets a tracked CanvasTexture in buildCoinRingSubject; ink from palette.ink (D27)
+- simple-icons 16.38.1 exact; main bundle index chunk ~1.20MB (+~116KB vs prior ~1.08MB on disk), not the full icon set
+- Stack unit tests (13) pass including texture disposal; skill-icons lookup tests pass
+- stage-data.ts still omits skill.icon on coins (outside Owns); runtime falls back to name map
+ASK: none

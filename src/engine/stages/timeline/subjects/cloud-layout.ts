@@ -4,6 +4,7 @@ export type CloudSpec = {
   ny: number;
   size: number;
   roll: number;
+  cell: number;
   bob: [number, number, number];
   offset: number;
 };
@@ -42,6 +43,7 @@ export function buildCloudSpecs(
         ny,
         size: 0.55 * (1.2 + (11 - 1.2) * u + random() * (0.8 + (5 - 0.8) * u)),
         roll: (random() * 2 - 1) * 0.25,
+        cell: Math.floor(random() * 6),
         bob: [0.2 + random() * 0.4, 0.25 + random() * 0.45, random() * 6.28],
         offset: random() * 40,
       });

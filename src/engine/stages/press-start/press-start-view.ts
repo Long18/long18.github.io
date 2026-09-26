@@ -11,6 +11,7 @@ import {
   buildFrostParticlesSubject,
   type FrostParticlesSubject,
 } from './subjects/frost-particles-subject';
+import { buildHandModelSubject } from './subjects/hand-model-subject';
 import { buildHandSubject, type HandSubject } from './subjects/hand-subject';
 
 function completeFractions(cfg: PressStartConfig): {
@@ -33,6 +34,7 @@ function applyScrub(
   backdrop: BackdropSubject,
   particles: FrostParticlesSubject,
   idleSway = 0,
+  pokeGlow = 0,
 ): void {
   const { beats } = cfg;
   const ready = beatWindow(t, beats.ready.from, beats.ready.to);
@@ -43,7 +45,7 @@ function applyScrub(
 
   const rise = t >= beats.ready.from ? Math.min(ready, 1) : 0;
   const drop = beatWindow(completeU, 0, frac.hand);
-  const glow = draw;
+  const glow = Math.min(1, draw + pokeGlow);
   const sceneReveal =
     loading < 1 ? beatWindow(t, beats.ready.from, beats.drawing.from) : 1;
   const frostOpacity = 1 - beatWindow(completeU, 0, frac.frost);
@@ -59,7 +61,12 @@ function applyScrub(
   });
 }
 
-export function createPressStartView(): StageView<StageContext> {
+export type PressStartStageView = StageView<StageContext> & {
+  pickables: () => import('three').Object3D[];
+  poke: (id: string) => void;
+};
+
+export function createPressStartView(): PressStartStageView {
   let ctx: StageContext | undefined;
   let cfg: PressStartConfig;
   let hand: HandSubject;
@@ -67,13 +74,29 @@ export function createPressStartView(): StageView<StageContext> {
   let particles: FrostParticlesSubject;
   let scrubT = 0;
   let ambient = 0;
+  let pokeGlow = 0;
 
   return {
+    pickables() {
+      return hand ? [hand.group] : [];
+    },
+    poke(id) {
+      if (id === 'hand') pokeGlow = 1;
+    },
     camera: pressStartCamera,
-    build(context) {
+    async build(context, signal) {
       ctx = context;
       cfg = getPressStartConfig(context.tier);
-      hand = buildHandSubject(context);
+      if (context.assets) {
+        try {
+          hand = await buildHandModelSubject(context);
+        } catch (error) {
+          if (signal.aborted) throw error;
+          hand = buildHandSubject(context);
+        }
+      } else {
+        hand = buildHandSubject(context);
+      }
       backdrop = buildBackdropSubject(context);
       particles = buildFrostParticlesSubject(context, cfg.particles.count);
       context.root.add(backdrop.group, particles.group, hand.group);
@@ -86,11 +109,17 @@ export function createPressStartView(): StageView<StageContext> {
       scrubT = t;
       applyScrub(t, cfg, hand, backdrop, particles);
     },
-    update(dt) {
-      if (!ctx || ctx.reducedMotion) return;
+    update(dt, _speed = 0) {
+      void _speed;
+      if (!ctx) return;
+      if (pokeGlow > 0) pokeGlow = Math.max(0, pokeGlow - dt / 0.35);
+      if (ctx.reducedMotion) {
+        applyScrub(scrubT, cfg, hand, backdrop, particles, 0, pokeGlow);
+        return;
+      }
       ambient += dt;
       const sway = Math.sin(ambient * 1.2) * 0.5;
-      applyScrub(scrubT, cfg, hand, backdrop, particles, sway);
+      applyScrub(scrubT, cfg, hand, backdrop, particles, sway, pokeGlow);
     },
     teardown() {
       ctx = undefined;

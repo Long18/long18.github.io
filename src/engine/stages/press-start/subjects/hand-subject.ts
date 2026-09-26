@@ -5,6 +5,7 @@ import {
   Mesh,
   MeshStandardMaterial,
   SphereGeometry,
+  type Object3D,
 } from 'three';
 
 import type { StageContext } from '../../stage-context';
@@ -23,6 +24,18 @@ export type HandSubject = {
 
 const REST_Y = -2.2;
 const CENTRE_Y = 0.15;
+
+export function poseHandGroup(
+  group: Group,
+  spark: Object3D,
+  { rise, drop, glow, idleSway }: HandPoseParams,
+): void {
+  const riseEased = 1 - (1 - rise) ** 2;
+  const y = REST_Y + (CENTRE_Y - REST_Y) * riseEased - drop ** 2 * 1.4;
+  group.position.set(idleSway * 0.02, y, 0);
+  const s = 1 + glow * 1.5;
+  spark.scale.set(s, s, s);
+}
 
 export function buildHandSubject(ctx: StageContext): HandSubject {
   const { palette, tracker } = ctx;
@@ -63,18 +76,15 @@ export function buildHandSubject(ctx: StageContext): HandSubject {
   hand.add(palm, index, curl(-0.12), curl(0), curl(-0.24), sleeve, spark);
 
   const group = new Group();
+  group.name = 'hand';
+  group.userData.pickId = 'hand';
   group.add(hand);
   group.position.y = REST_Y;
 
   return {
     group,
-    pose({ rise, drop, glow, idleSway }) {
-      const riseEased = 1 - (1 - rise) ** 2;
-      const y =
-        REST_Y + (CENTRE_Y - REST_Y) * riseEased - drop ** 2 * 1.4;
-      group.position.set(idleSway * 0.02, y, 0);
-      const s = 1 + glow * 1.5;
-      spark.scale.set(s, s, s);
+    pose(params) {
+      poseHandGroup(group, spark, params);
     },
   };
 }

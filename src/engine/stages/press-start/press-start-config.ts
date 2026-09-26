@@ -70,11 +70,13 @@ export function getPressStartConfig(tier: QualityTier): PressStartConfig {
 export const pressStartConfigBase = BASE;
 
 const pressStartCameraPath: CameraPath = [
-  { t: 0, position: [0, 0, FRAMED_BASE_Z], target: [0, 0, 0] },
+  { t: 0, position: [0, -2.0, 3.6], target: [0, -2.15, 0] },
+  { t: 0.55, position: [0, 0.05, FRAMED_BASE_Z * 1.04], target: [0, 0.05, 0] },
+  { t: 0.95, position: [0, -1.15, 3.75], target: [0, -1.35, 0] },
   {
     t: 1,
-    position: [0, 0, FRAMED_BASE_Z * (1 - FRAMED_DOLLY)],
-    target: [0, 0, 0],
+    position: [0, -1.45, FRAMED_BASE_Z * (1 - FRAMED_DOLLY)],
+    target: [0, -1.55, 0],
   },
 ];
 

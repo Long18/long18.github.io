@@ -1,3 +1,5 @@
+import type { Object3D } from 'three';
+
 import type { CameraPath } from '../camera/camera-path';
 
 export type StageCamera = {
@@ -17,4 +19,7 @@ export type StageView<Ctx> = {
   hold?: (p: number) => void;
   holdCancel?: () => void;
   holdLook?: (p: number) => void;
+  /** Objects the visitor can hover, drag and poke. */
+  pickables?: () => Object3D[];
+  poke?: (id: string) => void;
 };

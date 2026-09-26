@@ -3,10 +3,18 @@ import { PerspectiveCamera } from 'three';
 import { beatWindow } from '../beat-window';
 import type { StageContext } from '../stage-context';
 import type { StageView } from '../stage-view';
+
+export type PlayerStageView = StageView<StageContext> & {
+  pickables: () => import('three').Object3D[];
+  poke: (id: string) => void;
+};
 import { getPlayerConfig, playerCamera } from './player-config';
+import { buildBackdropModelSubject } from './subjects/backdrop-model-subject';
 import { buildBackdropSubject } from './subjects/backdrop-subject';
 import { buildGodRaysSubject } from './subjects/god-rays-subject';
+import { buildHandsModelSubject } from './subjects/hands-model-subject';
 import { buildHandsSubject } from './subjects/hands-subject';
+import { buildKnightModelSubject } from './subjects/knight-model-subject';
 import { buildKnightSubject } from './subjects/knight-subject';
 import { buildPaperSubject } from './subjects/paper-subject';
 import { buildSparksSubject } from './subjects/sparks-subject';
@@ -32,6 +40,7 @@ export function createPlayerView(): StageView<StageContext> {
   let time = 0;
   let scrollSpeed = 0;
   let trackerBound = false;
+  let cheerT = 0;
 
   const backdrop = { current: null as ReturnType<typeof buildBackdropSubject> | null };
   const hands = { current: null as ReturnType<typeof buildHandsSubject> | null };
@@ -83,12 +92,14 @@ export function createPlayerView(): StageView<StageContext> {
       curl,
     });
 
+    const hopY =
+      cheerT > 0 ? 0.12 * unit * Math.sin(Math.min(cheerT, 1) * Math.PI) : 0;
     knight.current.pose({
       meetX,
       meetY,
       grown,
       turnY,
-      hopY: 0,
+      hopY,
       unit,
       tileWobble: ctx.reducedMotion ? 0 : Math.sin(time * 0.4) * 0.08,
     });
@@ -101,16 +112,41 @@ export function createPlayerView(): StageView<StageContext> {
     paper.current?.pose({ rise: paperRise });
   };
 
-  return {
+  const view: PlayerStageView = {
     camera: playerCamera,
-    build(stageCtx) {
+    pickables() {
+      return knight.current ? [knight.current.group] : [];
+    },
+    poke(id) {
+      if (id === 'knight') cheerT = 1;
+    },
+    async build(stageCtx) {
       ctx = stageCtx;
       config = getPlayerConfig(stageCtx.tier);
       trackerBound = true;
 
-      backdrop.current = buildBackdropSubject(stageCtx);
-      hands.current = buildHandsSubject(stageCtx, config);
-      knight.current = buildKnightSubject(stageCtx, config);
+      if (stageCtx.assets) {
+        try {
+          backdrop.current = await buildBackdropModelSubject(stageCtx);
+        } catch {
+          backdrop.current = buildBackdropSubject(stageCtx);
+        }
+        try {
+          hands.current = await buildHandsModelSubject(stageCtx, config);
+        } catch {
+          hands.current = buildHandsSubject(stageCtx, config);
+        }
+        try {
+          knight.current = await buildKnightModelSubject(stageCtx, config);
+        } catch {
+          knight.current = buildKnightSubject(stageCtx, config);
+        }
+      } else {
+        backdrop.current = buildBackdropSubject(stageCtx);
+        hands.current = buildHandsSubject(stageCtx, config);
+        knight.current = buildKnightSubject(stageCtx, config);
+      }
+
       sparks.current = buildSparksSubject(stageCtx, config);
       godRays.current = buildGodRaysSubject(stageCtx, config);
       paper.current = buildPaperSubject(stageCtx);
@@ -137,13 +173,15 @@ export function createPlayerView(): StageView<StageContext> {
     },
 
     update(dt, speed) {
-      if (!ctx || dt <= 0 || ctx.reducedMotion) return;
-      time += dt;
+      if (!ctx || dt <= 0) return;
       scrollSpeed = speed;
+      if (cheerT > 0) cheerT = Math.max(0, cheerT - dt / 0.45);
+      if (!ctx.reducedMotion) time += dt;
       applyScrub();
     },
 
     teardown() {
+      cheerT = 0;
       if (trackerBound && ctx) {
         ctx.tracker.release();
         trackerBound = false;
@@ -157,4 +195,5 @@ export function createPlayerView(): StageView<StageContext> {
       ctx = null;
     },
   };
+  return view;
 }

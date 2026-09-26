@@ -1,0 +1,42 @@
+STATUS: pass
+BEAD: long18_github_io-ahu.2
+FILES:
+src/engine/audio/voices/voice-types.ts
+src/engine/audio/voices/voice-levels.ts
+src/engine/audio/voices/voice-ramp.ts
+src/engine/audio/voices/noise-cache.ts
+src/engine/audio/voices/hold-clip-buffer.ts
+src/engine/audio/voices/bed-shell.ts
+src/engine/audio/voices/one-shot-synth.ts
+src/engine/audio/voices/sound-table.ts
+src/engine/audio/voices/gate.ts
+src/engine/audio/voices/s1.ts
+src/engine/audio/voices/s23.ts
+src/engine/audio/voices/s45.ts
+src/engine/audio/voices/s5.ts
+src/engine/audio/voices/drawing-loop.ts
+src/engine/audio/voices/hold-sweep.ts
+src/engine/audio/voices/loader.ts
+src/engine/audio/voices/tick.ts
+src/engine/audio/voices/coin.ts
+src/engine/audio/voices/glass.ts
+src/engine/audio/voices/tunnel.ts
+src/engine/audio/voices/click.ts
+src/engine/audio/voices/whoosh.ts
+tests/engine/audio/voices/fake-audio-context.ts
+tests/engine/audio/voices/voices.test.ts
+COMMANDS:
+bd update long18_github_io-ahu.2 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-ahu.2
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (495 tests)
+- verify: pass
+NOTES:
+- Web Audio synth beds, drawing loop, hold sweep, and one-shots per Port spec §2–§3
+- voice-levels uses BED_GAIN 0.14 and SHOT_GAIN 0.4; sound-table maps ids to kind/loop/fades
+- Noise and hold clip buffers cached per context; coin enforces 70 ms rate limit
+- First pnpm verify failed on tests/engine/audio/graph/audio-graph.test.ts (other worker); passed after 60 s wait
+ASK: none

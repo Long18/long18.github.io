@@ -11,6 +11,8 @@ export type MarkersSubjectPose = {
 export type MarkersSubject = {
   group: Group;
   markerCount: number;
+  pickables: () => Group[];
+  pokeMarker: (id: string) => void;
   pose: (params: MarkersSubjectPose) => void;
 };
 
@@ -111,9 +113,12 @@ export function buildMarkersSubject(
 
   const group = new Group();
   const placed = layoutMarkers(markers, mapWidth, mapHeight);
+  const pokeScale = markers.map(() => 1);
 
   for (let i = 0; i < placed.length; i += 1) {
     const marker = new Group();
+    marker.name = `marker-${i}`;
+    marker.userData.pickId = `marker-${i}`;
     const halo = new Mesh(circle, flat(palette.paper, 0.7));
     const core = new Group();
     core.add(
@@ -128,13 +133,24 @@ export function buildMarkersSubject(
     group.add(marker);
   }
 
+  const markerGroups = group.children as Group[];
+
   return {
     group,
     markerCount: placed.length,
+    pickables: () => markerGroups,
+    pokeMarker(id) {
+      const match = /^marker-(\d+)$/.exec(id);
+      if (!match) return;
+      const index = Number(match[1]);
+      if (index < 0 || index >= pokeScale.length) return;
+      pokeScale[index] = 1.5;
+    },
     pose({ screenScale }) {
       const size = haloScreenPx * screenScale;
-      group.children.forEach((marker) => {
-        marker.scale.setScalar(size);
+      markerGroups.forEach((marker, i) => {
+        marker.scale.setScalar(size * pokeScale[i]);
+        if (pokeScale[i] > 1) pokeScale[i] = Math.max(1, pokeScale[i] - 0.03);
       });
     },
   };

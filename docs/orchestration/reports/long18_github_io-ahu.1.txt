@@ -1,0 +1,31 @@
+STATUS: fail
+BEAD: long18_github_io-ahu.1
+FILES:
+src/engine/audio/audio-config.ts
+src/engine/audio/audio-graph.ts
+src/engine/audio/audio-unlock.ts
+src/engine/audio/sound-preference.ts
+src/engine/audio/visibility-audio.ts
+tests/engine/audio/graph/fake-audio-context.ts
+tests/engine/audio/graph/audio-graph.test.ts
+tests/engine/audio/graph/audio-unlock.test.ts
+tests/engine/audio/graph/sound-preference.test.ts
+tests/engine/audio/graph/visibility-audio.test.ts
+docs/features/audio/README.md
+COMMANDS:
+bd update long18_github_io-ahu.1 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm exec vitest run tests/engine/audio/graph
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+METRICS:
+- typecheck: pass (~3s)
+- lint: pass
+- unit: fail (494 passed, 1 failed — not in owned files)
+- verify: fail (blocked by tests/engine/audio/voices/voices.test.ts one-shots click peak)
+NOTES:
+- Graph slice complete: lazy unlock, buses, mute ramps, muffle cutoffs, preference, visibility, dispose.
+- tests/engine/audio/graph/* (9 tests) all pass.
+- Parallel worker ah u.2: voices.test.ts still failing; waited 60s and reran verify per brief.
+- Bead not closed: acceptance requires full pnpm verify.
+ASK: none

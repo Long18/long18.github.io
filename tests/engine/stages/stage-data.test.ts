@@ -104,7 +104,7 @@ const orderedRows: RawContentRows = {
       id: 'sk-a',
       name: 'Alpha',
       group: 'engine',
-      icon: null,
+      icon: 'unity',
       icon_path: null,
       mark: null,
       featured: true,
@@ -223,6 +223,7 @@ describe('stageData from snapshot', () => {
   it('stack keeps resolved coins in stage_content order', () => {
     const data = stageDataStack(orderedSnapshot);
     expect(data.coins.map((coin) => coin.id)).toEqual(['sk-b', 'sk-a']);
+    expect(data.coins.find((coin) => coin.id === 'sk-a')?.icon).toBe('unity');
   });
 
   it('timeline counts resolved experience entries in order', () => {

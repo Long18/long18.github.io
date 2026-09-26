@@ -1,0 +1,44 @@
+STATUS: fail
+BEAD: long18_github_io-kab.20
+FILES:
+src/engine/input/pick-subject.ts
+src/engine/render/subject-touch-config.ts
+src/engine/render/subject-touch-yaw.ts
+src/engine/render/subject-touch.ts
+src/engine/stages/player/player-view.ts
+src/engine/stages/player/subjects/knight-subject.ts
+src/engine/stages/press-start/press-start-view.ts
+src/engine/stages/press-start/subjects/hand-subject.ts
+src/engine/stages/shipped/shipped-view.ts
+src/engine/stages/shipped/subjects/pane-subject.ts
+src/engine/stages/stack/stack-view.ts
+src/engine/stages/stack/subjects/coin-ring-subject.ts
+src/engine/stages/timeline/timeline-view.ts
+src/engine/stages/timeline/subjects/map-subject.ts
+src/engine/stages/explore/explore-view.ts
+src/engine/stages/explore/subjects/markers-subject.ts
+tests/engine/input/pick-subject.test.ts
+tests/engine/render/subject-touch-yaw.test.ts
+tests/engine/render/subject-touch.test.ts
+tests/engine/stages/player/player-view.test.ts
+tests/engine/stages/shipped/shipped-view.test.ts
+tests/engine/stages/stack/stack-view.test.ts
+tests/engine/stages/timeline/timeline-view.test.ts
+tests/engine/stages/explore/explore-view.test.ts
+tests/engine/stages/press-start/press-start-view.test.ts
+COMMANDS:
+bd update long18_github_io-kab.20 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2 after 60s wait)
+perl -e 'alarm 120; exec @ARGV' pnpm exec vitest run (touch-related suites)
+pnpm run typecheck && pnpm run lint && node scripts/check-file-length.mjs
+METRICS:
+- typecheck: pass (~3s)
+- lint: pass (~4s)
+- unit: fail (473 tests; 468 pass; 5 fail in tests/engine/render/context-recovery.test.ts and tests/hud/gate/hud-hint.test.tsx — not owned)
+- verify: fail (check-file-length: src/engine/core/engine/engine.ts 207 lines; parallel kab.23; same unit failures from kab.21)
+NOTES:
+- createSubjectTouch exported; orchestrator adds in scene-director frame path: bindView(viewFor(activeId), reducedMotion), subjectTouch.frame(dt, camera), and route pointer down/move/up from director pointer handler.
+- Stage views extend locally with optional pickables() and poke(id); timeline also exposes consumePlaceScroll() for Stage 4 place→scroll wiring.
+- Keyboard gap (Port Known gaps): propose Enter/Space on focused pickable triggers poke(id) and ArrowLeft/Right drags yaw ± one step; defer until plain-mode focus model exists.
+- Touch-specific unit tests pass (46 tests in owned suites); reduced-motion snaps yaw per subject-touch-yaw.
+ASK: none

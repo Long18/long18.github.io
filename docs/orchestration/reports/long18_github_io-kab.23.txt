@@ -1,0 +1,35 @@
+STATUS: fail
+BEAD: long18_github_io-kab.23
+FILES:
+src/engine/core/engine/idle-hint-cue.ts
+src/engine/core/engine/engine.ts
+src/engine/core/engine/compose-snapshot.ts
+src/engine/core/engine/stage-advance.ts
+src/engine/core/gates/hold.ts
+src/engine/core/timeline/timeline.ts
+src/engine/stages/stage-segment.ts
+tests/engine/core/idle-hint-cue.test.ts
+tests/engine/core/hold-segment-hooks.test.ts
+tests/engine/core/engine-idle-hint.test.ts
+tests/engine/stages/stage-segment.test.ts
+docs/features/engine/README.md
+COMMANDS:
+bd update long18_github_io-kab.23 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2 after 60s wait)
+perl -e 'alarm 600; exec @ARGV' pnpm run test:unit
+perl -e 'alarm 120; exec @ARGV' pnpm run typecheck
+perl -e 'alarm 120; exec @ARGV' node scripts/check-docs.mjs
+perl -e 'alarm 120; exec @ARGV' pnpm exec vitest run tests/engine/core/idle-hint-cue.test.ts tests/engine/core/hold-segment-hooks.test.ts tests/engine/core/engine-idle-hint.test.ts tests/engine/stages/stage-segment.test.ts
+perl -e 'alarm 120; exec @ARGV' pnpm exec eslint src/engine/core tests/engine/core/idle-hint-cue.test.ts tests/engine/core/hold-segment-hooks.test.ts tests/engine/core/engine-idle-hint.test.ts src/engine/stages/stage-segment.ts tests/engine/stages/stage-segment.test.ts --max-warnings 0
+METRICS:
+- typecheck: pass
+- lint: fail (src/app.tsx prefer-const — kab.21; owned paths lint clean)
+- unit: fail (467 total; 6 failed in kab.21-owned tests/hud/gate/hud-hint.test.tsx and tests/engine/render/context-recovery.test.ts; kab.23 suites 14/14 pass)
+- verify: fail (lint gate in src/app.tsx)
+NOTES:
+- Segment hold/holdCancel/holdLook wire through stage-advance; HoldTimeline exposes completed to skip hooks after gate completion
+- createIdleHintCue: 1.5 s before first scroll, 3 s after; SCENE_MOVE_EPS 0.002 matches Port stage-scroll
+- compose-snapshot hides hint during handover, while hold gate button is shown, and until idle ready
+- docs/features/engine/README.md documents idle cue and hold hook forwarding
+- Bead left open: full pnpm verify did not pass (parallel workers)
+ASK: none

@@ -13,6 +13,8 @@ export type MapPoseParams = {
 export type MapSubject = {
   group: Group;
   landmarkCount: number;
+  pickables: () => Mesh[];
+  pokeBump: (index: number) => void;
   pose: (params: MapPoseParams) => void;
 };
 
@@ -54,12 +56,21 @@ export function buildMapSubject(ctx: StageContext, config: TimelineConfig, showL
     box.position.set(spots[i][0], spots[i][1], 0.01);
     mapMesh.add(box);
     landmarks.push(box);
+    box.name = `place-${i}`;
+    box.userData.pickId = `place-${i}`;
     box.visible = showLandmarks || i === 0;
   }
+
+  const bump = landmarks.map(() => 0);
 
   return {
     group,
     landmarkCount: landmarks.length,
+    pickables: () => landmarks,
+    pokeBump(index) {
+      if (index < 0 || index >= landmarks.length) return;
+      bump[index] = 1;
+    },
     pose({ flight, mapFade, intro, camera }) {
       const { halfW, halfH } = viewHalfExtents(camera, config.map.z);
       const mapAspect = 16 / 9;
@@ -68,6 +79,11 @@ export function buildMapSubject(ctx: StageContext, config: TimelineConfig, showL
       mapMesh.scale.set(cover * zoom, (cover / mapAspect) * zoom, 1);
       const fadeIn = Math.min(Math.max(intro, 0), 1);
       mapMat.opacity = mapFade * fadeIn * 0.94;
+      landmarks.forEach((box, i) => {
+        const lift = bump[i] > 0 ? 0.04 : 0;
+        box.position.z = 0.01 + lift;
+        if (bump[i] > 0) bump[i] = Math.max(0, bump[i] - 1 / 60 / 0.3);
+      });
     },
   };
 }

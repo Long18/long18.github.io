@@ -41,6 +41,8 @@ One row per decision. A decision is added here in the same change that acts on i
 | D21 | 2026-11-22 | Milestone order | Plain mode and polish runs right after content: M3 → M6 → M4 → M5 → M7 | Real content can ship in an accessible site while stages are built; proves the content model before 3D work depends on it |
 | D22 | 2026-11-22 | Plain pre-render | After `vite build`, a script renders the plain React pages with Vite `ssrLoadModule` + `react-dom/server` into `dist/<path>/index.html`; no new package. URLs: `/` and `/vi/` (plain home in the HTML; the experience mounts over it when the browser can run it), `/about/`, `/projects/`, `/projects/<slug>/`, `/contact/`, `/versions/`, each also under `/vi/` | One URL to index and share; content in the page source; crawlers and no-WebGL visitors get the same address |
 | D23 | 2026-11-22 | Accessibility checks | `@playwright/test` and `@axe-core/playwright` run axe over every pre-rendered page with JavaScript disabled, both locales, in CI | M6 is done only when plain pages pass automated checks |
+| D24 | 2026-11-23 | Stage assets | Port's CC0 models (Godot XR hand, KayKit knight and hexagon pieces) and the owner's generated placeholder art are copied into `public/models/` and `public/art/` with their licences recorded, and replace the primitive placeholders | Owner's choice; the primitives looked crude and these assets already have clear licences |
+| D25 | 2026-11-23 | Skill icons | Stack's coins draw icons from the `simple-icons` package (CC0 icon data), imported by name so only used icons ship; skills without one fall back to up to three letters (W41) | Owner's choice over vendoring SVGs |
 
 ## Known gaps
 

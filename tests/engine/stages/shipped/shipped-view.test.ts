@@ -102,10 +102,10 @@ const snapshot = buildSnapshot(snapshotFixture, 'en');
 const featuredRefs = stageRefs(snapshot, 'shipped', 'featured');
 
 describe('createShippedView', () => {
-  it('build attaches subjects only under root', () => {
+  it('build attaches subjects only under root', async () => {
     const { ctx, root } = makeContext();
     const view = createShippedView({ featuredRefs });
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
 
     expect(root.children.length).toBeGreaterThan(0);
     expect(rootChildCount(root)).toBeGreaterThan(5);
@@ -115,10 +115,10 @@ describe('createShippedView', () => {
     view.teardown();
   });
 
-  it('enter plus scrub(1) reaches a stable end pose', () => {
+  it('enter plus scrub(1) reaches a stable end pose', async () => {
     const { ctx } = makeContext();
     const view = createShippedView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     view.enter();
     view.scrub(1);
     const end = snapshotPositions(ctx.root);
@@ -129,10 +129,10 @@ describe('createShippedView', () => {
     view.teardown();
   });
 
-  it('scrub is idempotent at the same progress', () => {
+  it('scrub is idempotent at the same progress', async () => {
     const { ctx } = makeContext();
     const view = createShippedView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     view.scrub(0.5);
     const first = snapshotPositions(ctx.root);
     view.scrub(0.5);
@@ -140,10 +140,10 @@ describe('createShippedView', () => {
     view.teardown();
   });
 
-  it('teardown releases every tracked geometry and material', () => {
+  it('teardown releases every tracked geometry and material', async () => {
     const { ctx, root } = makeContext();
     const view = createShippedView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     const { geometries, materials } = collectDisposableCounts(root);
     expect(geometries).toBeGreaterThan(0);
     expect(materials).toBeGreaterThan(0);
@@ -166,7 +166,7 @@ describe('createShippedView', () => {
     expect(matDispose).toHaveBeenCalledTimes(materials);
   });
 
-  it('low tier builds fewer panes and dust than high', () => {
+  it('low tier builds fewer panes and dust than high', async () => {
     const high = makeContext('high');
     const low = makeContext('low');
     const highView = createShippedView();
@@ -181,5 +181,16 @@ describe('createShippedView', () => {
 
     highView.teardown();
     lowView.teardown();
+  });
+
+  it('pickables and poke flip a pane', async () => {
+    const { ctx } = makeContext();
+    const view = createShippedView();
+    await view.build(ctx, ctx.tracker.signal);
+    expect(view.pickables().length).toBeGreaterThan(0);
+    const before = snapshotPositions(ctx.root);
+    view.poke('pane-0');
+    view.scrub(0.2);
+    expect(snapshotPositions(ctx.root)).not.toEqual(before);
   });
 });

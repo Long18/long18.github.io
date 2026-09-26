@@ -1,0 +1,29 @@
+STATUS: fail
+BEAD: long18_github_io-kab.24
+FILES:
+src/engine/assets/asset-urls.ts
+src/engine/assets/model-loader.ts
+src/engine/assets/texture-loader.ts
+src/engine/render/stage-assets.ts
+src/engine/stages/stage-context.ts
+src/engine/render/scene-director.ts
+tests/engine/assets/asset-urls.test.ts
+tests/engine/assets/model-loader.test.ts
+tests/engine/assets/texture-loader.test.ts
+docs/features/loader/README.md
+COMMANDS:
+bd update long18_github_io-kab.24 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm vitest run tests/engine/assets
+METRICS:
+- typecheck: fail (parallel: tests/engine/audio/director/attach-audio.test.ts)
+- lint: pass
+- unit: pass (8 tests in tests/engine/assets; full suite not reached)
+- verify: fail (typecheck blocked by attach-audio.test.ts outside Owns)
+NOTES:
+- asset-urls maps 14 logical ids to public/models and public/art under BASE_URL
+- loadModel caches one in-flight parse per URL; skinned clones use SkeletonUtils clone export
+- loadTexture sets SRGBColorSpace and queues renderer.initTexture when bound
+- ctx.assets per stage via createStageAssetBinder in scene-director (199 lines)
+ASK: none

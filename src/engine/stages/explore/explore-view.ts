@@ -4,6 +4,7 @@ import type { StageView } from '../stage-view';
 import { type ExploreViewData, exploreViewDataDefault } from './explore-data';
 import { getExploreConfig, type ExploreCamera, type ExploreConfig } from './explore-config';
 import { buildMapSubject, type MapSubject } from './subjects/map-subject';
+import { buildTownMapSubject } from './subjects/town-map-subject';
 import { buildMarkersSubject, type MarkersSubject } from './subjects/markers-subject';
 import { buildPlazaSubject, type PlazaSubject } from './subjects/plaza-subject';
 import { buildRimSubject, type RimSubject } from './subjects/rim-subject';
@@ -45,6 +46,8 @@ function applyScrub(
 
 export type ExploreStageView = StageView<StageContext> & {
   readonly camera: ExploreCamera;
+  pickables: () => import('three').Object3D[];
+  poke: (id: string) => void;
 };
 
 export function createExploreView(data: ExploreViewData = exploreViewDataDefault): ExploreStageView {
@@ -65,17 +68,32 @@ export function createExploreView(data: ExploreViewData = exploreViewDataDefault
   };
 
   const view: ExploreStageView = {
+    pickables() {
+      return markers?.pickables() ?? [];
+    },
+    poke(id) {
+      markers?.pokeMarker(id);
+      apply();
+    },
     get camera() {
       return config.camera;
     },
 
-    build(stageCtx, signal) {
-      void signal;
+    async build(stageCtx, signal) {
       ctx = stageCtx;
       config = getExploreConfig(stageCtx.tier);
       trackerBound = true;
 
-      map = buildMapSubject(stageCtx, config);
+      if (stageCtx.assets) {
+        try {
+          map = await buildTownMapSubject(stageCtx, config);
+        } catch (error) {
+          if (signal.aborted) throw error;
+          map = buildMapSubject(stageCtx, config);
+        }
+      } else {
+        map = buildMapSubject(stageCtx, config);
+      }
       markers = buildMarkersSubject(
         stageCtx,
         config,

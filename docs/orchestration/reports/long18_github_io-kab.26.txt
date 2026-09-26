@@ -1,0 +1,26 @@
+STATUS: fail
+BEAD: long18_github_io-kab.26
+FILES:
+src/engine/stages/player/player-view.ts
+src/engine/stages/player/subjects/backdrop-model-subject.ts
+src/engine/stages/player/subjects/hands-model-subject.ts
+src/engine/stages/player/subjects/knight-model-subject.ts
+src/engine/stages/player/subjects/track-scene-disposables.ts
+tests/engine/stages/player/player-view.test.ts
+tests/engine/stages/player/player-asset-subjects.test.ts
+COMMANDS:
+bd update long18_github_io-kab.26 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm exec vitest run tests/engine/stages/player/
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (9 tests in tests/engine/stages/player/)
+- verify: fail (4 unit failures in tests/engine/stages/shipped/shipped-asset-subjects.test.ts and tests/engine/stages/stack/stack-view.test.ts; parallel workers kab.27/kab.28)
+NOTES:
+- Stage 1 `build` is async: backdrop, hands and knight use GLB/art when `ctx.assets` exists; per-subject try/catch falls back to primitives.
+- Backdrop stack: four `s1-*` textures, camera-frustum sizing and parallax in `pose`, matching prototype layer depths/heights.
+- Hands: clay (paper) left, ink knit right; knight on `hex_grass` tile from hexagon GLB.
+- Prototype gaps: no skinned finger curl rig, no knight Idle/Cheer animations, no knitted sleeve geometry, backdrop not parented to camera quaternion, simplified hand orientation.
+ASK: none

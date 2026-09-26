@@ -1,0 +1,25 @@
+STATUS: fail
+BEAD: long18_github_io-kab.25
+FILES:
+src/engine/stages/press-start/subjects/hand-model-subject.ts
+src/engine/stages/press-start/subjects/hand-subject.ts
+src/engine/stages/press-start/press-start-view.ts
+tests/engine/stages/press-start/press-start-view.test.ts
+COMMANDS:
+bd update long18_github_io-kab.25 --claim
+pnpm exec vitest run tests/engine/stages/press-start/press-start-view.test.ts
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2 after 60s wait)
+pnpm run typecheck && pnpm run lint && pnpm exec vitest run tests/engine/stages/press-start
+bd close long18_github_io-kab.25
+METRICS:
+- typecheck: pass (~8s on scoped rerun; first verify pass after wait)
+- lint: pass
+- unit: pass (11 press-start-view tests; full suite 533 pass / 4 fail in other stages)
+- verify: fail (parallel workers: stack-view.test.ts document undefined x3; shipped-asset-subjects mapped count)
+NOTES:
+- press-start build is async; uses buildHandModelSubject when ctx.assets exists, primitive on absent load or rejection.
+- Cloned GLB meshes tracked; clay/knit/glow from palette; normal maps kept on clay.
+- Prototype differs: no per-bone finger curl, wrist-fit sleeve, camera-height scale, or pointer-follow (beats still use scroll pose only).
+- HAND_MODEL_KIND marks asset hand in userData for tests.
+- Owned scope typecheck/lint/press-start tests all pass.
+ASK: none

@@ -1,0 +1,25 @@
+STATUS: pass
+BEAD: long18_github_io-kab.27
+FILES:
+src/engine/stages/shipped/shipped-view.ts
+src/engine/stages/shipped/subjects/backdrop-art-subject.ts
+src/engine/stages/shipped/subjects/pane-art-subject.ts
+src/engine/stages/shipped/subjects/pane-subject.ts
+tests/engine/stages/shipped/shipped-view.test.ts
+tests/engine/stages/shipped/shipped-asset-subjects.test.ts
+COMMANDS:
+bd update long18_github_io-kab.27 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-kab.27
+METRICS:
+- typecheck: pass (~3s)
+- lint: pass
+- unit: pass (537 tests)
+- verify: pass (~78s)
+NOTES:
+- `backdrop-art-subject` loads `s2-backdrop` as a view-sized cover plane; primitive yellow curtains remain the fallback without assets.
+- `pane-art-subject` maps the three `s2-pane-*` textures onto panes 0–2 only (D40); repeating panes stay flat palette colour.
+- No prototype glass shader (bevel, channel split, Fresnel rim, sheen); panes use MeshStandardMaterial with maps and token rim emissive.
+- Art backdrop has no pointer parallax (prototype `parallax: 0.015` on the stack).
+- Brief did not require docs/feature README updates in Owns.
+ASK: none

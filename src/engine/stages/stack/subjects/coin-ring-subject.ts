@@ -1,12 +1,9 @@
-import {
-  CylinderGeometry,
-  Group,
-  Mesh,
-  MeshStandardMaterial,
-} from 'three';
+import { CylinderGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 
 import { beatWindow } from '../../beat-window';
 import type { StageContext } from '../../stage-context';
+import { buildCoinFaceTexture } from '../coin-face-texture';
+import { resolveSkillCoinFace } from '../skill-icons';
 import type { StackCoinSkill } from '../stack-data';
 import type { StackConfig } from '../stack-config';
 
@@ -20,6 +17,8 @@ export type CoinRingPoseParams = {
 
 export type CoinRingSubject = {
   group: Group;
+  pickables: () => Group[];
+  pokeFlip: (id: string) => void;
   pose: (params: CoinRingPoseParams) => void;
 };
 
@@ -44,8 +43,14 @@ export function buildCoinRingSubject(
   );
 
   const coins = skills.map((skill, i) => {
+    const face = resolveSkillCoinFace({
+      name: skill.name,
+      icon: skill.icon ?? null,
+      mark: skill.mark,
+    });
+    const faceMap = tracker.track(buildCoinFaceTexture(face, palette));
     const coinMat = tracker.track(
-      new MeshStandardMaterial({ color: palette.paper, roughness: 0.85 }),
+      new MeshStandardMaterial({ color: palette.paper, map: faceMap, roughness: 0.85 }),
     );
     const coin = new Mesh(geo, coinMat);
     const rimMesh = new Mesh(
@@ -57,8 +62,12 @@ export function buildCoinRingSubject(
     holder.visible = false;
     holder.userData.group = skill.group;
     holder.userData.beat = beats[i];
+    holder.userData.pickId = `coin-${skill.id}`;
+    holder.name = `coin-${skill.id}`;
     return holder;
   });
+
+  const flipOffset = new Map<string, number>();
 
   const group = new Group();
   if (coins.length > 0) group.add(...coins);
@@ -68,6 +77,7 @@ export function buildCoinRingSubject(
     angle: number,
     orbit: (typeof config.orbits)['engine'],
     pop: number,
+    flipX: number,
   ): void => {
     const [tiltX, tiltZ] = orbit.tilt;
     const r = orbit.radius * (1 - 0.35 * 0);
@@ -75,7 +85,7 @@ export function buildCoinRingSubject(
     const z = Math.sin(angle) * r;
     const y = Math.sin(tiltX) * r * 0.3;
     holder.position.set(x, y, z);
-    holder.rotation.set(tiltX, angle, tiltZ);
+    holder.rotation.set(tiltX + flipX, angle, tiltZ);
     const s = Math.max(0.08, pop);
     holder.scale.setScalar(s);
     holder.visible = pop > 0.02;
@@ -83,6 +93,10 @@ export function buildCoinRingSubject(
 
   return {
     group,
+    pickables: () => coins,
+    pokeFlip(id) {
+      flipOffset.set(id, (flipOffset.get(id) ?? 0) + Math.PI);
+    },
     pose({ progress, coinWindow, orbitTurn, tuck, unit }) {
       group.scale.setScalar((1 - 0.35 * tuck) * unit);
       let idx = 0;
@@ -93,7 +107,9 @@ export function buildCoinRingSubject(
         const groupKey = holder.userData.group as keyof typeof config.orbits;
         const orbit = config.orbits[groupKey];
         const baseAngle = orbitTurn * orbit.direction + (idx / Math.max(coins.length, 1)) * Math.PI * 2;
-        placeOnOrbit(holder, baseAngle, orbit, pop);
+        const pickId = holder.userData.pickId as string;
+        const flip = flipOffset.get(pickId) ?? 0;
+        placeOnOrbit(holder, baseAngle, orbit, pop, flip);
         if (progress < coinWindow.from) holder.visible = false;
         idx += 1;
       }

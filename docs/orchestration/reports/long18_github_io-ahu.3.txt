@@ -1,0 +1,33 @@
+STATUS: pass
+BEAD: long18_github_io-ahu.3
+FILES:
+src/engine/audio/stage-beds.ts
+src/engine/audio/audio-events.ts
+src/engine/audio/audio-director.ts
+src/engine/audio/attach-audio.ts
+src/app.tsx
+src/panels/explore/explore-card.tsx
+src/panels/explore/explore-chips.tsx
+tests/engine/audio/director/stage-beds.test.ts
+tests/engine/audio/director/audio-events.test.ts
+tests/engine/audio/director/audio-director.test.ts
+tests/engine/audio/director/attach-audio.test.ts
+docs/features/audio/README.md
+COMMANDS:
+bd update long18_github_io-ahu.3 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-ahu.3
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (518 tests)
+- verify: pass
+NOTES:
+- Snapshot-driven director: beds, hold sweep, shatter/tunnel/coin/tick; mute via graph + portfolio.sound persistence on toggle
+- attachAudio wires unlock, visibility, frame loop, portfolio:muffle and portfolio:ui-click
+- Stack coin one-shots use DEFAULT_STACK_CHIP_TOTAL (8) until live chip count is wired
+- Gate drawing loop and loader accept cue not wired
+- Contact dialog muffle deferred (no dialog in panels yet)
+- bd close blocked by dependency long18_github_io-ahu.1 (acceptance otherwise met)
+ASK: none

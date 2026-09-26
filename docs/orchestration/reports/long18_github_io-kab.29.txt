@@ -1,0 +1,30 @@
+STATUS: pass
+BEAD: long18_github_io-kab.29
+FILES:
+src/engine/stages/timeline/subjects/cloud-layout.ts
+src/engine/stages/timeline/subjects/clouds-atlas-shader.ts
+src/engine/stages/timeline/subjects/clouds-atlas-subject.ts
+src/engine/stages/timeline/subjects/town-map-subject.ts
+src/engine/stages/timeline/timeline-view.ts
+src/engine/stages/explore/subjects/town-map-subject.ts
+src/engine/stages/explore/explore-view.ts
+tests/engine/stages/timeline/timeline-view.test.ts
+tests/engine/stages/timeline/timeline-assets.test.ts
+tests/engine/stages/explore/explore-view.test.ts
+tests/engine/stages/explore/explore-assets.test.ts
+COMMANDS:
+bd update long18_github_io-kab.29 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm exec vitest run tests/engine/stages/timeline tests/engine/stages/explore
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-kab.29
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (537 tests)
+- verify: pass
+NOTES:
+- Timeline clouds: InstancedMesh + brightness-as-alpha shader on clouds-atlas (3×2 UV cells); primitive MeshBasic fallback when assets missing or load fails.
+- Timeline and explore maps: town-map texture on cover plane; timeline keeps coloured place pick meshes; explore drops palette district quads when textured.
+- Views use async build with asset try/catch and signal.aborted rethrow like press-start/player.
+- Prototype gaps: no canvas year line on timeline, no fog/DoF, landmark chips are palette overlays not art-aligned, cloud far-fade uses smoothstep(10,62) not prototype hv(62-depth).
+ASK: none

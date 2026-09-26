@@ -80,6 +80,19 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-kab.16.md](long18_github_io-kab.16.md) | Hand-over covers and hold look in the render pass chain |
 | [long18_github_io-kab.17.md](long18_github_io-kab.17.md) | Stages read their records from the content snapshot |
 | [long18_github_io-kab.18.md](long18_github_io-kab.18.md) | Explore interface: grid with quick-look card, deck on narrow |
+| [long18_github_io-kab.20.md](long18_github_io-kab.20.md) | Subject touch: hover lift, drag turn, click poke |
+| [long18_github_io-kab.21.md](long18_github_io-kab.21.md) | Context loss and hidden page states |
+| [long18_github_io-kab.23.md](long18_github_io-kab.23.md) | Wire hold hooks and the idle hint cue |
+| [long18_github_io-ahu.1.md](long18_github_io-ahu.1.md) | Audio graph: unlock on gesture, buses, mute, hidden tab |
+| [long18_github_io-ahu.2.md](long18_github_io-ahu.2.md) | Synth voices: beds and one-shots in Web Audio |
+| [long18_github_io-kab.24.md](long18_github_io-kab.24.md) | Model and texture loading through loading groups |
+| [long18_github_io-kab.22.md](long18_github_io-kab.22.md) | Skill icons on Stack coins |
+| [long18_github_io-ahu.3.md](long18_github_io-ahu.3.md) | Audio director: beds per stage and one-shots from the snapshot |
+| [long18_github_io-kab.25.md](long18_github_io-kab.25.md) | Stage 0 uses the hand model |
+| [long18_github_io-kab.26.md](long18_github_io-kab.26.md) | Stage 1 uses hands, knight, tile and art layers |
+| [long18_github_io-kab.27.md](long18_github_io-kab.27.md) | Stage 2 uses its backdrop and pane art |
+| [long18_github_io-kab.28.md](long18_github_io-kab.28.md) | Stage 3 uses the tunnel art, forge pieces and skill data |
+| [long18_github_io-kab.29.md](long18_github_io-kab.29.md) | Stages 4 and 5 use the clouds atlas and town map |
 
 ## Known gaps
 

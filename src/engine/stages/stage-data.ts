@@ -32,6 +32,7 @@ function skillToCoin(skill: ContentSnapshot['skills'][number]): StackCoinSkill |
     id: skill.id,
     name: skill.name,
     group: group as StackCoinSkill['group'],
+    icon: skill.icon,
     mark: skill.mark,
   };
 }

@@ -80,10 +80,10 @@ function snapshotPositions(root: Group): number[] {
 }
 
 describe('createTimelineView', () => {
-  it('build attaches subjects only under root', () => {
+  it('build attaches subjects only under root', async () => {
     const { ctx, root } = makeContext();
     const view = createTimelineView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
 
     expect(root.children.length).toBeGreaterThan(0);
     expect(rootChildCount(root)).toBeGreaterThan(2);
@@ -92,10 +92,10 @@ describe('createTimelineView', () => {
     }
   });
 
-  it('enter plus scrub(1) reaches a stable end pose', () => {
+  it('enter plus scrub(1) reaches a stable end pose', async () => {
     const { ctx } = makeContext();
     const view = createTimelineView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     view.enter();
     view.scrub(1);
     const end = snapshotPositions(ctx.root);
@@ -105,20 +105,20 @@ describe('createTimelineView', () => {
     expect(snapshotPositions(ctx.root)).toEqual(end);
   });
 
-  it('scrub is idempotent at the same progress', () => {
+  it('scrub is idempotent at the same progress', async () => {
     const { ctx } = makeContext();
     const view = createTimelineView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     view.scrub(0.5);
     const first = snapshotPositions(ctx.root);
     view.scrub(0.5);
     expect(snapshotPositions(ctx.root)).toEqual(first);
   });
 
-  it('teardown releases every tracked geometry and material', () => {
+  it('teardown releases every tracked geometry and material', async () => {
     const { ctx, root } = makeContext();
     const view = createTimelineView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     const { geometries, materials } = collectDisposableCounts(root);
     expect(geometries).toBeGreaterThan(0);
     expect(materials).toBeGreaterThan(0);
@@ -141,13 +141,13 @@ describe('createTimelineView', () => {
     expect(matDispose).toHaveBeenCalledTimes(materials);
   });
 
-  it('low tier builds fewer cloud instances than high', () => {
+  it('low tier builds fewer cloud instances than high', async () => {
     const high = makeContext('high');
     const low = makeContext('low');
     const highView = createTimelineView();
     const lowView = createTimelineView();
-    highView.build(high.ctx, high.ctx.tracker.signal);
-    lowView.build(low.ctx, low.ctx.tracker.signal);
+    await highView.build(high.ctx, high.ctx.tracker.signal);
+    await lowView.build(low.ctx, low.ctx.tracker.signal);
 
     const cloudCount = (root: Group): number => {
       let count = 0;
@@ -168,5 +168,15 @@ describe('createTimelineView', () => {
 
     highView.teardown();
     lowView.teardown();
+  });
+
+  it('pickables and poke request place scroll', async () => {
+    const { ctx } = makeContext();
+    const view = createTimelineView();
+    await view.build(ctx, ctx.tracker.signal);
+    expect(view.pickables().length).toBeGreaterThan(0);
+    view.poke('place-1');
+    expect(view.consumePlaceScroll()).toBe(1);
+    expect(view.consumePlaceScroll()).toBeNull();
   });
 });

@@ -10,6 +10,7 @@ import {
 
 import { createDisposalTracker } from '../../../../src/engine/stages/disposal-tracker';
 import { createPlayerView } from '../../../../src/engine/stages/player';
+import type { PlayerStageView } from '../../../../src/engine/stages/player/player-view';
 import { getPlayerConfig } from '../../../../src/engine/stages/player/player-config';
 import type { StageContext, StagePalette } from '../../../../src/engine/stages/stage-context';
 
@@ -80,10 +81,10 @@ function snapshotPositions(root: Group): number[] {
 }
 
 describe('createPlayerView', () => {
-  it('build attaches subjects only under root', () => {
+  it('build attaches subjects only under root', async () => {
     const { ctx, root } = makeContext();
     const view = createPlayerView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
 
     expect(root.children.length).toBeGreaterThan(0);
     expect(rootChildCount(root)).toBeGreaterThan(5);
@@ -92,10 +93,10 @@ describe('createPlayerView', () => {
     }
   });
 
-  it('enter plus scrub(1) reaches a stable end pose', () => {
+  it('enter plus scrub(1) reaches a stable end pose', async () => {
     const { ctx } = makeContext();
     const view = createPlayerView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     view.enter();
     view.scrub(1);
     const end = snapshotPositions(ctx.root);
@@ -105,20 +106,20 @@ describe('createPlayerView', () => {
     expect(snapshotPositions(ctx.root)).toEqual(end);
   });
 
-  it('scrub is idempotent at the same progress', () => {
+  it('scrub is idempotent at the same progress', async () => {
     const { ctx } = makeContext();
     const view = createPlayerView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     view.scrub(0.5);
     const first = snapshotPositions(ctx.root);
     view.scrub(0.5);
     expect(snapshotPositions(ctx.root)).toEqual(first);
   });
 
-  it('teardown releases every tracked geometry and material', () => {
+  it('teardown releases every tracked geometry and material', async () => {
     const { ctx, root } = makeContext();
     const view = createPlayerView();
-    view.build(ctx, ctx.tracker.signal);
+    await view.build(ctx, ctx.tracker.signal);
     const { geometries, materials } = collectDisposableCounts(root);
     expect(geometries).toBeGreaterThan(0);
     expect(materials).toBeGreaterThan(0);
@@ -141,13 +142,13 @@ describe('createPlayerView', () => {
     expect(matDispose).toHaveBeenCalledTimes(materials);
   });
 
-  it('low tier builds fewer spark instances than high', () => {
+  it('low tier builds fewer spark instances than high', async () => {
     const high = makeContext('high');
     const low = makeContext('low');
     const highView = createPlayerView();
     const lowView = createPlayerView();
-    highView.build(high.ctx, high.ctx.tracker.signal);
-    lowView.build(low.ctx, low.ctx.tracker.signal);
+    await highView.build(high.ctx, high.ctx.tracker.signal);
+    await lowView.build(low.ctx, low.ctx.tracker.signal);
 
     const sparkCount = (root: Group): number => {
       let count = 0;
@@ -163,5 +164,23 @@ describe('createPlayerView', () => {
 
     highView.teardown();
     lowView.teardown();
+  });
+
+  it('pickables stay under root and poke shifts the knight', async () => {
+    const { ctx } = makeContext();
+    const view = createPlayerView() as PlayerStageView;
+    await view.build(ctx, ctx.tracker.signal);
+    view.scrub(0.2);
+    const picks = view.pickables();
+    expect(picks).toHaveLength(1);
+    let underRoot = false;
+    ctx.root.traverse((node) => {
+      if (node === picks[0] || picks[0].parent === node) underRoot = true;
+    });
+    expect(underRoot).toBe(true);
+    const before = snapshotPositions(ctx.root);
+    view.poke('knight');
+    view.update(1 / 60, 0);
+    expect(snapshotPositions(ctx.root)).not.toEqual(before);
   });
 });

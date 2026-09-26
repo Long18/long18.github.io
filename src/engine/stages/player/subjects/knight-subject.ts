@@ -48,6 +48,8 @@ export function buildKnightSubject(ctx: StageContext, config: PlayerConfig): Kni
   actor.add(tile, torso, head, crest);
 
   const group = new Group();
+  group.name = 'knight';
+  group.userData.pickId = 'knight';
   group.add(actor);
   group.visible = false;
 

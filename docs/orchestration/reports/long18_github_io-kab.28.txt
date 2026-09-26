@@ -1,0 +1,26 @@
+STATUS: pass
+BEAD: long18_github_io-kab.28
+FILES:
+src/engine/stages/stack/subjects/track-scene-disposables.ts
+src/engine/stages/stack/subjects/tunnel-backdrop-model-subject.ts
+src/engine/stages/stack/subjects/workshop-model-subject.ts
+src/engine/stages/stack/stack-view.ts
+src/engine/stages/stage-data.ts
+tests/engine/stages/stack/stack-view.test.ts
+tests/engine/stages/stage-data.test.ts
+COMMANDS:
+bd update long18_github_io-kab.28 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-kab.28
+METRICS:
+- typecheck: pass (~3s)
+- lint: pass
+- unit: pass (537 tests)
+- verify: pass (~14s)
+NOTES:
+- Async stack build loads `s3-tunnel` backdrop and hexagon forge (`hex_grass` + `building_blacksmith_yellow`) when `ctx.assets` is present; primitives remain fallback on missing assets or load failure.
+- `stageDataStack` forwards each skill `icon` slug into coin data for `skill-icons.ts`.
+- KayKit mesh tints are not recolored to palette; tunnel backdrop is a single plane, not cover-sized parallax like the prototype.
+- Coin ring, rings, code sheets and embers are still procedural primitives.
+- vIbEcOdE multi-glyph coins and uploaded icon paths are unchanged.
+ASK: none

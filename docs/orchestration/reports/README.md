@@ -84,6 +84,19 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-kab.16.txt](long18_github_io-kab.16.txt) | METRICS — covers and hold look; pass |
 | [long18_github_io-kab.17.txt](long18_github_io-kab.17.txt) | METRICS — stage data from snapshot; race fail, merged tree pass |
 | [long18_github_io-kab.18.txt](long18_github_io-kab.18.txt) | METRICS — Explore interface; race fail, merged tree pass |
+| [long18_github_io-kab.20.txt](long18_github_io-kab.20.txt) | METRICS — subject touch; orchestrator wired it through the scene runtime |
+| [long18_github_io-kab.21.txt](long18_github_io-kab.21.txt) | METRICS — context loss and hidden page; race fail, merged tree pass |
+| [long18_github_io-kab.23.txt](long18_github_io-kab.23.txt) | METRICS — hold hooks and idle hint; orchestrator split engine.ts |
+| [long18_github_io-ahu.1.txt](long18_github_io-ahu.1.txt) | METRICS — audio graph; race fail, merged tree pass |
+| [long18_github_io-ahu.2.txt](long18_github_io-ahu.2.txt) | METRICS — synth voices; pass |
+| [long18_github_io-ahu.3.txt](long18_github_io-ahu.3.txt) | METRICS — audio director; pass |
+| [long18_github_io-kab.22.txt](long18_github_io-kab.22.txt) | METRICS — skill icons on Stack coins; race fail, merged tree pass |
+| [long18_github_io-kab.24.txt](long18_github_io-kab.24.txt) | METRICS — model and texture loading; race fail, merged tree pass |
+| [long18_github_io-kab.25.txt](long18_github_io-kab.25.txt) | METRICS — Stage 0 hand model; race fail, merged tree pass |
+| [long18_github_io-kab.26.txt](long18_github_io-kab.26.txt) | METRICS — Stage 1 assets; race fail, merged tree pass |
+| [long18_github_io-kab.27.txt](long18_github_io-kab.27.txt) | METRICS — Stage 2 art; pass |
+| [long18_github_io-kab.28.txt](long18_github_io-kab.28.txt) | METRICS — Stage 3 art and forge; pass |
+| [long18_github_io-kab.29.txt](long18_github_io-kab.29.txt) | METRICS — Stages 4-5 clouds and map; pass |
 
 ## Known gaps
 
