@@ -97,6 +97,10 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-kab.27.txt](long18_github_io-kab.27.txt) | METRICS — Stage 2 art; pass |
 | [long18_github_io-kab.28.txt](long18_github_io-kab.28.txt) | METRICS — Stage 3 art and forge; pass |
 | [long18_github_io-kab.29.txt](long18_github_io-kab.29.txt) | METRICS — Stages 4-5 clouds and map; pass |
+| [long18_github_io-kab.30.txt](long18_github_io-kab.30.txt) | METRICS — subjects in frame test; race fail, merged tree pass |
+| [long18_github_io-kab.31.txt](long18_github_io-kab.31.txt) | METRICS — shared disposal helper; race fail, merged tree pass |
+| [long18_github_io-kab.32.txt](long18_github_io-kab.32.txt) | METRICS — dock menu and contact dialog; race fail, merged tree pass |
+| [long18_github_io-kab.33.txt](long18_github_io-kab.33.txt) | METRICS — drawn circle gesture; pass, orchestrator restored pointer hold |
 
 ## Known gaps
 

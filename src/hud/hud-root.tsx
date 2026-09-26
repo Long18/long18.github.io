@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import type { EnginePhase } from '../engine/core/engine/engine';
 import type { Locale } from '../i18n';
 import { initialLocale } from '../i18n/initial-locale';
@@ -14,10 +15,16 @@ import { HudLoader } from './gate/hud-loader';
 import { HudRuler } from './ruler/hud-ruler';
 import { HudTimeline } from './ruler/hud-timeline';
 import { HudPlainOffer } from './a11y/hud-plain-offer';
-import { HudStageAlternative } from './a11y/hud-stage-alternative';
 import { HudStageAnnouncer } from './a11y/hud-stage-announcer';
+import { HudStageAlternative } from './a11y/hud-stage-alternative';
+import { useNarrowViewport } from '../panels/explore/use-narrow-viewport';
+import { ContactDialog } from '../panels/contact/contact-dialog';
 
-function hudState(phase: EnginePhase): 'loading' | 'gate' | 'running' {
+function hudState(
+  phase: EnginePhase,
+  menuOpen: boolean,
+): 'loading' | 'gate' | 'running' | 'menu' {
+  if (menuOpen) return 'menu';
   if (phase === 'loading') return 'loading';
   if (phase === 'gate') return 'gate';
   return 'running';
@@ -44,6 +51,11 @@ export function HudRoot({ store }: HudRootProps) {
   const gateShown = useSnapshot(store, (snapshot) => snapshot.gate?.shown ?? false);
   const tone = useSnapshot(store, (snapshot) => snapshot.sceneTone);
   const [locale, setLocale] = useState<Locale>(resolveClientLocale);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const narrow = useNarrowViewport();
+  const contactTriggerRef = useRef<HTMLButtonElement>(null);
+  const snapshot = useMemo(() => loadSnapshot(locale), [locale]);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -80,7 +92,7 @@ export function HudRoot({ store }: HudRootProps) {
   return (
     <div
       className="hud pointer-events-none fixed inset-0"
-      data-state={hudState(phase)}
+      data-state={hudState(phase, menuOpen)}
       data-gate={gateShown ? 'shown' : 'hidden'}
       data-tone={tone}
     >
@@ -94,7 +106,7 @@ export function HudRoot({ store }: HudRootProps) {
         <div className="flex-1 md:hidden">
           <HudTimeline store={store} locale={locale} />
         </div>
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto hidden md:block">
           <HudLanguage locale={locale} onChange={onLocaleChange} />
         </div>
       </div>
@@ -106,8 +118,25 @@ export function HudRoot({ store }: HudRootProps) {
         <HudLoader store={store} locale={locale} />
       </div>
       <div className="pointer-events-auto absolute inset-x-4 bottom-4 flex justify-center md:bottom-5">
-        <HudDock store={store} locale={locale} />
+        <HudDock
+          store={store}
+          locale={locale}
+          snapshot={snapshot}
+          narrow={narrow}
+          menuOpen={menuOpen}
+          onMenuOpenChange={setMenuOpen}
+          onContactOpen={() => setContactOpen(true)}
+          onLocaleChange={onLocaleChange}
+          contactTriggerRef={contactTriggerRef}
+        />
       </div>
+      <ContactDialog
+        locale={locale}
+        snapshot={snapshot}
+        open={contactOpen}
+        onClose={() => setContactOpen(false)}
+        returnFocusRef={contactTriggerRef}
+      />
       <HudStageAlternative store={store} locale={locale} />
       <HudStageAnnouncer store={store} locale={locale} />
       <HudPlainOffer locale={locale} />

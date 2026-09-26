@@ -1,0 +1,39 @@
+STATUS: fail
+BEAD: long18_github_io-kab.32
+FILES:
+src/hud/dock/dock-menu-helpers.ts
+src/hud/dock/hud-dock.tsx
+src/hud/dock/hud-menu.tsx
+src/hud/dock/menu-keyboard-helpers.ts
+src/hud/hud-root.tsx
+src/panels/contact/contact-dialog-helpers.ts
+src/panels/contact/contact-dialog.tsx
+src/i18n/en.json
+src/i18n/vi.json
+tests/hud/dock/dock-menu-helpers.test.ts
+tests/hud/dock/hud-dock.test.tsx
+tests/hud/dock/hud-menu.test.tsx
+tests/hud/dock/menu-keyboard-helpers.test.ts
+tests/panels/contact/contact-dialog-helpers.test.ts
+tests/panels/contact/contact-dialog.test.tsx
+docs/features/hud/README.md
+COMMANDS:
+bd update long18_github_io-kab.32 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (failed; retried after 60s)
+pnpm exec vitest run tests/hud/dock tests/panels/contact
+pnpm exec eslint src/hud/dock src/panels/contact src/hud/hud-root.tsx
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+node scripts/check-docs.mjs
+pnpm run test:unit
+METRICS:
+- typecheck: fail (owned paths clean; repo errors in src/engine/core/engine/dispatch-intent.ts, tests/engine/core/hold-segment-hooks.test.ts)
+- lint: pass
+- unit: fail (565 total; 1 fail in tests/engine/core/circle-stroke.test.ts; 17/17 pass in tests/hud/dock and tests/panels/contact)
+- verify: fail (blocked at typecheck by parallel kab.33 gate stroke intents)
+NOTES:
+- Dock menu links use routePath per locale; résumé omitted when snapshot has no resume_path/url.
+- Mark dispatches jumpTo first jump stage; Get in touch opens ContactDialog from HudRoot.
+- data-state=menu when dock menu open; language hidden md:block top-right, shown in menu on narrow.
+- Contact dialog dispatches portfolio:muffle with detail boolean; Tab trap and Escape implemented client-side.
+- test:a11y: 125 passed; docs check ok.
+ASK: none

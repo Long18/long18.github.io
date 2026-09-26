@@ -1,0 +1,28 @@
+STATUS: fail
+BEAD: long18_github_io-kab.31
+FILES:
+src/engine/stages/track-scene-disposables.ts
+src/engine/stages/player/subjects/track-scene-disposables.ts
+src/engine/stages/stack/subjects/track-scene-disposables.ts
+src/engine/stages/player/subjects/knight-model-subject.ts
+src/engine/stages/player/subjects/hands-model-subject.ts
+src/engine/stages/stack/subjects/workshop-model-subject.ts
+tests/engine/stages/track-scene-disposables.test.ts
+COMMANDS:
+bd update long18_github_io-kab.31 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm exec vitest run tests/engine/stages/track-scene-disposables.test.ts tests/engine/stages/player/ tests/engine/stages/stack/
+pnpm run lint
+METRICS:
+- typecheck: fail (~3s; kab.33 parallel: dispatch-intent.ts strokeSample narrowing, audio-events.test.ts EngineGateSnapshot fields, hold-segment-hooks.test.ts GateAdvanceState)
+- lint: pass
+- unit: pass (28 tests in owned stage scopes; 3 new in track-scene-disposables.test.ts)
+- verify: fail (typecheck blocked; parallel kab.33)
+NOTES:
+- Shared `trackSceneDisposables` at `src/engine/stages/track-scene-disposables.ts` tracks mesh geometry, materials (including arrays), and standard material texture slots once per root via a seen set.
+- Removed duplicate player/stack `track-scene-disposables.ts`; importers in knight-model, hands-model, workshop-model now use `../../track-scene-disposables`.
+- Did not replace `trackClonedMeshes` in press-start/hand-model-subject (reassigns geometry; out of Owns list).
+- Bead not closed: acceptance requires full `pnpm verify` pass.
+ASK: Rerun `pnpm verify` after kab.33 lands and close long18_github_io-kab.31 if green.

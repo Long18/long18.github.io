@@ -1,0 +1,25 @@
+STATUS: fail
+BEAD: long18_github_io-kab.30
+FILES:
+tests/engine/stages/in-frame.test.ts
+src/engine/stages/press-start/press-start-config.ts
+src/engine/stages/explore/explore-config.ts
+COMMANDS:
+bd update long18_github_io-kab.30 --claim
+perl -e 'alarm 120; exec @ARGV' pnpm exec vitest run tests/engine/stages/in-frame.test.ts
+perl -e 'alarm 300; exec @ARGV' pnpm exec vitest run tests/engine/stages/
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2 after 60s wait)
+perl -e 'alarm 300; exec @ARGV' pnpm run test:unit
+pnpm run lint
+METRICS:
+- typecheck: fail (~3s) — src/engine/core/engine/dispatch-intent.ts (kab.33 parallel); tests/engine/audio/director/audio-events.test.ts; tests/engine/core/hold-segment-hooks.test.ts
+- lint: pass
+- unit: fail (565 tests, 564 pass) — tests/engine/core/circle-stroke.test.ts (kab.33 parallel); all 99 tests under tests/engine/stages/ pass including in-frame
+- verify: fail — typecheck gate; not in owned files
+NOTES:
+- Added in-frame.test.ts: six stages × aspects 16/9 and 9/19.5 × scrub t 0/0.5/0.95; NDC centre + in-front checks on first pickable
+- press-start: camera path retargeted for rest hand (t=0), risen hand (t=0.55), and drop at complete (t=0.95–1)
+- explore: camera pan target −0.26 on x so first marker stays inside phone NDC at t=0.5
+- player, shipped, stack, timeline configs unchanged (already in frame)
+- bead left open until repo-wide verify passes
+ASK: none

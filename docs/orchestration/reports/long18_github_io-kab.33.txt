@@ -1,0 +1,39 @@
+STATUS: pass
+BEAD: long18_github_io-kab.33
+FILES:
+src/engine/core/gates/circle-stroke-config.ts
+src/engine/core/gates/circle-stroke.ts
+src/engine/core/gates/index.ts
+src/engine/core/engine/snapshot.ts
+src/engine/core/engine/stage-advance.ts
+src/engine/core/engine/compose-snapshot.ts
+src/engine/core/engine/dispatch-intent.ts
+src/engine/core/engine/engine-intents.ts
+src/engine/core/engine/engine.ts
+src/hud/gate/draw-normalize.ts
+src/hud/gate/hud-gate-draw.tsx
+src/hud/gate/gate-ring.ts
+src/hud/gate/hud-gate.tsx
+src/engine/audio/audio-events.ts
+src/engine/audio/audio-director.ts
+src/engine/audio/attach-audio.ts
+tests/engine/core/circle-stroke.test.ts
+tests/hud/gate/draw-normalize.test.ts
+tests/engine/core/engine.test.ts
+tests/hud/gate/gate-helpers.test.ts
+tests/engine/audio/director/audio-events.test.ts
+tests/engine/core/hold-segment-hooks.test.ts
+docs/features/engine/README.md
+COMMANDS: perl -e 'alarm 600; exec @ARGV' pnpm verify
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (565 tests)
+- verify: pass
+NOTES:
+- Core `createCircleStroke` + intents `strokeSample`/`strokeEnd` on `press-start`; snapshot `strokeProgress` / `strokeNearComplete`
+- `HudGateDraw` normalises pointer samples; ring uses max(hold, stroke); `data-stroke-near` at 90% winding
+- Opening gate hold button is keyboard-only (pointer goes to draw overlay); later gates unchanged
+- `playLoader` on `strokeAccepted`; drawing loop speed from `gate.strokeSpeed` in `attach-audio`
+- Engine README gap for drawn gesture removed; idle tip HUD still belongs to kab.32
+ASK: none

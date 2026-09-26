@@ -93,6 +93,10 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-kab.27.md](long18_github_io-kab.27.md) | Stage 2 uses its backdrop and pane art |
 | [long18_github_io-kab.28.md](long18_github_io-kab.28.md) | Stage 3 uses the tunnel art, forge pieces and skill data |
 | [long18_github_io-kab.29.md](long18_github_io-kab.29.md) | Stages 4 and 5 use the clouds atlas and town map |
+| [long18_github_io-kab.30.md](long18_github_io-kab.30.md) | Keep every stage subject in frame, checked by a test |
+| [long18_github_io-kab.31.md](long18_github_io-kab.31.md) | Share one scene-disposal helper across stages |
+| [long18_github_io-kab.32.md](long18_github_io-kab.32.md) | Dock menu and contact dialog |
+| [long18_github_io-kab.33.md](long18_github_io-kab.33.md) | Drawn circle gesture on the opening gate |
 
 ## Known gaps
 

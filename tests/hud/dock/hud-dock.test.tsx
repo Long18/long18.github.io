@@ -4,7 +4,9 @@ import { renderToString } from 'react-dom/server';
 import { createEngine } from '../../../src/engine/core/engine/engine';
 import { createLoadingState } from '../../../src/engine/core/loading/loading-state';
 import type { Segment } from '../../../src/engine/core/timeline/timeline';
+import { loadSnapshot } from '../../../src/content/snapshot/load-snapshot';
 import { HudDock } from '../../../src/hud/dock/hud-dock';
+import { routePath } from '../../../src/plain/routes';
 import { t } from '../../../src/i18n';
 import { createEngineStore } from '../../../src/store/engine-store';
 
@@ -39,25 +41,54 @@ function dockStore() {
   return createEngineStore(engine);
 }
 
+const noop = () => {};
+
 describe('HudDock', () => {
-  it('renders mark, contact CTA, and a collapsed menu with labels', () => {
+  it('renders mark, contact CTA, and menu links to plain routes', () => {
     const store = dockStore();
-    const html = renderToString(<HudDock store={store} locale="en" />);
+    const snapshot = loadSnapshot('en');
+    const html = renderToString(
+      <HudDock
+        store={store}
+        locale="en"
+        snapshot={snapshot}
+        narrow={false}
+        menuOpen
+        onMenuOpenChange={noop}
+        onContactOpen={noop}
+        onLocaleChange={noop}
+        contactTriggerRef={{ current: null }}
+      />,
+    );
 
     expect(html).toContain(`aria-label="${t('en', 'hud.dock.mark.aria')}"`);
     expect(html).toContain('src="/favicon.ico"');
-    expect(html).toContain('href="#contact"');
     expect(html).toContain(t('en', 'hud.dock.cta'));
+    expect(html).toContain(`href="${routePath('about', 'en')}"`);
     expect(html).toContain(`aria-label="${t('en', 'hud.dock.menu.aria')}"`);
-    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-expanded="true"');
     expect(html).toContain(t('en', 'hud.dock.menu.about'));
     expect(html).toContain(t('en', 'hud.dock.menu.projects'));
   });
 
   it('localizes dock strings for Vietnamese', () => {
     const store = dockStore();
-    const html = renderToString(<HudDock store={store} locale="vi" />);
+    const snapshot = loadSnapshot('vi');
+    const html = renderToString(
+      <HudDock
+        store={store}
+        locale="vi"
+        snapshot={snapshot}
+        narrow={false}
+        menuOpen={false}
+        onMenuOpenChange={noop}
+        onContactOpen={noop}
+        onLocaleChange={noop}
+        contactTriggerRef={{ current: null }}
+      />,
+    );
     expect(html).toContain(t('vi', 'hud.dock.cta'));
     expect(html).toContain(`aria-label="${t('vi', 'hud.dock.menu.aria')}"`);
+    expect(html).toContain(`href="${routePath('about', 'vi')}"`);
   });
 });

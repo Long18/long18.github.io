@@ -7,6 +7,7 @@
   "hud.dock.menu.earlierVersions": "Earlier versions",
   "hud.dock.menu.projects": "Projects",
   "hud.dock.menu.resume": "Résumé",
+  "hud.contact.close.aria": "Close contact dialog",
   "hud.gate.ariaContinue": "Hold to continue to the next stage",
   "hud.gate.ariaStart": "Hold to start",
   "hud.gate.labelContinue": "Hold\nto go on",
