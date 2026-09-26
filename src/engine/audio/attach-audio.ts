@@ -1,3 +1,5 @@
+import { loadSnapshot } from '../../content/snapshot/load-snapshot';
+import { stageRefs } from '../../content/stage-copy';
 import type { Engine } from '../core/engine/engine';
 import { createAudioGraph, type CreateAudioContext } from './audio-graph';
 import { createAudioDirector, type CreateVoices } from './audio-director';
@@ -69,7 +71,9 @@ export function attachAudio(opts: AttachAudioOpts): AttachedAudio {
   const createContext: CreateAudioContext =
     opts.createContext ?? (() => new AudioContext());
   const graph = createAudioGraph({ createContext });
-  const director = createAudioDirector({ graph, createVoices: createPortfolioVoices });
+  const content = loadSnapshot('en');
+  const stackChipTotal = stageRefs(content, 'stack', 'coins').length;
+  const director = createAudioDirector({ graph, createVoices: createPortfolioVoices, stackChipTotal });
   const drawing = { loop: null as ReturnType<typeof createDrawingLoopVoice> | null };
 
   const syncSoundFromPreference = (): void => {

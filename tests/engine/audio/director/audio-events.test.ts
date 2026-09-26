@@ -94,4 +94,31 @@ describe('diffAudioEvents', () => {
     );
     expect(coin).toContainEqual({ type: 'coin' });
   });
+
+  const coinShotsWhileScrubbing = (chipTotal: number, steps: number): number => {
+    let coins = 0;
+    let prev: EngineSnapshot | null = null;
+    for (let i = 0; i <= steps; i++) {
+      const localProgress = i / steps;
+      const next = base({ stageId: 'stack', localProgress });
+      const events = diffAudioEvents(prev, next, { stackChipTotal: chipTotal });
+      coins += events.filter((e) => e.type === 'coin').length;
+      prev = next;
+    }
+    return coins;
+  };
+
+  it('emits one coin per chip window crossing for N = 3 and N = 12', () => {
+    expect(coinShotsWhileScrubbing(3, 120)).toBe(3);
+    expect(coinShotsWhileScrubbing(12, 240)).toBe(12);
+  });
+
+  it('emits no coin events when stack chip total is zero', () => {
+    expect(coinShotsWhileScrubbing(0, 120)).toBe(0);
+    const step = diffAudioEvents(
+      base({ stageId: 'stack', localProgress: 0.24 }),
+      base({ stageId: 'stack', localProgress: 0.71 }),
+    );
+    expect(step.some((e) => e.type === 'coin')).toBe(false);
+  });
 });

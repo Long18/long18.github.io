@@ -1,7 +1,5 @@
 import type { EngineSnapshot } from '../core/engine/snapshot';
-
-/** Chip count when stage copy is not wired into the audio layer. */
-export const DEFAULT_STACK_CHIP_TOTAL = 8;
+import { stackConfigBase } from '../stages/stack/stack-config';
 
 export type AudioEvent =
   | { type: 'stageEntered'; stageId: string; first: boolean }
@@ -19,11 +17,12 @@ export type DiffAudioEventsOpts = {
 };
 
 function stackActiveChipCount(localProgress: number, total: number): number {
-  if (localProgress < 0.25) return 0;
-  if (localProgress >= 0.7) return total;
-  const span = 0.45;
+  const { from, to } = stackConfigBase.beats.coins;
+  if (localProgress < from) return 0;
+  if (localProgress >= to) return total;
+  const span = to - from;
   const step = span / Math.max(total, 1);
-  return Math.min(total, 1 + Math.floor((localProgress - 0.25) / step));
+  return Math.min(total, 1 + Math.floor((localProgress - from) / step));
 }
 
 function handoverFirstFrame(
@@ -71,7 +70,7 @@ export function diffAudioEvents(
   if (handoverFirstFrame(prev, next, 'shatter')) events.push({ type: 'shatterBreak' });
   if (handoverFirstFrame(prev, next, 'tunnel')) events.push({ type: 'tunnelStart' });
 
-  const chipTotal = opts.stackChipTotal ?? DEFAULT_STACK_CHIP_TOTAL;
+  const chipTotal = opts.stackChipTotal ?? 0;
   if (next.stageId === 'stack' && chipTotal > 0) {
     const after = stackActiveChipCount(next.localProgress, chipTotal);
     const before = prev?.stageId === 'stack' ? stackActiveChipCount(prev.localProgress, chipTotal) : 0;
