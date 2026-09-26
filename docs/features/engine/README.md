@@ -31,6 +31,8 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 
 `createCircleStroke` in `gates/circle-stroke.ts` accepts a drawn circle (Port `loader.md` §3.2). Intents `strokeSample` / `strokeEnd` apply on the `press-start` segment only; the snapshot exposes `gate.strokeProgress`, `strokeNearComplete`, and related fields for the HUD ring. Hold on Space/Enter is unchanged.
 
+- Do not apply the 95% / 90% end-of-stage visibility to the opening gate: it is a segment with nothing to scroll, so its hold and ring never appeared while the hint said "Hold". Use `segmentGateVisible` from `src/engine/core/gates/gate-visible.ts`.
+
 ## Known gaps
 
 - Hold look visuals in render are not built; core only forwards hooks.

@@ -1,5 +1,5 @@
 import { defaultCover } from '../covers/cover-kind';
-import { gateVisible } from '../gates';
+import { segmentGateVisible } from '../gates';
 import type { LoadingDisplay } from '../loading/loading-display';
 import type { createQualityStepper } from '../quality/quality-stepper';
 import type { createScroll } from '../scroll/scroll';
@@ -46,7 +46,7 @@ function buildGateSnapshot(
   const segment = ctx.segments[index];
   if (!segment?.gate) return null;
   const cover = segment.cover ?? defaultCover(index);
-  const shown = gateVisible(ctx.gate.gateShown, local);
+  const shown = segmentGateVisible(segment.kind, ctx.gate.gateShown, local);
   const stroke = ctx.gate.stroke;
   return {
     shown,
@@ -84,10 +84,11 @@ function resolveHint(
   phase: EnginePhase,
   local: number,
   holdGateActive: boolean,
+  kind: Segment['kind'] | undefined,
 ): EngineHint {
   if (phase === 'loading' || phase === 'jumping') return null;
   if (ctx.machine.active) return null;
-  if (holdGateActive && gateVisible(ctx.gate.gateShown, local)) return null;
+  if (holdGateActive && segmentGateVisible(kind, ctx.gate.gateShown, local)) return null;
   if (!ctx.idleHint.ready()) return null;
   if (phase === 'gate') return 'hold';
   if (phase === 'running') return 'scroll';
@@ -114,7 +115,7 @@ export function composeEngineSnapshot(ctx: SnapshotComposeCtx): EngineSnapshot {
     localProgress: local,
     gate: buildGateSnapshot(ctx, index, local),
     handover: buildHandoverSnapshot(ctx.machine),
-    hint: resolveHint(ctx, phase, local, holdGateActive),
+    hint: resolveHint(ctx, phase, local, holdGateActive, segment?.kind),
     tier: ctx.quality.tier(),
     soundOn: ctx.soundOn,
     sceneTone: tone,

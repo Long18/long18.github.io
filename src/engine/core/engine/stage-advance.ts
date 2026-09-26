@@ -3,7 +3,7 @@ import {
   clickGateMet,
   createCircleStroke,
   createHold,
-  gateVisible,
+  segmentGateVisible,
   type CircleStroke,
   type HoldTimeline,
 } from '../gates';
@@ -69,7 +69,7 @@ export function openingGateStrokeAllowed(
 ): boolean {
   const segment = segments[index];
   if (segment?.id !== OPENING_GATE_ID || segment.gate?.kind !== 'hold') return false;
-  return gateVisible(gateShown, local);
+  return segmentGateVisible(segment.kind, gateShown, local);
 }
 
 export function tickRunningFrame(opts: {
@@ -101,7 +101,7 @@ export function tickRunningFrame(opts: {
     gate,
   );
   const { index, local } = timeline.locate(scroll.position);
-  gate.gateShown = gateVisible(gate.gateShown, local);
+  gate.gateShown = segmentGateVisible(segments[index]?.kind, gate.gateShown, local);
   const hold = ensureHold(gate, index, segments, reducedMotion, advanceGate);
   hold?.step(dt);
   const segment = segments[index];

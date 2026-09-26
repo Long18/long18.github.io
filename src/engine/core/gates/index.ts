@@ -9,7 +9,7 @@ export {
   type GateKind,
   type HoldGate,
 } from './gate-kind';
-export { gateVisible } from './gate-visible';
+export { gateVisible, segmentGateVisible } from './gate-visible';
 export { createHold, type HoldOptions, type HoldTimeline } from './hold';
 export {
   createCircleStroke,
