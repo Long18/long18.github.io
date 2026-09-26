@@ -118,6 +118,10 @@ export function createEngineIntents(bind: IntentBindings) {
     jumpTo: (stageId: string) => {
       const targetIndex = segments.findIndex((s) => s.id === stageId);
       if (targetIndex < 0) return;
+      if (machine.active) {
+        machine.pendingJumpIndex = targetIndex;
+        return;
+      }
       machine.jumpTargetIndex = targetIndex;
       beginAdvance(handoverRt(), 'jump');
     },

@@ -32,6 +32,10 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 `createCircleStroke` in `gates/circle-stroke.ts` accepts a drawn circle (Port `loader.md` §3.2). Intents `strokeSample` / `strokeEnd` apply on the `press-start` segment only; the snapshot exposes `gate.strokeProgress`, `strokeNearComplete`, and related fields for the HUD ring. Hold on Space/Enter is unchanged.
 
 - Do not apply the 95% / 90% end-of-stage visibility to the opening gate: it is a segment with nothing to scroll, so its hold and ring never appeared while the hint said "Hold". Use `segmentGateVisible` from `src/engine/core/gates/gate-visible.ts`.
+- Do not clear `strokeChime` inside `publish()`: accepted strokes finish the same pointer event as `beginAdvance`, so the once-per-frame audio read after `step` never sees `strokeAccepted` true.
+- Do not hardcode `createQualityStepper({ initial: 'high' })` in `createEngine`: the renderer host already starts at `resolveInitialQuality`; a mismatched core tier forces an extra `setTier` on the first frame.
+- Do not skip hold segment hooks when `hold.completed` without delivering `p = 1` once: stage tweens never reach their end pose otherwise.
+- Do not leave `gateHolding` set across hand-over when the key never released: the next gate snapshot keeps `holding` true until intent clears it.
 
 ## Known gaps
 

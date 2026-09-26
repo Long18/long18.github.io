@@ -30,7 +30,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
   const { segments, reducedMotion, loading } = options;
   const scroll = createScroll();
   const timeline = createTimeline(segments, { narrow: options.narrow });
-  const quality = createQualityStepper({ initial: 'high' });
+  const quality = createQualityStepper({ initial: options.initialQualityTier ?? 'high' });
   const idleHint = createIdleHintCue();
 
   let paused = false;
@@ -53,6 +53,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
     t: 0,
     swapped: false,
     jumpTargetIndex: null,
+    pendingJumpIndex: null,
     advancing: null,
   };
 
@@ -80,7 +81,6 @@ export function createEngine(options: CreateEngineOptions): Engine {
 
   const publish = (): void => {
     const next = freezeSnapshot(composeEngineSnapshot(snapshotCtx()));
-    if (gate.strokeChime) gate.strokeChime = false;
     if (!snapshotChanged(cachedSnapshot, next)) return;
     cachedSnapshot = next;
     for (const listener of listeners) listener(cachedSnapshot);
@@ -95,6 +95,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
     gate,
     syncTimeline,
     publish,
+    clearGateHolding: () => { gateHolding = false; },
   });
 
   const advanceGate = (): void => beginAdvance(handoverRt(), 'gate');
@@ -119,6 +120,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
       if (scroll.position !== before) syncTimeline(scroll.position);
       quality.sample(dt * 1000);
       publish();
+      if (gate.strokeChime) gate.strokeChime = false;
       return;
     }
 
@@ -139,6 +141,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
     });
     quality.sample(dt * 1000);
     publish();
+    if (gate.strokeChime) gate.strokeChime = false;
   };
 
   const intents = createEngineIntents({

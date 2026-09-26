@@ -93,14 +93,24 @@ export function createCircleStroke(
   const samples: StrokeSample[] = [];
   let active = false;
   let lastSpeed = 0;
+  let cachedMetrics: StrokeMetrics | null = null;
+  let cachedSampleCount = -1;
 
   const reset = (): void => {
     samples.length = 0;
     active = false;
     lastSpeed = 0;
+    cachedMetrics = null;
+    cachedSampleCount = -1;
   };
 
-  const metrics = (): StrokeMetrics | null => strokeMetrics(samples);
+  const metrics = (): StrokeMetrics | null => {
+    const n = samples.length;
+    if (n === cachedSampleCount) return cachedMetrics;
+    cachedSampleCount = n;
+    cachedMetrics = strokeMetrics(samples);
+    return cachedMetrics;
+  };
 
   return {
     sample(x, y, t) {

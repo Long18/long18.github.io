@@ -6,6 +6,7 @@ export type HoldTimeline = {
   step: (dt: number) => void;
   readonly progress: number;
   readonly completed: boolean;
+  consumeAtOneHook: () => boolean;
   reset: () => void;
 };
 
@@ -29,6 +30,7 @@ export function createHold(options: HoldOptions): HoldTimeline {
   let completed = false;
   let cancelFrom = 0;
   let canceling = false;
+  let atOneHookPending = false;
 
   const finishIfNeeded = (): void => {
     if (progress >= 1 && !completed) {
@@ -37,6 +39,7 @@ export function createHold(options: HoldOptions): HoldTimeline {
       pressed = false;
       canceling = false;
       cancelFrom = 0;
+      atOneHookPending = true;
       onComplete?.();
     }
   };
@@ -90,6 +93,13 @@ export function createHold(options: HoldOptions): HoldTimeline {
     completed = false;
     cancelFrom = 0;
     canceling = false;
+    atOneHookPending = false;
+  };
+
+  const consumeAtOneHook = (): boolean => {
+    if (!atOneHookPending) return false;
+    atOneHookPending = false;
+    return true;
   };
 
   return {
@@ -102,6 +112,7 @@ export function createHold(options: HoldOptions): HoldTimeline {
     get completed() {
       return completed;
     },
+    consumeAtOneHook,
     reset,
   };
 }

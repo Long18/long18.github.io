@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   createCircleStroke,
@@ -76,6 +76,25 @@ describe('createCircleStroke', () => {
       prev = p;
     }
     expect(prev).toBeGreaterThan(0.9);
+  });
+
+  it('reuses stroke metrics until the sample count changes', () => {
+    const atanSpy = vi.spyOn(Math, 'atan2');
+    const stroke = createCircleStroke();
+    const samples = circlePath(24);
+    for (const s of samples) stroke.sample(s.x, s.y);
+    atanSpy.mockClear();
+    stroke.progress();
+    stroke.nearComplete();
+    const afterFirst = atanSpy.mock.calls.length;
+    expect(afterFirst).toBeGreaterThan(0);
+    stroke.progress();
+    stroke.nearComplete();
+    expect(atanSpy.mock.calls.length).toBe(afterFirst);
+    stroke.sample(0.2, 0.2);
+    stroke.progress();
+    expect(atanSpy.mock.calls.length).toBeGreaterThan(afterFirst);
+    atanSpy.mockRestore();
   });
 
   it('honours thresholds from config', () => {

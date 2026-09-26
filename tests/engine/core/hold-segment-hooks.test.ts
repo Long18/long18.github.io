@@ -46,14 +46,20 @@ describe('tickSegmentHoldHooks', () => {
     expect(onLook).toHaveBeenCalledWith(hold.progress);
   });
 
-  it('skips hooks after completion', () => {
-    const { segment, hold: onHold } = mkHoldSegment();
+  it('delivers p=1 once when the hold completes', () => {
+    const { segment, hold: onHold, holdLook: onLook } = mkHoldSegment();
     const hold = createHold({ duration: 0.1 });
     hold.press();
     hold.step(0.1);
     expect(hold.completed).toBe(true);
     tickSegmentHoldHooks(segment, hold);
+    expect(onHold).toHaveBeenCalledWith(1);
+    expect(onLook).toHaveBeenCalledWith(1);
+    onHold.mockClear();
+    onLook.mockClear();
+    tickSegmentHoldHooks(segment, hold);
     expect(onHold).not.toHaveBeenCalled();
+    expect(onLook).not.toHaveBeenCalled();
   });
 });
 

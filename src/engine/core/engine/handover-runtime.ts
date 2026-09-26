@@ -23,6 +23,8 @@ export type HandoverMachine = {
   t: number;
   swapped: boolean;
   jumpTargetIndex: number | null;
+  /** A jump asked for while a hand-over runs; it starts when that hand-over ends. */
+  pendingJumpIndex: number | null;
   advancing: AdvanceMode | null;
 };
 
@@ -38,6 +40,7 @@ export type HandoverRuntime = {
   gate: GateAdvanceState;
   syncTimeline: (position: number) => void;
   publish: () => void;
+  clearGateHolding: () => void;
 };
 
 export function buildHandoverSnapshot(
@@ -75,6 +78,7 @@ export function beginAdvance(
   machine.active = createHandover(machine.cover, { reducedMotion });
   scroll.hold(true);
   scroll.driveTo(machine.to, machine.cover === 'cut' ? 0 : HANDOVER_S);
+  rt.clearGateHolding();
   rt.publish();
 }
 
@@ -114,5 +118,10 @@ export function tickHandover(rt: HandoverRuntime, dt: number): void {
     machine.jumpTargetIndex = null;
     machine.advancing = null;
     scroll.hold(false);
+    if (machine.pendingJumpIndex !== null) {
+      machine.jumpTargetIndex = machine.pendingJumpIndex;
+      machine.pendingJumpIndex = null;
+      beginAdvance(rt, 'jump');
+    }
   }
 }

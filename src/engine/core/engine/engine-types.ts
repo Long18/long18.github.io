@@ -1,4 +1,5 @@
 import type { LoadingState } from '../loading/loading-state';
+import type { QualityTier } from '../quality/quality-manager';
 import type { Segment } from '../timeline/timeline';
 import type { IntentHandlers } from './dispatch-intent';
 import type { EngineIntent, EngineSnapshot } from './snapshot';
@@ -16,4 +17,5 @@ export type CreateEngineOptions = {
   narrow: boolean;
   reducedMotion: boolean;
   loading: LoadingState;
+  initialQualityTier?: QualityTier;
 };

@@ -56,6 +56,59 @@ const reachShippedGate = (e: Engine) => {
 };
 
 describe('createEngine', () => {
+  it('keeps strokeAccepted true through the step after an accepted stroke', () => {
+    const gate = mk('press-start', 100, { kind: 'gate', gate: holdGate(1.5), cover: 'paper' });
+    const next = mk('player', 100);
+    const e = createEngine({
+      segments: [gate.segment, next.segment],
+      narrow: false,
+      reducedMotion: true,
+      loading: readyLoading(),
+    });
+    scrollToEnd(e, 100);
+    for (let i = 0; i < 72; i += 1) {
+      const a = (i / 72) * Math.PI * 2;
+      e.dispatch({ type: 'strokeSample', x: Math.cos(a) * 0.35, y: Math.sin(a) * 0.35, t: i / 60 });
+    }
+    let sawChime = false;
+    let clearedInSameTurn = false;
+    e.subscribe((s) => {
+      if (s.gate?.strokeAccepted) sawChime = true;
+      else if (sawChime) clearedInSameTurn = true;
+    });
+    e.dispatch({ type: 'strokeEnd' });
+    expect(e.getSnapshot().gate?.strokeAccepted).toBe(true);
+    expect(sawChime).toBe(true);
+    expect(clearedInSameTurn).toBe(false);
+  });
+
+  it('uses the initial quality tier in the first snapshot', () => {
+    const e = createEngine({
+      segments: [mk('only', 100).segment],
+      narrow: false,
+      reducedMotion: false,
+      loading: readyLoading(),
+      initialQualityTier: 'low',
+    });
+    expect(e.getSnapshot().tier).toBe('low');
+  });
+
+  it('clears holding when the gate advances without holdEnd', () => {
+    const gate = mk('gate-a', 100, { kind: 'gate', gate: holdGate(0.05), cover: 'cut' });
+    const next = mk('stage-b', 100);
+    const e = createEngine({
+      segments: [gate.segment, next.segment],
+      narrow: false,
+      reducedMotion: true,
+      loading: readyLoading(),
+    });
+    scrollToEnd(e, 100);
+    e.holdStart();
+    expect(e.getSnapshot().gate?.holding).toBe(true);
+    step(e, 4);
+    expect(e.getSnapshot().gate?.holding ?? false).toBe(false);
+  });
+
   it('advances the opening gate when a circle stroke is accepted', () => {
     const gate = mk('press-start', 100, { kind: 'gate', gate: holdGate(1.5), cover: 'paper' });
     const next = mk('player', 100);

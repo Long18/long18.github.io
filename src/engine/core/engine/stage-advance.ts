@@ -129,6 +129,11 @@ export function syncSegmentClamp(
 }
 
 export function tickSegmentHoldHooks(segment: Segment, hold: HoldTimeline): void {
+  if (hold.consumeAtOneHook()) {
+    segment.hold?.(1);
+    segment.holdLook?.(1);
+    return;
+  }
   if (hold.completed) return;
   const p = hold.progress;
   if (p <= 0) return;
