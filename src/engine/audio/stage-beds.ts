@@ -19,6 +19,9 @@ const MOOD_HOLDS: ReadonlyArray<{ from: (typeof STAGE_ORDER)[number]; to: (typeo
 export const BED_FADE_OUT_S = 1.5;
 export const BED_FADE_IN_S = 2;
 
+const mergeMap = new Map<BedId, number>();
+const mergeOut: BedTarget[] = [];
+
 export function bedsForStage(stageId: string): BedTarget[] {
   switch (stageId) {
     case 'press-start':
@@ -51,14 +54,18 @@ export function nextStageAfterHold(stageId: string): string | null {
 }
 
 const mergeShares = (left: BedTarget[], right: BedTarget[], rightWeight: number): BedTarget[] => {
-  const map = new Map<BedId, number>();
+  mergeMap.clear();
   for (const bed of left) {
-    map.set(bed.id, (map.get(bed.id) ?? 0) + bed.share * (1 - rightWeight));
+    mergeMap.set(bed.id, (mergeMap.get(bed.id) ?? 0) + bed.share * (1 - rightWeight));
   }
   for (const bed of right) {
-    map.set(bed.id, (map.get(bed.id) ?? 0) + bed.share * rightWeight);
+    mergeMap.set(bed.id, (mergeMap.get(bed.id) ?? 0) + bed.share * rightWeight);
   }
-  return [...map.entries()].map(([id, share]) => ({ id, share }));
+  mergeOut.length = 0;
+  for (const [id, share] of mergeMap) {
+    mergeOut.push({ id, share });
+  }
+  return mergeOut;
 };
 
 export function holdCrossfadeBeds(fromStage: string, toStage: string, progress: number): BedTarget[] {

@@ -113,6 +113,15 @@ describe('diffAudioEvents', () => {
     expect(coinShotsWhileScrubbing(12, 240)).toBe(12);
   });
 
+  it('reuses the default diff buffer across frames', () => {
+    const a = base({ stageId: 'player' });
+    const b = base({ stageId: 'shipped' });
+    const first = diffAudioEvents(a, b);
+    const second = diffAudioEvents(b, base({ stageId: 'stack' }));
+    expect(first).toBe(second);
+    expect(second[0]).toEqual({ type: 'stageEntered', stageId: 'stack', first: true });
+  });
+
   it('emits no coin events when stack chip total is zero', () => {
     expect(coinShotsWhileScrubbing(0, 120)).toBe(0);
     const step = diffAudioEvents(

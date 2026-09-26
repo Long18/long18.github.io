@@ -16,6 +16,8 @@ export type DiffAudioEventsOpts = {
   stackChipTotal?: number;
 };
 
+const diffScratch: AudioEvent[] = [];
+
 function stackActiveChipCount(localProgress: number, total: number): number {
   const { from, to } = stackConfigBase.beats.coins;
   if (localProgress < from) return 0;
@@ -41,41 +43,42 @@ export function diffAudioEvents(
   prev: EngineSnapshot | null,
   next: EngineSnapshot,
   opts: DiffAudioEventsOpts = {},
+  out: AudioEvent[] = diffScratch,
 ): AudioEvent[] {
-  const events: AudioEvent[] = [];
+  out.length = 0;
   const visited = opts.visitedStages ?? new Set<string>();
 
   if (!prev || prev.stageId !== next.stageId) {
     const first = !visited.has(next.stageId);
-    events.push({ type: 'stageEntered', stageId: next.stageId, first });
+    out.push({ type: 'stageEntered', stageId: next.stageId, first });
   }
 
   const pg = prev?.gate;
   const ng = next.gate;
   if (pg && ng) {
     if (!pg.holding && ng.holding) {
-      events.push({ type: 'holdStart', progress: ng.holdProgress });
+      out.push({ type: 'holdStart', progress: ng.holdProgress });
     }
     if (pg.holding && !ng.holding && ng.holdProgress < 1 && pg.holdProgress < 1) {
-      events.push({ type: 'holdCancel' });
+      out.push({ type: 'holdCancel' });
     }
     if (pg.holdProgress < 1 && ng.holdProgress >= 1) {
-      events.push({ type: 'holdComplete' });
+      out.push({ type: 'holdComplete' });
     }
     if (!pg.strokeAccepted && ng.strokeAccepted) {
-      events.push({ type: 'strokeAccepted' });
+      out.push({ type: 'strokeAccepted' });
     }
   }
 
-  if (handoverFirstFrame(prev, next, 'shatter')) events.push({ type: 'shatterBreak' });
-  if (handoverFirstFrame(prev, next, 'tunnel')) events.push({ type: 'tunnelStart' });
+  if (handoverFirstFrame(prev, next, 'shatter')) out.push({ type: 'shatterBreak' });
+  if (handoverFirstFrame(prev, next, 'tunnel')) out.push({ type: 'tunnelStart' });
 
   const chipTotal = opts.stackChipTotal ?? 0;
   if (next.stageId === 'stack' && chipTotal > 0) {
     const after = stackActiveChipCount(next.localProgress, chipTotal);
     const before = prev?.stageId === 'stack' ? stackActiveChipCount(prev.localProgress, chipTotal) : 0;
-    if (after > before) events.push({ type: 'coin' });
+    if (after > before) out.push({ type: 'coin' });
   }
 
-  return events;
+  return out;
 }

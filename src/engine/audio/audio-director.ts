@@ -8,7 +8,7 @@ import {
   holdCrossfadeBeds,
   nextStageAfterHold,
 } from './stage-beds';
-import type { BedId } from './voices/voice-levels';
+import { BED_LEVELS, type BedId } from './voices/voice-levels';
 import { playLoader } from './voices/loader';
 import type { BedVoice, HoldSweepVoice, OneShotVoice } from './voices/voice-types';
 
@@ -40,16 +40,24 @@ type DirectorOpts = {
   stackChipTotal?: number;
 };
 
+const BED_IDS = Object.keys(BED_LEVELS) as BedId[];
+
 const applyBedMix = (
   voices: AudioVoices,
   mix: { id: BedId; share: number }[],
   fadeIn: number,
   fadeOut: number,
 ) => {
-  for (const id of Object.keys(voices.beds) as BedId[]) {
-    const target = mix.find((b) => b.id === id);
+  for (const id of BED_IDS) {
+    let share = 0;
+    for (const bed of mix) {
+      if (bed.id === id) {
+        share = bed.share;
+        break;
+      }
+    }
     const voice = voices.beds[id];
-    if (target) voice.setLevel(target.share, target.share > 0 ? fadeIn : fadeOut);
+    if (share > 0) voice.setLevel(share, fadeIn);
     else voice.setLevel(0, fadeOut);
   }
 };
@@ -137,7 +145,8 @@ export function createAudioDirector(opts: DirectorOpts): AudioDirector {
           ensureVoices()?.holdSweep.stop(HOLD_SWEEP_OUT_S);
           if (holdStage) {
             const to = nextStageAfterHold(holdStage);
-            if (to) applyBedMix(ensureVoices()!, bedsForStage(to), HOLD_COMPLETE_BED_S, HOLD_COMPLETE_BED_S);
+            const v = ensureVoices();
+            if (v && to) applyBedMix(v, bedsForStage(to), HOLD_COMPLETE_BED_S, HOLD_COMPLETE_BED_S);
           }
           holdStage = '';
           break;

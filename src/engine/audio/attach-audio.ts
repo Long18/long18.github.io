@@ -137,8 +137,16 @@ export function attachAudio(opts: AttachAudioOpts): AttachedAudio {
     graph.dispose();
   };
 
+  let reported = false;
   const frame = (snapshot: import('../core/engine/snapshot').EngineSnapshot, dt: number) => {
-    director.frame(snapshot, dt);
+    // Sound must never stop the frame loop: report once and keep rendering.
+    try {
+      director.frame(snapshot, dt);
+    } catch (error) {
+      if (!reported) console.error('audio frame failed', error);
+      reported = true;
+      return;
+    }
     const drawingGate = snapshot.gate;
     if (drawing.loop && drawingGate?.strokeDrawing) {
       drawing.loop.start();

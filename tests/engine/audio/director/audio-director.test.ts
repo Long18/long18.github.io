@@ -114,4 +114,15 @@ describe('audio director', () => {
     expect(graph.setMuted).toHaveBeenCalledWith(false);
     director.dispose();
   });
+
+  it('survives a completed hold while audio is still locked', () => {
+    const director = createAudioDirector({ graph: fakeGraph(false), createVoices: () => fakeVoices() });
+    const gate = (holding: boolean, holdProgress: number) =>
+      ({ shown: true, holding, holdProgress, cover: 'paper' }) as unknown as EngineSnapshot['gate'];
+    director.frame(snapshot({ stageId: 'press-start', phase: 'gate', gate: gate(false, 0) }), 0);
+    director.frame(snapshot({ stageId: 'press-start', phase: 'gate', gate: gate(true, 0.2) }), 0);
+    expect(() =>
+      director.frame(snapshot({ stageId: 'press-start', phase: 'gate', gate: gate(true, 1) }), 0),
+    ).not.toThrow();
+  });
 });
