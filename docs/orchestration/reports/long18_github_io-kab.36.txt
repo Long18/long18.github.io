@@ -1,0 +1,21 @@
+STATUS: pass
+BEAD: long18_github_io-kab.36
+FILES:
+src/engine/audio/audio-events.ts
+src/engine/audio/attach-audio.ts
+tests/engine/audio/director/audio-events.test.ts
+COMMANDS:
+bd update long18_github_io-kab.36 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-kab.36 --reason="Stack coin count from snapshot and stack-config beats"
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (568 tests)
+- verify: pass (~22s)
+NOTES:
+- Removed DEFAULT_STACK_CHIP_TOTAL; default chip total is 0 when not passed.
+- stackActiveChipCount uses stackConfigBase.beats.coins (from/to) instead of hardcoded 0.25/0.7.
+- attach-audio loads en snapshot and passes stageRefs(snapshot, 'stack', 'coins').length into createAudioDirector.
+- Tests assert one coin per chip crossing for N=3 and N=12, and none for N=0.
+ASK: none

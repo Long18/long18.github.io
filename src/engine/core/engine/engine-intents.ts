@@ -7,10 +7,12 @@ import {
   type HandoverRuntime,
 } from './handover-runtime';
 import {
+  applyClamp,
   ensureHold,
   ensureStroke,
   maybeAutoAdvance,
   openingGateStrokeAllowed,
+  segmentMax,
   type GateAdvanceState,
 } from './stage-advance';
 
@@ -118,6 +120,25 @@ export function createEngineIntents(bind: IntentBindings) {
       if (targetIndex < 0) return;
       machine.jumpTargetIndex = targetIndex;
       beginAdvance(handoverRt(), 'jump');
+    },
+    scrollToLocal: (stageId: string, t: number) => {
+      if (machine.active) return;
+      const { index } = timeline.locate(scroll.position);
+      if (segments[index]?.id !== stageId) return;
+      if (!loading.bootGateOpen() || loading.stagePinned(stageId)) return;
+      const bounds = timeline.bounds()[index];
+      if (!bounds) return;
+      const local = t < 0 ? 0 : t > 1 ? 1 : t;
+      const span = bounds.end - bounds.start;
+      let global = bounds.start + local * span;
+      const segment = segments[index];
+      const all = timeline.bounds();
+      const last = all[all.length - 1];
+      const max = segment?.gate ? segmentMax(bounds) : segmentMax(last ?? bounds);
+      if (global > max) global = max;
+      scroll.driveTo(global, 0);
+      applyClamp(scroll, timeline, index, segments);
+      publish();
     },
     setSound: (on: boolean) => {
       setSoundOn(on);

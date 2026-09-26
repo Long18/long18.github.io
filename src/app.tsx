@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { STAGES } from './content/stages';
-import { createEngine } from './engine/core/engine/engine';
+import { createEngine, type EngineIntent } from './engine/core/engine/engine';
 import {
   resolveInitialQuality,
   type QualitySignals,
@@ -22,7 +22,7 @@ import { HudRoot } from './hud/hud-root';
 import { StagePanels } from './panels/stage-panels';
 import { useDocumentLocale } from './panels/use-document-locale';
 import { attachAudio } from './engine/audio/attach-audio';
-import { writeStoredMode } from './plain/mode/mode-storage';
+import { redirectToPlainMode } from './plain/mode/redirect-to-plain';
 import { createEngineStore, type EngineStore } from './store/engine-store';
 
 function readQualitySignals(): QualitySignals {
@@ -37,13 +37,6 @@ function readQualitySignals(): QualitySignals {
       .matches,
     saveData: nav.connection?.saveData,
   };
-}
-
-function redirectToPlainMode(): void {
-  writeStoredMode('plain');
-  const url = new URL(window.location.href);
-  url.searchParams.set('plain', '');
-  window.location.replace(url.toString());
 }
 
 export function App() {
@@ -103,8 +96,11 @@ export function App() {
         return;
       }
 
+      // The engine is created after the runtime (it needs the segments), so dispatch binds late.
+      let dispatchToEngine: ((intent: EngineIntent) => void) | null = null;
       sceneRef.runtime = await createSceneRuntime({
         host,
+        dispatch: (intent) => dispatchToEngine?.(intent),
         loading,
         tier: quality.tier,
         reducedMotion: signals.prefersReducedMotion,
@@ -136,6 +132,7 @@ export function App() {
         loading,
       });
       const engineStore = createEngineStore(engine);
+      dispatchToEngine = engineStore.dispatch;
       queueMicrotask(() => setStore(engineStore));
 
       const input = attachInput(window, engineStore.dispatch, {

@@ -1,0 +1,30 @@
+STATUS: fail
+BEAD: long18_github_io-kab.35
+FILES:
+src/hud/gate/gate-tip-policy.ts
+src/hud/gate/hud-gate-tip.tsx
+src/hud/gate/keys-key.ts
+src/hud/gate/hud-gate.tsx
+src/hud/hud-root.tsx
+tests/hud/gate/gate-tip-policy.test.ts
+tests/hud/gate/keys-key.test.ts
+COMMANDS:
+bd update long18_github_io-kab.35 --claim
+pnpm exec vitest run tests/hud/gate/keys-key.test.ts tests/hud/gate/gate-tip-policy.test.ts
+pnpm exec eslint src/hud/gate/gate-tip-policy.ts src/hud/gate/keys-key.ts src/hud/gate/hud-gate-tip.tsx src/hud/gate/hud-gate.tsx src/hud/hud-root.tsx tests/hud/gate/keys-key.test.ts tests/hud/gate/gate-tip-policy.test.ts
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+perl -e 'alarm 300; exec @ARGV' pnpm run test:unit
+METRICS:
+- typecheck: fail (tests/engine/render/timeline-place-scroll-dispatch.test.ts unused import + strict undefined invoke; earlier run also tests/engine/render/attach-scene-place-scroll.test.ts — kab.34/kab.37 parallel)
+- lint: pass (owned files)
+- unit: fail (589 pass / 590 total; kab.35 tests 10/10 pass; fail in tests/engine/render/timeline-place-scroll-dispatch.test.ts — not owned)
+- verify: fail (typecheck gate; waited 60s and reran once per brief)
+- test:a11y: pass (125 tests, ~23s)
+NOTES:
+- HudGateTip: 4s idle, sessionStorage portfolio.tip.gate cap 3, hidden while hold/draw, aria-live polite on opening gate.
+- Keys line: resolveKeysI18nKey + fine pointer matchMedia in hud-root above HudHint.
+- gate-tip-policy.ts supports pure tests (timing cap, throwing storage, fake timers).
+- Bead not closed: repo verify did not pass.
+ASK: none

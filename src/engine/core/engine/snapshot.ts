@@ -48,7 +48,8 @@ export type EngineIntent =
   | { type: 'jumpTo'; stageId: string }
   | { type: 'setSound'; on: boolean }
   | { type: 'pause' }
-  | { type: 'resume' };
+  | { type: 'resume' }
+  | { type: 'scrollToLocal'; stageId: string; t: number };
 
 function gateEqual(
   a: EngineGateSnapshot | null,

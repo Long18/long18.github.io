@@ -32,6 +32,8 @@ Settled during the milestone that builds this feature. Until then, follow `docs/
 
 Listed in `docs/foundation/project-structure.md`.
 
+- Do not restore a shared element's attributes on detach without counting live attaches: React StrictMode runs the setup effect twice, and the cancelled run's detach wiped the canvas `tabIndex` and label set by the live one (`src/engine/render/attach-subject-touch.ts`).
+
 ## Known gaps
 
 - GPU re-upload after context restore relies on director rebuild; subject textures may need explicit reload when subject assets land.

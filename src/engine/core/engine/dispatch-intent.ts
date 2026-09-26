@@ -11,6 +11,7 @@ export type IntentHandlers = {
   setSound: (on: boolean) => void;
   pause: () => void;
   resume: () => void;
+  scrollToLocal: (stageId: string, t: number) => void;
 };
 
 export function dispatchIntent(intent: EngineIntent, on: IntentHandlers): void {
@@ -32,6 +33,8 @@ export function dispatchIntent(intent: EngineIntent, on: IntentHandlers): void {
     case 'pause':
     case 'resume':
       return on[intent.type]();
+    case 'scrollToLocal':
+      return on.scrollToLocal(intent.stageId, intent.t);
     default: {
       const exhaustive: never = intent;
       return exhaustive;

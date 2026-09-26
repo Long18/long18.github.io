@@ -97,6 +97,10 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-kab.31.md](long18_github_io-kab.31.md) | Share one scene-disposal helper across stages |
 | [long18_github_io-kab.32.md](long18_github_io-kab.32.md) | Dock menu and contact dialog |
 | [long18_github_io-kab.33.md](long18_github_io-kab.33.md) | Drawn circle gesture on the opening gate |
+| [long18_github_io-kab.34.md](long18_github_io-kab.34.md) | Follow the runtime quality tier and let Stage 4 places scroll |
+| [long18_github_io-kab.35.md](long18_github_io-kab.35.md) | Gate idle tip and the keys line |
+| [long18_github_io-kab.36.md](long18_github_io-kab.36.md) | Stack coin sounds follow the real chip count |
+| [long18_github_io-kab.37.md](long18_github_io-kab.37.md) | Keyboard equivalent for subject touch |
 
 ## Known gaps
 

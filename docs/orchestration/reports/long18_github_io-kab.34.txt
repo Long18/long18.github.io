@@ -1,0 +1,30 @@
+STATUS: pass
+BEAD: long18_github_io-kab.34
+FILES:
+src/engine/render/quality-follow.ts
+src/engine/render/timeline-place-scroll-dispatch.ts
+src/engine/render/attach-scene-runtime.ts
+src/engine/core/engine/snapshot.ts
+src/engine/core/engine/dispatch-intent.ts
+src/engine/core/engine/engine-intents.ts
+src/engine/stages/timeline/timeline-place-local.ts
+tests/engine/render/quality-follow.test.ts
+tests/engine/render/timeline-place-scroll-dispatch.test.ts
+tests/engine/core/scroll-to-local.test.ts
+tests/engine/stages/timeline/timeline-place-local.test.ts
+COMMANDS:
+bd update long18_github_io-kab.34 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-kab.34
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (590 tests)
+- verify: pass
+NOTES:
+- `createQualityFollow` calls `host.setTier` once per snapshot tier change; stage views stay as built (no per-tier rebuild).
+- `scrollToLocal` intent clamps t, ignores non-active stages, uses `scroll.driveTo`.
+- `createSceneRuntime` accepts optional `dispatch`; defaults to no-op.
+- `renderSceneFrame` wires quality follow and timeline place scroll via `dispatchTimelinePlaceScroll`.
+- `app.tsx` still needs: `dispatch: (intent) => engine.dispatch(intent)` on `createSceneRuntime` so place clicks move core scroll.
+ASK: none
