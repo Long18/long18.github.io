@@ -6,6 +6,7 @@ import type { EngineStore } from '../../store/engine-store';
 import { useSnapshot } from '../../store/use-snapshot';
 import { gateAriaKey, gateLabelKey } from './gate-label-key';
 import { HudGateDraw } from './hud-gate-draw';
+import { HudGateTip } from './hud-gate-tip';
 import { GATE_RING_CIRCUMFERENCE, gateRingDashOffset } from './gate-ring';
 
 export type HudGateProps = {
@@ -50,7 +51,12 @@ export function HudGate({ store, locale }: HudGateProps) {
       data-holding={gate.holding ? 'true' : 'false'}
       data-stroke-near={ringAnswer ? 'true' : 'false'}
     >
-      {opening ? <HudGateDraw store={store} /> : null}
+      {opening ? (
+        <>
+          <HudGateDraw store={store} />
+          <HudGateTip store={store} locale={locale} opening />
+        </>
+      ) : null}
       <svg
         className="pointer-events-none absolute top-1/2 left-1/2 h-[124%] w-[124%] -translate-x-1/2 -translate-y-1/2 -rotate-90 overflow-visible"
         viewBox="0 0 100 100"

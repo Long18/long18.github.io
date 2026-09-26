@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import type { EnginePhase } from '../engine/core/engine/engine';
 import type { Locale } from '../i18n';
+import { t } from '../i18n';
 import { initialLocale } from '../i18n/initial-locale';
 import { readStoredLocale, replaceUrlForLocale } from '../i18n/locale-storage';
 import type { EngineStore } from '../store/engine-store';
@@ -11,6 +12,7 @@ import { HudLanguage } from './dock/hud-language';
 import { HudSound } from './dock/hud-sound';
 import { HudGate } from './gate/hud-gate';
 import { HudHint } from './gate/hud-hint';
+import { keysLineVisible, resolveKeysI18nKey } from './gate/keys-key';
 import { HudLoader } from './gate/hud-loader';
 import { HudRuler } from './ruler/hud-ruler';
 import { HudTimeline } from './ruler/hud-timeline';
@@ -19,6 +21,22 @@ import { HudStageAnnouncer } from './a11y/hud-stage-announcer';
 import { HudStageAlternative } from './a11y/hud-stage-alternative';
 import { useNarrowViewport } from '../panels/explore/use-narrow-viewport';
 import { ContactDialog } from '../panels/contact/contact-dialog';
+
+const FINE_POINTER_QUERY = '(pointer: fine)';
+
+function useFinePointer(): boolean {
+  const [fine, setFine] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(FINE_POINTER_QUERY);
+    const sync = () => setFine(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+
+  return fine;
+}
 
 function hudState(
   phase: EnginePhase,
@@ -54,8 +72,11 @@ export function HudRoot({ store }: HudRootProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const narrow = useNarrowViewport();
+  const finePointer = useFinePointer();
   const contactTriggerRef = useRef<HTMLButtonElement>(null);
   const snapshot = useMemo(() => loadSnapshot(locale), [locale]);
+  const keysKey = resolveKeysI18nKey(phase, gateShown, menuOpen);
+  const showKeys = keysKey !== null && keysLineVisible(finePointer, phase, menuOpen);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -111,7 +132,12 @@ export function HudRoot({ store }: HudRootProps) {
         </div>
       </div>
       <HudGate store={store} locale={locale} />
-      <div className="absolute inset-x-4 bottom-[120px] flex justify-center md:bottom-[100px]">
+      <div className="absolute inset-x-4 bottom-[120px] flex flex-col items-center gap-2 md:bottom-[100px]">
+        {showKeys ? (
+          <p className="pointer-events-none m-0 whitespace-nowrap text-center font-[family-name:var(--font-label)] text-[length:var(--text-caption)] text-[var(--hud-fg-muted)]">
+            {t(locale, keysKey)}
+          </p>
+        ) : null}
         <HudHint store={store} locale={locale} />
       </div>
       <div className="absolute bottom-4 left-4 md:bottom-5 md:left-5">
