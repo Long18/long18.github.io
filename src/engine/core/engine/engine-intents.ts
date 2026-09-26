@@ -6,7 +6,13 @@ import {
   type HandoverMachine,
   type HandoverRuntime,
 } from './handover-runtime';
-import { ensureHold, maybeAutoAdvance, type GateAdvanceState } from './stage-advance';
+import {
+  ensureHold,
+  ensureStroke,
+  maybeAutoAdvance,
+  openingGateStrokeAllowed,
+  type GateAdvanceState,
+} from './stage-advance';
 
 type Scroll = ReturnType<typeof createScroll>;
 type Timeline = ReturnType<typeof createTimeline>;
@@ -65,6 +71,33 @@ export function createEngineIntents(bind: IntentBindings) {
     holdEnd: () => {
       setGateHolding(false);
       gate.hold?.release();
+      publish();
+    },
+    strokeSample: (x: number, y: number, t: number) => {
+      const { index, local } = timeline.locate(scroll.position);
+      if (
+        machine.active ||
+        !loading.bootGateOpen() ||
+        !openingGateStrokeAllowed(index, segments, local, gate.gateShown)
+      ) {
+        return;
+      }
+      ensureStroke(gate).sample(x, y, t);
+      publish();
+    },
+    strokeEnd: () => {
+      const { index, local } = timeline.locate(scroll.position);
+      if (!openingGateStrokeAllowed(index, segments, local, gate.gateShown)) {
+        gate.stroke?.reset();
+        publish();
+        return;
+      }
+      const stroke = ensureStroke(gate);
+      const accepted = stroke.end();
+      if (accepted) {
+        gate.strokeChime = true;
+        advanceGate();
+      }
       publish();
     },
     next: () => {

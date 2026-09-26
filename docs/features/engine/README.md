@@ -27,8 +27,12 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 
 `createIdleHintCue` in `idle-hint-cue.ts` drives snapshot `hint`: hidden while scroll position moves, then after `firstSettleSec` (1.5 s) before the first scroll or `settleSec` (3 s) after. Loading and jumping phases pin loading; an active hand-over or a visible hold gate clears the hint. Segment optional `hold`, `holdCancel`, and `holdLook` run from the hold timeline in `stage-advance.ts`; `stage-segment.ts` forwards them from `StageView`.
 
+## Opening gate stroke
+
+`createCircleStroke` in `gates/circle-stroke.ts` accepts a drawn circle (Port `loader.md` §3.2). Intents `strokeSample` / `strokeEnd` apply on the `press-start` segment only; the snapshot exposes `gate.strokeProgress`, `strokeNearComplete`, and related fields for the HUD ring. Hold on Space/Enter is unchanged.
+
 ## Known gaps
 
 - Hold look visuals in render are not built; core only forwards hooks.
 - Hold resume-within-0.5 s is the gate ring UI rule, not the hold timeline in `gates/hold.ts`.
-- Drawn-gesture gate, concurrent segment teardown during hand-over, and hold/cover audio are still open in Port spec §2 / §6.
+- Concurrent segment teardown during hand-over is still open in Port spec §2.

@@ -8,6 +8,11 @@ export type SceneTone = 'dark' | 'light';
 export type EngineGateSnapshot = {
   shown: boolean;
   holdProgress: number;
+  strokeProgress: number;
+  strokeDrawing: boolean;
+  strokeNearComplete: boolean;
+  strokeSpeed: number;
+  strokeAccepted: boolean;
   holding: boolean;
   cover: CoverKind;
 };
@@ -37,6 +42,8 @@ export type EngineIntent =
   | { type: 'scrollBy'; delta: number }
   | { type: 'holdStart' }
   | { type: 'holdEnd' }
+  | { type: 'strokeSample'; x: number; y: number; t: number }
+  | { type: 'strokeEnd' }
   | { type: 'next' }
   | { type: 'jumpTo'; stageId: string }
   | { type: 'setSound'; on: boolean }
@@ -52,6 +59,11 @@ function gateEqual(
   return (
     a.shown === b.shown &&
     a.holdProgress === b.holdProgress &&
+    a.strokeProgress === b.strokeProgress &&
+    a.strokeDrawing === b.strokeDrawing &&
+    a.strokeNearComplete === b.strokeNearComplete &&
+    a.strokeSpeed === b.strokeSpeed &&
+    a.strokeAccepted === b.strokeAccepted &&
     a.holding === b.holding &&
     a.cover === b.cover
   );

@@ -95,6 +95,13 @@ describe('HudGate', () => {
     expect(html).toContain('data-holding="false"');
   });
 
+  it('keeps the hold button usable by pointer beside the drawn gesture (D19)', () => {
+    const { store } = gateStore(0);
+    const html = renderToString(<HudGate store={store} locale="en" />);
+    const button = /<button[^>]*aria-label="Hold to start"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(button).not.toContain('pointer-events-none');
+  });
+
   it('exposes continue labels on a later gate', () => {
     const { store } = gateStore(1);
     const html = renderToString(<HudGate store={store} locale="vi" />);

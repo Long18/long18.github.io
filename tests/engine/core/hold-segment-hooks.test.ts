@@ -60,7 +60,13 @@ describe('tickSegmentHoldHooks', () => {
 describe('ensureHold onCancel', () => {
   it('forwards holdCancel on an incomplete release', () => {
     const { segment } = mkHoldSegment();
-    const gate: GateAdvanceState = { hold: null, gateShown: false, clickPending: false };
+    const gate: GateAdvanceState = {
+      hold: null,
+      stroke: null,
+      strokeChime: false,
+      gateShown: false,
+      clickPending: false,
+    };
     const hold = ensureHold(gate, 0, [segment], false, vi.fn())!;
     hold.press();
     hold.step(0.05);
@@ -84,7 +90,13 @@ describe('tickRunningFrame hold wiring', () => {
     };
     const scroll = createScroll();
     const timeline = createTimeline([segment, next], { narrow: false });
-    const gate: GateAdvanceState = { hold: null, gateShown: true, clickPending: false };
+    const gate: GateAdvanceState = {
+      hold: null,
+      stroke: null,
+      strokeChime: false,
+      gateShown: true,
+      clickPending: false,
+    };
     scroll.clamp(0, 100);
     scroll.scrollBy(99);
     timeline.setPosition(scroll.position);

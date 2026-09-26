@@ -5,6 +5,7 @@ import { t } from '../../i18n';
 import type { EngineStore } from '../../store/engine-store';
 import { useSnapshot } from '../../store/use-snapshot';
 import { gateAriaKey, gateLabelKey } from './gate-label-key';
+import { HudGateDraw } from './hud-gate-draw';
 import { GATE_RING_CIRCUMFERENCE, gateRingDashOffset } from './gate-ring';
 
 export type HudGateProps = {
@@ -37,7 +38,9 @@ export function HudGate({ store, locale }: HudGateProps) {
     endHold();
   };
 
-  const dashOffset = gateRingDashOffset(gate.holdProgress);
+  const opening = stageIndex === 0;
+  const dashOffset = gateRingDashOffset(gate.holdProgress, gate.strokeProgress);
+  const ringAnswer = opening && gate.strokeNearComplete;
   const aria = t(locale, gateAriaKey(stageIndex));
   const label = t(locale, gateLabelKey(stageIndex));
 
@@ -45,7 +48,9 @@ export function HudGate({ store, locale }: HudGateProps) {
     <div
       className="pointer-events-auto absolute top-1/2 left-1/2 size-[var(--gate-size)] -translate-x-1/2 -translate-y-1/2"
       data-holding={gate.holding ? 'true' : 'false'}
+      data-stroke-near={ringAnswer ? 'true' : 'false'}
     >
+      {opening ? <HudGateDraw store={store} /> : null}
       <svg
         className="pointer-events-none absolute top-1/2 left-1/2 h-[124%] w-[124%] -translate-x-1/2 -translate-y-1/2 -rotate-90 overflow-visible"
         viewBox="0 0 100 100"
@@ -56,7 +61,11 @@ export function HudGate({ store, locale }: HudGateProps) {
           cy="50"
           r="46"
           fill="none"
-          className="stroke-[var(--hud-fg)]"
+          className={
+            ringAnswer
+              ? 'origin-center scale-105 stroke-[var(--hud-fg)] transition-[stroke-dashoffset] duration-150'
+              : 'stroke-[var(--hud-fg)]'
+          }
           strokeWidth={4}
           strokeLinecap="round"
           strokeDasharray={GATE_RING_CIRCUMFERENCE}
@@ -65,7 +74,7 @@ export function HudGate({ store, locale }: HudGateProps) {
       </svg>
       <button
         type="button"
-        className="absolute inset-0 touch-none select-none rounded-full border border-[var(--hud-line-strong)] bg-[radial-gradient(circle,transparent_0_26%,var(--hud-fg)_50%,transparent_78%)] transition-transform duration-200 after:absolute after:inset-[-30px] after:rounded-full after:content-[''] hover:scale-105 active:scale-95"
+        className={`absolute inset-0 touch-none select-none rounded-full border border-[var(--hud-line-strong)] bg-[radial-gradient(circle,transparent_0_26%,var(--hud-fg)_50%,transparent_78%)] transition-transform duration-200 after:absolute after:inset-[-30px] after:rounded-full after:content-[''] hover:scale-105 active:scale-95`}
         aria-label={aria}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);

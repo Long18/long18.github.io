@@ -8,6 +8,7 @@ export type AudioEvent =
   | { type: 'holdStart'; progress: number }
   | { type: 'holdCancel' }
   | { type: 'holdComplete' }
+  | { type: 'strokeAccepted' }
   | { type: 'shatterBreak' }
   | { type: 'tunnelStart' }
   | { type: 'coin' };
@@ -61,6 +62,9 @@ export function diffAudioEvents(
     }
     if (pg.holdProgress < 1 && ng.holdProgress >= 1) {
       events.push({ type: 'holdComplete' });
+    }
+    if (!pg.strokeAccepted && ng.strokeAccepted) {
+      events.push({ type: 'strokeAccepted' });
     }
   }
 

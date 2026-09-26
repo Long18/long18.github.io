@@ -1,8 +1,10 @@
 import {
   autoGateMet,
   clickGateMet,
+  createCircleStroke,
   createHold,
   gateVisible,
+  type CircleStroke,
   type HoldTimeline,
 } from '../gates';
 import type { Segment } from '../timeline/timeline';
@@ -37,14 +39,37 @@ export function applyClamp(
 
 export type GateAdvanceState = {
   hold: HoldTimeline | null;
+  stroke: CircleStroke | null;
+  strokeChime: boolean;
   gateShown: boolean;
   clickPending: boolean;
 };
 
 export function resetHold(state: GateAdvanceState): void {
   state.hold = null;
+  state.stroke?.reset();
+  state.stroke = null;
+  state.strokeChime = false;
   state.gateShown = false;
   state.clickPending = false;
+}
+
+export const OPENING_GATE_ID = 'press-start';
+
+export function ensureStroke(state: GateAdvanceState): CircleStroke {
+  if (!state.stroke) state.stroke = createCircleStroke();
+  return state.stroke;
+}
+
+export function openingGateStrokeAllowed(
+  index: number,
+  segments: Segment[],
+  local: number,
+  gateShown: boolean,
+): boolean {
+  const segment = segments[index];
+  if (segment?.id !== OPENING_GATE_ID || segment.gate?.kind !== 'hold') return false;
+  return gateVisible(gateShown, local);
 }
 
 export function tickRunningFrame(opts: {

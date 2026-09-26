@@ -56,6 +56,26 @@ const reachShippedGate = (e: Engine) => {
 };
 
 describe('createEngine', () => {
+  it('advances the opening gate when a circle stroke is accepted', () => {
+    const gate = mk('press-start', 100, { kind: 'gate', gate: holdGate(1.5), cover: 'paper' });
+    const next = mk('player', 100);
+    const e = createEngine({
+      segments: [gate.segment, next.segment],
+      narrow: false,
+      reducedMotion: true,
+      loading: readyLoading(),
+    });
+    scrollToEnd(e, 100);
+    for (let i = 0; i < 72; i += 1) {
+      const a = (i / 72) * Math.PI * 2;
+      e.dispatch({ type: 'strokeSample', x: Math.cos(a) * 0.35, y: Math.sin(a) * 0.35, t: i / 60 });
+    }
+    e.dispatch({ type: 'strokeEnd' });
+    step(e, 60);
+    expect(next.enter).toHaveBeenCalled();
+    expect(e.getSnapshot().stageId).toBe('player');
+  });
+
   it('clamps scroll at a hold gate', () => {
     const gate = mk('gate-a', 100, { kind: 'gate', gate: holdGate(1) });
     const next = mk('stage-b', 100);

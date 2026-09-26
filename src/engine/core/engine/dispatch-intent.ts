@@ -4,6 +4,8 @@ export type IntentHandlers = {
   scrollBy: (delta: number) => void;
   holdStart: () => void;
   holdEnd: () => void;
+  strokeSample: (x: number, y: number, t: number) => void;
+  strokeEnd: () => void;
   next: () => void;
   jumpTo: (stageId: string) => void;
   setSound: (on: boolean) => void;
@@ -21,6 +23,11 @@ export function dispatchIntent(intent: EngineIntent, on: IntentHandlers): void {
       return on.setSound(intent.on);
     case 'holdStart':
     case 'holdEnd':
+      return on[intent.type]();
+    case 'strokeSample':
+      return on.strokeSample(intent.x, intent.y, intent.t);
+    case 'strokeEnd':
+      return on.strokeEnd();
     case 'next':
     case 'pause':
     case 'resume':

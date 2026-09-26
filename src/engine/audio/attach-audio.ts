@@ -133,8 +133,19 @@ export function attachAudio(opts: AttachAudioOpts): AttachedAudio {
     graph.dispose();
   };
 
+  const frame = (snapshot: import('../core/engine/snapshot').EngineSnapshot, dt: number) => {
+    director.frame(snapshot, dt);
+    const drawingGate = snapshot.gate;
+    if (drawing.loop && drawingGate?.strokeDrawing) {
+      drawing.loop.start();
+      drawing.loop.setSpeed(drawingGate.strokeSpeed);
+    } else if (drawing.loop) {
+      drawing.loop.setSpeed(0);
+    }
+  };
+
   return {
-    frame: (snapshot, dt) => director.frame(snapshot, dt),
+    frame,
     detach,
   };
 }

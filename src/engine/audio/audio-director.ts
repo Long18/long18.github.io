@@ -9,6 +9,7 @@ import {
   nextStageAfterHold,
 } from './stage-beds';
 import type { BedId } from './voices/voice-levels';
+import { playLoader } from './voices/loader';
 import type { BedVoice, HoldSweepVoice, OneShotVoice } from './voices/voice-types';
 
 const HOLD_CANCEL_BED_S = 0.3;
@@ -139,6 +140,9 @@ export function createAudioDirector(opts: DirectorOpts): AudioDirector {
             if (to) applyBedMix(ensureVoices()!, bedsForStage(to), HOLD_COMPLETE_BED_S, HOLD_COMPLETE_BED_S);
           }
           holdStage = '';
+          break;
+        case 'strokeAccepted':
+          playShot(playLoader);
           break;
         case 'shatterBreak': {
           const v = ensureVoices();

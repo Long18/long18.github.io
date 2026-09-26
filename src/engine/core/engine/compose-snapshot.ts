@@ -47,9 +47,15 @@ function buildGateSnapshot(
   if (!segment?.gate) return null;
   const cover = segment.cover ?? defaultCover(index);
   const shown = gateVisible(ctx.gate.gateShown, local);
+  const stroke = ctx.gate.stroke;
   return {
     shown,
     holdProgress: ctx.gate.hold?.progress ?? 0,
+    strokeProgress: stroke?.progress() ?? 0,
+    strokeDrawing: stroke?.drawing() ?? false,
+    strokeNearComplete: stroke?.nearComplete() ?? false,
+    strokeSpeed: stroke?.speed() ?? 0,
+    strokeAccepted: ctx.gate.strokeChime,
     holding: ctx.gateHolding,
     cover,
   };

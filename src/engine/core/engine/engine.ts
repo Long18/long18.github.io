@@ -39,6 +39,8 @@ export function createEngine(options: CreateEngineOptions): Engine {
 
   const gate: GateAdvanceState = {
     hold: null,
+    stroke: null,
+    strokeChime: false,
     gateShown: false,
     clickPending: false,
   };
@@ -78,6 +80,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
 
   const publish = (): void => {
     const next = freezeSnapshot(composeEngineSnapshot(snapshotCtx()));
+    if (gate.strokeChime) gate.strokeChime = false;
     if (!snapshotChanged(cachedSnapshot, next)) return;
     cachedSnapshot = next;
     for (const listener of listeners) listener(cachedSnapshot);

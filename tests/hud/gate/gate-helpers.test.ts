@@ -19,6 +19,12 @@ describe('gate ring', () => {
     expect(gateRingDashOffset(-1)).toBe(GATE_RING_CIRCUMFERENCE);
     expect(gateRingDashOffset(2)).toBe(0);
   });
+
+  it('uses the greater of hold and stroke progress', () => {
+    expect(gateRingDashOffset(0.2, 0.7)).toBeCloseTo(
+      GATE_RING_CIRCUMFERENCE * 0.3,
+    );
+  });
 });
 
 describe('gate labels', () => {
