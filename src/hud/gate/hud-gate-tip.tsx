@@ -59,7 +59,7 @@ export function HudGateTip({ store, locale, opening }: HudGateTipProps) {
 
   return (
     <p
-      className="pointer-events-none absolute top-1/2 left-[calc(100%+22px)] mt-14 max-w-[16rem] -translate-y-1/2 rounded-[var(--radius-md)] bg-[var(--color-accent-soft)] px-4 py-3 text-[length:var(--text-body-sm)] leading-[1.35] font-semibold text-[var(--color-ink)]"
+      className="pointer-events-none absolute top-[calc(100%+3.5rem)] left-1/2 w-max max-w-[min(16rem,80vw)] -translate-x-1/2 text-center rounded-[var(--radius-md)] bg-[var(--color-accent-soft)] px-4 py-3 text-[length:var(--text-body-sm)] leading-[1.35] font-semibold text-[var(--color-ink)]"
       role="status"
       aria-live="polite"
     >
