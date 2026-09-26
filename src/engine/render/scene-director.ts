@@ -17,6 +17,7 @@ import { createPassChain, type PassChain } from './passes/pass-chain';
 import { tickSceneDirectorFrame } from './scene-director-render';
 import type { SwapTween } from './scene-director-swap';
 import type { RendererHost } from './renderer-host';
+import { createStageAssetBinder } from './stage-assets';
 
 export type SceneDirectorOptions = {
   host: RendererHost;
@@ -48,7 +49,6 @@ function backdropForTone(tone: SceneTone, palette: StagePalette): THREE.Color {
   const hex = tone === 'light' ? palette.paper : palette.ink;
   return new THREE.Color(hex);
 }
-
 export function createSceneDirector(options: SceneDirectorOptions): SceneDirector {
   const { host, loading, stageIds, tier, reducedMotion, narrow } = options;
 
@@ -57,7 +57,7 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   const cameraState = createDirectorCameraState(reducedMotion);
 
-  const palette = readPalette();
+  const palette = readPalette(), stageAssets = createStageAssetBinder(host.renderer);
   const slots = new Map<string, StageSlot>();
   const roots = new Map<string, THREE.Group>();
 
@@ -94,7 +94,6 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
     for (const id of stageIds) {
       const view = viewFor(id);
       if (!view) continue;
-
       const root = new THREE.Group();
       root.userData.stageId = id;
       root.visible = false;
@@ -111,6 +110,7 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
         narrow,
         palette,
         tracker,
+        assets: stageAssets(id, loading, tracker.signal),
       };
 
       const loadId = `stage-view:${id}`;

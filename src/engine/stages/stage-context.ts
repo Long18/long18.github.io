@@ -1,7 +1,13 @@
-import type { Group, PerspectiveCamera } from 'three';
+import type { Group, Object3D, PerspectiveCamera, Texture } from 'three';
 
+import type { AssetModelId, AssetTextureId } from '../assets/asset-urls';
 import type { QualityTier } from '../core/quality/quality-manager';
 import type { DisposalTracker } from './disposal-tracker';
+
+export type StageAssets = {
+  model: (id: AssetModelId) => Promise<Object3D>;
+  texture: (id: AssetTextureId) => Promise<Texture>;
+};
 
 /** Palette as hex strings, read once from the design tokens (D27). */
 export type StagePalette = {
@@ -27,4 +33,5 @@ export type StageContext = {
   narrow: boolean;
   palette: StagePalette;
   tracker: DisposalTracker;
+  assets?: StageAssets;
 };
