@@ -77,6 +77,7 @@ export function tickSceneDirectorFrame(
       tint,
       ctx.reducedMotion,
       keepFrame,
+      ctx.palette,
     );
     ctx.host.setRenderScale(scale);
   } else {

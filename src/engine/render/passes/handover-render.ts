@@ -2,12 +2,7 @@ import type { CoverKind } from '../../core/covers/cover-kind';
 import { coverSpec } from '../../core/covers/cover-kind';
 import type { EngineHandoverSnapshot } from '../../core/engine/snapshot';
 
-export const PASS_CHAIN_ORDER = [
-  'render',
-  'grade',
-  'cover',
-  'output',
-] as const;
+export { PASS_CHAIN_ORDER } from './pass-chain-policy';
 
 export function coverPassActive(handover: EngineHandoverSnapshot | null): boolean {
   return handover !== null && handover.cover !== 'cut';

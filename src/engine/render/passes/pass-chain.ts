@@ -1,24 +1,21 @@
-import { PerspectiveCamera, type Camera, type Scene, type WebGLRenderer } from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import type { Camera, Scene, WebGLRenderer } from 'three';
 
 import type { EngineHandoverSnapshot, EngineSnapshot } from '../../core/engine/snapshot';
 import type { StagePalette } from '../../stages/stage-context';
-import { NEUTRAL_GRADE } from '../grade-config';
-import { createCoverPass } from './cover-pass';
-import { createGradePass, type GradePassHandle } from './grade-pass';
+import { neutralGradeLook } from '../grade-config';
+import { gradeUniformsFromLook } from './grade-ease';
+import { buildPassChain, resizeBuiltPassChain, syncPassChainCamera, type BuiltPassChain } from './pass-chain-build';
+import { passChainSlotEnabled, tickPassChainFrame } from './pass-chain-frame';
+import { createPassWarmup } from './pass-warmup';
 import type { GradeUniforms } from './grade-ease';
-import {
-  handoverRenderScale,
-  paperAmountForHandover,
-  shouldCaptureOutgoingFrame,
-} from './handover-render';
 import { holdGradeForCover } from './hold-grade-target';
 
+export type { GradeLook } from '../grade-config';
+
 export type PassChain = {
-  composer: EffectComposer;
-  grade: GradePassHandle;
+  composer: BuiltPassChain['composer'];
+  frontScene: BuiltPassChain['frontScene'];
+  grade: BuiltPassChain['grade'];
   resize: (width: number, height: number) => void;
   render: (
     scene: Scene,
@@ -30,96 +27,60 @@ export type PassChain = {
     tintColor: [number, number, number],
     reducedMotion: boolean,
     onFrameKept: () => void,
+    palette: StagePalette,
   ) => number;
   dispose: () => void;
   passNames: () => string[];
+  slotEnabled: (snapshot: EngineSnapshot) => Record<string, boolean>;
 };
 
 export function createPassChain(renderer: WebGLRenderer, scene: Scene): PassChain {
-  const composer = new EffectComposer(renderer);
-  const renderPass = new RenderPass(scene, new PerspectiveCamera(30, 1, 0.1, 100));
-  const grade = createGradePass();
-  const cover = createCoverPass();
-  const output = new OutputPass();
-
-  composer.addPass(renderPass);
-  composer.addPass(grade.pass);
-  composer.addPass(cover.pass);
-  composer.addPass(output);
-
+  const built = buildPassChain(renderer, scene);
+  const warmup = createPassWarmup();
   let lastHandover: EngineHandoverSnapshot | null = null;
 
-  const endHandoverIfNeeded = (handover: EngineHandoverSnapshot | null): void => {
-    if (lastHandover && !handover) cover.resetCapture();
-    lastHandover = handover;
-  };
-
-  const resize = (width: number, height: number): void => {
-    composer.setSize(width, height);
-    cover.resize(width, height);
-  };
-
-  const render = (
-    scene: Scene,
-    camera: Camera,
-    snapshot: EngineSnapshot,
-    dt: number,
-    time: number,
-    gradeTarget: GradeUniforms,
-    tintColor: [number, number, number],
-    reducedMotion: boolean,
-    onFrameKept: () => void,
-  ): number => {
-    renderPass.scene = scene;
-    renderPass.camera = camera;
-
-    const handover = snapshot.handover;
-    const holdActive =
-      (snapshot.gate?.holding ?? false) || (snapshot.gate?.holdProgress ?? 0) > 0;
-
-    const paperFromCover = paperAmountForHandover(handover, reducedMotion);
-    gradeTarget = { ...gradeTarget, paper: Math.max(gradeTarget.paper, paperFromCover) };
-
-    grade.tick(dt, holdActive, gradeTarget, tintColor, time, !reducedMotion);
-
-    cover.tick(handover, time, reducedMotion);
-    const needCapture = shouldCaptureOutgoingFrame(
-      handover,
-      cover.outgoingCaptured(),
-      reducedMotion,
-    );
-    if (needCapture) {
-      cover.captureOutgoing(renderer, scene, camera, onFrameKept);
-    }
-    endHandoverIfNeeded(handover);
-
-    composer.render();
-    return handoverRenderScale(handover);
-  };
-
   return {
-    composer,
-    grade,
-    resize,
-    render,
-    dispose() {
-      cover.dispose();
-      grade.pass.dispose?.();
-      composer.dispose();
+    composer: built.composer,
+    frontScene: built.frontScene,
+    grade: built.grade,
+    resize(width, height) {
+      resizeBuiltPassChain(built, width, height);
     },
-    passNames: () => composer.passes.map((p) => p.constructor.name),
+    render(scene, camera, snapshot, dt, time, gradeTarget, tintColor, reducedMotion, onFrameKept, palette) {
+      syncPassChainCamera(built, camera);
+      const result = tickPassChainFrame({
+        built,
+        renderer,
+        scene,
+        camera,
+        snapshot,
+        dt,
+        time,
+        gradeTarget,
+        tintColor,
+        palette,
+        reducedMotion,
+        warmup,
+        onFrameKept,
+        lastHandover,
+      });
+      lastHandover = result.lastHandover;
+      return result.scale;
+    },
+    dispose() {
+      built.cover.dispose();
+      built.frost.dispose();
+      built.grade.pass.dispose?.();
+      built.composer.dispose();
+      warmup.reset();
+    },
+    passNames: () => built.composer.passes.map((p) => p.constructor.name),
+    slotEnabled: (snapshot) => passChainSlotEnabled(built, snapshot),
   };
 }
 
 export function neutralGradeTarget(): GradeUniforms {
-  return {
-    exposure: NEUTRAL_GRADE.exposure,
-    contrast: NEUTRAL_GRADE.contrast,
-    tint: NEUTRAL_GRADE.tint,
-    vignette: NEUTRAL_GRADE.vignette,
-    grain: NEUTRAL_GRADE.grain,
-    paper: 0,
-  };
+  return gradeUniformsFromLook(neutralGradeLook());
 }
 
 export function holdGradeFromSnapshot(

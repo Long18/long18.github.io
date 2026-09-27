@@ -1,38 +1,102 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { EngineHandoverSnapshot } from '../../../src/engine/core/engine/snapshot';
-import { gradeReachedTarget } from '../../../src/engine/render/passes/grade-ease';
-import { easeGradeValue } from '../../../src/engine/render/passes/grade-ease';
+import type { EngineHandoverSnapshot, EngineSnapshot } from '../../../src/engine/core/engine/snapshot';
+import {
+  GRADE_UNIFORM_KEYS,
+  gradeReachedTarget,
+  easeGradeValue,
+  gradeUniformsFromLook,
+} from '../../../src/engine/render/passes/grade-ease';
+import { neutralGradeLook } from '../../../src/engine/render/grade-config';
+import { createCoverPass } from '../../../src/engine/render/passes/cover-pass';
 import {
   PASS_CHAIN_ORDER,
+  dofEnabledForTier,
+  frostRequested,
+  passOrderForTier,
+} from '../../../src/engine/render/passes/pass-chain-policy';
+import {
   coverPassActive,
   effectiveCoverForRender,
   handoverRenderScale,
   shouldCaptureOutgoingFrame,
 } from '../../../src/engine/render/passes/handover-render';
-import { NEUTRAL_GRADE } from '../../../src/engine/render/grade-config';
-import { createCoverPass } from '../../../src/engine/render/passes/cover-pass';
+import { createPassWarmup } from '../../../src/engine/render/passes/pass-warmup';
+
+function snapshot(overrides: Partial<EngineSnapshot> = {}): EngineSnapshot {
+  return {
+    phase: 'running',
+    loadProgress: 1,
+    stageId: 'press-start',
+    stageIndex: 0,
+    totalProgress: 0,
+    localProgress: 0,
+    gate: null,
+    handover: null,
+    hint: null,
+    tier: 'high',
+    soundOn: true,
+    sceneTone: 'dark',
+    ...overrides,
+  };
+}
 
 describe('pass chain policy', () => {
   it('lists composer pass order', () => {
-    expect(PASS_CHAIN_ORDER).toEqual(['render', 'grade', 'cover', 'output']);
+    expect(PASS_CHAIN_ORDER).toEqual([
+      'render',
+      'dof',
+      'frost',
+      'front',
+      'bloom',
+      'toneMap',
+      'grade',
+      'cover',
+    ]);
+  });
+
+  it('omits dof on the low tier', () => {
+    expect(passOrderForTier('high', { frost: false, front: false })).toContain('dof');
+    expect(passOrderForTier('low', { frost: false, front: false })).not.toContain('dof');
+    expect(dofEnabledForTier('low')).toBe(false);
+  });
+
+  it('includes frost and front only when requested', () => {
+    const withFrost = passOrderForTier('medium', { frost: true, front: false });
+    const withFront = passOrderForTier('medium', { frost: false, front: true });
+    expect(withFrost).toContain('frost');
+    expect(withFrost).not.toContain('front');
+    expect(withFront).toContain('front');
+    expect(
+      frostRequested(
+        snapshot({
+          phase: 'gate',
+          gate: {
+            shown: true,
+            holdProgress: 0,
+            strokeProgress: 0,
+            strokeDrawing: false,
+            strokeNearComplete: false,
+            strokeSpeed: 0,
+            strokeAccepted: false,
+            holding: false,
+            cover: 'shatter',
+          },
+        }),
+      ),
+    ).toBe(true);
+    expect(frostRequested(snapshot({ phase: 'running' }))).toBe(false);
   });
 
   it('enables the cover pass only during a non-cut handover', () => {
     expect(coverPassActive(null)).toBe(false);
-    expect(
-      coverPassActive({ cover: 'cut', t: 1, swapped: true }),
-    ).toBe(false);
-    expect(
-      coverPassActive({ cover: 'shatter', t: 0.2, swapped: false }),
-    ).toBe(true);
+    expect(coverPassActive({ cover: 'cut', t: 1, swapped: true })).toBe(false);
+    expect(coverPassActive({ cover: 'shatter', t: 0.2, swapped: false })).toBe(true);
   });
 
   it('drops render scale to 0.8 for non-cut covers', () => {
     expect(handoverRenderScale(null)).toBe(1);
-    expect(handoverRenderScale({ cover: 'tunnel', t: 0.5, swapped: false })).toBe(
-      0.8,
-    );
+    expect(handoverRenderScale({ cover: 'tunnel', t: 0.5, swapped: false })).toBe(0.8);
     expect(handoverRenderScale({ cover: 'cut', t: 1, swapped: true })).toBe(1);
   });
 
@@ -50,32 +114,34 @@ describe('pass chain policy', () => {
 });
 
 describe('grade easing', () => {
+  it('exposes prototype grade uniform names', () => {
+    expect(GRADE_UNIFORM_KEYS).toContain('saturation');
+    expect(GRADE_UNIFORM_KEYS).toContain('rippleAt');
+    expect(GRADE_UNIFORM_KEYS).toContain('tintAmount');
+  });
+
   it('reaches the target exposure after enough time', () => {
-    let current: number = NEUTRAL_GRADE.exposure;
+    const target = gradeUniformsFromLook({ ...neutralGradeLook(), exposure: 0.5 });
+  let current = gradeUniformsFromLook(neutralGradeLook());
     for (let i = 0; i < 120; i += 1) {
-      current = easeGradeValue(current, 0.5, 1 / 60, false);
+      current = {
+        ...current,
+        exposure: easeGradeValue(current.exposure, target.exposure, 1 / 60, false),
+      };
     }
-    expect(current).toBeCloseTo(0.5, 2);
-    expect(
-      gradeReachedTarget(
-        {
-          exposure: current,
-          contrast: NEUTRAL_GRADE.contrast,
-          tint: 0,
-          vignette: NEUTRAL_GRADE.vignette,
-          grain: NEUTRAL_GRADE.grain,
-          paper: 0,
-        },
-        {
-          exposure: 0.5,
-          contrast: NEUTRAL_GRADE.contrast,
-          tint: 0,
-          vignette: NEUTRAL_GRADE.vignette,
-          grain: NEUTRAL_GRADE.grain,
-          paper: 0,
-        },
-      ),
-    ).toBe(true);
+    expect(current.exposure).toBeCloseTo(0.5, 2);
+    expect(gradeReachedTarget({ ...current, exposure: current.exposure }, target)).toBe(true);
+  });
+});
+
+describe('pass warm-up', () => {
+  it('fires once per pass id', () => {
+    const warm = createPassWarmup();
+    warm.request('frost');
+    expect(warm.consumeWarmup('frost')).toBe(true);
+    expect(warm.consumeWarmup('frost')).toBe(false);
+    warm.request('frost');
+    expect(warm.consumeWarmup('frost')).toBe(false);
   });
 });
 
