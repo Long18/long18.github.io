@@ -9,8 +9,8 @@ import type { StageContext, StagePalette } from '../stages/stage-context';
 import { viewFor } from '../stages/stage-registry';
 import type { StageView } from '../stages/stage-view';
 import { attachPointer } from '../input/attach-pointer';
+import { installSceneEnvironment, type SceneEnvironment } from './materials/scene-environment';
 import { readPalette } from './read-palette';
-import { addPlaceholderLights } from './placeholder-lights';
 import { SCENE_DIRECTOR_TIMINGS } from './scene-director-config';
 import { createDirectorCameraState } from './scene-director-camera';
 import { type StageHoldState } from './scene-director-frame';
@@ -43,7 +43,6 @@ type StageSlot = {
   root: THREE.Group;
   tracker: ReturnType<typeof createDisposalTracker>;
 };
-
 function backdropForTone(tone: SceneTone, palette: StagePalette): THREE.Color {
   const hex = tone === 'light' ? palette.paper : palette.ink;
   return new THREE.Color(hex);
@@ -53,7 +52,7 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
   const { host, loading, stageIds, tier, reducedMotion, narrow, stageViews } = options;
 
   const scene = new THREE.Scene();
-  addPlaceholderLights(scene);
+  let sceneEnvironment: SceneEnvironment | null = null;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   const cameraState = createDirectorCameraState(reducedMotion);
 
@@ -76,7 +75,6 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
       backdropTarget = next;
       backdropElapsed = 0;
     }
-
     const duration = SCENE_DIRECTOR_TIMINGS.backdropCrossfadeSec;
     if (reducedMotion || dt <= 0) {
       backdropCurrent.copy(backdropTarget);
@@ -86,11 +84,13 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
       const t = Math.min(1, backdropElapsed / duration);
       backdropCurrent.lerp(backdropTarget, t);
     }
-
     scene.background = backdropCurrent;
   };
 
   const build = async (): Promise<void> => {
+    if (!sceneEnvironment) {
+      sceneEnvironment = installSceneEnvironment(host.renderer, scene, tier);
+    }
     for (const id of stageIds) {
       const view = stageViews?.get(id) ?? viewFor(id);
       if (!view) continue;
@@ -124,8 +124,7 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
     }
     if (typeof host.renderer.getPixelRatio === 'function') {
       passChain = createPassChain(host.renderer, scene);
-      const w = host.renderer.domElement.clientWidth;
-      const h = host.renderer.domElement.clientHeight;
+      const { clientWidth: w, clientHeight: h } = host.renderer.domElement;
       if (w > 0 && h > 0) passChain.resize(w, h);
     }
   };
@@ -167,12 +166,13 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
 
   const resizePasses = (): void => {
     if (!passChain) return;
-    const w = host.renderer.domElement.clientWidth;
-    const h = host.renderer.domElement.clientHeight;
+    const { clientWidth: w, clientHeight: h } = host.renderer.domElement;
     if (w > 0 && h > 0) passChain.resize(w, h);
   };
 
   const dispose = (): void => {
+    sceneEnvironment?.dispose();
+    sceneEnvironment = null;
     stageAssets.dispose();
     passChain?.dispose(); passChain = null;
     cameraState.detachPointer?.();

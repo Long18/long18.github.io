@@ -1,4 +1,24 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { DirectionalLight } from 'three';
+
+vi.mock('../../../src/engine/render/materials/scene-environment', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../../../src/engine/render/materials/scene-environment')>();
+  return {
+    ...actual,
+    installSceneEnvironment: vi.fn((_, scene: import('three').Scene) => {
+      scene.environment = {} as import('three').Texture;
+      scene.environmentIntensity = 0.55;
+      const keyLight = new DirectionalLight();
+      scene.add(keyLight);
+      const dispose = vi.fn(() => {
+        scene.environment = null;
+        scene.remove(keyLight);
+      });
+      return { keyLight, dispose };
+    }),
+  };
+});
 import type { Group } from 'three';
 
 import { createLoadingState } from '../../../src/engine/core/loading/loading-state';
@@ -94,6 +114,31 @@ describe('createSceneDirector', () => {
     for (const key of Object.keys(stageViewFactories)) {
       delete stageViewFactories[key];
     }
+  });
+
+  it('installs scene environment on build and disposes it', async () => {
+    const { installSceneEnvironment } =
+      await import('../../../src/engine/render/materials/scene-environment');
+    const loading = createLoadingState();
+    const { host } = fakeHost();
+    const director = createSceneDirector({
+      host,
+      loading,
+      stageIds: [],
+      tier: 'high',
+      reducedMotion: false,
+      narrow: false,
+    });
+    expect(director.scene.environment).toBeNull();
+    await director.build();
+    expect(installSceneEnvironment).toHaveBeenCalledTimes(1);
+    expect(director.scene.environment).toBeTruthy();
+    const installed = vi.mocked(installSceneEnvironment).mock.results[0]?.value as {
+      dispose: ReturnType<typeof vi.fn>;
+    };
+    director.dispose();
+    expect(installed.dispose).toHaveBeenCalledTimes(1);
+    expect(director.scene.environment).toBeNull();
   });
 
   it('build awaits views and marks stage loading groups done', async () => {
