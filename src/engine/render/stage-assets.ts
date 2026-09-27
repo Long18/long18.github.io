@@ -49,12 +49,18 @@ export function createStageAssets(
   };
 }
 
-export function createStageAssetBinder(renderer: WebGLRenderer): (
+export type StageAssetBinder = ((
   stageId: string,
   loading: LoadingState,
   signal?: AbortSignal,
-) => StageAssets {
+) => StageAssets) & {
+  dispose: () => void;
+};
+
+export function createStageAssetBinder(renderer: WebGLRenderer): StageAssetBinder {
   const uploadQueue = createUploadQueue(idleScheduler());
-  return (stageId, loading, signal) =>
+  const bind = (stageId: string, loading: LoadingState, signal?: AbortSignal) =>
     createStageAssets(stageId, loading, { signal, renderer, uploadQueue });
+  bind.dispose = () => uploadQueue.cancel();
+  return bind;
 }

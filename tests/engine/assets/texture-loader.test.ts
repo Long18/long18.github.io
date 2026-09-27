@@ -67,19 +67,48 @@ describe('texture loader', () => {
     expect(initTexture).toHaveBeenCalledWith(texture);
   });
 
-  it('fails the group on abort', async () => {
+  it('rejects an aborted caller without failing the shared load for others', async () => {
     const loading = createLoadingState();
-    const controller = new AbortController();
-    controller.abort();
+    let resolveLoad!: (texture: Texture) => void;
+    const loadImage = vi.fn(
+      () =>
+        new Promise<Texture>((resolve) => {
+          resolveLoad = resolve;
+        }),
+    );
+    const opts = { loading, group: 'critical' as const };
+    const hooks = { loadImage };
+    const early = new AbortController();
+    const late = loadTexture('town-map', { ...opts, signal: early.signal }, hooks);
+    const waiter = loadTexture('town-map', opts, hooks);
 
-    await expect(
-      loadTexture(
-        's1-sky',
-        { loading, group: 'critical', signal: controller.signal },
-        { loadImage: async () => new Texture() },
-      ),
-    ).rejects.toThrow();
+    early.abort();
+    await expect(late).rejects.toMatchObject({ name: 'AbortError' });
 
-    expect(loading.snapshot().failed).toBe(1);
+    const texture = new Texture();
+    resolveLoad(texture);
+    const shared = await waiter;
+    expect(shared).toBe(texture);
+    expect(loadImage).toHaveBeenCalledOnce();
+  });
+
+  it('survives one release when two stages share a texture', async () => {
+    const loading = createLoadingState();
+    const texture = new Texture();
+    const gpuDispose = vi.fn();
+    texture.dispose = gpuDispose as unknown as typeof texture.dispose;
+    const hooks = { loadImage: async () => texture };
+    const opts = { loading, group: 'critical' as const };
+
+    const [a, b] = await Promise.all([
+      loadTexture('town-map', opts, hooks),
+      loadTexture('town-map', opts, hooks),
+    ]);
+    expect(a).toBe(b);
+
+    a.dispose();
+    expect(gpuDispose).not.toHaveBeenCalled();
+    b.dispose();
+    expect(gpuDispose).toHaveBeenCalledOnce();
   });
 });

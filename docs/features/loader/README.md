@@ -32,6 +32,14 @@ Loading groups, weighted progress, tweened counter, wait cap, and upload queue p
 - Tween time constant: **0.22 s** (frame-rate-independent exponential ease toward target)
 - Default entry weight: **1**; default group: **critical**
 
+## Rules
+
+- Do not dispose a shared cached texture after a single stage teardown: consequence is a second stage still bound to the same GPU resource uses an already-disposed `Texture` and renders black or throws in WebGL.
+- Do not bind a caller `AbortSignal` to the global in-flight texture load: consequence is one stage abort fails loading for every other waiter on that URL.
+- Do not leave the stage upload queue running after the scene director disposes: consequence is idle `initTexture` callbacks touch a torn-down renderer.
+
+Scene directors must call `createStageAssetBinder(…).dispose()` from their own `dispose` (see `src/engine/render/scene-director.ts` — orchestrator-owned until wired).
+
 ## Known gaps
 
 - Group weights are uniform (1); no per-milestone tuning yet

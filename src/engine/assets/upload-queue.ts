@@ -6,6 +6,7 @@ export type IdleScheduler = {
 export type UploadQueue = {
   enqueue: (work: () => void) => void;
   flush: () => void;
+  cancel: () => void;
   pending: () => number;
 };
 
@@ -41,9 +42,18 @@ export function createUploadQueue(scheduler: IdleScheduler): UploadQueue {
     }
   };
 
+  const cancel = (): void => {
+    if (idleHandle !== null) {
+      scheduler.cancelIdleCallback(idleHandle);
+      idleHandle = null;
+    }
+    pending.length = 0;
+  };
+
   return {
     enqueue,
     flush,
+    cancel,
     pending: () => pending.length,
   };
 }

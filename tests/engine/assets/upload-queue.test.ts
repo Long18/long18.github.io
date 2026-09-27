@@ -25,4 +25,20 @@ describe('upload queue', () => {
     expect(b).toHaveBeenCalledOnce();
     expect(queue.pending()).toBe(0);
   });
+
+  it('cancel drops pending work and idle callback without running jobs', () => {
+    const scheduler = {
+      requestIdleCallback: vi.fn(),
+      cancelIdleCallback: vi.fn(),
+    };
+    const queue = createUploadQueue(scheduler);
+    const job = vi.fn();
+    queue.enqueue(job);
+    expect(scheduler.requestIdleCallback).toHaveBeenCalledOnce();
+    queue.cancel();
+    expect(scheduler.cancelIdleCallback).toHaveBeenCalledOnce();
+    expect(queue.pending()).toBe(0);
+    queue.flush();
+    expect(job).not.toHaveBeenCalled();
+  });
 });
