@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createContextRecovery,
   isWebglContextLost,
+  rebuildSceneDirectorOnce,
   WEBGL_CONTEXT_LOST,
 } from '../../../src/engine/render/context-recovery';
+import * as attachSceneRuntime from '../../../src/engine/render/attach-scene-runtime';
 
 function mockDocument(): Document {
   const documentElement = {
@@ -63,5 +65,47 @@ describe('context-recovery', () => {
     await second;
 
     expect(build).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears pause and falls back to plain when rebuild rejects', async () => {
+    const doc = mockDocument();
+    const onPlainFallback = vi.fn();
+    const recovery = createContextRecovery({ doc, onPlainFallback });
+    recovery.onContextLost();
+
+    await recovery.onContextRestored(async () => {
+      throw new Error('rebuild-failed');
+    });
+
+    expect(recovery.paused()).toBe(false);
+    expect(isWebglContextLost(doc)).toBe(false);
+    expect(onPlainFallback).toHaveBeenCalledTimes(1);
+  });
+
+  it('rebuildSceneDirectorOnce wires runtime through shared helper', async () => {
+    const recovery = createContextRecovery();
+    recovery.onContextLost();
+    const director = { dispose: vi.fn() } as never;
+    const rebuild = vi
+      .spyOn(attachSceneRuntime, 'rebuildSceneDirector')
+      .mockResolvedValue(director);
+    const onRebuilt = vi.fn();
+
+    await rebuildSceneDirectorOnce(
+      recovery,
+      {
+        host: {} as never,
+        loading: {} as never,
+        tier: 'high',
+        reducedMotion: false,
+        narrow: false,
+        disposeCurrent: vi.fn(),
+      },
+      onRebuilt,
+    );
+
+    expect(rebuild).toHaveBeenCalledTimes(1);
+    expect(onRebuilt).toHaveBeenCalledWith(director);
+    expect(recovery.paused()).toBe(false);
   });
 });

@@ -1,5 +1,10 @@
 import { createLoadingState } from '../core/loading/loading-state';
-import { createSceneDirector, type SceneDirector, type SceneDirectorOptions } from './scene-director';
+import {
+  rebuildSceneDirector,
+  type RebuildSceneDirectorInput,
+} from './attach-scene-runtime';
+import type { SceneDirector } from './scene-director';
+import { redirectToPlainMode } from '../../plain/mode/redirect-to-plain';
 
 export const WEBGL_CONTEXT_DATASET = 'webgl';
 export const WEBGL_CONTEXT_LOST = 'lost';
@@ -34,6 +39,11 @@ export type ContextRecovery = {
   onContextRestored: (rebuild: () => Promise<void>) => Promise<void>;
 };
 
+export type ContextRecoveryOptions = {
+  doc?: Document;
+  onPlainFallback?: () => void;
+};
+
 export function markLoadingReadyWhenEmpty(): ReturnType<typeof createLoadingState> {
   const loading = createLoadingState();
   if (loading.snapshot().total === 0) {
@@ -43,8 +53,30 @@ export function markLoadingReadyWhenEmpty(): ReturnType<typeof createLoadingStat
   return loading;
 }
 
+function normalizeRecoveryOptions(
+  docOrOptions?: Document | ContextRecoveryOptions,
+): ContextRecoveryOptions | undefined {
+  if (!docOrOptions) return undefined;
+  if (typeof Document !== 'undefined' && docOrOptions instanceof Document) {
+    return { doc: docOrOptions };
+  }
+  if (
+    typeof docOrOptions === 'object' &&
+    'documentElement' in docOrOptions &&
+    !('onPlainFallback' in docOrOptions) &&
+    !('doc' in docOrOptions)
+  ) {
+    return { doc: docOrOptions as Document };
+  }
+  return docOrOptions as ContextRecoveryOptions;
+}
 
-export function createContextRecovery(doc?: Document): ContextRecovery {
+export function createContextRecovery(
+  docOrOptions?: Document | ContextRecoveryOptions,
+): ContextRecovery {
+  const options = normalizeRecoveryOptions(docOrOptions);
+  const doc = options?.doc;
+  const onPlainFallback = options?.onPlainFallback ?? redirectToPlainMode;
   let paused = false;
   let rebuildPending = false;
 
@@ -61,6 +93,10 @@ export function createContextRecovery(doc?: Document): ContextRecovery {
         await rebuild();
         paused = false;
         syncWebglContextDataset(false, doc);
+      } catch {
+        paused = false;
+        syncWebglContextDataset(false, doc);
+        onPlainFallback();
       } finally {
         rebuildPending = false;
       }
@@ -68,32 +104,15 @@ export function createContextRecovery(doc?: Document): ContextRecovery {
   };
 }
 
-export type RebuildDirectorInput = {
-  disposeCurrent: () => void;
-} & SceneDirectorOptions;
-
-export async function rebuildSceneDirector(input: RebuildDirectorInput): Promise<SceneDirector> {
-  input.disposeCurrent();
-  const director = createSceneDirector({
-    host: input.host,
-    loading: input.loading,
-    stageIds: input.stageIds,
-    tier: input.tier,
-    reducedMotion: input.reducedMotion,
-    narrow: input.narrow,
-  });
-  await director.build();
-  director.bindPointer(input.host.renderer.domElement);
-  return director;
-}
+export type { RebuildSceneDirectorInput as RebuildDirectorInput };
 
 export async function rebuildSceneDirectorOnce(
   recovery: ContextRecovery,
-  input: RebuildDirectorInput,
+  input: RebuildSceneDirectorInput,
   onRebuilt: (director: SceneDirector) => void,
 ): Promise<void> {
   await recovery.onContextRestored(async () => {
     const director = await rebuildSceneDirector(input);
-    onRebuilt(director);
+    if (director) onRebuilt(director);
   });
 }

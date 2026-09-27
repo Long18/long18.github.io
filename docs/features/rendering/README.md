@@ -33,6 +33,10 @@ Settled during the milestone that builds this feature. Until then, follow `docs/
 Listed in `docs/foundation/project-structure.md`.
 
 - Do not restore a shared element's attributes on detach without counting live attaches: React StrictMode runs the setup effect twice, and the cancelled run's detach wiped the canvas `tabIndex` and label set by the live one (`src/engine/render/attach-subject-touch.ts`).
+- Do not rebuild a bare scene director after context loss: the runtime slot (touch, quality follow, place-scroll dispatch) is only wired by `buildAndWireSceneDirector` / `rebuildSceneDirector`, so `renderSceneFrame` silently skips those hooks.
+- Do not install a director after `build()` when teardown already ran: if `isAlive` returns false, the fresh director must be disposed or GPU objects and pointer listeners leak.
+- Do not leave context recovery paused after a failed rebuild: catch the error, clear `dataset.webgl`, and fall back to plain mode or the user stays stuck on a dead canvas.
+- Do not call `viewFor` after the first `await` in scene startup: StrictMode's second effect resets the view cache while the first build is still in flight, so pre-resolve views in `prepareSceneRuntimeContent` and pass `stageViews` into the director.
 
 ## Known gaps
 

@@ -1,99 +1,80 @@
-import { loadSnapshot } from '../../content/snapshot/load-snapshot';
-import type { EngineIntent } from '../core/engine/snapshot';
-import type { EngineSnapshot } from '../core/engine/snapshot';
-import type { LoadingState } from '../core/loading/loading-state';
-import type { QualityTier } from '../core/quality/quality-manager';
-import { STAGES } from '../../content/stages';
-import { toStageSegment } from '../stages/stage-segment';
-import { bindStageSnapshot, viewFor } from '../stages/stage-registry';
-import { stageDataTimeline } from '../stages/stage-data';
-import { dispatchTimelinePlaceScroll } from './timeline-place-scroll-dispatch';
+import {
+  attachRuntimeToDirector,
+  buildAndWireSceneDirector,
+  prepareSceneRuntimeContent,
+  type SceneRuntimeWireOptions,
+} from './scene-runtime-wire';
 import { createSceneDirector, type SceneDirector } from './scene-director';
-import type { RendererHost } from './renderer-host';
-import { createQualityFollow } from './quality-follow';
-import { attachSubjectTouch } from './attach-subject-touch';
-import { createSubjectTouch, type SubjectTouch } from './subject-touch';
+import { STAGES } from '../../content/stages';
 
-type RuntimeSlot = {
-  touch: SubjectTouch;
-  host: RendererHost;
-  quality: ReturnType<typeof createQualityFollow>;
-  stageId: string | null;
-  reducedMotion: boolean;
-  timelineEntryCount: number;
-  dispatch: (intent: EngineIntent) => void;
-};
-const runtimeSlots = new WeakMap<SceneDirector, RuntimeSlot>();
-
-const noopDispatch = (): void => {};
-
-export function segmentsFromContent() {
-  return STAGES.map((stage) => toStageSegment(stage, viewFor(stage.id)));
-}
+export type {
+  SceneRuntimeWireOptions,
+} from './scene-runtime-wire';
+export {
+  buildAndWireSceneDirector,
+  prepareSceneRuntimeContent,
+  renderSceneFrame,
+  segmentsFromContent,
+} from './scene-runtime-wire';
 
 export type SceneRuntime = {
   director: SceneDirector;
-  segments: ReturnType<typeof segmentsFromContent>;
+  segments: ReturnType<typeof prepareSceneRuntimeContent>['segments'];
 };
 
-export async function createSceneRuntime(opts: {
-  host: RendererHost;
-  loading: LoadingState;
-  tier: QualityTier;
-  reducedMotion: boolean;
-  narrow: boolean;
-  dispatch?: (intent: EngineIntent) => void;
-}): Promise<SceneRuntime> {
-  bindStageSnapshot(loadSnapshot('en'));
-  const segments = segmentsFromContent();
-  const director = createSceneDirector({
-    host: opts.host,
-    loading: opts.loading,
-    stageIds: STAGES.map((s) => s.id),
-    tier: opts.tier,
-    reducedMotion: opts.reducedMotion,
-    narrow: opts.narrow,
-  });
-  await director.build();
-  director.bindPointer(opts.host.renderer.domElement);
-  const touch = createSubjectTouch();
-  const detachTouch = attachSubjectTouch(opts.host.renderer.domElement, touch);
-  const timelineEntryCount = stageDataTimeline(loadSnapshot('en')).entryCount;
-  runtimeSlots.set(director, {
-    touch,
-    host: opts.host,
-    quality: createQualityFollow(),
-    stageId: null,
-    reducedMotion: opts.reducedMotion,
+export async function createSceneRuntime(
+  opts: SceneRuntimeWireOptions & { signal?: AbortSignal },
+): Promise<SceneRuntime> {
+  const { segments, stageViews, timelineEntryCount } = prepareSceneRuntimeContent();
+  const director = await buildAndWireSceneDirector(
+    opts,
+    stageViews,
     timelineEntryCount,
-    dispatch: opts.dispatch ?? noopDispatch,
-  });
-  const disposeDirector = director.dispose;
-  director.dispose = () => {
-    detachTouch();
-    touch.dispose();
-    runtimeSlots.delete(director);
-    disposeDirector();
-  };
+    opts.signal,
+  );
+  if (opts.signal?.aborted) {
+    director.dispose();
+    throw new DOMException('Aborted', 'AbortError');
+  }
   return { director, segments };
 }
 
-export function renderSceneFrame(
-  director: SceneDirector,
-  snapshot: EngineSnapshot,
-  dt: number,
-  onFrameKept?: () => void,
-): void {
-  const slot = runtimeSlots.get(director);
-  if (slot) {
-    slot.quality.follow(slot.host, snapshot);
-    dispatchTimelinePlaceScroll(snapshot, slot.timelineEntryCount, slot.dispatch);
+export type RebuildSceneDirectorInput = {
+  disposeCurrent: () => void;
+  isAlive?: () => boolean;
+  /** Ignored — STAGES content order is used; kept for App call-site compat. */
+  stageIds?: readonly string[];
+} & SceneRuntimeWireOptions;
+
+/** Same wiring as createSceneRuntime, after disposing the current director. */
+export async function rebuildSceneDirector(
+  input: RebuildSceneDirectorInput,
+): Promise<SceneDirector | null> {
+  input.disposeCurrent();
+  const { stageViews, timelineEntryCount } = prepareSceneRuntimeContent();
+  const director = createSceneDirector({
+    host: input.host,
+    loading: input.loading,
+    stageIds: STAGES.map((s) => s.id),
+    tier: input.tier,
+    reducedMotion: input.reducedMotion,
+    narrow: input.narrow,
+    stageViews,
+  });
+  try {
+    await director.build();
+  } catch (err) {
+    director.dispose();
+    throw err;
   }
-  director.frame(snapshot, dt, onFrameKept);
-  if (!slot) return;
-  if (slot.stageId !== snapshot.stageId) {
-    slot.stageId = snapshot.stageId;
-    slot.touch.bindView(viewFor(snapshot.stageId), slot.reducedMotion);
+  if (input.isAlive && !input.isAlive()) {
+    director.dispose();
+    return null;
   }
-  slot.touch.frame(dt, director.camera);
+  attachRuntimeToDirector(director, input, stageViews, timelineEntryCount);
+  return director;
+}
+/** A cancelled run (React StrictMode's first effect) ends with AbortError; anything else is a real failure. */
+export function rethrowUnlessAborted(error: unknown): void {
+  if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
 }

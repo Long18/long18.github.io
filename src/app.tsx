@@ -10,6 +10,7 @@ import { startFrameLoop } from './engine/frame-loop';
 import { attachInput } from './engine/input/attach-input';
 import {
   createSceneRuntime,
+  rethrowUnlessAborted,
   renderSceneFrame,
 } from './engine/render/attach-scene-runtime';
 import {
@@ -52,6 +53,7 @@ export function App() {
     if (!canvas) return;
 
     let cancelled = false;
+    const abort = new AbortController();
     let loopStop: (() => void) | null = null;
     let teardown: (() => void) | null = null;
 
@@ -96,10 +98,10 @@ export function App() {
         return;
       }
 
-      // The engine is created after the runtime (it needs the segments), so dispatch binds late.
-      let dispatchToEngine: ((intent: EngineIntent) => void) | null = null;
+      let dispatchToEngine: ((intent: EngineIntent) => void) | null = null; // engine is created after the runtime
       sceneRef.runtime = await createSceneRuntime({
         host,
+        signal: abort.signal,
         dispatch: (intent) => dispatchToEngine?.(intent),
         loading,
         tier: quality.tier,
@@ -130,6 +132,7 @@ export function App() {
         narrow,
         reducedMotion: signals.prefersReducedMotion,
         loading,
+        initialQualityTier: quality.tier,
       });
       const engineStore = createEngineStore(engine);
       dispatchToEngine = engineStore.dispatch;
@@ -169,10 +172,11 @@ export function App() {
       };
     };
 
-    void run();
+    run().catch(rethrowUnlessAborted);
 
     return () => {
       cancelled = true;
+      abort.abort();
       loopStop?.();
       teardown?.();
     };

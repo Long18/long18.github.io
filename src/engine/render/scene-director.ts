@@ -5,8 +5,9 @@ import type { LoadingState } from '../core/loading/loading-state';
 import { stageGroupId } from '../core/loading/loading-types';
 import type { QualityTier } from '../core/quality/quality-manager';
 import { createDisposalTracker } from '../stages/disposal-tracker';
-import type { StagePalette } from '../stages/stage-context';
+import type { StageContext, StagePalette } from '../stages/stage-context';
 import { viewFor } from '../stages/stage-registry';
+import type { StageView } from '../stages/stage-view';
 import { attachPointer } from '../input/attach-pointer';
 import { readPalette } from './read-palette';
 import { addPlaceholderLights } from './placeholder-lights';
@@ -18,7 +19,6 @@ import { tickSceneDirectorFrame } from './scene-director-render';
 import type { SwapTween } from './scene-director-swap';
 import type { RendererHost } from './renderer-host';
 import { createStageAssetBinder } from './stage-assets';
-
 export type SceneDirectorOptions = {
   host: RendererHost;
   loading: LoadingState;
@@ -26,8 +26,8 @@ export type SceneDirectorOptions = {
   tier: QualityTier;
   reducedMotion: boolean;
   narrow: boolean;
+  stageViews?: ReadonlyMap<string, StageView<StageContext>>;
 };
-
 export type SceneDirector = {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
@@ -38,7 +38,6 @@ export type SceneDirector = {
   resizePasses: () => void;
   dispose: () => void;
 };
-
 type StageSlot = {
   id: string;
   root: THREE.Group;
@@ -49,8 +48,9 @@ function backdropForTone(tone: SceneTone, palette: StagePalette): THREE.Color {
   const hex = tone === 'light' ? palette.paper : palette.ink;
   return new THREE.Color(hex);
 }
+
 export function createSceneDirector(options: SceneDirectorOptions): SceneDirector {
-  const { host, loading, stageIds, tier, reducedMotion, narrow } = options;
+  const { host, loading, stageIds, tier, reducedMotion, narrow, stageViews } = options;
 
   const scene = new THREE.Scene();
   addPlaceholderLights(scene);
@@ -92,7 +92,7 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
 
   const build = async (): Promise<void> => {
     for (const id of stageIds) {
-      const view = viewFor(id);
+      const view = stageViews?.get(id) ?? viewFor(id);
       if (!view) continue;
       const root = new THREE.Group();
       root.userData.stageId = id;
@@ -173,8 +173,8 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
   };
 
   const dispose = (): void => {
-    passChain?.dispose();
-    passChain = null;
+    stageAssets.dispose();
+    passChain?.dispose(); passChain = null;
     cameraState.detachPointer?.();
     cameraState.detachPointer = null;
     for (const slot of slots.values()) {
