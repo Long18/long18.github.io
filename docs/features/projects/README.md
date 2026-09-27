@@ -1,12 +1,12 @@
 # Projects
 
-Status: In progress (Explore list UI in Stage 5 panels)
+Status: In progress (Explore map with list switch in Stage 5)
 
 Works index layouts and per-project pages with media viewer.
 
 ## 1. Scope
 
-Plain pages list and describe each project. Stage 5 Explore mounts a category filter, a keyboard-navigable project grid on wide viewports, a swipeable deck below 48rem, and a quick-look dialog that links to the matching plain project page.
+Plain pages list and describe each project. Stage 5 Explore defaults to the illustrated map (pan, zoom, marker pick, map-anchored quick-look card). A **List** switch (`aria-pressed`) reveals the category filter, grid or deck, and list quick-look card for keyboard users.
 
 ## 2. Source folders
 
@@ -20,12 +20,12 @@ Plain pages list and describe each project. Stage 5 Explore mounts a category fi
 
 - Data comes from the build-time content snapshot (published projects and categories only).
 - Category chips mirror the spec (All, then one chip per published category that has projects).
-- Wide: `ExploreGrid` — arrow keys move focus, Enter opens the quick-look card.
-- Narrow (`max-width: 48rem`): `ExploreDeck` — previous/next controls and pointer swipe; one project visible.
-- `ExploreCard` — dialog with title, years, role, summary, links (`ProjectLinks`), and a link to the plain project page; Close and Escape return focus to the opening tile.
+- Map (default): `explore-map-*` engine modules plus `ExploreMapUi` (pad, hover label, List/Map toggle) and `ExploreMapCard` (`embedded` `ExploreCard` beside the marker on wide viewports).
+- List: `ExploreGrid` on wide viewports; `ExploreDeck` below 48rem; `ExploreCard` dialog with Close/Escape.
 
 ## Known gaps
 
 - Plain Works toolbar (Showcase / Grid / Deck layouts) and address-persisted filters are not built in this repo yet.
-- Explore 3D map markers and the map-anchored card from the Port prototype are owned by engine stages, not these panels.
+- Map camera still follows the stage path; pan/zoom nudge map groups rather than replacing director camera (full Port map camera is a follow-up).
+- “Open the project” hero flight from the map card is not built.
 - Share action on the quick-look card (Web Share API) is not implemented.

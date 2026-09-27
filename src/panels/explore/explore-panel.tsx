@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { ContentSnapshot } from '../../content/snapshot/build-snapshot';
 import type { Locale } from '../../i18n';
 import { t } from '../../i18n';
+import { onExploreSelect } from '../../engine/stages/explore/explore-map-events';
 import { anchorClass } from '../panel-anchors';
 import { useTriggered } from '../use-triggered';
 
@@ -10,6 +11,8 @@ import { ExploreCard } from './explore-card';
 import { ExploreChips } from './explore-chips';
 import { ExploreDeck } from './explore-deck';
 import { ExploreGrid } from './explore-grid';
+import { ExploreMapCard } from './explore-map-card';
+import { ExploreMapUi } from './explore-map-ui';
 import {
   exploreCategoryChips,
   filterExploreByCategory,
@@ -51,11 +54,24 @@ export function ExplorePanel({
   );
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [deckIndex, setDeckIndex] = useState(0);
+  const [listMode, setListMode] = useState(false);
   const [openProjectId, setOpenProjectId] = useState<string | null>(null);
+  const [mapProjectIndex, setMapProjectIndex] = useState<number | null>(null);
   const [returnTileIndex, setReturnTileIndex] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => onExploreSelect((detail) => {
+    if (listMode) return;
+    if (detail.index === null) {
+      setMapProjectIndex(null);
+      return;
+    }
+    setMapProjectIndex(detail.index);
+  }), [listMode]);
+
   const openProject = filtered.find((p) => p.id === openProjectId) ?? null;
+  const mapProject =
+    mapProjectIndex !== null ? allProjects[mapProjectIndex] ?? null : null;
   const visible = phase === 'in';
 
   const handleCategory = (id: string | 'all') => {
@@ -63,6 +79,7 @@ export function ExplorePanel({
     setFocusedIndex(0);
     setDeckIndex(0);
     setOpenProjectId(null);
+    setMapProjectIndex(null);
   };
 
   const handleOpen = (projectId: string, tileIndex: number) => {
@@ -74,13 +91,9 @@ export function ExplorePanel({
     setOpenProjectId(null);
     requestAnimationFrame(() => {
       const root = panelRef.current;
-      if (!root) {
-        return;
-      }
+      if (!root) return;
       const project = filtered[tileIndex];
-      if (!project) {
-        return;
-      }
+      if (!project) return;
       const tile = root.querySelector<HTMLElement>(
         `[data-project-id="${project.id}"]`,
       );
@@ -89,11 +102,19 @@ export function ExplorePanel({
   };
 
   return (
+  <>
     <div
       ref={panelRef}
       className={`explore-panel pointer-events-auto ${anchorClass('bottom-left')}`}
       data-visible={visible ? 'true' : 'false'}
+      data-view={listMode ? 'list' : 'city'}
     >
+      <ExploreMapUi
+        locale={locale}
+        listMode={listMode}
+        projects={allProjects}
+        onToggleList={() => setListMode((v) => !v)}
+      />
       <ExploreChips
         allLabel={allChipLabel}
         ariaLabel={t(locale, 'panels.explore.chips.aria')}
@@ -101,25 +122,27 @@ export function ExplorePanel({
         selectedId={categoryId}
         onSelect={handleCategory}
       />
-      {narrow ? (
-        <ExploreDeck
-          locale={locale}
-          projects={filtered}
-          index={Math.min(deckIndex, Math.max(0, filtered.length - 1))}
-          ariaLabel={t(locale, 'panels.explore.deck.aria')}
-          onIndexChange={setDeckIndex}
-          onOpenProject={handleOpen}
-        />
-      ) : (
-        <ExploreGrid
-          projects={filtered}
-          ariaLabel={t(locale, 'panels.explore.grid.aria')}
-          focusedIndex={Math.min(focusedIndex, Math.max(0, filtered.length - 1))}
-          onFocusIndexChange={setFocusedIndex}
-          onOpenProject={handleOpen}
-        />
-      )}
-      {openProject ? (
+      {listMode ? (
+        narrow ? (
+          <ExploreDeck
+            locale={locale}
+            projects={filtered}
+            index={Math.min(deckIndex, Math.max(0, filtered.length - 1))}
+            ariaLabel={t(locale, 'panels.explore.deck.aria')}
+            onIndexChange={setDeckIndex}
+            onOpenProject={handleOpen}
+          />
+        ) : (
+          <ExploreGrid
+            projects={filtered}
+            ariaLabel={t(locale, 'panels.explore.grid.aria')}
+            focusedIndex={Math.min(focusedIndex, Math.max(0, filtered.length - 1))}
+            onFocusIndexChange={setFocusedIndex}
+            onOpenProject={handleOpen}
+          />
+        )
+      ) : null}
+      {listMode && openProject ? (
         <ExploreCard
           locale={locale}
           snapshot={snapshot}
@@ -129,5 +152,15 @@ export function ExplorePanel({
         />
       ) : null}
     </div>
+    {!listMode && mapProject && mapProjectIndex !== null ? (
+      <ExploreMapCard
+        locale={locale}
+        snapshot={snapshot}
+        project={mapProject}
+        projectIndex={mapProjectIndex}
+        onClose={() => setMapProjectIndex(null)}
+      />
+    ) : null}
+  </>
   );
 }

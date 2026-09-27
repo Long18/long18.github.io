@@ -1,4 +1,6 @@
 import { useRef } from 'react';
+import { ArrowLeft } from 'runeicons-react/icons/ArrowLeft';
+import { ArrowRight } from 'runeicons-react/icons/ArrowRight';
 
 import type { ResolvedProject } from '../../content/snapshot/build-snapshot';
 import type { Locale } from '../../i18n';
@@ -67,14 +69,24 @@ export function ExploreDeck({
         <p className="explore-deck__meta">{projectYears(project)}</p>
       </div>
       <div className="explore-deck__controls">
-        <button type="button" onClick={() => step(-1)}>
-          {t(locale, 'panels.explore.deck.prev')}
+        <button
+          type="button"
+          className="inline-flex items-center gap-2"
+          onClick={() => step(-1)}
+        >
+          <ArrowLeft size={20} aria-hidden="true" />
+          <span>{t(locale, 'panels.explore.deck.prev')}</span>
         </button>
         <span aria-live="polite" className="explore-deck__count">
           {index + 1} / {projects.length}
         </span>
-        <button type="button" onClick={() => step(1)}>
-          {t(locale, 'panels.explore.deck.next')}
+        <button
+          type="button"
+          className="inline-flex items-center gap-2"
+          onClick={() => step(1)}
+        >
+          <span>{t(locale, 'panels.explore.deck.next')}</span>
+          <ArrowRight size={20} aria-hidden="true" />
         </button>
       </div>
     </div>

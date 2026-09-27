@@ -153,6 +153,9 @@
 }
 
 .explore-card__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   float: right;
   min-height: 2.75rem;
   padding: 0.375rem 0.75rem;

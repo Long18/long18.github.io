@@ -70,6 +70,7 @@ test.describe('experience smoke', () => {
       await expect(stageAlternative(page)).toContainText('Explore', {
         timeout: 20_000,
       });
+      await page.getByRole('button', { name: 'List' }).click();
       await expect(
         page.locator('.explore-grid [role="gridcell"]').first(),
       ).toBeVisible({ timeout: 20_000 });
@@ -104,6 +105,7 @@ test.describe('experience smoke', () => {
     await expect(stageAlternative(page)).toContainText('Explore', {
       timeout: 20_000,
     });
+    await page.getByRole('button', { name: 'List' }).click();
     await expect(
       page.locator('.explore-grid [role="gridcell"]').first(),
     ).toBeVisible({ timeout: 20_000 });

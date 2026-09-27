@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { X } from 'runeicons-react/icons/X';
 
 import type { ContentSnapshot, ResolvedProject } from '../../content/snapshot/build-snapshot';
 import type { Locale } from '../../i18n';
@@ -20,6 +21,7 @@ export type ExploreCardProps = {
   project: ResolvedProject;
   onClose: (returnTileIndex: number) => void;
   returnTileIndex: number;
+  embedded?: boolean;
 };
 
 export function ExploreCard({
@@ -28,6 +30,7 @@ export function ExploreCard({
   project,
   onClose,
   returnTileIndex,
+  embedded = false,
 }: ExploreCardProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -54,11 +57,10 @@ export function ExploreCard({
   const plainHref = routePath('project', locale, project.slug);
   const roleText = project.role.trim();
 
-  return (
-    <div className="explore-card__backdrop" onKeyDown={handleKeyDown}>
+  const dialog = (
       <div
         role="dialog"
-        aria-modal="true"
+        aria-modal={embedded ? undefined : true}
         aria-labelledby={titleId}
         aria-label={t(locale, 'panels.explore.card.aria').replace(
           '{title}',
@@ -71,8 +73,10 @@ export function ExploreCard({
           type="button"
           className="explore-card__close"
           onClick={handleClose}
+          aria-label={t(locale, 'panels.explore.card.close')}
         >
-          {t(locale, 'panels.explore.card.close')}
+          <X size={20} aria-hidden="true" />
+          <span>{t(locale, 'panels.explore.card.close')}</span>
         </button>
         <p className="explore-card__eyebrow">{category}</p>
         <h2 id={titleId} className="explore-card__title">
@@ -92,6 +96,15 @@ export function ExploreCard({
           {t(locale, 'panels.explore.card.openPlain')}
         </a>
       </div>
+  );
+
+  if (embedded) {
+    return <div onKeyDown={handleKeyDown}>{dialog}</div>;
+  }
+
+  return (
+    <div className="explore-card__backdrop" onKeyDown={handleKeyDown}>
+      {dialog}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { buildTownMapSubject } from './subjects/town-map-subject';
 import { buildMarkersSubject, type MarkersSubject } from './subjects/markers-subject';
 import { buildPlazaSubject, type PlazaSubject } from './subjects/plaza-subject';
 import { buildRimSubject, type RimSubject } from './subjects/rim-subject';
+import { createExploreMapStage, type ExploreMapStage } from './explore-map-stage';
 
 function framingScale(progress: number, config: ExploreConfig): number {
   const eased = beatWindow(progress, config.beats.framing.from, config.beats.framing.to);
@@ -24,6 +25,7 @@ function applyScrub(
   rim: RimSubject,
   ctx: StageContext,
   rippleTime: number,
+  zoomHalf: number,
 ): void {
   const framing = framingScale(progress, config);
   const rimInset = beatWindow(progress, config.beats.rim.from, config.beats.rim.to);
@@ -33,7 +35,12 @@ function applyScrub(
 
   map.pose({ framingScale: framing });
   const tan = Math.tan((ctx.camera.fov * Math.PI) / 360);
-  const screenScale = (config.map.viewHalfHeight * framing) / Math.max(480, ctx.camera.aspect * 270) / tan / 10;
+  const zoomScale = config.map.viewHalfHeight / Math.max(zoomHalf, 0.01);
+  const screenScale =
+    (config.map.viewHalfHeight * framing * zoomScale) /
+    Math.max(480, ctx.camera.aspect * 270) /
+    tan /
+    10;
 
   markers.pose({ screenScale });
   rim.pose({ inset: rimInset });
@@ -61,10 +68,22 @@ export function createExploreView(data: ExploreViewData = exploreViewDataDefault
   let markers: MarkersSubject | null = null;
   let plaza: PlazaSubject | null = null;
   let rim: RimSubject | null = null;
+  let mapStage: ExploreMapStage | null = null;
+  let mapZoomHalf = config.map.viewHalfHeight;
+
+  const applyPan = (): void => {
+    if (!mapStage || !map || !markers) return;
+    const pan = mapStage.panOffset();
+    map.group.position.x = pan.x;
+    map.group.position.y = pan.y;
+    markers.group.position.x = pan.x;
+    markers.group.position.y = pan.y;
+  };
 
   const apply = (): void => {
     if (!ctx || !map || !markers || !plaza || !rim) return;
-    applyScrub(progress, config, map, markers, plaza, rim, ctx, rippleTime);
+    applyScrub(progress, config, map, markers, plaza, rim, ctx, rippleTime, mapZoomHalf);
+    applyPan();
   };
 
   const view: ExploreStageView = {
@@ -108,8 +127,19 @@ export function createExploreView(data: ExploreViewData = exploreViewDataDefault
     },
 
     enter() {
-      progress = 0;
+      progress = 1;
       rippleTime = 0;
+      mapZoomHalf = config.map.viewHalfHeight;
+      if (ctx && map && markers && typeof window !== 'undefined' && !mapStage) {
+        mapStage = createExploreMapStage(
+          ctx,
+          config.map.aspect,
+          map.width,
+          map.height,
+          markers.group,
+        );
+      }
+      mapStage?.enter();
       apply();
     },
 
@@ -119,12 +149,18 @@ export function createExploreView(data: ExploreViewData = exploreViewDataDefault
     },
 
     update(dt) {
-      if (!ctx || dt <= 0 || ctx.reducedMotion) return;
-      rippleTime += dt;
+      if (!ctx || dt <= 0) return;
+      if (mapStage) {
+        const stepped = mapStage.update(dt);
+        mapZoomHalf = stepped.zoomHalf;
+      }
+      if (!ctx.reducedMotion) rippleTime += dt;
       apply();
     },
 
     teardown() {
+      mapStage?.teardown();
+      mapStage = null;
       if (trackerBound && ctx) {
         ctx.tracker.release();
         trackerBound = false;
