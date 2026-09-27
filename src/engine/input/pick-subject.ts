@@ -1,4 +1,10 @@
-import { Object3D, PerspectiveCamera, Raycaster, Vector2 } from 'three';
+import {
+  type Intersection,
+  Object3D,
+  PerspectiveCamera,
+  Raycaster,
+  Vector2,
+} from 'three';
 
 export type PickSubjectHit = {
   object: Object3D;
@@ -23,13 +29,15 @@ function readPickId(object: Object3D): string {
 export function createPickSubject(): PickSubject {
   const raycaster = new Raycaster();
   const pointer = new Vector2();
+  const hits: Intersection[] = [];
 
   return {
     pick(camera, pointerX, pointerY, pickables) {
       if (pickables.length === 0) return null;
       pointer.set(pointerX, pointerY);
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects([...pickables], true);
+      hits.length = 0;
+      raycaster.intersectObjects(pickables as Object3D[], true, hits);
       if (hits.length === 0) return null;
       let node: Object3D | null = hits[0].object;
       while (node) {

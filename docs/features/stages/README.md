@@ -74,3 +74,8 @@ Text uses triggered windows (not scrubbed): CSS arrival uses `--duration-arrive`
 - Frame rate is unmeasured: the in-app browser throttles to 2–6 fps when the window is not in view, even on a static plain page. Measure on a real mid-range phone (M4 done-when).
 - Lighting is a placeholder hemisphere and key light (`src/engine/render/placeholder-lights.ts`), not matcaps and baked light.
 - Do not spread a list that may be empty into `Object3D.add(...)`: with no arguments three logs an error for every build (Stack with no featured skills did this).
+- Do not use stale hover from the prior frame on `pointerdown` without a move: the tap pokes the wrong subject.
+- Do not omit `touch-action: none` and `pointercancel` on the scene canvas: the browser keeps a ghost drag after a cancelled gesture.
+- Do not set drag base yaw from `rotation.y` on each re-grab: leftover offset stacks and the subject yaws further from rest every time.
+- Do not clear `bindView` without restoring hover lift and rest yaw first: lifted meshes and spin linger on the wrong stage.
+- Do not raycast twice in `frame` or spread pickables every pick: redundant hits and per-frame allocations hitch scroll.

@@ -25,6 +25,9 @@ type FocusClaim = { count: number; prevTab: number; prevLabel: string | null };
 // Overlapping attaches (React StrictMode runs the effect twice) must not restore attributes under a live one.
 const focusClaims = new WeakMap<HTMLElement, FocusClaim>();
 
+type TouchActionClaim = { count: number; prev: string };
+const touchActionClaims = new WeakMap<HTMLElement, TouchActionClaim>();
+
 function claimFocus(target: HTMLElement, label: string): void {
   const claim = focusClaims.get(target);
   if (claim) claim.count += 1;
@@ -42,6 +45,25 @@ function releaseFocus(target: HTMLElement): void {
   else target.setAttribute('aria-label', claim.prevLabel);
 }
 
+function claimTouchAction(target: HTMLElement): void {
+  const claim = touchActionClaims.get(target);
+  if (claim) claim.count += 1;
+  else {
+    touchActionClaims.set(target, {
+      count: 1,
+      prev: target.style.touchAction,
+    });
+  }
+  target.style.touchAction = 'none';
+}
+
+function releaseTouchAction(target: HTMLElement): void {
+  const claim = touchActionClaims.get(target);
+  if (!claim || --claim.count > 0) return;
+  touchActionClaims.delete(target);
+  target.style.touchAction = claim.prev;
+}
+
 /** Routes canvas pointer events to subject touch; returns a detach function. */
 export function attachSubjectTouch(
   target: HTMLElement,
@@ -50,6 +72,7 @@ export function attachSubjectTouch(
 ): () => void {
   const locale = resolveAttachLocale(opts?.locale);
   claimFocus(target, t(locale, 'scene.touch.label'));
+  claimTouchAction(target);
 
   const onFocus = (): void => {
     target.style.outline = '2px solid var(--color-focus)';
@@ -67,17 +90,23 @@ export function attachSubjectTouch(
   const down = (e: PointerEvent): void => touch.pointerDown(...normalised(target, e));
   const move = (e: PointerEvent): void => touch.pointerMove(...normalised(target, e));
   const up = (): void => touch.pointerUp();
+  const cancel = (): void => touch.pointerUp();
   target.addEventListener('pointerdown', down);
   target.addEventListener('pointermove', move);
+  target.addEventListener('pointercancel', cancel);
   window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', cancel);
   return () => {
     detachKeyboard();
     target.removeEventListener('focus', onFocus);
     target.removeEventListener('blur', onBlur);
     target.removeEventListener('pointerdown', down);
     target.removeEventListener('pointermove', move);
+    target.removeEventListener('pointercancel', cancel);
     window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', cancel);
     releaseFocus(target);
+    releaseTouchAction(target);
     target.style.outline = '';
     target.style.outlineOffset = '';
   };

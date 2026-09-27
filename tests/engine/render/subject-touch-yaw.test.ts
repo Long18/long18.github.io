@@ -22,10 +22,10 @@ describe('subject-touch yaw', () => {
     expect(Math.abs(state.velocity)).toBeLessThan(0.05);
   });
 
-  it('snaps under reduced motion when not dragging', () => {
+  it('does not zero offset each frame under reduced motion when not dragging', () => {
     const state: SubjectYawState = { offset: 0.8, velocity: 0.2 };
     stepSubjectYaw(state, 1 / 60, false, true);
-    expect(state.offset).toBe(0);
+    expect(state.offset).toBe(0.8);
     expect(state.velocity).toBe(0);
   });
 

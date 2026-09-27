@@ -9,7 +9,7 @@ function fakeTarget() {
   const handlers = new Map<string, Handler>();
   const attrs = new Map<string, string>();
   let tabIndex = -1;
-  const style = { outline: '', outlineOffset: '' };
+  const style = { outline: '', outlineOffset: '', touchAction: '' };
   return {
     handlers,
     el: {
@@ -91,6 +91,30 @@ describe('attachSubjectTouch', () => {
     expect(handlers.size).toBe(0);
     expect(el.tabIndex).toBe(-1);
     expect(el.getAttribute('aria-label')).toBeNull();
+  });
+
+  it('sets touch-action none and restores on detach', () => {
+    vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    const touch = { pointerDown: vi.fn(), pointerMove: vi.fn(), pointerUp: vi.fn() } as unknown as SubjectTouch;
+    const { el } = fakeTarget();
+    const detach = attachSubjectTouch(el, touch);
+    expect(el.style.touchAction).toBe('none');
+    detach();
+    expect(el.style.touchAction).toBe('');
+  });
+
+  it('routes pointercancel like pointerup', () => {
+    const win = new Map<string, Handler>();
+    vi.stubGlobal('window', {
+      addEventListener: (t: string, fn: Handler) => win.set(t, fn),
+      removeEventListener: (t: string) => win.delete(t),
+    });
+    const touch = { pointerDown: vi.fn(), pointerMove: vi.fn(), pointerUp: vi.fn() } as unknown as SubjectTouch;
+    const { el, handlers } = fakeTarget();
+    attachSubjectTouch(el, touch);
+    handlers.get('pointercancel')!({} as PointerEvent);
+    win.get('pointercancel')!({} as PointerEvent);
+    expect(touch.pointerUp).toHaveBeenCalledTimes(2);
   });
 
   it('keeps focus attributes while an overlapping attach is still live (StrictMode)', () => {

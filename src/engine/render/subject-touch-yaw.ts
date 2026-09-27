@@ -34,7 +34,6 @@ export function stepSubjectYaw(
 ): void {
   if (dt <= 0) return;
   if (reducedMotion) {
-    if (!dragging) state.offset = 0;
     state.velocity = 0;
     return;
   }

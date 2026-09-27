@@ -3,6 +3,11 @@ import type { Object3D, PerspectiveCamera } from 'three';
 import { createPickSubject } from '../input/pick-subject';
 import { SUBJECT_TOUCH_CONFIG } from './subject-touch-config';
 import {
+  applyHoverLift,
+  applySubjectYaw,
+  releaseTouchVisuals,
+} from './subject-touch-visual';
+import {
   dragSubjectYaw,
   isClickNotDrag,
   resetSubjectYaw,
@@ -26,29 +31,10 @@ export type SubjectTouch = {
   dispose: () => void;
 };
 
-type LiftRest = { scale: number; y: number };
-
-function restLift(object: Object3D): LiftRest {
-  const saved = object.userData.touchLiftRest as LiftRest | undefined;
-  if (saved) return saved;
-  const rest = { scale: object.scale.x, y: object.position.y };
-  object.userData.touchLiftRest = rest;
-  return rest;
-}
-
 function readPickId(object: Object3D): string {
   const fromData = object.userData.pickId;
   if (typeof fromData === 'string' && fromData.length > 0) return fromData;
   return object.name;
-}
-
-function applyHoverLift(object: Object3D | null, hover: boolean): void {
-  if (!object) return;
-  const rest = restLift(object);
-  const lift = hover ? SUBJECT_TOUCH_CONFIG.hoverLiftScale : 1;
-  const y = hover ? SUBJECT_TOUCH_CONFIG.hoverLiftY : 0;
-  object.scale.setScalar(rest.scale * lift);
-  object.position.y = rest.y + y;
 }
 
 export function createSubjectTouch(): SubjectTouch {
@@ -57,6 +43,7 @@ export function createSubjectTouch(): SubjectTouch {
   let reducedMotion = false;
   let hoverId: string | null = null;
   let hoverObject: Object3D | null = null;
+  let liftObject: Object3D | null = null;
   let dragObject: Object3D | null = null;
   let dragId: string | null = null;
   let dragging = false;
@@ -65,6 +52,7 @@ export function createSubjectTouch(): SubjectTouch {
   let pointerX = 0;
   let pointerY = 0;
   let prevX = 0;
+  let lastCamera: PerspectiveCamera | null = null;
   const yawState: SubjectYawState = { offset: 0, velocity: 0 };
 
   const pickables = (): Object3D[] => view?.pickables?.() ?? [];
@@ -77,23 +65,43 @@ export function createSubjectTouch(): SubjectTouch {
     return { object: first, id };
   };
 
+  const setLiftTarget = (next: Object3D | null): void => {
+    if (liftObject === next) return;
+    if (liftObject && liftObject !== dragObject) applyHoverLift(liftObject, false);
+    liftObject = next;
+    if (liftObject && liftObject !== dragObject) applyHoverLift(liftObject, true);
+  };
+
   const armMainYaw = (object: Object3D, id: string): void => {
     dragObject = object;
     dragId = id;
     dragging = false;
-    object.userData.touchBaseYaw = object.rotation.y;
     resetSubjectYaw(yawState);
+    applySubjectYaw(object, yawState);
   };
 
-  const hitAt = (camera: PerspectiveCamera) =>
-    picker.pick(camera, pointerX, pointerY, pickables());
+  const hitAt = (camera: PerspectiveCamera, x: number, y: number) =>
+    picker.pick(camera, x, y, pickables());
+
+  const endPointer = (): void => {
+    if (
+      dragging &&
+      dragId &&
+      isClickNotDrag(downX, downY, pointerX, pointerY) &&
+      view?.poke
+    ) {
+      view.poke(dragId);
+    }
+  };
 
   return {
     bindView(next, motion) {
+      releaseTouchVisuals(liftObject, dragObject, yawState);
       view = next;
       reducedMotion = motion;
       hoverId = null;
       hoverObject = null;
+      liftObject = null;
       dragObject = null;
       dragId = null;
       dragging = false;
@@ -107,12 +115,12 @@ export function createSubjectTouch(): SubjectTouch {
       pointerY = y;
       prevX = x;
       dragging = true;
-      dragObject = hoverObject;
-      dragId = hoverId;
       resetSubjectYaw(yawState);
-      if (dragObject) {
-        dragObject.userData.touchBaseYaw = dragObject.rotation.y;
-      }
+      const camera = lastCamera;
+      const hit = camera ? hitAt(camera, x, y) : null;
+      dragObject = hit?.object ?? null;
+      dragId = hit?.id ?? null;
+      if (dragObject) applySubjectYaw(dragObject, yawState);
     },
 
     pointerMove(x, y) {
@@ -122,23 +130,20 @@ export function createSubjectTouch(): SubjectTouch {
       pointerY = y;
       if (dragging && dragObject) {
         dragSubjectYaw(yawState, dx, reducedMotion);
-        dragObject.rotation.y = (dragObject.userData.touchBaseYaw as number) + yawState.offset;
+        applySubjectYaw(dragObject, yawState);
       }
     },
 
     pointerUp() {
-      if (
-        dragging &&
-        dragId &&
-        isClickNotDrag(downX, downY, pointerX, pointerY) &&
-        view?.poke
-      ) {
-        view.poke(dragId);
-      }
+      endPointer();
       dragging = false;
-      if (dragObject) {
-        dragObject.userData.touchBaseYaw =
-          (dragObject.userData.touchBaseYaw as number | undefined) ?? dragObject.rotation.y;
+      if (reducedMotion) {
+        if (dragObject) {
+          resetSubjectYaw(yawState);
+          applySubjectYaw(dragObject, yawState);
+        }
+        dragObject = null;
+        dragId = null;
       }
     },
 
@@ -155,44 +160,35 @@ export function createSubjectTouch(): SubjectTouch {
       if (dragObject !== main.object) armMainYaw(main.object, main.id);
       const delta = step * SUBJECT_TOUCH_CONFIG.keyboardYawStepNormalized;
       dragSubjectYaw(yawState, delta, reducedMotion);
-      dragObject!.rotation.y = (dragObject!.userData.touchBaseYaw as number) + yawState.offset;
+      applySubjectYaw(dragObject!, yawState);
     },
 
     frame(dt, camera) {
-      const hit = hitAt(camera);
+      lastCamera = camera;
+      const hit = hitAt(camera, pointerX, pointerY);
       const nextId = hit?.id ?? null;
       const nextObject = hit?.object ?? null;
       if (nextId !== hoverId) {
-        if (hoverObject && hoverObject !== dragObject) applyHoverLift(hoverObject, false);
         hoverId = nextId;
         hoverObject = nextObject;
-        if (hoverObject && hoverObject !== dragObject) applyHoverLift(hoverObject, true);
+        if (!dragging) setLiftTarget(hoverObject);
       }
 
       if (!dragging && dragObject) {
         stepSubjectYaw(yawState, dt, false, reducedMotion);
-        dragObject.rotation.y = (dragObject.userData.touchBaseYaw as number) + yawState.offset;
+        applySubjectYaw(dragObject, yawState);
         if (!reducedMotion && Math.abs(yawState.offset) < 1e-4 && Math.abs(yawState.velocity) < 1e-4) {
           dragObject = null;
           dragId = null;
         }
       }
-
-      if (!dragging && !dragObject) {
-        const live = hitAt(camera);
-        if (live?.object && live.object !== hoverObject) {
-          if (hoverObject) applyHoverLift(hoverObject, false);
-          hoverObject = live.object;
-          hoverId = live.id;
-          applyHoverLift(hoverObject, true);
-        }
-      }
     },
 
     dispose() {
-      if (hoverObject) applyHoverLift(hoverObject, false);
+      releaseTouchVisuals(liftObject, dragObject, yawState);
       view = undefined;
       hoverObject = null;
+      liftObject = null;
       dragObject = null;
     },
   };
