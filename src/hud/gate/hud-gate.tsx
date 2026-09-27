@@ -80,7 +80,7 @@ export function HudGate({ store, locale }: HudGateProps) {
       </svg>
       <button
         type="button"
-        className={`absolute inset-0 touch-none select-none rounded-full border border-[var(--hud-line-strong)] bg-[radial-gradient(circle,transparent_0_26%,var(--hud-fg)_50%,transparent_78%)] transition-transform duration-200 after:absolute after:inset-[-30px] after:rounded-full after:content-[''] hover:scale-105 active:scale-95`}
+        className={`absolute inset-0 z-10 touch-none select-none rounded-full border border-[var(--hud-line-strong)] bg-[radial-gradient(circle,transparent_0_26%,var(--hud-fg)_50%,transparent_78%)] transition-transform duration-200 after:absolute after:inset-[-30px] after:rounded-full after:content-[''] hover:scale-105 active:scale-95`}
         aria-label={aria}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);

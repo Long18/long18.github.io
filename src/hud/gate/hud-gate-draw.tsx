@@ -29,7 +29,7 @@ export function HudGateDraw({ store }: HudGateDrawProps) {
   return (
     <div
       ref={rootRef}
-      className="absolute inset-0 z-10 touch-none select-none rounded-full"
+      className="absolute -inset-[60%] z-0 touch-none select-none rounded-full"
       aria-hidden="true"
       onPointerDown={(event) => {
         if (event.button !== 0) return;
