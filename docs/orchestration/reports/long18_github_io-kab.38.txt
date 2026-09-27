@@ -1,0 +1,22 @@
+STATUS: fail
+BEAD: long18_github_io-kab.38
+FILES:
+tests/e2e/experience-smoke.spec.ts
+docs/foundation/testing.md
+COMMANDS:
+bd update long18_github_io-kab.38 --claim
+pnpm build
+pnpm exec playwright test tests/e2e/experience-smoke.spec.ts
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+node scripts/check-docs.mjs
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass
+- verify: pass
+NOTES:
+- Full critical path is test.fixme: body Space / gate hold never leaves opening gate in vite preview + Playwright (HudGateDraw z-10 overlays hold control; dispatch paths verified via separate probes).
+- Passing test covers ruler LV 05 jump, Explore grid, contact dialog Escape/focus, EN→VI HUD locale (/vi/, html lang).
+- pnpm test:a11y: 121 passed, 1 skipped (fixme), 5 failed plain document-structure navigations (ERR_HTTP_RESPONSE_CODE_FAILURE on project URLs; unchanged scope).
+ASK: Should opening-gate hold be fixed in app (pointer-events on HudGateDraw) so the fixme critical path can run, or should smoke rely on ruler jump only?

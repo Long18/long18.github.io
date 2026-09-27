@@ -101,6 +101,11 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-kab.35.md](long18_github_io-kab.35.md) | Gate idle tip and the keys line |
 | [long18_github_io-kab.36.md](long18_github_io-kab.36.md) | Stack coin sounds follow the real chip count |
 | [long18_github_io-kab.37.md](long18_github_io-kab.37.md) | Keyboard equivalent for subject touch |
+| [long18_github_io-kab.38.md](long18_github_io-kab.38.md) | Experience smoke test in Playwright |
+| [long18_github_io-kab.39.md](long18_github_io-kab.39.md) | Context restore and StrictMode leave the scene runtime broken or leaking |
+| [long18_github_io-kab.40.md](long18_github_io-kab.40.md) | Core: stroke chime never reaches audio, initial tier forced high, hold hooks miss p=1, stale holding flag |
+| [long18_github_io-kab.41.md](long18_github_io-kab.41.md) | Subject touch: stale tap, stuck drag, yaw drift, stuck lift, per-frame picking allocations |
+| [long18_github_io-kab.42.md](long18_github_io-kab.42.md) | Shared texture lifetimes, upload queue after dispose, audio per-frame allocations |
 
 ## Known gaps
 

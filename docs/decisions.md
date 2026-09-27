@@ -43,6 +43,7 @@ One row per decision. A decision is added here in the same change that acts on i
 | D23 | 2026-11-22 | Accessibility checks | `@playwright/test` and `@axe-core/playwright` run axe over every pre-rendered page with JavaScript disabled, both locales, in CI | M6 is done only when plain pages pass automated checks |
 | D24 | 2026-11-23 | Stage assets | Port's CC0 models (Godot XR hand, KayKit knight and hexagon pieces) and the owner's generated placeholder art are copied into `public/models/` and `public/art/` with their licences recorded, and replace the primitive placeholders | Owner's choice; the primitives looked crude and these assets already have clear licences |
 | D25 | 2026-11-23 | Skill icons | Stack's coins draw icons from the `simple-icons` package (CC0 icon data), imported by name so only used icons ship; skills without one fall back to up to three letters (W41) | Owner's choice over vendoring SVGs |
+| D26 | 2026-11-23 | Interface icons and patterns | Controls use `runeicons-react` (Apache 2.0, tree-shaken named imports, outline style); skill brand marks stay on `simple-icons` (D25) and the app mark stays the favicon. Interaction patterns follow Nexvyn UI's components as written in `docs/design/design-system/rules.md` §7–§9; our tokens (D27 in Port) keep colour, type and radius | Owner's suggestion; one consistent icon set instead of text glyphs and ad-hoc SVG |
 
 ## Known gaps
 

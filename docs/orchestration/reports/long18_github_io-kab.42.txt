@@ -1,0 +1,33 @@
+STATUS: fail
+BEAD: long18_github_io-kab.42
+FILES:
+src/engine/assets/upload-queue.ts
+src/engine/assets/texture-loader.ts
+src/engine/render/stage-assets.ts
+src/engine/audio/audio-events.ts
+src/engine/audio/audio-director.ts
+src/engine/audio/stage-beds.ts
+tests/engine/assets/upload-queue.test.ts
+tests/engine/assets/texture-loader.test.ts
+tests/engine/render/stage-assets.test.ts
+tests/engine/audio/director/audio-events.test.ts
+docs/features/loader/README.md
+COMMANDS:
+bd update long18_github_io-kab.42 --claim
+pnpm verify (x2 after 60s wait)
+pnpm run typecheck
+pnpm exec vitest run tests/engine/assets tests/engine/render/stage-assets.test.ts tests/engine/audio/director
+pnpm exec eslint (owned paths)
+pnpm run test:unit
+bd close long18_github_io-kab.42
+METRICS:
+- typecheck: pass (~6500ms)
+- lint: pass (owned paths; full verify eslint step passed)
+- unit: fail (616 tests, 614 pass, 2 fail in tests/engine/render/attach-scene-runtime.test.ts — kab.39)
+- verify: fail (check-file-length.mjs: src/engine/core/engine/engine.ts, attach-scene-runtime.ts, scene-director.ts, subject-touch.ts — parallel workers kab.39–41)
+NOTES:
+- UploadQueue.cancel() clears pending idle jobs; StageAssetBinder.dispose() calls it; scene-director.ts still does not call stageAssets.dispose() on teardown (kab.39/orchestrator must wire).
+- Shared textures use ref-counted dispose; per-caller AbortSignal races shared promise without poisoning other waiters.
+- diffAudioEvents reuses module scratch buffer; holdCrossfadeBeds reuses merge Map/array; applyBedMix iterates fixed BED_IDS.
+- Owned bead tests (26) all pass.
+ASK: none

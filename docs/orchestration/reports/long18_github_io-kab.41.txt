@@ -1,0 +1,29 @@
+STATUS: fail
+BEAD: long18_github_io-kab.41
+FILES:
+src/engine/input/pick-subject.ts
+src/engine/render/subject-touch.ts
+src/engine/render/subject-touch-visual.ts
+src/engine/render/subject-touch-yaw.ts
+src/engine/render/attach-subject-touch.ts
+tests/engine/input/pick-subject.test.ts
+tests/engine/render/subject-touch.test.ts
+tests/engine/render/attach-subject-touch.test.ts
+tests/engine/render/subject-touch-yaw.test.ts
+docs/features/stages/README.md
+COMMANDS:
+bd update long18_github_io-kab.41 --claim
+pnpm exec vitest run tests/engine/render/subject-touch.test.ts tests/engine/render/attach-subject-touch.test.ts tests/engine/input/pick-subject.test.ts tests/engine/render/subject-touch-yaw.test.ts tests/engine/render/subject-keyboard.test.ts
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2 after 60s wait)
+METRICS:
+- typecheck: pass (~3.7s)
+- lint: pass
+- unit: pass (23 owned tests; full suite 614 pass / 2 fail in other workers)
+- verify: fail (tests/engine/core/engine.test.ts kab.40; tests/engine/render/attach-scene-runtime.test.ts kab.39)
+NOTES:
+- pointerDown raycasts at down coords via lastCamera; stale hover no longer drives tap poke
+- attachSubjectTouch: touch-action none (ref-counted), pointercancel on target and window → pointerUp
+- rest yaw in userData.touchRestYaw; lift tracked via liftObject; bindView/dispose restore lift and yaw
+- reduced motion: stepSubjectYaw no longer clears offset each frame; pointerUp clears drag and snaps yaw
+- pick-subject reuses intersect buffer; subject-touch frame does one hitAt per frame
+ASK: none

@@ -1,0 +1,30 @@
+STATUS: pass
+BEAD: long18_github_io-kab.40
+FILES:
+src/engine/core/engine/engine-types.ts
+src/engine/core/engine/engine.ts
+src/engine/core/engine/handover-runtime.ts
+src/engine/core/engine/stage-advance.ts
+src/engine/core/gates/hold.ts
+src/engine/core/gates/circle-stroke.ts
+src/app.tsx
+tests/engine/core/engine.test.ts
+tests/engine/core/hold-segment-hooks.test.ts
+tests/engine/core/circle-stroke.test.ts
+docs/features/engine/README.md
+COMMANDS:
+bd update long18_github_io-kab.40 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+bd close long18_github_io-kab.40
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (616 tests)
+- verify: pass
+NOTES:
+- Stroke chime clears at end of `step()`, not in `publish()`, so `strokeEnd` no longer publishes false in the same pointer turn
+- `CreateEngineOptions.initialQualityTier` wired from `app.tsx`; `quality-follow.ts` unchanged (follows snapshot tier)
+- Hold completion delivers `p=1` once via `consumeAtOneHook` in `hold.ts` / `tickSegmentHoldHooks`
+- `beginAdvance` calls `clearGateHolding` so `holding` does not carry into hand-over
+- Circle stroke caches metrics per sample count for `progress` / `nearComplete`
+ASK: none

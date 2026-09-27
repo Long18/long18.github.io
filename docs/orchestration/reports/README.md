@@ -105,6 +105,11 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-kab.35.txt](long18_github_io-kab.35.txt) | METRICS — gate tip and keys line; race fail, merged tree pass |
 | [long18_github_io-kab.36.txt](long18_github_io-kab.36.txt) | METRICS — Stack coin sounds from real count; pass |
 | [long18_github_io-kab.37.txt](long18_github_io-kab.37.txt) | METRICS — keyboard for subject touch; race fail, merged tree pass |
+| [long18_github_io-kab.38.txt](long18_github_io-kab.38.txt) | METRICS — experience smoke; fixme lifted after orchestrator fixes |
+| [long18_github_io-kab.39.txt](long18_github_io-kab.39.txt) | METRICS — context restore and StrictMode; pass |
+| [long18_github_io-kab.40.txt](long18_github_io-kab.40.txt) | METRICS — core edges; pass |
+| [long18_github_io-kab.41.txt](long18_github_io-kab.41.txt) | METRICS — subject touch; race fail, merged tree pass |
+| [long18_github_io-kab.42.txt](long18_github_io-kab.42.txt) | METRICS — textures and audio allocations; race fail, merged tree pass |
 
 ## Known gaps
 

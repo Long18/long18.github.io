@@ -1,0 +1,27 @@
+STATUS: pass
+BEAD: long18_github_io-kab.39
+FILES:
+src/engine/render/scene-runtime-wire.ts
+src/engine/render/attach-scene-runtime.ts
+src/engine/render/context-recovery.ts
+src/engine/render/scene-director.ts
+tests/engine/render/attach-scene-runtime.test.ts
+tests/engine/render/context-recovery.test.ts
+docs/features/rendering/README.md
+COMMANDS:
+bd update long18_github_io-kab.39 --claim
+perl -e 'alarm 300; exec @ARGV' pnpm exec vitest run tests/engine/render/attach-scene-runtime.test.ts tests/engine/render/context-recovery.test.ts
+perl -e 'alarm 600; exec @ARGV' pnpm verify (initial fail: tests/engine/core/engine.test.ts — not owned; rerun after 60s pass)
+perl -e 'alarm 360; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-kab.39
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (616 tests)
+- verify: pass
+NOTES:
+- Context rebuild uses rebuildSceneDirector → shared runtime slot wiring (touch, quality follow, place scroll, frozen stageViews).
+- createContextRecovery catches rebuild failures, clears pause/dataset, calls redirectToPlainMode (injectable in tests).
+- prepareSceneRuntimeContent + stageViews on createSceneDirector avoid viewFor after async gaps; AbortSignal disposes mid-build.
+- kab.40 (app.tsx): pass isAlive on rebuild and dispatch if place-scroll after restore must match initial runtime; optional AbortSignal on createSceneRuntime for StrictMode cancel.
+ASK: none
