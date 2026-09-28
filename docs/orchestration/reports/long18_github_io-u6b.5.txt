@@ -1,0 +1,38 @@
+STATUS: pass
+BEAD: long18_github_io-u6b.5
+FILES:
+src/engine/stages/explore/explore-map-constants.ts
+src/engine/stages/explore/explore-map-controller.ts
+src/engine/stages/explore/explore-map-events.ts
+src/engine/stages/explore/explore-map-input.ts
+src/engine/stages/explore/explore-map-motion.ts
+src/engine/stages/explore/explore-map-stage.ts
+src/engine/stages/explore/explore-map-types.ts
+src/engine/stages/explore/explore-view.ts
+src/panels/explore/explore-card.tsx
+src/panels/explore/explore-map-card.tsx
+src/panels/explore/explore-map-ui.tsx
+src/panels/explore/explore-panel.tsx
+src/i18n/en.json
+src/i18n/vi.json
+tests/engine/stages/explore/explore-map-motion.test.ts
+tests/panels/explore/explore-list-switch.test.tsx
+tests/e2e/experience-smoke.spec.ts
+docs/features/projects/README.md
+COMMANDS:
+bd update long18_github_io-u6b.5 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-u6b.5
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (651 tests)
+- verify: pass
+NOTES:
+- Map default; List switch with aria-pressed opens grid/deck for keyboard users
+- Map pan/zoom/input via explore-map-* modules; pan offsets map/marker groups
+- ExploreMapCard reuses embedded ExploreCard; card fit uses Port math (404px, 24px gap)
+- Motion unit tests cover inertia, zoom clamp, WASD speed, wheel gate, entry ease, card fit
+- E2e smoke clicks List before grid assertion
+ASK: none

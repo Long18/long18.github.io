@@ -52,9 +52,30 @@
   <link rel="stylesheet" href="/assets/css/custome-ver2.css">
   <link rel="stylesheet" href="/assets/css/modern-enhancements.css">
   <link rel="stylesheet" href="/assets/css/animations.css">
-</head>
+
+    <meta name="robots" content="noindex" />
+    <style>
+      .archive-back {
+        position: fixed;
+        z-index: 99999;
+        top: 8px;
+        left: 8px;
+        padding: 8px 12px;
+        background: #14140f;
+        color: #f4f3ef;
+        font: 14px system-ui, sans-serif;
+        border-radius: 8px;
+        text-decoration: none;
+        opacity: 0.92;
+      }
+      .archive-back:hover {
+        opacity: 1;
+      }
+    </style>
+  </head>
 
 <body>
+<a class="archive-back" href="/">← Current site (v4)</a>
   <!-- Loading Overlay -->
   <div id="loading-overlay" class="loading-overlay">
     <div class="loading-content">

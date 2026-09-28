@@ -1,0 +1,60 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.4
+FILES:
+index.html
+package.json
+pnpm-lock.yaml
+public/archive/v1/index.html
+public/archive/v1/index-2.html
+public/archive/v2/index.html
+public/v1.0/index.html
+public/v2.0/index.html
+scripts/check-archive.mjs
+scripts/check-prerender.mjs
+scripts/patch-archive-html.mjs
+scripts/prerender.mjs
+src/hud/a11y/hud-plain-offer.tsx
+src/hud/dock/hud-dock.tsx
+src/hud/dock/hud-sound.tsx
+src/hud/gate/hud-loader.tsx
+src/main.tsx
+src/panels/contact/contact-dialog.tsx
+src/panels/explore/explore-card.tsx
+src/panels/explore/explore-deck.tsx
+src/plain/mode/choose-mode.ts
+src/plain/versions-page.tsx
+src/styles/explore-panel.css
+tests/hud/interface-icons.test.tsx
+tests/plain/choose-mode.test.ts
+tests/plain/plain-pages.test.tsx
+docs/assets/manifest.md
+docs/features/fallback-mode/README.md
+docs/features/loader/README.md
+docs/features/version-archive/README.md
+COMMANDS:
+bd update long18_github_io-u6b.4 --claim
+pnpm add runeicons-react@0.1.1
+git mv public/v1.0 public/archive/v1
+git mv public/v2.0 public/archive/v2
+node scripts/patch-archive-html.mjs
+perl -e 'alarm 600; exec @ARGV' pnpm verify (fail; rerun after 60s, fail)
+pnpm run lint (fail: u6b.5 explore files)
+pnpm exec vitest run tests/plain/choose-mode.test.ts tests/hud/interface-icons.test.tsx tests/plain/plain-pages.test.tsx
+pnpm run build
+node scripts/check-prerender.mjs
+node scripts/check-archive.mjs
+node scripts/check-docs.mjs
+pnpm exec vitest run
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+METRICS:
+- typecheck: fail (~12s; u6b.5 src/engine/stages/explore/*, src/panels/explore/explore-map-card.tsx)
+- lint: fail (u6b.5 unused vars in explore stage/panel files; owned HUD/panel paths clean)
+- unit: fail (641 passed, 10 failed — parallel explore work; u6b.4 slice 21/21 on named tests)
+- verify: fail (blocked at typecheck; own build + check-prerender + check-archive + check-docs pass after rebuild)
+NOTES:
+- runeicons-react@0.1.1 added; main client chunk ~+3.8 kB minified vs prior build (1285→1289 kB)
+- chooseMode: no WebGL / reduced motion before stored preference
+- index.html first-paint gradient + counter; prerender strips counter node; main injects backdrop for experience
+- v1/v2 under public/archive with noindex + back link; /v1.0 and /v2.0 redirect stubs
+- test:a11y: 127 passed
+ASK: none

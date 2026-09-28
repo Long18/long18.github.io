@@ -106,6 +106,11 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-kab.40.md](long18_github_io-kab.40.md) | Core: stroke chime never reaches audio, initial tier forced high, hold hooks miss p=1, stale holding flag |
 | [long18_github_io-kab.41.md](long18_github_io-kab.41.md) | Subject touch: stale tap, stuck drag, yaw drift, stuck lift, per-frame picking allocations |
 | [long18_github_io-kab.42.md](long18_github_io-kab.42.md) | Shared texture lifetimes, upload queue after dispose, audio per-frame allocations |
+| [long18_github_io-u6b.1.md](long18_github_io-u6b.1.md) | Pass chain from the prototype: depth of field, frost, front scene, bloom, MSAA, full grade |
+| [long18_github_io-u6b.2.md](long18_github_io-u6b.2.md) | Materials and light from the prototype: physical clay and knit, room environment, outlines, contact shadow |
+| [long18_github_io-u6b.3.md](long18_github_io-u6b.3.md) | GPU particle system from the prototype vfx.js |
+| [long18_github_io-u6b.4.md](long18_github_io-u6b.4.md) | Interface pass: Rune icons, no-WebGL always plain, first paint, archive move |
+| [long18_github_io-u6b.5.md](long18_github_io-u6b.5.md) | Explore as the pannable map with a List switch |
 
 ## Known gaps
 

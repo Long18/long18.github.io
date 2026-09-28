@@ -1,0 +1,35 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.2
+FILES:
+src/engine/render/materials/material-handle.ts
+src/engine/render/materials/clay-material.ts
+src/engine/render/materials/knit-material.ts
+src/engine/render/materials/shadow-blob-texture.ts
+src/engine/render/materials/contact-shadow.ts
+src/engine/render/materials/ink-outline.ts
+src/engine/render/materials/scene-environment.ts
+src/engine/render/scene-director.ts
+src/engine/render/placeholder-lights.ts (deleted)
+tests/engine/render/materials.test.ts
+tests/engine/render/scene-director.test.ts
+docs/features/rendering/README.md
+COMMANDS:
+bd update long18_github_io-u6b.2 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (failed; reran after 60s wait)
+pnpm exec vitest run tests/engine/render/materials.test.ts tests/engine/render/scene-director.test.ts
+pnpm run lint
+node scripts/check-docs.mjs
+node scripts/check-file-length.mjs
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+METRICS:
+- typecheck: fail (~6300ms; errors in src/engine/stages/explore/* and src/panels/explore/explore-map-ui.tsx — u6b.5, not owned)
+- lint: pass
+- unit: pass (17 owned tests: materials 7, scene-director 10)
+- verify: fail (blocked by parallel u6b.5 explore typecheck; waited 60s and reran once per brief)
+- test:a11y: pass (127 e2e checks, ~38.5s)
+NOTES:
+- Added clay/knit MeshPhysical factories, ink inverted-hull outline, contact shadow blob, RoomEnvironment PMREM + key light; shadow map 2048 only on high tier.
+- Removed placeholder-lights.ts; environment installs on director build() and disposes with director.
+- Blob texture uses canvas in browser, DataTexture fallback in Node/tests.
+- docs/features/rendering/README.md materials rows updated; stage views still on placeholders until a later wave.
+ASK: none (re-run pnpm verify after u6b.5 lands)

@@ -110,6 +110,11 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-kab.40.txt](long18_github_io-kab.40.txt) | METRICS — core edges; pass |
 | [long18_github_io-kab.41.txt](long18_github_io-kab.41.txt) | METRICS — subject touch; race fail, merged tree pass |
 | [long18_github_io-kab.42.txt](long18_github_io-kab.42.txt) | METRICS — textures and audio allocations; race fail, merged tree pass |
+| [long18_github_io-u6b.1.txt](long18_github_io-u6b.1.txt) | METRICS — pass chain port; merged tree pass |
+| [long18_github_io-u6b.2.txt](long18_github_io-u6b.2.txt) | METRICS — materials and environment; merged tree pass |
+| [long18_github_io-u6b.3.txt](long18_github_io-u6b.3.txt) | METRICS — GPU particles; merged tree pass |
+| [long18_github_io-u6b.4.txt](long18_github_io-u6b.4.txt) | METRICS — icons, fallback, first paint, archive; merged tree pass |
+| [long18_github_io-u6b.5.txt](long18_github_io-u6b.5.txt) | METRICS — Explore map; merged tree pass |
 
 ## Known gaps
 

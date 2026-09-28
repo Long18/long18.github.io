@@ -10,8 +10,8 @@ export type VersionsPageProps = {
 
 const archiveLinks = [
   { href: '/archive/v3/', key: 'plain.versions.v3' as const },
-  { href: '/v2.0/', key: 'plain.versions.v2' as const },
-  { href: '/v1.0/', key: 'plain.versions.v1' as const },
+  { href: '/archive/v2/', key: 'plain.versions.v2' as const },
+  { href: '/archive/v1/', key: 'plain.versions.v1' as const },
 ] as const;
 
 const linkClass =

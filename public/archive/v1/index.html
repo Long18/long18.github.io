@@ -90,9 +90,30 @@
         }
     </script>
     <!-- =================================BLOCK COPY================================= -->
-</head>
+
+    <meta name="robots" content="noindex" />
+    <style>
+      .archive-back {
+        position: fixed;
+        z-index: 99999;
+        top: 8px;
+        left: 8px;
+        padding: 8px 12px;
+        background: #14140f;
+        color: #f4f3ef;
+        font: 14px system-ui, sans-serif;
+        border-radius: 8px;
+        text-decoration: none;
+        opacity: 0.92;
+      }
+      .archive-back:hover {
+        opacity: 1;
+      }
+    </style>
+  </head>
 
 <body data-spy="scroll" data-target=".navbar-collapse">
+<a class="archive-back" href="/">← Current site (v4)</a>
 
     <!-- Setting Panel -->
     <div class="settings_panel">

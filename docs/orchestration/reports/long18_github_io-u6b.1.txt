@@ -1,0 +1,43 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.1
+FILES:
+docs/features/rendering/README.md
+src/engine/render/grade-config.ts
+src/engine/render/passes/bloom-pass.ts
+src/engine/render/passes/dof-pass.ts
+src/engine/render/passes/front-pass.ts
+src/engine/render/passes/frost-pass.ts
+src/engine/render/passes/grade-ease.ts
+src/engine/render/passes/grade-pass.ts
+src/engine/render/passes/handover-render.ts
+src/engine/render/passes/hold-grade-target.ts
+src/engine/render/passes/pass-chain-build.ts
+src/engine/render/passes/pass-chain-frame.ts
+src/engine/render/passes/pass-chain-policy.ts
+src/engine/render/passes/pass-chain.ts
+src/engine/render/passes/pass-warmup.ts
+src/engine/render/scene-director-render.ts
+src/engine/render/shaders/frost.glsl.ts
+src/engine/render/shaders/grade.glsl.ts
+src/engine/render/shaders/ice.glsl.ts
+tests/engine/render/pass-chain.test.ts
+COMMANDS:
+bd update long18_github_io-u6b.1 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (after 60s wait; failed typecheck)
+pnpm exec vitest run tests/engine/render/pass-chain.test.ts
+perl -e 'alarm 300; exec @ARGV' pnpm run test:unit (641 tests; 10 failed in explore)
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+node scripts/check-docs.mjs
+METRICS:
+- typecheck: fail (~7s; errors in src/engine/render/materials/shadow-blob-texture.ts u6b.2, src/engine/stages/explore/** u6b.5)
+- lint: fail (unused vars in src/engine/stages/explore/explore-map-*.ts u6b.5)
+- unit: fail (631 pass, 10 fail in tests/engine/stages/explore/**; pass-chain 11/11 pass)
+- verify: fail (typecheck gate; waited 60s and reran per brief)
+- test:a11y: pass (127 tests, ~50s)
+NOTES:
+- Pass chain matches prototype order: MSAA HalfFloat scene → DoF (off on low tier) → frost (gate) → front → bloom (threshold 2) → OutputPass tone map → grade → cover
+- GradeLook + full grade shader (saturation, ripple, rays, vignette, grain, paper); easing 0.25s / 0.05s on hold
+- PassChain exposes frontScene for subjects; frost/front warm-up once via createPassWarmup
+- scene-director-render passes palette into passChain.render (one-line caller)
+- pnpm verify blocked only by parallel workers u6b.2 and u6b.5; bead left open
+ASK: none

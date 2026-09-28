@@ -14,12 +14,16 @@ Earlier site generations are served from `public/archive/` without duplicating r
 
 | Generation | Path | Notes |
 |------------|------|--------|
+| v1 | `public/archive/v1/` | Legacy HTML export; `noindex`, back link to `/` |
+| v2 | `public/archive/v2/` | Legacy HTML export; `noindex`, back link to `/` |
 | v3 | `public/archive/v3/` | `_next/`, locale routes, `budget/`, `v3.0/` HTML export |
+
+Redirects: `public/v1.0/index.html` and `public/v2.0/index.html` meta-refresh to `/archive/v1/` and `/archive/v2/`.
 
 See `docs/foundation/project-structure.md` for the full tree.
 
 ## Known gaps
 
-- v1/v2 remain at `public/v1.0` and `public/v2.0` only; no separate archive build bead yet.
+- v1/v2 assets still reference site-root paths from the original deploy; full path rewrites are not done yet.
 - Archive routes are not linked from the v4 shell until navigation beads land.
 - No dedicated CI check that archive URLs resolve under GitHub Pages `base` path.

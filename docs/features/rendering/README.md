@@ -13,14 +13,20 @@ Three.js renderer, composer passes, materials and shaders.
 | Tier caps (`render-config.ts`) | Built — high 2, medium 1.75, low 1.5 |
 | Scene director (`scene-director.ts`) | Built — one scene and camera, prebuilds stage views, subject swap scales, ink/paper backdrop crossfade |
 | `readPalette` / `scene-director-config` | Built — token palette once per build; swap timings from stages spec §6 |
-| Pass chain (`passes/pass-chain.ts`) | Built — RenderPass → grade → cover → OutputPass; resizes with host |
-| Grade pass (`passes/grade-pass.ts`, `shaders/grade.glsl.ts`) | Built — exposure, contrast, tint, vignette, grain, paper; eases 0.25 s (0.05 s on hold) |
+| Pass chain (`passes/pass-chain.ts`) | Built — 4× MSAA HalfFloat; scene → DoF (off on low) → frost (gate) → front → bloom → tone map → grade → cover |
+| Grade pass (`passes/grade-pass.ts`, `shaders/grade.glsl.ts`) | Built — exposure, contrast, saturation, tint, ripple, rays, grain, vignette, paper; `GradeLook` eases 0.25 s (0.05 s on hold) |
+| Frost / front passes (`frost-pass.ts`, `front-pass.ts`) | Built — gate frost (D43) and front scene slot; disabled when unused; warm-up once |
 | Cover pass (`passes/cover-pass.ts`) | Built — paper/shatter/tunnel; outgoing RT + `frameKept`; disabled for cut |
 | Hold look feed (`scene-director-frame.ts`, `hold-grade-target.ts`) | Built — gate cover defaults + view `look`; camera zoom for shatter/tunnel |
 | Handover render scale (`handover-render.ts`) | Built — 0.8× for non-cut covers; reduced motion forces cut at core |
 | Context loss recovery (`context-recovery.ts`, `App`) | Built — pause render, `dataset.webgl=lost`, director dispose/rebuild on restore |
-| Materials / shaders (subjects) | Not built |
-| Ink outlines, shadows by tier | Not built |
+| GPU particles (`render/vfx/`) | Built — `spark`, `petal`, `dust`, `ember`; one instanced mesh per effect; stage CPU sparks/embers unchanged until a later wave |
+| Clay / knit materials (`materials/clay-material.ts`, `knit-material.ts`) | Built — MeshPhysical params from prototype palette |
+| Ink outline (`materials/ink-outline.ts`) | Built — inverted hull in ink |
+| Contact shadow blob (`materials/contact-shadow.ts`) | Built — on every tier |
+| Scene environment (`materials/scene-environment.ts`, director) | Built — RoomEnvironment PMREM + key light; blob not tied to tier |
+| Real shadow map | Built — 2048 px on high tier only |
+| Subject shaders (glass, VFX) | Not built |
 
 `App` builds stage segments with `viewFor`, prebuilds registered views in the scene director, and renders each frame through the director host.
 
@@ -42,4 +48,4 @@ Listed in `docs/foundation/project-structure.md`.
 
 - GPU re-upload after context restore relies on director rebuild; subject textures may need explicit reload when subject assets land.
 - Shatter cells and tunnel rings are shader approximations; not tuned on device GPUs.
-- Subject materials and ink outlines are not built yet.
+- Stage views still use placeholder MeshStandard materials until a later wave swaps in clay, knit, outlines and blob shadows per subject.
