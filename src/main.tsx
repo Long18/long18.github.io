@@ -31,6 +31,18 @@ function isPlainHomePath(pathname: string): boolean {
   return pathname === '/' || pathname === '/vi' || pathname === '/vi/';
 }
 
+function ensureFirstPaintBackdrop(): void {
+  if (document.getElementById('fp-backdrop')) {
+    return;
+  }
+  const backdrop = document.createElement('div');
+  backdrop.id = 'fp-backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+  backdrop.innerHTML =
+    '<div id="fp-backdrop__gradient"></div><div id="fp-backdrop__counter">00</div>';
+  document.body.prepend(backdrop);
+}
+
 const root = document.getElementById('root');
 if (root) {
   const pathname = window.location.pathname;
@@ -58,7 +70,12 @@ if (root) {
     }
   }
 
+  if (!mountExperience) {
+    document.getElementById('fp-backdrop')?.remove();
+  }
+
   if (mountExperience) {
+    ensureFirstPaintBackdrop();
     document.documentElement.style.height = '100%';
     document.body.style.margin = '0';
     document.body.style.height = '100%';

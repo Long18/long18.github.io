@@ -22,6 +22,13 @@ function distFileForPath(path) {
   return join(root, 'dist', trimmed, 'index.html');
 }
 
+const FIRST_PAINT_BLOCK =
+  /<div id="fp-backdrop"[\s\S]*?<\/div>\s*(?=<div id="root")/;
+
+function stripFirstPaint(html) {
+  return html.replace(FIRST_PAINT_BLOCK, '');
+}
+
 function applyTemplate(
   template,
   {
@@ -84,7 +91,7 @@ function applyTemplate(
 
 async function main() {
   const templatePath = join(root, 'dist', 'index.html');
-  const template = await readFile(templatePath, 'utf8');
+  const template = stripFirstPaint(await readFile(templatePath, 'utf8'));
 
   const vite = await createServer({
     configFile: join(root, 'vite.config.ts'),

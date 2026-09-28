@@ -4,6 +4,14 @@ Status: In progress (core groups, progress tween, wait cap, model/texture loader
 
 Boot sequence, progress counter, and asset loading before the gate.
 
+## First paint
+
+| Piece | State |
+|---|---|
+| Backdrop gradient and static `00` counter in `index.html` (inline CSS, `svh` counter) | Built |
+| Pre-rendered plain pages strip the counter (`scripts/prerender.mjs`) | Built |
+| React `HudLoader` hides the static counter and draws the live value | Built |
+
 ## 1. Scope
 
 Loading groups, weighted progress, tweened counter, wait cap, and upload queue per `docs/foundation/architecture.md`. HUD reads `loadProgress` and `phase === 'loading'` (including per-stage pins).

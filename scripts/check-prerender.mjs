@@ -25,6 +25,9 @@ function assertPage(filePath, { lang, routeId }) {
   if (!html.includes('rel="canonical"')) {
     throw new Error(`check-prerender: missing canonical in ${filePath}`);
   }
+  if (html.includes('id="fp-backdrop__counter"')) {
+    throw new Error(`check-prerender: first-paint counter in ${filePath}`);
+  }
   const hreflangCount = (html.match(/rel="alternate" hreflang="/g) ?? []).length;
   if (hreflangCount < 3) {
     throw new Error(`check-prerender: expected hreflang links in ${filePath}`);

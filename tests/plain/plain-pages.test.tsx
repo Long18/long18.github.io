@@ -72,7 +72,7 @@ describe('plain pages', () => {
     );
     assertPlainShell(html, locale, 'versions');
     expect(html).toContain('href="/archive/v3/"');
-    expect(html).toContain('href="/v2.0/"');
-    expect(html).toContain('href="/v1.0/"');
+    expect(html).toContain('href="/archive/v2/"');
+    expect(html).toContain('href="/archive/v1/"');
   });
 });
