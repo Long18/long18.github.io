@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
+import { X } from 'runeicons-react/icons/X';
 
 import type { ContentSnapshot } from '../../content/snapshot/build-snapshot';
 import type { Locale } from '../../i18n';
@@ -111,11 +112,12 @@ export function ContactDialog({
           <button
             ref={closeRef}
             type="button"
-            className="inline-flex min-h-[var(--hud-control)] items-center rounded-full border border-[var(--hud-border)] px-4"
+            className="inline-flex min-h-[var(--hud-control)] items-center gap-2 rounded-full border border-[var(--hud-border)] px-4"
             onClick={onClose}
             aria-label={t(locale, 'hud.contact.close.aria')}
           >
-            {t(locale, 'panels.explore.card.close')}
+            <X size={20} aria-hidden="true" />
+            <span>{t(locale, 'panels.explore.card.close')}</span>
           </button>
         </div>
       </div>

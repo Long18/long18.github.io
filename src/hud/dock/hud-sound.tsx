@@ -1,3 +1,6 @@
+import { Volume2 } from 'runeicons-react/icons/Volume2';
+import { VolumeOff } from 'runeicons-react/icons/VolumeOff';
+
 import type { Locale } from '../../i18n';
 import { t } from '../../i18n';
 import type { EngineStore } from '../../store/engine-store';
@@ -19,18 +22,9 @@ export function HudSound({ store, locale }: HudSoundProps) {
       aria-pressed={soundOn}
       onClick={() => store.dispatch({ type: 'setSound', on: !soundOn })}
     >
-      <svg
-        width="22"
-        height="13"
-        viewBox="0 0 20 12"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <path d="M1.6 6 C3.6 1.5 5.6 1.5 7.6 6 S11.6 10.5 13.6 6 S16.6 1.5 18.4 6" />
-      </svg>
+      <span aria-hidden="true">
+        {soundOn ? <Volume2 size={22} /> : <VolumeOff size={22} />}
+      </span>
     </button>
   );
 }

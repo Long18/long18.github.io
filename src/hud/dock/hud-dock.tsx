@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
+import { Menu } from 'runeicons-react/icons/Menu';
 
 import type { ContentSnapshot } from '../../content/snapshot/build-snapshot';
 import type { Locale } from '../../i18n';
@@ -97,18 +98,7 @@ export function HudDock({
           aria-controls={listId}
           onClick={() => onMenuOpenChange(!menuOpen)}
         >
-          <svg
-            width="18"
-            height="12"
-            viewBox="0 0 18 12"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M2 3h14M2 9h14" />
-          </svg>
+          <Menu size={22} aria-hidden="true" />
         </button>
       </div>
     </div>

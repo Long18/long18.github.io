@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { X } from 'runeicons-react/icons/X';
 
 import type { Locale } from '../../i18n';
 import { t } from '../../i18n';
@@ -56,10 +57,10 @@ export function HudPlainOffer({ locale }: HudPlainOfferProps) {
         <button
           type="button"
           onClick={dismiss}
-          className="min-h-[var(--hud-control)] rounded-lg px-2 outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--hud-fg)]"
+          className="inline-flex min-h-[var(--hud-control)] min-w-[var(--hud-control)] items-center justify-center rounded-lg px-2 outline-offset-2 focus-visible:outline-2 focus-visible:outline-[var(--hud-fg)]"
           aria-label={t(locale, 'hud.plainOffer.close')}
         >
-          ×
+          <X aria-hidden="true" />
         </button>
       </div>
     </aside>

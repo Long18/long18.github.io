@@ -13,6 +13,7 @@ Every file under `public/assets/` that ships with v4 is listed here with its lic
 | KayKit Medieval Hexagon pieces (fifteen, merged) | `public/models/kaykit-hexagon.glb`; licence `public/models/LICENSE-kaykit.txt` | As above | CC0 1.0; credit not required | Stage 1's grass tile, Stage 3's forge |
 | Generated placeholder art: Stage 1 sky and three hill layers, Stage 2 backdrop and three game-screen panes, Stage 3 tunnel, cloud atlas, town map | `public/art/*.jpg`, `public/art/*.png` | Made for Port with an AI image tool on 2026-11-22 from written descriptions in the token palette (Port `prototypes/shared/art/README.md`) | The owner's; nothing comes from the reference site | Stage scenes until v4's own art (D24) |
 | Owner's mark (favicon) | `public/favicon.ico`, `public/assets/logo.ico`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/apple-touch-icon.png` | Owner's own mark | Favicon, PWA manifest icons, apple-touch-icon, Open Graph image source, HUD dock mark, admin top bar mark |
+| Rune interface icons | npm package `runeicons-react@0.1.1` (Apache 2.0) | Apache License 2.0 — [runeicons-react](https://www.npmjs.com/package/runeicons-react) | HUD and panel controls via named imports (D26); tree-shaken per icon |
 
 ## Known gaps
 

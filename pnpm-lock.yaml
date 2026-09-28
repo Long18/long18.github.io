@@ -29,6 +29,9 @@ importers:
       react-router:
         specifier: 7.6.2
         version: 7.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      runeicons-react:
+        specifier: 0.1.1
+        version: 0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       simple-icons:
         specifier: 16.38.1
         version: 16.38.1
@@ -1484,6 +1487,12 @@ packages:
     resolution: {integrity: sha512-IHx4DeeTGhoAPke6p1Wlg0JEQFyQoZQQjEe1iD+nhEERk7eoeHK9zyOpVJiGc54Z1MCgI96rN1tD7Ttub8XyPA==}
     engines: {node: '>=18.0.0', npm: '>=8.0.0'}
     hasBin: true
+
+  runeicons-react@0.1.1:
+    resolution: {integrity: sha512-yUckx/gvgLHmGgdllo4j/UXIGM67u02dnIQPCOIVpO4wxwtJlOIbmMlmdPmAXUJ6/kr5tWPMeAH5OadhsiSQnQ==}
+    peerDependencies:
+      react: ^19.0.0
+      react-dom: ^19.0.0
 
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
@@ -3047,6 +3056,11 @@ snapshots:
       '@rollup/rollup-win32-x64-gnu': 4.68.8
       '@rollup/rollup-win32-x64-msvc': 4.68.8
       fsevents: 2.3.3
+
+  runeicons-react@0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   scheduler@0.28.0: {}
 
