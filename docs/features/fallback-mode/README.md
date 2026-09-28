@@ -11,7 +11,7 @@ Plain accessible HTML for no-WebGL, reduced motion, crawlers, and opt-in.
 | D22 route map (`src/plain/routes.ts`) | Built |
 | Plain pages (`src/plain/*`) | Built |
 | Pre-render script (D22) (`scripts/prerender.mjs`, `src/plain/plain-page-render.ts`) | Built |
-| Home mode selection (`src/plain/mode/`, `src/main.tsx`) | Built |
+| Home mode selection (`src/plain/mode/`, `src/main.tsx`) | Built — no WebGL or reduced motion wins over a stored experience choice |
 | Prerender verify (`scripts/check-prerender.mjs`) | Built |
 | Experience plain offer (`src/hud/a11y/hud-plain-offer.tsx`) | Built |
 | Stage → plain mapping on stages (`src/content/stages.ts` `plainRoute`) | Built |

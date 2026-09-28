@@ -15,14 +15,14 @@ export function chooseMode(input: ChooseModeInput): PortfolioMode {
   if (query.has('experience')) {
     return 'experience';
   }
-  if (stored !== null) {
-    return stored;
-  }
   if (!webgl) {
     return 'plain';
   }
   if (reducedMotion) {
     return 'plain';
+  }
+  if (stored !== null) {
+    return stored;
   }
   return 'experience';
 }

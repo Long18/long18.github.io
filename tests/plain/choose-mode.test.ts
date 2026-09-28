@@ -62,6 +62,17 @@ describe('chooseMode', () => {
     expect(base('experience')).toBe('experience');
   });
 
+  it('prefers plain without WebGL over a stored experience choice', () => {
+    expect(
+      chooseMode({
+        webgl: false,
+        reducedMotion: false,
+        stored: 'experience',
+        query: new URLSearchParams(),
+      }),
+    ).toBe('plain');
+  });
+
   it('falls back to plain without WebGL', () => {
     expect(
       chooseMode({
