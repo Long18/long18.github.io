@@ -1,0 +1,31 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.17
+FILES:
+src/engine/stages/explore/explore-entry-framing.ts
+src/engine/stages/explore/explore-map-controller.ts
+src/engine/stages/explore/subjects/plaza-column-shader.ts
+src/engine/stages/explore/subjects/plaza-subject.ts
+src/engine/stages/explore/subjects/markers-subject.ts
+src/engine/stages/explore/subjects/town-map-subject.ts
+tests/engine/stages/explore/explore-entry-framing.test.ts
+tests/engine/stages/explore/explore-view.test.ts
+COMMANDS:
+bd update long18_github_io-u6b.17 --claim
+pnpm exec vitest run tests/engine/stages/explore
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2 after 60s wait)
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+pnpm run test:unit
+pnpm exec eslint src/engine/stages/explore tests/engine/stages/explore
+METRICS:
+- typecheck: fail (parallel workers: player/**, shipped/subjects/pane-subject.ts, stack/subjects/coin-ring-subject.ts, timeline/timeline-view.ts)
+- lint: pass
+- unit: fail (664 pass / 675; explore 24/24 pass; failures in timeline/player/stack/shipped)
+- verify: fail (same typecheck errors; waited 60s and reran once per brief)
+- test:a11y: pass (127)
+NOTES:
+- Plaza glow column uses Port map.js shader; ring/ripples unchanged MeshBasic
+- Marker halo/core use emissive MeshStandardMaterial for bloom; ink edge stays flat
+- Shared stage4HandoffFramingMul drives map controller; tests cover 16:9 and 9:19.5
+- Town-map texture anisotropy 4 (2 on low tier)
+- Still differs: paper rim is four strips not DOM frame with 32px radius; fallback map is colour blocks not art; scrub easing is linear beatWindow not smoothstep; explore view has no grade look hook; live interaction unchanged (explore-map-*)
+ASK: none

@@ -1,4 +1,4 @@
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
+import { CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry } from 'three';
 
 import type { StageContext } from '../../stage-context';
 import type { ExploreConfig } from '../explore-config';
@@ -111,6 +111,35 @@ export function buildMarkersSubject(
       }),
     );
 
+  const glowFill = tracker.track(
+    new MeshStandardMaterial({
+      color: palette.accent,
+      emissive: new Color(palette.accent),
+      emissiveIntensity: 0.55,
+      roughness: 1,
+      metalness: 0,
+      transparent: true,
+      opacity: 1,
+      depthTest: false,
+      depthWrite: false,
+      side: 2,
+    }),
+  );
+  const glowHalo = tracker.track(
+    new MeshStandardMaterial({
+      color: palette.paper,
+      emissive: new Color(palette.paper),
+      emissiveIntensity: 0.2,
+      roughness: 1,
+      metalness: 0,
+      transparent: true,
+      opacity: 0.7,
+      depthTest: false,
+      depthWrite: false,
+      side: 2,
+    }),
+  );
+
   const group = new Group();
   const placed = layoutMarkers(markers, mapWidth, mapHeight);
   const pokeScale = markers.map(() => 1);
@@ -119,10 +148,10 @@ export function buildMarkersSubject(
     const marker = new Group();
     marker.name = `marker-${i}`;
     marker.userData.pickId = `marker-${i}`;
-    const halo = new Mesh(circle, flat(palette.paper, 0.7));
+    const halo = new Mesh(circle, glowHalo);
     const core = new Group();
     core.add(
-      new Mesh(circle, flat(palette.accent, 1)),
+      new Mesh(circle, glowFill),
       new Mesh(edge, flat(palette.ink, 1)),
     );
     core.scale.setScalar(coreRatio);

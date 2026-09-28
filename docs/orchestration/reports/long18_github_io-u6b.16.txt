@@ -1,0 +1,32 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.16
+FILES:
+src/engine/stages/timeline/experience-years-label.ts
+src/engine/stages/timeline/index.ts
+src/engine/stages/timeline/subjects/years-subject.ts
+src/engine/stages/timeline/timeline-config.ts
+src/engine/stages/timeline/timeline-front.ts
+src/engine/stages/timeline/timeline-scrub.ts
+src/engine/stages/timeline/timeline-snapshot-data.ts
+src/engine/stages/timeline/timeline-view.ts
+tests/engine/stages/timeline/timeline-view.test.ts
+tests/engine/stages/timeline/timeline-years.test.ts
+COMMANDS:
+bd update long18_github_io-u6b.16 --claim
+perl -e 'alarm 120; exec @ARGV' pnpm exec vitest run tests/engine/stages/timeline
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+sleep 60 && perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: fail (672 pass, 4 fail in src/engine/stages/stack/** u6b.15; timeline 16/16 pass)
+- verify: fail (stack unit failures after 60s wait; typecheck/lint/file-length pass on pass-2)
+- test:a11y: pass (127 tests, ~47s)
+NOTES:
+- Years line: canvas textured quads (prototype path.js technique), not DOM; `mountFront` + `timeline-front.ts` mirrors press-start for passChain.frontScene (director must call `mountFront` on active stage)
+- Entry years from content experience refs via `timelineViewDataFromSnapshot`; registry still uses `entryCount` only until stage-registry wires snapshot data
+- Beats: pop ~0.18s, hide ≥0.93, entry index 0.1–0.9; clouds/map/scrub unchanged from kab.13
+- `look` getter returns 0 (no hold); fly-down uses neutral grade + DoF pass chain, not a custom GradeLook
+- Prototype gaps: display font token not wired; primitive clouds when atlas missing; scene-director does not invoke `mountFront` yet; subtitle tail token for “present” is heuristic
+ASK: none

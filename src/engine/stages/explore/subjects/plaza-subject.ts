@@ -2,6 +2,7 @@ import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry } from 'thr
 
 import type { StageContext } from '../../stage-context';
 import type { ExploreConfig } from '../explore-config';
+import { createPlazaColumnMaterial } from './plaza-column-shader';
 
 export type PlazaSubjectPose = {
   ringOpacity: number;
@@ -42,14 +43,15 @@ export function buildPlazaSubject(
       }),
     );
 
-  const ring = new Mesh(ringGeo, flat(palette.accentStrong, 0));
+  const ringMat = flat(palette.accentStrong, 0);
+  const ring = new Mesh(ringGeo, ringMat);
   ring.position.set(plaza.x, plaza.y, 0.01);
   ring.scale.set(config.plaza.ringHalf, config.plaza.ringHalf * 0.52, 1);
   group.add(ring);
 
   const column = new Mesh(
     tracker.track(new PlaneGeometry(0.8, 2.8)),
-    flat(palette.accent, 0),
+    tracker.track(createPlazaColumnMaterial(palette.accent)),
   );
   column.position.set(plaza.x, plaza.y + 1.4, 0.011);
   group.add(column);
@@ -64,14 +66,15 @@ export function buildPlazaSubject(
   }
 
   const { periodS, lifeS, growth, maxOpacity, everyS } = config.ripples;
+  const columnMat = column.material as ReturnType<typeof createPlazaColumnMaterial>;
 
   return {
     group,
     rippleCount: config.ripples.count,
     pose({ ringOpacity, columnGrow, ripplePhaseS }) {
       (ring.material as MeshBasicMaterial).opacity = ringOpacity;
-      column.scale.y = columnGrow * 1.15;
-      (column.material as MeshBasicMaterial).opacity = ringOpacity;
+      columnMat.uniforms.uOpacity.value = ringOpacity;
+      columnMat.uniforms.uGrow.value = columnGrow * 1.15;
 
       ripples.forEach((mesh, index) => {
         const phase = ripplePhaseS - index * everyS;

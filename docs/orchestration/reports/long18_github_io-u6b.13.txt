@@ -1,0 +1,38 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.13
+FILES:
+src/engine/stages/player/player-config.ts
+src/engine/stages/player/player-grade-look.ts
+src/engine/stages/player/player-view-pose.ts
+src/engine/stages/player/player-view.ts
+src/engine/stages/player/subjects/hand-curl-rig.ts
+src/engine/stages/player/subjects/hand-sleeve-mesh.ts
+src/engine/stages/player/subjects/hands-model-subject.ts
+src/engine/stages/player/subjects/hands-subject.ts
+src/engine/stages/player/subjects/knight-mixer.ts
+src/engine/stages/player/subjects/knight-model-subject.ts
+src/engine/stages/player/subjects/knight-subject.ts
+src/engine/stages/player/subjects/player-coin-ring-subject.ts
+src/engine/stages/player/subjects/sparks-subject.ts
+tests/engine/stages/player/player-coin-ring.test.ts
+tests/engine/stages/player/player-grade-look.test.ts
+tests/engine/stages/player/player-view.test.ts
+COMMANDS:
+bd update long18_github_io-u6b.13 --claim
+pnpm exec vitest run tests/engine/stages/player
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+METRICS:
+- typecheck: pass (~8s)
+- lint: pass
+- unit: fail (672 pass, 4 fail in tests/engine/stages/stack/** u6b.15; player 12/12 pass)
+- verify: fail (stack coin-ring-subject orbit.direction; stack-hover-events; in-frame stack)
+- test:a11y: pass (127 tests, ~44s)
+NOTES:
+- Hand model: per-bone curl + time stir, clay/knit materials, 48-segment sleeve + torus cuff; primitive fallback uses same materials
+- Knight: Idle/Cheer AnimationMixer when GLB clips load; cheer at 30% and on poke; hop unchanged on primitive path
+- Four decorative orbit coins at 10/17/24/31%, retreat by 44.5%; hand poke wave; spin 10π/60 × max(0.3, 1+3×speed)
+- Sparks use createParticles('spark'); low tier count from player config (35)
+- view.look returns GradeLook (exit 70–88%, rays, D45 saturation seep over 1.6s on enter); scene-director still reads numeric look only — post grade not wired until render pass reads GradeLook
+- Prototype gaps: no portVfx.coinRing faces/skill art; god-rays stay mesh quads not grade shader; hand orientation/palm framing coarser than Port fit(); no scroll-speed rig on camera; coin ring in Port player.js not in snapshot (spec beats only)
+ASK: none

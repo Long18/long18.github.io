@@ -1,0 +1,29 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.14
+FILES:
+src/engine/stages/shipped/shipped-view.ts
+src/engine/stages/shipped/shipped-motion.ts
+src/engine/stages/shipped/subjects/pane-subject.ts
+src/engine/stages/shipped/subjects/pane-glass-material.ts
+src/engine/stages/shipped/subjects/pane-glass-shaders.ts
+src/engine/stages/shipped/subjects/dust-subject.ts
+tests/engine/stages/shipped/shipped-view.test.ts
+tests/engine/stages/shipped/shipped-asset-subjects.test.ts
+COMMANDS:
+bd update long18_github_io-u6b.14 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+pnpm exec vitest run tests/engine/stages/shipped tests/engine/stages/in-frame.test.ts -t shipped
+METRICS:
+- typecheck: pass (~6820ms)
+- lint: pass
+- unit: fail (672 passed repo-wide; shipped 11/11 + in-frame shipped pass; failures in tests/engine/stages/stack/** only)
+- verify: fail (stack-view/stack-hover/in-frame stack tests; not under shipped owns)
+NOTES:
+- Ported prototype glass pane shader (rounded-box bevel, RGB split, amber rim/inner line, diagonal sheen, ripple) into shipped subjects; panes 0–2 use featured art textures, others repeat art via tex index.
+- Dust is GPU `createParticles('dust', …)` with view-sized volume; primitive fallback uses solid 1×1 map in the same shader.
+- Shatter hold drives `view.look` → shared `holdGradeForCover('shatter')` (exposure/contrast/tint/zoom 8%); ripple-from-button not wired in shared hold-grade (prototype uses ripple 0.4+0.6p).
+- Scroll god-rays stay mesh `rays-subject`, not grade `rays` uniform like prototype `game.js`.
+- No pointer-rig parallax on panes; `StageContext` has no rig. Pane hover brighten not hooked.
+- Vertical drift scaled 0.42× (vs prototype 0.5×) so pickable pane stays inside in-frame NDC band.
+ASK: none

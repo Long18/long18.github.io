@@ -161,6 +161,18 @@ describe('createExploreView', () => {
     lowView.teardown();
   });
 
+  it('scrub maps entry framing from Stage 4 to full map by 2.4 s', async () => {
+    const { ctx } = makeContext();
+    const view = createExploreView();
+    await view.build(ctx, ctx.tracker.signal);
+    const cfg = getExploreConfig('high');
+    const mapGroup = ctx.root.children[0] as Group;
+  view.scrub(0);
+  expect(mapGroup.scale.x).toBeCloseTo(cfg.map.fromStage4Framing, 4);
+    view.scrub(cfg.beats.framing.to);
+    expect(mapGroup.scale.x).toBeCloseTo(1, 4);
+  });
+
   it('pickables and poke enlarge a marker', async () => {
     const { ctx } = makeContext();
     const view = createExploreView();

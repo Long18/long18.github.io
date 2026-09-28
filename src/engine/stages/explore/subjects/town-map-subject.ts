@@ -20,6 +20,7 @@ export async function buildTownMapSubject(
   }
 
   const image = (mapTex as { image?: { width: number; height: number } }).image;
+  mapTex.anisotropy = Math.min(4, ctx.tier === 'low' ? 2 : 4);
   const aspect = image?.width && image.height ? image.width / image.height : config.map.aspect;
   const height = config.map.height;
   const width = height * aspect;

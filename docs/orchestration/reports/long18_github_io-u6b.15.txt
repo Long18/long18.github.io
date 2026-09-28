@@ -1,0 +1,35 @@
+STATUS: pass
+BEAD: long18_github_io-u6b.15
+FILES:
+src/engine/stages/stack/stack-hover-events.ts
+src/engine/stages/stack/stack-chip-catalog.ts
+src/engine/stages/stack/stack-coin-pick-hover.ts
+src/engine/stages/stack/stack-view-scrub.ts
+src/engine/stages/stack/stack-chip-icon.tsx
+src/engine/stages/stack/stack-card-chips.tsx
+src/engine/stages/stack/stack-view.ts
+src/engine/stages/stack/subjects/coin-ring-subject.ts
+src/engine/stages/stack/subjects/embers-subject.ts
+src/engine/stages/stack/subjects/tunnel-rings-subject.ts
+src/engine/stages/stack/subjects/workshop-subject.ts
+src/engine/stages/stack/subjects/workshop-model-subject.ts
+src/panels/stage-panel-slots.tsx
+tests/engine/stages/stack/stack-hover-events.test.ts
+tests/engine/stages/stack/coin-ring-subject.test.ts
+tests/engine/stages/stack/stack-view.test.ts
+COMMANDS:
+bd update long18_github_io-u6b.15 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-u6b.15
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: pass (676 tests)
+- verify: pass
+NOTES:
+- Chips and coins link via `portfolio:stack-hover`; card chips use `resolveSkillCoinFace` icons; canvas ray pick emits hover for coins.
+- Tunnel rings use prototype pulse timing and `×(1 + 2·hold)`; hold drives `view.look` and existing tunnel grade (exposure +12%, vignette, zoom).
+- Embers use `createParticles('ember', …)`; primitive workshop uses clay + ink outlines (GLTF path unchanged).
+- vs prototype: no `coinRing` lookAt/wobble, no vIbEcOdE multi-icon cluster, no tunnel-flight ring ×3, chip `data-hot` CSS, KayKit forge when assets load, ordered sequential coin wave only on forge poke.
+ASK: none

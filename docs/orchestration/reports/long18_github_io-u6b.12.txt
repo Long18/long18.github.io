@@ -1,0 +1,31 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.12
+FILES:
+src/engine/stages/press-start/hand-pointer.ts
+src/engine/stages/press-start/press-start-front.ts
+src/engine/stages/press-start/press-start-frost-spec.ts
+src/engine/stages/press-start/press-start-scrub.ts
+src/engine/stages/press-start/press-start-view.ts
+src/engine/stages/press-start/subjects/backdrop-subject.ts
+src/engine/stages/press-start/subjects/hand-subject.ts
+tests/engine/stages/press-start/press-start-view.test.ts
+COMMANDS:
+bd update long18_github_io-u6b.12 --claim
+pnpm exec vitest run tests/engine/stages/press-start/press-start-view.test.ts
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2 after 60s wait)
+pnpm exec vitest run tests/engine/stages/in-frame.test.ts tests/engine/stages/press-start
+pnpm exec eslint src/engine/stages/press-start tests/engine/stages/press-start
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+METRICS:
+- typecheck: fail (parallel u6b.13–17: player/, stack/, shipped/, timeline/, panels/stage-panel-slots.tsx)
+- lint: pass (press-start paths)
+- unit: pass (14 press-start; press-start in-frame cases pass; in-frame fails stack/timeline from other workers)
+- verify: fail (typecheck gate after 60s rerun per brief)
+- test:a11y: pass (127 tests, ~2.1m)
+NOTES:
+- Removed mesh frost plane from backdrop (dark ink floor + completion paper only); prototype frost stays on the pass chain.
+- Fingertip follows pointer via view.pointer(x,y) + unproject ease (0.2/frame); director one-liner: viewFor('press-start')?.pointer?.(x,y) inside createSceneDirector onPointer (not in Owns).
+- mountFront(frontScene) moves hand in front of the frost pass; call passChain.frontScene after build (not wired in director yet).
+- pass-chain-frame still drives uFreeze/uWhite from loadProgress and fixed cursor [0.5,0.35] — needs render-path work for full D43 trail/octagon/melt and to fix near-white wash when loadProgress=100.
+- Prototype gaps: per-bone curl pose, wrist-fit sleeve, camera-height scale, frost tick from scrub/acceptance not shared module.
+ASK: none

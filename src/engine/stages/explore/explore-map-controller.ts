@@ -1,10 +1,10 @@
+import { stage4HandoffFramingMul } from './explore-entry-framing';
 import { EXPLORE_MAP } from './explore-map-constants';
 import {
   applyGlideInertia,
   clampHalfHeight,
   clampPan,
   easeToward,
-  entryFramingT,
   stickDelta,
   wheelAllowed,
   wheelZoomFactor,
@@ -49,10 +49,13 @@ export function createExploreMapController(mapAspect: number): ExploreMapControl
     mapH: number,
   ): number => {
     state.entryElapsed += dt;
-    const framingExtra = entryFramingT(state.entryElapsed, reducedMotion);
-    const from4 = 1.04 * 2.2;
-    const shown = Math.min(1, mapH / 2 / (from4 * Math.max(viewport.aspect / mapAspect, 1)) / state.zoomHalf);
-    const framingMul = reducedMotion ? 1 : shown + (1 - shown) * framingExtra;
+    const framingMul = stage4HandoffFramingMul(
+      mapAspect,
+      viewport.aspect,
+      state.zoomHalf,
+      state.entryElapsed,
+      reducedMotion,
+    );
 
     const stickMove = stickDelta(state.stick.x, state.stick.y, dt);
     if (stickMove.x || stickMove.y) {

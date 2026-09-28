@@ -111,6 +111,12 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-u6b.3.md](long18_github_io-u6b.3.md) | GPU particle system from the prototype vfx.js |
 | [long18_github_io-u6b.4.md](long18_github_io-u6b.4.md) | Interface pass: Rune icons, no-WebGL always plain, first paint, archive move |
 | [long18_github_io-u6b.5.md](long18_github_io-u6b.5.md) | Explore as the pannable map with a List switch |
+| [long18_github_io-u6b.12.md](long18_github_io-u6b.12.md) | Stage 0 fidelity |
+| [long18_github_io-u6b.13.md](long18_github_io-u6b.13.md) | Stage 1 fidelity |
+| [long18_github_io-u6b.14.md](long18_github_io-u6b.14.md) | Stage 2 fidelity |
+| [long18_github_io-u6b.15.md](long18_github_io-u6b.15.md) | Stage 3 fidelity |
+| [long18_github_io-u6b.16.md](long18_github_io-u6b.16.md) | Stage 4 fidelity |
+| [long18_github_io-u6b.17.md](long18_github_io-u6b.17.md) | Stage 5 fidelity |
 
 ## Known gaps
 

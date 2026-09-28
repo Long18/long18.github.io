@@ -115,6 +115,12 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-u6b.3.txt](long18_github_io-u6b.3.txt) | METRICS — GPU particles; merged tree pass |
 | [long18_github_io-u6b.4.txt](long18_github_io-u6b.4.txt) | METRICS — icons, fallback, first paint, archive; merged tree pass |
 | [long18_github_io-u6b.5.txt](long18_github_io-u6b.5.txt) | METRICS — Explore map; merged tree pass |
+| [long18_github_io-u6b.12.txt](long18_github_io-u6b.12.txt) | METRICS — Stage 0 fidelity; merged tree pass, director wiring pending |
+| [long18_github_io-u6b.13.txt](long18_github_io-u6b.13.txt) | METRICS — Stage 1 fidelity; merged tree pass, director wiring pending |
+| [long18_github_io-u6b.14.txt](long18_github_io-u6b.14.txt) | METRICS — Stage 2 fidelity; merged tree pass, director wiring pending |
+| [long18_github_io-u6b.15.txt](long18_github_io-u6b.15.txt) | METRICS — Stage 3 fidelity; merged tree pass, director wiring pending |
+| [long18_github_io-u6b.16.txt](long18_github_io-u6b.16.txt) | METRICS — Stage 4 fidelity; merged tree pass, director wiring pending |
+| [long18_github_io-u6b.17.txt](long18_github_io-u6b.17.txt) | METRICS — Stage 5 fidelity; merged tree pass, director wiring pending |
 
 ## Known gaps
 
