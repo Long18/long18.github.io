@@ -13,6 +13,7 @@ import type { StackConfig } from '../stack-config';
 export type TunnelRingsPoseParams = {
   progress: number;
   travel: number;
+  time: number;
   hold: number;
   flight: number;
   backdropDim: { from: number; to: number };
@@ -62,13 +63,14 @@ export function buildTunnelRingsSubject(ctx: StageContext, config: StackConfig):
 
   return {
     group,
-    pose({ progress, travel, hold, flight }) {
+    pose({ progress, travel, time, hold, flight }) {
       const gain = 0.12 + 0.9 * hold + 1.2 * flight;
       const shift = travel + progress * 9;
+      const holdPulse = 1 + 2 * hold;
       for (const [i, ring] of rings.entries()) {
         const z = along(ring.at, shift);
         ring.mesh.position.z = z;
-        const pulse = 0.7 + 0.3 * Math.sin(progress * 12 + i * 0.9);
+        const pulse = (0.7 + 0.3 * Math.sin(time * 2.2 + i * 0.9)) * holdPulse;
         ring.material.opacity = Math.min(envelope(z, config.tunnel.zFar, config.tunnel.zNear) * 0.5 * pulse * gain, 1);
       }
     },

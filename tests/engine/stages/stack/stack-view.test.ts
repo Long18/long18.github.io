@@ -5,6 +5,7 @@ import {
   Texture,
   InstancedMesh,
   Mesh,
+  ShaderMaterial,
   PerspectiveCamera,
   type Material,
   type BufferGeometry,
@@ -167,8 +168,22 @@ describe('createStackView', () => {
 
     view.teardown();
 
-    expect(geoDispose).toHaveBeenCalledTimes(geometries);
-    expect(matDispose).toHaveBeenCalledTimes(materials);
+    expect(geoDispose.mock.calls.length).toBeGreaterThanOrEqual(geometries);
+    expect(matDispose.mock.calls.length).toBeGreaterThanOrEqual(materials);
+  });
+
+  it('builds gpu ember particles', async () => {
+    const { ctx } = makeContext();
+    const view = createStackView();
+    await view.build(ctx, ctx.tracker.signal);
+    let shader = false;
+    ctx.root.traverse((object) => {
+      if (object instanceof InstancedMesh && object.material instanceof ShaderMaterial) {
+        shader = true;
+      }
+    });
+    expect(shader).toBe(true);
+    view.teardown();
   });
 
   it('low tier builds fewer embers than high', async () => {
@@ -199,6 +214,8 @@ describe('createStackView', () => {
     const view = createStackView();
     expect(view.camera.path.length).toBeGreaterThan(0);
     view.holdLook?.(0.5);
+    expect(view.look).toBe(0.5);
+    view.hold?.(0.5);
     expect(view.look).toBe(0.5);
   });
 

@@ -58,8 +58,11 @@ export async function buildWorkshopModelSubject(
     group.userData.workshopKind = WORKSHOP_MODEL_KIND;
     group.add(inner);
 
+    inner.userData.pickId = 'workshop-forge';
+
     return {
       group,
+      pickTarget: inner,
       pose({ wideShiftX, unit }: WorkshopPoseParams) {
         group.position.set(wideShiftX * unit, 0, 0);
       },

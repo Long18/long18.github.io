@@ -19,6 +19,8 @@ export type CoinRingSubject = {
   group: Group;
   pickables: () => Group[];
   pokeFlip: (id: string) => void;
+  pokeWave: () => void;
+  setHoverSkillId: (id: string | null) => void;
   pose: (params: CoinRingPoseParams) => void;
 };
 
@@ -60,14 +62,16 @@ export function buildCoinRingSubject(
     const holder = new Group();
     holder.add(coin, rimMesh);
     holder.visible = false;
-    holder.userData.group = skill.group;
+    holder.userData.skillGroup = skill.group;
     holder.userData.beat = beats[i];
     holder.userData.pickId = `coin-${skill.id}`;
+    holder.userData.skillId = skill.id;
     holder.name = `coin-${skill.id}`;
     return holder;
   });
 
   const flipOffset = new Map<string, number>();
+  let hoverSkillId: string | null = null;
 
   const group = new Group();
   if (coins.length > 0) group.add(...coins);
@@ -78,6 +82,7 @@ export function buildCoinRingSubject(
     orbit: (typeof config.orbits)['engine'],
     pop: number,
     flipX: number,
+    hot: number,
   ): void => {
     const [tiltX, tiltZ] = orbit.tilt;
     const r = orbit.radius * (1 - 0.35 * 0);
@@ -86,7 +91,7 @@ export function buildCoinRingSubject(
     const y = Math.sin(tiltX) * r * 0.3;
     holder.position.set(x, y, z);
     holder.rotation.set(tiltX + flipX, angle, tiltZ);
-    const s = Math.max(0.08, pop);
+    const s = Math.max(0.08, pop) * (1 + 0.45 * hot);
     holder.scale.setScalar(s);
     holder.visible = pop > 0.02;
   };
@@ -97,6 +102,15 @@ export function buildCoinRingSubject(
     pokeFlip(id) {
       flipOffset.set(id, (flipOffset.get(id) ?? 0) + Math.PI);
     },
+    pokeWave() {
+      for (const holder of coins) {
+        const pickId = holder.userData.pickId as string;
+        flipOffset.set(pickId, (flipOffset.get(pickId) ?? 0) + Math.PI);
+      }
+    },
+    setHoverSkillId(id) {
+      hoverSkillId = id;
+    },
     pose({ progress, coinWindow, orbitTurn, tuck, unit }) {
       group.scale.setScalar((1 - 0.35 * tuck) * unit);
       let idx = 0;
@@ -104,12 +118,14 @@ export function buildCoinRingSubject(
         const beat = holder.userData.beat as number;
         const local = beatWindow(progress, beat, beat + config.coinPopDuration * 0.12);
         const pop = local <= 0 ? 0 : 0.1 + 0.9 * local;
-        const groupKey = holder.userData.group as keyof typeof config.orbits;
-        const orbit = config.orbits[groupKey];
+        const groupKey = holder.userData.skillGroup as keyof typeof config.orbits;
+        const orbit = config.orbits[groupKey] ?? config.orbits.engine;
         const baseAngle = orbitTurn * orbit.direction + (idx / Math.max(coins.length, 1)) * Math.PI * 2;
         const pickId = holder.userData.pickId as string;
+        const skillId = holder.userData.skillId as string;
         const flip = flipOffset.get(pickId) ?? 0;
-        placeOnOrbit(holder, baseAngle, orbit, pop, flip);
+        const hot = hoverSkillId === skillId ? 1 : 0;
+        placeOnOrbit(holder, baseAngle, orbit, pop, flip, hot);
         if (progress < coinWindow.from) holder.visible = false;
         idx += 1;
       }

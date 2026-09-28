@@ -42,6 +42,30 @@ function coinFaceTextures(root: Group): CanvasTexture[] {
 }
 
 describe('buildCoinRingSubject', () => {
+  it('lifts the hovered coin scale', () => {
+    const ctx = makeContext();
+    const config = getStackConfig('high');
+    const subject = buildCoinRingSubject(ctx, config, stackTestCoins);
+    subject.pose({
+      progress: 0.5,
+      coinWindow: config.beats.coins,
+      orbitTurn: 0,
+      tuck: 0,
+      unit: 1,
+    });
+    const before = subject.pickables()[0]?.scale.x ?? 0;
+    subject.setHoverSkillId('unity');
+    subject.pose({
+      progress: 0.5,
+      coinWindow: config.beats.coins,
+      orbitTurn: 0,
+      tuck: 0,
+      unit: 1,
+    });
+    const after = subject.pickables()[0]?.scale.x ?? 0;
+    expect(after).toBeGreaterThan(before);
+  });
+
   it('gives each coin a canvas face texture tracked for disposal', () => {
     const ctx = makeContext();
     const config = getStackConfig('high');

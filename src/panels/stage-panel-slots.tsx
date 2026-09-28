@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 
+import { StackCardChips } from '../engine/stages/stack/stack-card-chips';
 import { anchorClass } from './panel-anchors';
 import {
   ExploreIntroCard,
   ShippedProjectCard,
-  StackSkillCard,
+  StageCardShell,
   StageProfileCard,
   TimelineEntryList,
 } from './stage-card';
@@ -126,16 +127,12 @@ export function StackCardSlot({
   const phase = useTriggered(localProgress, beat.start, beat.end);
   return (
     <Anchored anchor={beat.anchor}>
-      <StackSkillCard
-        phase={phase}
-        reducedMotion={reducedMotion}
-        anchorClass=""
-        eyebrow={eyebrow}
-        title={title}
-        text={text}
-        chips={chips}
-        activeChipCount={activeChipCount}
-      />
+      <StageCardShell phase={phase} reducedMotion={reducedMotion} anchorClass="">
+        <p className="stage-card__eyebrow">{eyebrow}</p>
+        <h2 className="stage-card__title">{title}</h2>
+        <p className="stage-card__body">{text}</p>
+        <StackCardChips title={title} chips={chips} activeChipCount={activeChipCount} />
+      </StageCardShell>
     </Anchored>
   );
 }
