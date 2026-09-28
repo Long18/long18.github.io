@@ -40,6 +40,7 @@ export function createShippedView(data?: ShippedViewData): ShippedStageView {
   let holdTarget = 0;
   let holdSmoothed = 0;
   let lookAmount = 0;
+  let lastDt = 0;
   let trackerBound = false;
 
   const backdrop = { current: null as ReturnType<typeof buildShippedBackdropSubject> | null };
@@ -59,18 +60,26 @@ export function createShippedView(data?: ShippedViewData): ShippedStageView {
     const narrow = Math.min(Math.max((ctx.camera.aspect - 0.7) / 0.6, 0), 1);
 
     backdrop.current.pose({ reveal: arrival });
+    const tan = Math.tan((ctx.camera.fov * Math.PI) / 360);
+    const zCam = config.panes.zCamera;
+    const viewH = 2 * zCam * tan;
+    const viewW = viewH * ctx.camera.aspect;
+
     panes.current.pose({
       scrollEased: eased,
       currentFeatured: current,
       held: holdSmoothed,
       energy: scrollSpeed,
       time,
+      dt: lastDt,
       reducedMotion: ctx.reducedMotion,
       narrowFactor: narrow,
     });
     dust.current.pose({
       visible: Math.max(arrival, 0.3),
-      driftPhase: time + scrollSpeed * 0.25,
+      time,
+      speed: scrollSpeed,
+      extent: [viewW, viewH],
     });
     rays.current.pose({ strength: rayStrength });
   };
@@ -143,6 +152,7 @@ export function createShippedView(data?: ShippedViewData): ShippedStageView {
 
   update(dt, speed) {
     if (!ctx) return;
+    lastDt = dt;
     const k = dt > 0 ? 1 - Math.exp(-dt / 0.2) : 1;
     holdSmoothed += (holdTarget - holdSmoothed) * k;
     if (dt > 0 && !ctx.reducedMotion) {
@@ -150,6 +160,7 @@ export function createShippedView(data?: ShippedViewData): ShippedStageView {
     }
     scrollSpeed = speed;
     applyScrub();
+    lastDt = 0;
   },
 
   hold(p) {

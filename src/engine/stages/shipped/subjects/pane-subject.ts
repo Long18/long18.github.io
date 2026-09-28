@@ -1,10 +1,7 @@
 import {
-  DoubleSide,
   Euler,
   Group,
   Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
   PlaneGeometry,
   Quaternion,
   type Texture,
@@ -12,6 +9,8 @@ import {
 
 import type { StageContext } from '../../stage-context';
 import type { ShippedConfig } from '../shipped-config';
+import { layoutFrameView, seededRandom } from '../shipped-motion';
+import { createPaneGlassMaterial, type PaneGlassMaterial } from './pane-glass-material';
 
 export type PanePoseParams = {
   scrollEased: number;
@@ -19,6 +18,7 @@ export type PanePoseParams = {
   held: number;
   energy: number;
   time: number;
+  dt: number;
   reducedMotion: boolean;
   narrowFactor: number;
 };
@@ -35,6 +35,8 @@ type PaneState = {
   tex: number;
   back: boolean;
   mesh: Mesh;
+  material: PaneGlassMaterial;
+  aspect: number;
   z: number;
   height: number;
   x0: number;
@@ -46,28 +48,9 @@ type PaneState = {
   wobble: [number, number, number];
   phase: [number, number, number];
   amp: number;
+  focus: number;
+  kick: number;
 };
-
-function seededRandom(seed: number): () => number {
-  let s = seed * 9301 + 49297;
-  return () => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  };
-}
-
-function smoothstep(t: number): number {
-  const x = Math.min(Math.max(t, 0), 1);
-  return x * x * (3 - 2 * x);
-}
-
-function layoutFrame(camera: PerspectiveCamera, zCam: number) {
-  const tan = Math.tan((camera.fov * Math.PI) / 360);
-  const h = 2 * zCam * tan;
-  const w = h * camera.aspect;
-  const near = smoothstep((camera.aspect - 0.7) / 0.6);
-  return { tan, h, w, near, aspect: camera.aspect };
-}
 
 export function buildPaneSubject(
   ctx: StageContext,
@@ -82,7 +65,6 @@ export function buildPaneSubject(
   const sharedGeo = tracker.track(new PlaneGeometry(1, 1, 1, 1));
   const group = new Group();
   const total = config.panes.front + config.panes.back;
-  const rim = palette.paper;
 
   const eulerQuat = (a: [number, number, number]) =>
     new Quaternion().setFromEuler(new Euler(spread(a[0]), spread(a[1]), spread(a[2])));
@@ -91,21 +73,16 @@ export function buildPaneSubject(
     const back = i >= config.panes.front;
     const tex = i < 3 ? i : i % 3;
     const color = paneColors[tex] ?? palette.inkRaised;
-    const paneMap = i < 3 ? featuredMaps?.[tex] : undefined;
-    const material = tracker.track(
-      new MeshStandardMaterial({
-        color: paneMap ? palette.paper : color,
-        map: paneMap ?? null,
-        transparent: true,
-        opacity: back ? 0.7 : 0.95,
-        roughness: 0.35,
-        metalness: 0.05,
-        emissive: rim,
-        emissiveIntensity: paneMap ? 0.12 : 0.08,
-        side: DoubleSide,
-        depthWrite: false,
-      }),
-    );
+    const paneMap = featuredMaps?.[tex];
+    const img = paneMap?.image as { width?: number; height?: number } | undefined;
+    const aspect =
+      img?.width && img.height ? img.width / img.height : 0.75;
+    const material = createPaneGlassMaterial(ctx, {
+      map: paneMap,
+      solidColor: color,
+      aspect,
+      seed: random() * 6,
+    });
     const mesh = new Mesh(sharedGeo, material);
     mesh.frustumCulled = false;
     let z = back ? -3.2 + random() * 2.6 : 0.8 + random() * 2.2;
@@ -118,6 +95,8 @@ export function buildPaneSubject(
       tex,
       back: back && i >= 3,
       mesh,
+      material,
+      aspect,
       z,
       height,
       x0: spread(1),
@@ -129,14 +108,14 @@ export function buildPaneSubject(
       wobble: [0.15 + 0.3 * random(), 0.15 + 0.3 * random(), 0.15 + 0.3 * random()],
       phase: [random() * 6.28, random() * 6.28, random() * 6.28],
       amp: (4 + 8 * random()) * (Math.PI / 180),
+      focus: 0,
+      kick: 1,
     };
     mesh.name = `pane-${i}`;
     mesh.userData.pickId = `pane-${i}`;
     panes.push(pane);
     group.add(mesh);
   }
-
-  const flipOffset = panes.map(() => 0);
 
   const slerped = new Quaternion();
   const aim = new Quaternion();
@@ -150,16 +129,21 @@ export function buildPaneSubject(
     pickables: () => panes.map((pane) => pane.mesh),
     pokeFlip(index) {
       if (index < 0 || index >= panes.length) return;
-      flipOffset[index] += Math.PI;
+      panes[index].kick = 0;
     },
-    pose({ scrollEased, currentFeatured, held, energy, time, reducedMotion, narrowFactor }) {
-      const frame = layoutFrame(camera, config.panes.zCamera);
+    pose({ scrollEased, currentFeatured, held, energy, time, dt, reducedMotion, narrowFactor }) {
+      const frame = layoutFrameView(camera.fov, camera.aspect, config.panes.zCamera);
       const zCam = config.panes.zCamera;
+      const focusK = dt > 0 ? 1 - Math.exp(-dt / 0.35) : 1;
+      const kickStep = reducedMotion ? 1 : dt > 0 ? dt / 0.7 : 0;
+
       for (let index = 0; index < panes.length; index += 1) {
         const pane = panes[index];
-        const isHero =
-          pane.tex === currentFeatured && !pane.back && index < 3;
-        const f = isHero ? 1 : 0;
+        const isHero = pane.tex === currentFeatured && !pane.back && index < 3;
+        pane.focus += ((isHero ? 1 : 0) - pane.focus) * focusK;
+        pane.kick = Math.min(pane.kick + kickStep, 1);
+        const f = pane.focus;
+
         const z = pane.z + f * (3.4 - pane.z) + held * 0.7 * (pane.back ? 0.3 : 1);
         const dist = zCam - z;
         const vh = 2 * dist * frame.tan;
@@ -168,31 +152,34 @@ export function buildPaneSubject(
         const ny = pane.y0 + (pane.y1 - pane.y0) * scrollEased;
         const x = nx * 0.5 * vw * (1 - f * 0.35) - 0.18 * vw * frame.near * f;
         const y =
-          ny * 0.5 * vh +
-          (0.17 + (-0.06 - 0.17) * frame.near) * vh * f +
+          ny * 0.42 * vh +
+          (0.12 + (-0.04 - 0.12) * frame.near) * vh * f +
           (reducedMotion ? 0 : Math.sin(time * 0.6 + pane.phase[1]) * 0.012 * vh);
         const baseH = pane.height * 0.68 * (0.65 + 0.35 * frame.near);
         const height =
           vh *
           (baseH + (0.4 * (0.5 + 0.5 * frame.near) - baseH) * f) *
           (1 + 0.05 * held);
-        const aspect = 0.75;
-        pane.mesh.scale.set(height * aspect, height, 1);
+        pane.mesh.scale.set(height * pane.aspect, height, 1);
         pane.mesh.position.set(x, y, z);
+
         slerped.slerpQuaternions(pane.q0, pane.q1, scrollEased);
         aim.slerpQuaternions(slerped, faceQ, f * 0.85 * narrowFactor);
         const w =
           reducedMotion ? 0 : pane.amp * (1 + 2 * held + 0.6 * energy) * (1 - 0.6 * f);
         euler.set(
           Math.sin(time * Math.PI * 2 * pane.wobble[0] + pane.phase[0]) * w,
-          Math.sin(time * Math.PI * 2 * pane.wobble[1] + pane.phase[1]) * w + flipOffset[index],
+          Math.sin(time * Math.PI * 2 * pane.wobble[1] + pane.phase[1]) * w,
           Math.sin(time * Math.PI * 2 * pane.wobble[2] + pane.phase[2]) * w * 0.6,
         );
         wobbleQ.setFromEuler(euler);
         pane.mesh.quaternion.copy(aim).multiply(wobbleQ);
-        const mat = pane.mesh.material as MeshStandardMaterial;
-        mat.opacity = pane.back ? 0.62 + 0.15 * f : 0.95;
-        mat.emissiveIntensity = 0.08 + 0.5 * f + 0.2 * held;
+        if (pane.kick < 1) pane.mesh.rotateY(Math.PI * 2 * (1 - (1 - pane.kick) ** 2));
+
+        const u = pane.material.uniforms;
+        u.uTime.value = time;
+        u.uBright.value = (pane.back ? 0.9 : 1) * (1 + 0.5 * f + 0.2 * held);
+        u.uOpacity.value = pane.back ? 0.62 + 0.15 * f : 0.95;
       }
     },
   };

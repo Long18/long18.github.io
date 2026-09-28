@@ -4,6 +4,7 @@ import {
   InstancedMesh,
   Mesh,
   PerspectiveCamera,
+  ShaderMaterial,
   type BufferGeometry,
   type Material,
 } from 'three';
@@ -181,6 +182,34 @@ describe('createShippedView', () => {
 
     highView.teardown();
     lowView.teardown();
+  });
+
+  it('panes use the glass pane shader material', async () => {
+    const { ctx } = makeContext();
+    const view = createShippedView();
+    await view.build(ctx, ctx.tracker.signal);
+    let glass = 0;
+    ctx.root.traverse((node) => {
+      const mesh = node as Mesh;
+      if (!mesh.isMesh) return;
+      if (mesh.material instanceof ShaderMaterial && 'uRim' in (mesh.material as ShaderMaterial).uniforms) {
+        glass += 1;
+      }
+    });
+    expect(glass).toBeGreaterThan(0);
+    view.teardown();
+  });
+
+  it('holdLook drives the grade look getter', async () => {
+    const { ctx } = makeContext();
+    const view = createShippedView();
+    await view.build(ctx, ctx.tracker.signal);
+    expect(view.look).toBe(0);
+    view.holdLook?.(0.5);
+    expect(view.look).toBe(0.5);
+    view.holdCancel?.();
+    expect(view.look).toBe(0);
+    view.teardown();
   });
 
   it('pickables and poke flip a pane', async () => {

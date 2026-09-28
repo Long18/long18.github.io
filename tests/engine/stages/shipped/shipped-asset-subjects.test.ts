@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Group, Mesh, MeshStandardMaterial, PerspectiveCamera, Texture } from 'three';
+import { Group, Mesh, PerspectiveCamera, ShaderMaterial, Texture } from 'three';
 
 import { createDisposalTracker } from '../../../../src/engine/stages/disposal-tracker';
 import { createShippedView } from '../../../../src/engine/stages/shipped';
@@ -78,12 +78,14 @@ describe('shipped asset subjects', () => {
 
     let mapped = 0;
     ctx.root.add(backdrop.group, panes.group);
-    panes.group.traverse((node) => {
-      const mesh = node as Mesh;
-      if (!mesh.isMesh) return;
-      const mat = mesh.material as MeshStandardMaterial;
-      if (mat.map) mapped += 1;
-    });
+    for (let i = 0; i < 3; i += 1) {
+      panes.group.traverse((node) => {
+        const mesh = node as Mesh;
+        if (!mesh.isMesh || mesh.name !== `pane-${i}`) return;
+        const mat = mesh.material as ShaderMaterial;
+        if ((mat.uniforms.uSolid?.value as number) < 0.5) mapped += 1;
+      });
+    }
     expect(mapped).toBe(3);
 
     const release = vi.spyOn(ctx.tracker, 'release');

@@ -1,18 +1,18 @@
-import {
-  AdditiveBlending,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  MeshBasicMaterial,
-  PlaneGeometry,
-} from 'three';
+import { Group, ShaderMaterial } from 'three';
 
+import {
+  createParticles,
+  DEFAULT_PARTICLE_CONFIG,
+  resolveParticleConfig,
+} from '../../../render/vfx';
 import type { StageContext } from '../../stage-context';
 import type { ShippedConfig } from '../shipped-config';
 
 export type DustPoseParams = {
   visible: number;
-  driftPhase: number;
+  time: number;
+  speed: number;
+  extent: [number, number];
 };
 
 export type DustSubject = {
@@ -22,51 +22,30 @@ export type DustSubject = {
 };
 
 export function buildDustSubject(ctx: StageContext, config: ShippedConfig): DustSubject {
-  const { palette, tracker } = ctx;
-  const count = config.dust.count;
-  const mat = tracker.track(
-    new MeshBasicMaterial({
-      color: palette.accentStrong,
-      transparent: true,
-      opacity: 0.55,
-      blending: AdditiveBlending,
-    }),
+  const base = DEFAULT_PARTICLE_CONFIG.dust;
+  const resolved = resolveParticleConfig(
+    { ...base, count: base.count, low: { count: config.dust.count } },
+    ctx.tier,
   );
-  const geo = tracker.track(new PlaneGeometry(0.018, 0.018));
-  const mesh = new InstancedMesh(geo, mat, count);
-  mesh.frustumCulled = false;
-
-  const matrix = new Matrix4();
-  const seeds: Array<[number, number, number]> = [];
-  for (let i = 0; i < count; i += 1) {
-    const x = (Math.random() - 0.5) * 5;
-    const y = (Math.random() - 0.5) * 3;
-    const z = (Math.random() - 0.5) * 4;
-    seeds.push([x, y, z]);
-    matrix.setPosition(x, y, z);
-    mesh.setMatrixAt(i, matrix);
-  }
-  mesh.instanceMatrix.needsUpdate = true;
+  const handle = createParticles('dust', resolved, ctx.palette);
+  ctx.tracker.track({ dispose: () => handle.dispose() });
+  const mesh = handle.object;
+  mesh.scale.set(0.9, 0.9, 6);
 
   const group = new Group();
   group.add(mesh);
 
   return {
     group,
-    instanceCount: count,
-    pose({ visible, driftPhase }) {
-      group.visible = visible > 0.02;
-      mat.opacity = 0.55 * visible;
-      for (let i = 0; i < count; i += 1) {
-        const [sx, sy, sz] = seeds[i];
-        matrix.setPosition(
-          sx + Math.sin(driftPhase + i * 0.31) * 0.03,
-          sy + driftPhase * 0.02 + (i % 5) * 0.004,
-          sz,
-        );
-        mesh.setMatrixAt(i, matrix);
-      }
-      mesh.instanceMatrix.needsUpdate = true;
+    instanceCount: resolved.count,
+    pose({ visible, time, speed, extent }) {
+      const alpha = Math.min(Math.max(visible, 0), 1);
+      group.visible = alpha > 0.02;
+      mesh.scale.set(extent[0] * 0.9, extent[1] * 0.9, 6);
+      handle.setEntry(alpha);
+      const mat = mesh.material as ShaderMaterial;
+      mat.uniforms.uOpacity.value = base.opacity * alpha;
+      handle.update(time, speed);
     },
   };
 }
