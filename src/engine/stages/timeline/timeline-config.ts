@@ -30,6 +30,7 @@ export type TimelineConfig = {
     seed: number;
   };
   entryCount: number;
+  years: { popS: number };
 };
 
 const BASE: TimelineConfig = {
@@ -60,6 +61,7 @@ const BASE: TimelineConfig = {
     seed: 4,
   },
   entryCount: 4,
+  years: { popS: 0.18 },
 };
 
 const LOW_OVERRIDE: Record<string, unknown> = {

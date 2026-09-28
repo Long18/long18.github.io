@@ -1,100 +1,104 @@
-import { beatWindow } from '../beat-window';
+import type { Scene } from 'three';
+
 import type { StageContext } from '../stage-context';
-import type { StageView } from '../stage-view';
-import { getTimelineConfig, type TimelineConfig } from './timeline-config';
+import type { StageCamera, StageView } from '../stage-view';
 import { buildCloudsAtlasSubject } from './subjects/clouds-atlas-subject';
 import { buildCloudsSubject, type CloudsSubject } from './subjects/clouds-subject';
 import { buildMapSubject, type MapSubject } from './subjects/map-subject';
 import { buildTownMapSubject } from './subjects/town-map-subject';
+import { buildYearsSubject, type YearsSubject } from './subjects/years-subject';
+import {
+  clearTimelineFrontRegistry,
+  mountTimelineYearsFront,
+  registerTimelineYears,
+} from './timeline-front';
+import { getTimelineConfig, type TimelineConfig } from './timeline-config';
+import { applyTimelineScrub } from './timeline-scrub';
 
 export type TimelineViewData = {
   entryCount: number;
+  entryYears?: string[];
 };
 
 const defaultData: TimelineViewData = { entryCount: 4 };
 
-function smoothstep(t: number): number {
-  const x = Math.min(Math.max(t, 0), 1);
-  return x * x * (3 - 2 * x);
-}
-
-function flightBlend(progress: number, flyEnd: number): number {
-  const t = Math.min(progress / flyEnd, 1);
-  return t + (smoothstep(t) - t) * 0.5;
-}
-
-function thinEnvelope(progress: number, from: number, to: number): number {
-  return (1 - beatWindow(progress, from, to)) ** 1.3;
-}
-
 export type TimelineStageView = StageView<StageContext> & {
+  readonly look: number;
+  readonly camera: StageCamera;
   pickables: () => import('three').Object3D[];
   poke: (id: string) => void;
   consumePlaceScroll: () => number | null;
+  mountFront: (frontScene: Scene) => void;
 };
 
 export function createTimelineView(data?: TimelineViewData): TimelineStageView {
   let ctx: StageContext | null = null;
-  let config: TimelineConfig;
+  let config: TimelineConfig = getTimelineConfig('high');
   let map: MapSubject | null = null;
   let clouds: CloudsSubject | null = null;
+  let years: YearsSubject | null = null;
   let progress = 0;
   let time = 0;
   let drift = 0;
   let intro = 0;
   let trackerBound = false;
   let placeScroll: number | null = null;
+  let lastDt = 0;
   const entryCount = data?.entryCount ?? defaultData.entryCount;
+  const entryYears = data?.entryYears ?? [];
 
-  const applyScrub = (): void => {
+  const repose = (): void => {
     if (!ctx || !map || !clouds) return;
-
-    const { beats } = config;
-    const flight = flightBlend(progress, beats.cloudFly.to);
-    const thin = thinEnvelope(progress, beats.cloudThin.from, beats.cloudThin.to);
-    const mapBeat = beatWindow(progress, beats.mapFadeIn.from, beats.mapFadeIn.to);
-    const effectiveIntro =
-      ctx.reducedMotion || progress >= 0.12 ? 1 : Math.min(intro, progress / 0.12);
-
-    map.pose({
-      flight,
-      mapFade: mapBeat,
-      intro: effectiveIntro,
-      camera: ctx.camera,
-    });
-    clouds.pose({
-      flight,
-      thin,
+    applyTimelineScrub({
+      ctx,
+      config,
+      map,
+      clouds,
+      years,
+      progress,
       time,
       drift,
-      reducedMotion: ctx.reducedMotion,
-      camera: ctx.camera,
+      intro,
+      entryCount,
+      lastDt,
     });
   };
 
-  return {
+  const view: TimelineStageView = {
     pickables() {
       return map?.pickables() ?? [];
     },
     poke(id) {
       const match = /^place-(\d+)$/.exec(id);
       if (!match || !map) return;
-      const index = Number(match[1]);
-      map.pokeBump(index);
-      placeScroll = index;
-      applyScrub();
+      map.pokeBump(Number(match[1]));
+      placeScroll = Number(match[1]);
+      repose();
     },
     consumePlaceScroll() {
       const next = placeScroll;
       placeScroll = null;
       return next;
     },
+    get look() {
+      return 0;
+    },
+    get camera(): StageCamera {
+      return {
+        path: config.camera.keyframes,
+        designAspect: config.camera.designAspect,
+        designFov: config.camera.designFov,
+      };
+    },
+    mountFront(frontScene) {
+      if (!ctx || !years) return;
+      mountTimelineYearsFront(frontScene, ctx.root);
+    },
+
     async build(stageCtx, signal) {
       ctx = stageCtx;
-      config = getTimelineConfig(stageCtx.tier);
-      config = { ...config, entryCount };
+      config = { ...getTimelineConfig(stageCtx.tier), entryCount };
       trackerBound = true;
-
       const showLandmarks = stageCtx.tier !== 'low';
       if (stageCtx.assets) {
         try {
@@ -113,7 +117,10 @@ export function createTimelineView(data?: TimelineViewData): TimelineStageView {
         map = buildMapSubject(stageCtx, config, showLandmarks);
         clouds = buildCloudsSubject(stageCtx, config);
       }
-
+      const labels: string[] = [];
+      for (let i = 0; i < entryCount; i += 1) labels.push(entryYears[i] ?? '');
+      years = buildYearsSubject(stageCtx, config, labels);
+      registerTimelineYears(years.group);
       stageCtx.root.add(map.group, clouds.group);
     },
 
@@ -122,22 +129,25 @@ export function createTimelineView(data?: TimelineViewData): TimelineStageView {
       time = 0;
       drift = 0;
       intro = 0;
-      applyScrub();
+      lastDt = 0;
+      repose();
     },
 
     scrub(t) {
       progress = Math.min(Math.max(t, 0), 1);
-      applyScrub();
+      lastDt = 0;
+      repose();
     },
 
     update(dt, speed) {
       if (!ctx || dt <= 0) return;
+      lastDt = dt;
       if (!ctx.reducedMotion) {
         time += dt;
         drift += dt * (1.2 + 6 * speed);
         intro = Math.min(intro + dt / config.map.introS, 1);
       }
-      applyScrub();
+      repose();
     },
 
     teardown() {
@@ -145,9 +155,13 @@ export function createTimelineView(data?: TimelineViewData): TimelineStageView {
         ctx.tracker.release();
         trackerBound = false;
       }
+      clearTimelineFrontRegistry();
       map = null;
       clouds = null;
+      years = null;
       ctx = null;
     },
   };
+
+  return view;
 }

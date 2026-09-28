@@ -4,6 +4,7 @@ import {
   InstancedMesh,
   Mesh,
   PerspectiveCamera,
+  Scene,
   type Material,
   type BufferGeometry,
 } from 'three';
@@ -168,6 +169,17 @@ describe('createTimelineView', () => {
 
     highView.teardown();
     lowView.teardown();
+  });
+
+  it('exposes camera path and mountFront', async () => {
+    const { ctx } = makeContext();
+    const view = createTimelineView();
+    expect(view.camera.path.length).toBeGreaterThan(0);
+    await view.build(ctx, ctx.tracker.signal);
+    const front = new Scene();
+    view.mountFront(front);
+    expect(front.children.length).toBe(1);
+    view.teardown();
   });
 
   it('pickables and poke request place scroll', async () => {
