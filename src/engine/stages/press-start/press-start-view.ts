@@ -1,11 +1,15 @@
+import { Vector3, type Scene } from 'three';
+
 import type { StageContext } from '../stage-context';
 import type { StageView } from '../stage-view';
-import { beatWindow } from '../beat-window';
+import { easeToward, fingertipWorldFromNdc } from './hand-pointer';
 import {
   getPressStartConfig,
   pressStartCamera,
   type PressStartConfig,
 } from './press-start-config';
+import { clearPressStartFrontRegistry, mountPressStartHandFront, registerPressStartHand } from './press-start-front';
+import { applyPressStartScrub } from './press-start-scrub';
 import { buildBackdropSubject, type BackdropSubject } from './subjects/backdrop-subject';
 import {
   buildFrostParticlesSubject,
@@ -14,56 +18,15 @@ import {
 import { buildHandModelSubject } from './subjects/hand-model-subject';
 import { buildHandSubject, type HandSubject } from './subjects/hand-subject';
 
-function completeFractions(cfg: PressStartConfig): {
-  hand: number;
-  frost: number;
-  paper: number;
-} {
-  const d = cfg.complete.durationS;
-  return {
-    hand: cfg.complete.handDropS / d,
-    frost: cfg.complete.frostMeltS / d,
-    paper: cfg.complete.paperFillS / d,
-  };
-}
-
-function applyScrub(
-  t: number,
-  cfg: PressStartConfig,
-  hand: HandSubject,
-  backdrop: BackdropSubject,
-  particles: FrostParticlesSubject,
-  idleSway = 0,
-  pokeGlow = 0,
-): void {
-  const { beats } = cfg;
-  const ready = beatWindow(t, beats.ready.from, beats.ready.to);
-  const draw = beatWindow(t, beats.drawing.from, beats.drawing.to);
-  const loading = t < beats.loading.to ? 1 : 0;
-  const completeU = beatWindow(t, beats.complete.from, beats.complete.to);
-  const frac = completeFractions(cfg);
-
-  const rise = t >= beats.ready.from ? Math.min(ready, 1) : 0;
-  const drop = beatWindow(completeU, 0, frac.hand);
-  const glow = Math.min(1, draw + pokeGlow);
-  const sceneReveal =
-    loading < 1 ? beatWindow(t, beats.ready.from, beats.drawing.from) : 1;
-  const frostOpacity = 1 - beatWindow(completeU, 0, frac.frost);
-  const paperFill = beatWindow(completeU, 0, frac.paper);
-  const particleVisible =
-    t >= beats.ready.from ? 1 - beatWindow(completeU, 0, frac.frost) : 0;
-
-  hand.pose({ rise, drop, glow, idleSway });
-  backdrop.pose({ sceneReveal, frostOpacity, paperFill });
-  particles.pose({
-    visible: particleVisible,
-    melt: beatWindow(completeU, 0, frac.frost),
-  });
-}
+const VIEW_DISTANCE = 6;
 
 export type PressStartStageView = StageView<StageContext> & {
   pickables: () => import('three').Object3D[];
   poke: (id: string) => void;
+  pointer: (x: number, y: number) => void;
+  mountFront: (frontScene: Scene) => void;
+  holdLook: (p: number) => void;
+  readonly look: number;
 };
 
 export function createPressStartView(): PressStartStageView {
@@ -75,6 +38,27 @@ export function createPressStartView(): PressStartStageView {
   let scrubT = 0;
   let ambient = 0;
   let pokeGlow = 0;
+  let pointerNx = 0;
+  let pointerNy = 0;
+  let pointerSeen = false;
+  let lookAmount = 0;
+  const fingertipCurrent = new Vector3();
+  let fingertipPlaced = false;
+
+  const repose = (): void => {
+    if (!hand || !backdrop || !particles) return;
+    const follow = fingertipPlaced ? fingertipCurrent : undefined;
+    applyPressStartScrub(
+      scrubT,
+      cfg,
+      hand,
+      backdrop,
+      particles,
+      0,
+      pokeGlow,
+      follow,
+    );
+  };
 
   return {
     pickables() {
@@ -83,10 +67,27 @@ export function createPressStartView(): PressStartStageView {
     poke(id) {
       if (id === 'hand') pokeGlow = 1;
     },
+    holdLook(p) {
+      lookAmount = p;
+    },
+    pointer(x, y) {
+      pointerNx = x;
+      pointerNy = y;
+      pointerSeen = true;
+    },
+    mountFront(frontScene) {
+      if (!ctx || !hand) return;
+      mountPressStartHandFront(frontScene, ctx.root);
+    },
+    get look() {
+      return lookAmount;
+    },
     camera: pressStartCamera,
     async build(context, signal) {
       ctx = context;
       cfg = getPressStartConfig(context.tier);
+      fingertipPlaced = false;
+      fingertipCurrent.set(0, 0, 0);
       if (context.assets) {
         try {
           hand = await buildHandModelSubject(context);
@@ -100,28 +101,58 @@ export function createPressStartView(): PressStartStageView {
       backdrop = buildBackdropSubject(context);
       particles = buildFrostParticlesSubject(context, cfg.particles.count);
       context.root.add(backdrop.group, particles.group, hand.group);
+      registerPressStartHand(hand.group);
     },
     enter() {
       scrubT = 0;
-      applyScrub(0, cfg, hand, backdrop, particles);
+      fingertipPlaced = false;
+      repose();
     },
     scrub(t) {
       scrubT = t;
-      applyScrub(t, cfg, hand, backdrop, particles);
+      repose();
     },
     update(dt, _speed = 0) {
       void _speed;
-      if (!ctx) return;
+      if (!ctx || !hand) return;
       if (pokeGlow > 0) pokeGlow = Math.max(0, pokeGlow - dt / 0.35);
-      if (ctx.reducedMotion) {
-        applyScrub(scrubT, cfg, hand, backdrop, particles, 0, pokeGlow);
-        return;
+
+      if (!ctx.reducedMotion) {
+        ambient += dt;
       }
-      ambient += dt;
-      const sway = Math.sin(ambient * 1.2) * 0.5;
-      applyScrub(scrubT, cfg, hand, backdrop, particles, sway, pokeGlow);
+      const sway = ctx.reducedMotion ? 0 : Math.sin(ambient * 1.2) * 0.5;
+      let follow: Vector3 | undefined;
+      if (!ctx.reducedMotion) {
+        const goal = fingertipWorldFromNdc(
+          ctx.camera,
+          VIEW_DISTANCE,
+          pointerNx,
+          pointerNy,
+          pointerSeen,
+        );
+        easeToward(
+          fingertipCurrent,
+          goal,
+          cfg.hand.easePerFrame,
+          dt,
+          !fingertipPlaced,
+        );
+        fingertipPlaced = dt > 0;
+        if (scrubT >= cfg.beats.ready.from) follow = fingertipCurrent;
+      }
+      applyPressStartScrub(
+        scrubT,
+        cfg,
+        hand,
+        backdrop,
+        particles,
+        sway,
+        pokeGlow,
+        follow,
+      );
     },
     teardown() {
+      clearPressStartFrontRegistry();
       ctx = undefined;
     },
   };

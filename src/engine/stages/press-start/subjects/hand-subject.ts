@@ -15,6 +15,7 @@ export type HandPoseParams = {
   drop: number;
   glow: number;
   idleSway: number;
+  follow?: { x: number; y: number; z: number };
 };
 
 export type HandSubject = {
@@ -28,11 +29,16 @@ const CENTRE_Y = 0.15;
 export function poseHandGroup(
   group: Group,
   spark: Object3D,
-  { rise, drop, glow, idleSway }: HandPoseParams,
+  { rise, drop, glow, idleSway, follow }: HandPoseParams,
 ): void {
   const riseEased = 1 - (1 - rise) ** 2;
-  const y = REST_Y + (CENTRE_Y - REST_Y) * riseEased - drop ** 2 * 1.4;
-  group.position.set(idleSway * 0.02, y, 0);
+  const riseY = REST_Y + (CENTRE_Y - REST_Y) * riseEased - drop ** 2 * 1.4;
+  if (follow) {
+    const sink = (1 - riseEased) * 1.4 + drop ** 2 * 1.4;
+    group.position.set(follow.x + idleSway * 0.02, follow.y - sink, follow.z);
+  } else {
+    group.position.set(idleSway * 0.02, riseY, 0);
+  }
   const s = 1 + glow * 1.5;
   spark.scale.set(s, s, s);
 }

@@ -6,11 +6,16 @@ import {
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  Scene,
 } from 'three';
 
 import { createDisposalTracker } from '../../../../src/engine/stages/disposal-tracker';
 import type { StageAssets, StageContext, StagePalette } from '../../../../src/engine/stages/stage-context';
 import { createPressStartView } from '../../../../src/engine/stages/press-start';
+import {
+  hexRelativeLuminance,
+  PRESS_START_BACKDROP_LUMINANCE_MAX,
+} from '../../../../src/engine/stages/press-start/press-start-frost-spec';
 import { HAND_MODEL_KIND } from '../../../../src/engine/stages/press-start/subjects/hand-model-subject';
 
 const palette: StagePalette = {
@@ -222,5 +227,32 @@ describe('createPressStartView', () => {
     view.update(0.05, 1);
     const after = ctx.root.children[2]?.position.y ?? 0;
     expect(after).toBe(before);
+  });
+
+  it('keeps backdrop luminance dark at t=0 (frost is pass overlay only)', () => {
+    expect(hexRelativeLuminance(palette.ink)).toBeLessThan(PRESS_START_BACKDROP_LUMINANCE_MAX);
+  });
+
+  it('pointer plus update eases the hand off centre', async () => {
+    const { ctx } = fakeContext('high');
+    const view = createPressStartView();
+    await view.build(ctx, ctx.tracker.signal);
+    view.enter();
+    view.scrub(0.4);
+    const handBefore = ctx.root.children[2]!;
+    const x0 = handBefore.position.x;
+    view.pointer(0.6, 0.2);
+    for (let i = 0; i < 8; i += 1) view.update(1 / 60, 0);
+    expect(Math.abs(handBefore.position.x - x0)).toBeGreaterThan(0.02);
+  });
+
+  it('mountFront moves the hand into the front scene', async () => {
+    const { ctx } = fakeContext('high');
+    const view = createPressStartView();
+    await view.build(ctx, ctx.tracker.signal);
+    const front = new Scene();
+    view.mountFront(front);
+    expect(front.children.length).toBe(1);
+    expect(ctx.root.children.length).toBe(2);
   });
 });
