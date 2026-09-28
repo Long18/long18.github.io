@@ -1,14 +1,9 @@
-import { PerspectiveCamera } from 'three';
-
+import type { GradeLook } from '../../render/grade-config';
 import { beatWindow } from '../beat-window';
 import type { StageContext } from '../stage-context';
 import type { StageView } from '../stage-view';
-
-export type PlayerStageView = StageView<StageContext> & {
-  pickables: () => import('three').Object3D[];
-  poke: (id: string) => void;
-};
 import { getPlayerConfig, playerCamera } from './player-config';
+import { posePlayerStage } from './player-view-pose';
 import { buildBackdropModelSubject } from './subjects/backdrop-model-subject';
 import { buildBackdropSubject } from './subjects/backdrop-subject';
 import { buildGodRaysSubject } from './subjects/god-rays-subject';
@@ -17,21 +12,16 @@ import { buildHandsSubject } from './subjects/hands-subject';
 import { buildKnightModelSubject } from './subjects/knight-model-subject';
 import { buildKnightSubject } from './subjects/knight-subject';
 import { buildPaperSubject } from './subjects/paper-subject';
+import { buildPlayerCoinRingSubject } from './subjects/player-coin-ring-subject';
 import { buildSparksSubject } from './subjects/sparks-subject';
 
-function smoothstep(t: number): number {
-  const x = Math.min(Math.max(t, 0), 1);
-  return x * x * (3 - 2 * x);
-}
+const SCRUB_SMOOTH = 0.15;
 
-function layoutUnit(camera: PerspectiveCamera): number {
-  const tan = Math.tan((camera.fov * Math.PI) / 360);
-  const z = Math.max(7.2, 4.8 / (2 * camera.aspect * tan));
-  const h = 2 * z * tan;
-  const w = h * camera.aspect;
-  const wide = smoothstep((camera.aspect - 0.7) / 0.6);
-  return w * (1 + 0.8 * (1 - wide));
-}
+export type PlayerStageView = StageView<StageContext> & {
+  readonly look: GradeLook;
+  pickables: () => import('three').Object3D[];
+  poke: (id: string) => void;
+};
 
 export function createPlayerView(): StageView<StageContext> {
   let ctx: StageContext | null = null;
@@ -41,6 +31,11 @@ export function createPlayerView(): StageView<StageContext> {
   let scrollSpeed = 0;
   let trackerBound = false;
   let cheerT = 0;
+  let smoothedScrub = 0;
+  let snapScrub = true;
+  let colourSeep = 0;
+  let orbitAngle = 0;
+  let gradeLook: GradeLook = { exposure: 1, contrast: 1, saturation: 1, tintAmount: 0, ripple: 0, rippleAt: [0.5, 0.5], rippleWidth: 0.35, rays: 0, raysAt: [0.5, 1.1], grain: 0.045, vignette: 0.18, zoom: 1, paper: 0 };
 
   const backdrop = { current: null as ReturnType<typeof buildBackdropSubject> | null };
   const hands = { current: null as ReturnType<typeof buildHandsSubject> | null };
@@ -48,77 +43,58 @@ export function createPlayerView(): StageView<StageContext> {
   const sparks = { current: null as ReturnType<typeof buildSparksSubject> | null };
   const godRays = { current: null as ReturnType<typeof buildGodRaysSubject> | null };
   const paper = { current: null as ReturnType<typeof buildPaperSubject> | null };
+  const coins = { current: null as ReturnType<typeof buildPlayerCoinRingSubject> | null };
 
   const applyScrub = (): void => {
     if (!ctx || !backdrop.current || !hands.current || !knight.current) return;
-
-    const { beats } = config;
-    const closeness = beatWindow(progress, beats.handsClose.from, beats.handsClose.to);
-    const handEase = smoothstep(closeness);
-    const grown = beatWindow(progress, beats.playerAppear.from, beats.playerAppear.to);
-    const sparksIn = beatWindow(progress, beats.sparks.from, beats.sparks.to);
-    const rays = beatWindow(progress, beats.godRays.from, beats.godRays.to);
-    const paperRise = beatWindow(progress, beats.paperRise.from, beats.paperRise.to);
-
-    const unit = layoutUnit(ctx.camera);
-    const wide = smoothstep((ctx.camera.aspect - 0.7) / 0.6);
-    const meetX = config.hands.meet[0] * unit * wide;
-    const meetY = config.hands.meet[1] * unit * (1 + 0.02 * (1 - wide));
-
-    const face = beatWindow(progress, beats.playerFaceViewer.from, beats.playerFaceViewer.to);
-    const turnY =
-      progress < config.knight.cheerAt
-        ? (1 - face) * 0.9
-        : smoothstep((progress - 0.9) / 0.1) * 0.9;
-
-    const curl = 0.14 + 0.2 * handEase;
-    const bobL = ctx.reducedMotion ? 0 : Math.sin(time * 0.9) * 0.012 * unit;
-    const bobR = ctx.reducedMotion ? 0 : Math.sin(time * 0.9 + 2.4) * 0.012 * unit;
-
-    backdrop.current.pose({
-      parallaxX: 0,
-      parallaxY: 0,
-      scrollLift: smoothstep(progress),
-      breathY: ctx.reducedMotion ? 0 : Math.sin(time * 0.13) * 0.08,
+    gradeLook = posePlayerStage({
+      ctx,
+      config,
+      progress,
+      time,
+      scrollSpeed,
+      smoothedScrub,
+      cheerT,
+      colourSeep,
+      orbitAngle,
+      subjects: {
+        backdrop: backdrop.current,
+        hands: hands.current,
+        knight: knight.current,
+        sparks: sparks.current,
+        godRays: godRays.current,
+        paper: paper.current,
+        coins: coins.current,
+      },
     });
-
-    hands.current.pose({
-      closeness: handEase,
-      meetX,
-      meetY,
-      unit,
-      bobL,
-      bobR,
-      curl,
-    });
-
-    const hopY =
-      cheerT > 0 ? 0.12 * unit * Math.sin(Math.min(cheerT, 1) * Math.PI) : 0;
-    knight.current.pose({
-      meetX,
-      meetY,
-      grown,
-      turnY,
-      hopY,
-      unit,
-      tileWobble: ctx.reducedMotion ? 0 : Math.sin(time * 0.4) * 0.08,
-    });
-
-    sparks.current?.pose({
-      entry: sparksIn,
-      driftPhase: time + scrollSpeed * 0.25,
-    });
-    godRays.current?.pose({ rays });
-    paper.current?.pose({ rise: paperRise });
   };
 
   const view: PlayerStageView = {
     camera: playerCamera,
+    get look() {
+      return gradeLook;
+    },
     pickables() {
-      return knight.current ? [knight.current.group] : [];
+      const items = knight.current ? [knight.current.group] : [];
+      if (hands.current) items.push(hands.current.group);
+      coins.current?.pickables().forEach((c) => items.push(c));
+      return items;
     },
     poke(id) {
-      if (id === 'knight') cheerT = 1;
+      if (id === 'knight') {
+        cheerT = 1;
+        knight.current?.cheer?.();
+        return;
+      }
+      if (id.startsWith('player-coin-')) {
+        coins.current?.pokeFlip(id);
+        applyScrub();
+        return;
+      }
+      if (id === 'hand-left' || id === 'hand-right') {
+        coins.current?.pokeWave();
+        applyScrub();
+      }
     },
     async build(stageCtx) {
       ctx = stageCtx;
@@ -150,12 +126,14 @@ export function createPlayerView(): StageView<StageContext> {
       sparks.current = buildSparksSubject(stageCtx, config);
       godRays.current = buildGodRaysSubject(stageCtx, config);
       paper.current = buildPaperSubject(stageCtx);
+      coins.current = buildPlayerCoinRingSubject(stageCtx, config);
 
       stageCtx.root.add(
         backdrop.current.group,
         hands.current.group,
         godRays.current.group,
         sparks.current.group,
+        coins.current.group,
         knight.current.group,
         paper.current.group,
       );
@@ -164,24 +142,44 @@ export function createPlayerView(): StageView<StageContext> {
     enter() {
       progress = 0;
       time = 0;
+      snapScrub = true;
+      smoothedScrub = 0;
+      colourSeep = 0;
+      orbitAngle = 0;
       applyScrub();
     },
 
     scrub(t) {
       progress = Math.min(Math.max(t, 0), 1);
+      const target = beatWindow(progress, 0.01, 1) * config.hands.scrubSpan;
+      if (snapScrub) smoothedScrub = target;
       applyScrub();
     },
 
     update(dt, speed) {
       if (!ctx || dt <= 0) return;
       scrollSpeed = speed;
+      const target = beatWindow(progress, 0.01, 1) * config.hands.scrubSpan;
+      if (snapScrub) {
+        smoothedScrub = target;
+        snapScrub = false;
+      } else {
+        smoothedScrub += (target - smoothedScrub) * (1 - (1 - SCRUB_SMOOTH) ** (dt * 60));
+      }
       if (cheerT > 0) cheerT = Math.max(0, cheerT - dt / 0.45);
-      if (!ctx.reducedMotion) time += dt;
+      if (!ctx.reducedMotion) {
+        time += dt;
+        orbitAngle += dt * config.coins.spinRadPerSec * Math.max(0.3, 1 + 3 * speed);
+        colourSeep = Math.min(1, colourSeep + dt / config.colourSeepSec);
+      }
+      knight.current?.tick?.(dt, speed);
+      sparks.current?.tick(time, speed);
       applyScrub();
     },
 
     teardown() {
       cheerT = 0;
+      knight.current?.dispose?.();
       if (trackerBound && ctx) {
         ctx.tracker.release();
         trackerBound = false;
@@ -192,6 +190,7 @@ export function createPlayerView(): StageView<StageContext> {
       sparks.current = null;
       godRays.current = null;
       paper.current = null;
+      coins.current = null;
       ctx = null;
     },
   };

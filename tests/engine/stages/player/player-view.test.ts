@@ -172,10 +172,12 @@ describe('createPlayerView', () => {
     await view.build(ctx, ctx.tracker.signal);
     view.scrub(0.2);
     const picks = view.pickables();
-    expect(picks).toHaveLength(1);
+    expect(picks.length).toBeGreaterThan(0);
+    const knightPick = picks.find((p) => p.name === 'knight');
+    expect(knightPick).toBeDefined();
     let underRoot = false;
     ctx.root.traverse((node) => {
-      if (node === picks[0] || picks[0].parent === node) underRoot = true;
+      if (node === knightPick || knightPick?.parent === node) underRoot = true;
     });
     expect(underRoot).toBe(true);
     const before = snapshotPositions(ctx.root);

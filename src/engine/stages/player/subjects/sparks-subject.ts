@@ -1,74 +1,59 @@
-import {
-  Group,
-  InstancedMesh,
-  Matrix4,
-  MeshBasicMaterial,
-  PlaneGeometry,
-} from 'three';
+import { Group } from 'three';
 
+import {
+  createParticles,
+  DEFAULT_PARTICLE_CONFIG,
+  resolveParticleConfig,
+} from '../../../render/vfx';
 import type { StageContext } from '../../stage-context';
 import type { PlayerConfig } from '../player-config';
 
 export type SparksPoseParams = {
   entry: number;
   driftPhase: number;
+  meetX: number;
+  unit: number;
+  speed: number;
 };
 
 export type SparksSubject = {
   group: Group;
   instanceCount: number;
   pose: (params: SparksPoseParams) => void;
+  tick: (dt: number, speed: number) => void;
+  dispose: () => void;
 };
 
 export function buildSparksSubject(ctx: StageContext, config: PlayerConfig): SparksSubject {
-  const { palette, tracker } = ctx;
-  const count = config.sparks.count;
-  const mat = tracker.track(
-    new MeshBasicMaterial({
-      color: palette.accent,
-      transparent: true,
-      opacity: 0.85,
-    }),
+  const base = DEFAULT_PARTICLE_CONFIG.spark;
+  const resolved = resolveParticleConfig(
+    { ...base, count: config.sparks.count, low: { count: config.sparks.count } },
+    ctx.tier,
   );
-  const geo = tracker.track(new PlaneGeometry(0.02, 0.02));
-  const mesh = new InstancedMesh(geo, mat, count);
-  mesh.frustumCulled = false;
-
-  const [bx, by, bz] = config.sparks.box;
-  const matrix = new Matrix4();
-  const seeds: Array<[number, number, number]> = [];
-  for (let i = 0; i < count; i += 1) {
-    const x = (Math.random() - 0.5) * bx;
-    const y = (Math.random() - 0.5) * by;
-    const z = (Math.random() - 0.5) * bz;
-    seeds.push([x, y, z]);
-    matrix.setPosition(x, y, z);
-    mesh.setMatrixAt(i, matrix);
-  }
-  mesh.instanceMatrix.needsUpdate = true;
+  const particles = createParticles('spark', resolved, ctx.palette);
+  ctx.tracker.track(particles.object.geometry);
+  const sparkMat = particles.object.material;
+  if (!Array.isArray(sparkMat)) ctx.tracker.track(sparkMat);
 
   const group = new Group();
-  group.add(mesh);
+  group.add(particles.object);
   group.visible = false;
 
   return {
     group,
-    instanceCount: count,
-    pose({ entry, driftPhase }) {
+    instanceCount: resolved.count,
+    pose({ entry, meetX, unit }) {
       group.visible = entry > 0.02;
-      mat.opacity = 0.85 * entry;
-      const lift = driftPhase * 0.12;
-      for (let i = 0; i < count; i += 1) {
-        const [sx, sy, sz] = seeds[i];
-        const phase = i * 0.37;
-        matrix.setPosition(
-          sx + Math.sin(driftPhase + phase) * 0.04,
-          sy + lift + (i % 7) * 0.01 * entry,
-          sz,
-        );
-        mesh.setMatrixAt(i, matrix);
-      }
-      mesh.instanceMatrix.needsUpdate = true;
+      particles.setEntry(entry);
+      particles.object.position.set(meetX * 0.5, 0, 0.3 * unit);
+      particles.object.scale.set(1.3 * unit, unit, 0.5 * unit);
+    },
+    tick(dt, speed) {
+      if (dt <= 0) return;
+      particles.update(dt, speed);
+    },
+    dispose() {
+      particles.dispose();
     },
   };
 }

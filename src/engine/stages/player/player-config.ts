@@ -33,6 +33,14 @@ export type PlayerConfig = {
   };
   sparks: { count: number; box: [number, number, number] };
   godRays: { maxOpacity: number };
+  coins: {
+    popAt: readonly number[];
+    hideAt: readonly number[];
+    orbitRadius: number;
+    radius: number;
+    spinRadPerSec: number;
+  };
+  colourSeepSec: number;
 };
 
 const BASE: PlayerConfig = {
@@ -59,6 +67,14 @@ const BASE: PlayerConfig = {
   },
   sparks: { count: 70, box: [1, 1, 1] },
   godRays: { maxOpacity: 0.32 },
+  coins: {
+    popAt: [0.1, 0.17, 0.24, 0.31],
+    hideAt: [0.4, 0.415, 0.43, 0.445],
+    orbitRadius: 0.55,
+    radius: 0.08,
+    spinRadPerSec: (10 * Math.PI) / 60,
+  },
+  colourSeepSec: 1.6,
 };
 
 const LOW_OVERRIDE: Record<string, unknown> = {

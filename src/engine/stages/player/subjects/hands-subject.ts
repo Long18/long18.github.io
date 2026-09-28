@@ -1,11 +1,14 @@
 import {
   BoxGeometry,
   CylinderGeometry,
+  Color,
   Group,
   Mesh,
-  MeshStandardMaterial,
+  TorusGeometry,
 } from 'three';
 
+import { createClayMaterial } from '../../../render/materials/clay-material';
+import { createKnitMaterial } from '../../../render/materials/knit-material';
 import type { StageContext } from '../../stage-context';
 import type { PlayerConfig } from '../player-config';
 
@@ -22,12 +25,14 @@ export type HandsPoseParams = {
 export type HandsSubject = {
   group: Group;
   pose: (params: HandsPoseParams) => void;
+  pokeWave?: () => void;
+  setTime?: (t: number) => void;
 };
 
 function makeHand(
   ctx: StageContext,
-  clay: MeshStandardMaterial,
-  knit: MeshStandardMaterial,
+  clay: ReturnType<typeof createClayMaterial>['material'],
+  knit: ReturnType<typeof createKnitMaterial>['material'],
   side: -1 | 1,
 ): Group {
   const { tracker } = ctx;
@@ -42,30 +47,36 @@ function makeHand(
     fingers.add(finger);
   }
   const sleeve = new Mesh(
-    tracker.track(new CylinderGeometry(0.16, 0.22, 1.4, 10)),
+    tracker.track(new CylinderGeometry(0.16, 0.22, 1.4, 48)),
     knit,
   );
   sleeve.position.set(-0.55 * side, 0, 0);
   sleeve.rotation.z = (Math.PI / 2) * side;
+  const cuff = new Mesh(
+    tracker.track(new TorusGeometry(0.17, 0.04, 12, 32)),
+    knit,
+  );
+  cuff.position.set(-0.55 * side, 0.35, 0);
+  cuff.rotation.x = Math.PI / 2;
   const hand = new Group();
-  hand.add(palm, thumb, fingers, sleeve);
+  hand.userData.pickId = side < 0 ? 'hand-left' : 'hand-right';
+  hand.add(palm, thumb, fingers, sleeve, cuff);
   return hand;
 }
 
 export function buildHandsSubject(ctx: StageContext, config: PlayerConfig): HandsSubject {
   const { palette, tracker } = ctx;
-  const clay = tracker.track(
-    new MeshStandardMaterial({ color: palette.paper, roughness: 0.85 }),
-  );
-  const knitYellow = tracker.track(
-    new MeshStandardMaterial({ color: palette.accent, roughness: 0.95 }),
-  );
-  const knitInk = tracker.track(
-    new MeshStandardMaterial({ color: palette.ink, roughness: 0.95 }),
-  );
+  const clayMat = createClayMaterial(palette);
+  const knitYellow = createKnitMaterial(palette);
+  const knitInk = createKnitMaterial(palette);
+  knitInk.material.color.set(palette.ink);
+  knitInk.material.sheenColor.set(palette.ink).lerp(new Color(palette.paper), 0.35);
+  tracker.track(clayMat.material);
+  tracker.track(knitYellow.material);
+  tracker.track(knitInk.material);
 
-  const left = makeHand(ctx, clay, knitYellow, -1);
-  const right = makeHand(ctx, clay, knitInk, 1);
+  const left = makeHand(ctx, clayMat.material, knitYellow.material, -1);
+  const right = makeHand(ctx, clayMat.material, knitInk.material, 1);
   const group = new Group();
   group.add(left, right);
 
@@ -73,6 +84,7 @@ export function buildHandsSubject(ctx: StageContext, config: PlayerConfig): Hand
 
   return {
     group,
+    pokeWave() {},
     pose({ closeness, meetX, meetY, unit, bobL, bobR, curl }) {
       const len = config.hands.handLenShare * unit;
       const lerpTip = (gap: number) =>

@@ -1,9 +1,15 @@
 import { Box3, Group, Mesh, Object3D } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
+import { assetModelUrl } from '../../../assets/asset-urls';
+import { cloneModelScene } from '../../../assets/model-loader';
 import type { StageContext } from '../../stage-context';
 import type { PlayerConfig } from '../player-config';
 import type { KnightSubject } from './knight-subject';
+import { createKnightMixer, type KnightMixer } from './knight-mixer';
 import { trackSceneDisposables } from '../../track-scene-disposables';
+
+const gltfLoader = new GLTFLoader();
 
 function pickGrassTile(hexRoot: Object3D): Object3D {
   const named = hexRoot.getObjectByName('hex_grass');
@@ -22,21 +28,35 @@ function topY(object: Object3D): number {
   return box.max.y;
 }
 
+async function knightAnimationClips(): Promise<import('three').AnimationClip[]> {
+  try {
+    const url = assetModelUrl('knight');
+    const response = await fetch(url);
+    if (!response.ok) return [];
+    const buffer = await response.arrayBuffer();
+    const gltf = await gltfLoader.parseAsync(buffer, url);
+    return gltf.animations;
+  } catch {
+    return [];
+  }
+}
+
 export async function buildKnightModelSubject(
   ctx: StageContext,
   config: PlayerConfig,
 ): Promise<KnightSubject> {
   if (!ctx.assets) throw new Error('assets required');
-  const [hexRoot, knightRoot] = await Promise.all([
+  const [hexRoot, knightRoot, clips] = await Promise.all([
     ctx.assets.model('hexagon'),
     ctx.assets.model('knight'),
+    knightAnimationClips(),
   ]);
   trackSceneDisposables(ctx, hexRoot);
   trackSceneDisposables(ctx, knightRoot);
 
   const tile = pickGrassTile(hexRoot).clone(true);
   trackSceneDisposables(ctx, tile);
-  const knight = knightRoot.clone(true);
+  const knight = cloneModelScene(knightRoot);
   trackSceneDisposables(ctx, knight);
 
   const ground = topY(tile);
@@ -51,6 +71,9 @@ export async function buildKnightModelSubject(
   group.add(actor);
   group.visible = false;
 
+  const mixer: KnightMixer | null = createKnightMixer(knight, clips);
+  let progress = 0;
+
   return {
     group,
     pose({ meetX, meetY, grown, turnY, hopY, unit, tileWobble }) {
@@ -61,6 +84,19 @@ export async function buildKnightModelSubject(
       actor.rotation.y = turnY;
       tile.rotation.y = tileWobble;
       actor.position.y = hopY;
+    },
+    tick(dt, speed) {
+      mixer?.tick(dt, speed);
+      mixer?.maybeCheerAtProgress(progress, config.knight.cheerAt);
+    },
+    cheer() {
+      mixer?.cheer();
+    },
+    setProgress(p: number) {
+      progress = p;
+    },
+    dispose() {
+      mixer?.dispose();
     },
   };
 }

@@ -22,6 +22,10 @@ export type KnightPoseParams = {
 export type KnightSubject = {
   group: Group;
   pose: (params: KnightPoseParams) => void;
+  tick?: (dt: number, speed: number) => void;
+  cheer?: () => void;
+  setProgress?: (p: number) => void;
+  dispose?: () => void;
 };
 
 export function buildKnightSubject(ctx: StageContext, config: PlayerConfig): KnightSubject {
