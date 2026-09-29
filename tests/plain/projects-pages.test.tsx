@@ -75,11 +75,11 @@ describe('plain projects pages', () => {
     );
     assertPlainShell(html, locale, 'project', slug);
     expect(html).toContain(t(locale, 'plain.projects.back'));
-    expect(html).toContain(routePath('projects', locale));
+    expect(html).toContain(t(locale, 'plain.project.facts.engine'));
     expect(html).toContain(t(locale, 'plain.comingSoon'));
     expect(html).toContain('disabled');
-    const sectionHeadings = [...html.matchAll(/<h2\b[^>]*>([^<]+)</g)].map((m) => m[1]);
-    expect(sectionHeadings[0]).toBe(t(locale, 'plain.projects.links'));
+    expect(html).toContain('project-page');
+    expect(html).toContain(`href="#overview"`);
   });
 
   it('fixture vi: Vietnamese project index labels', () => {

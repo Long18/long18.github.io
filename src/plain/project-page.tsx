@@ -1,44 +1,70 @@
-import type { ContentSnapshot, ResolvedProject } from '../content/snapshot/build-snapshot';
+import '../styles/project-page.css';
+
+import type { ContentSnapshot } from '../content/snapshot/build-snapshot';
 import type { Locale } from '../i18n';
 import { t } from '../i18n';
-import { PlainOptionalText } from './plain-optional-text';
-import { ProjectLinks } from './project-links';
-import { projectYears } from './project-years';
 import { PlainLayout } from './plain-layout';
-import { routePath } from './routes';
+import { ProjectBackLink } from './project/project-back-link';
+import { ProjectClosingLinks } from './project/project-closing-links';
+import { findPublishedProject } from './project/project-data';
+import { createFigureCounter } from './project/project-figure-counter';
+import { ProjectHeroFrame } from './project/project-hero-frame';
+import { ProjectIntro } from './project/project-intro';
+import { ProjectSectionChips } from './project/project-section-chips';
+import { ProjectSectionRail } from './project/project-section-rail';
+import { ProjectSections } from './project/project-sections';
+import { ProjectTitleBlock } from './project/project-title-block';
+import {
+  DEFAULT_WORKS_STATE,
+  parseWorksQuery,
+  type WorksIndexState,
+} from './works/works-query';
 
 export type ProjectPageProps = {
   locale: Locale;
   snapshot: ContentSnapshot;
   slug: string;
+  search?: string;
+  worksState?: WorksIndexState;
 };
 
-const backLinkClass =
-  'text-sm underline decoration-[var(--hud-line)] underline-offset-4 hover:decoration-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
-
-function findProject(
-  snapshot: ContentSnapshot,
-  slug: string,
-): ResolvedProject | undefined {
-  return snapshot.projects.find((p) => p.published && p.slug === slug);
-}
-
-function categoryLabel(snapshot: ContentSnapshot, categoryId: string): string {
-  return snapshot.categories.find((c) => c.id === categoryId)?.label ?? categoryId;
-}
-
-function teamLine(project: ResolvedProject): string {
-  const size =
-    project.team_size === null ? '' : String(project.team_size);
-  const note = project.team_note.trim();
-  if (size && note) {
-    return `${size} — ${note}`;
+function resolveWorksState(props: ProjectPageProps): WorksIndexState {
+  if (props.worksState) {
+    return props.worksState;
   }
-  return size || note;
+  if (props.search) {
+    return parseWorksQuery(props.search);
+  }
+  return DEFAULT_WORKS_STATE;
 }
 
-export function ProjectPage({ locale, snapshot, slug }: ProjectPageProps) {
-  const project = findProject(snapshot, slug);
+function sectionsForChips(
+  project: NonNullable<ReturnType<typeof findPublishedProject>>,
+  locale: Locale,
+) {
+  const withBlocks = project.sections.filter((s) => s.blocks.length > 0);
+  if (withBlocks.length > 0) {
+    return withBlocks;
+  }
+  if (project.sections.length === 0) {
+    return [
+      {
+        id: 'project-story-fallback',
+        project_id: project.id,
+        slug: 'the-story',
+        title: t(locale, 'plain.project.story.title'),
+        sort: 0,
+        blocks: [],
+      },
+    ];
+  }
+  return [];
+}
+
+export function ProjectPage({ locale, snapshot, slug, ...rest }: ProjectPageProps) {
+  const worksState = resolveWorksState({ locale, snapshot, slug, ...rest });
+  const project = findPublishedProject(snapshot, slug);
+
   if (project === undefined) {
     return (
       <PlainLayout locale={locale} pageId="project" snapshot={snapshot} projectSlug={slug}>
@@ -47,13 +73,8 @@ export function ProjectPage({ locale, snapshot, slug }: ProjectPageProps) {
     );
   }
 
-  const facts: { labelKey: Parameters<typeof t>[1]; value: string; optional?: boolean }[] = [
-    { labelKey: 'plain.projects.category', value: categoryLabel(snapshot, project.category_id) },
-    { labelKey: 'plain.projects.engine', value: project.engine },
-    { labelKey: 'plain.projects.team', value: teamLine(project), optional: true },
-    { labelKey: 'plain.projects.role', value: project.role, optional: true },
-    { labelKey: 'plain.projects.outcome', value: project.outcome, optional: true },
-  ];
+  const counter = createFigureCounter();
+  const chipSections = sectionsForChips(project, locale);
 
   return (
     <PlainLayout
@@ -62,63 +83,21 @@ export function ProjectPage({ locale, snapshot, slug }: ProjectPageProps) {
       snapshot={snapshot}
       projectSlug={slug}
     >
-      <p className="mb-6">
-        <a href={routePath('projects', locale)} className={backLinkClass}>
-          {t(locale, 'plain.projects.back')}
-        </a>
-      </p>
-      <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--color-accent)]">
-        {project.title}
-      </h1>
-      <p className="mt-2 text-lg text-[var(--hud-fg-muted)]">{project.headline}</p>
-      <p className="mt-1 text-sm text-[var(--hud-fg-muted)]">{projectYears(project)}</p>
-      <p className="mt-4 max-w-prose leading-relaxed">
-        <PlainOptionalText locale={locale} value={project.summary} />
-      </p>
-      <dl className="mt-8 space-y-3">
-        {facts.map(({ labelKey, value, optional }) => (
-          <div key={labelKey}>
-            <dt className="text-sm font-medium text-[var(--hud-fg-muted)]">
-              {t(locale, labelKey)}
-            </dt>
-            <dd className="mt-1">
-              {optional ? (
-                <PlainOptionalText locale={locale} value={value} />
-              ) : (
-                value
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {project.highlights.length > 0 ? (
-        <section className="mt-10" aria-labelledby="project-highlights">
-          <h2 id="project-highlights" className="text-lg font-semibold">
-            {t(locale, 'plain.projects.highlights')}
-          </h2>
-          <ul className="mt-3 space-y-3">
-            {project.highlights.map((item, index) => (
-              <li key={`${item.title}-${index}`}>
-                <p className="font-medium">{item.title}</p>
-                <p className="mt-1 text-[var(--hud-fg-muted)]">
-                  <PlainOptionalText locale={locale} value={item.text} />
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {project.tech.length > 0 ? (
-        <p className="mt-8 text-sm text-[var(--hud-fg-muted)]">
-          {project.tech.join(' · ')}
-        </p>
-      ) : null}
-      <section className="mt-10" aria-labelledby="project-links">
-        <h2 id="project-links" className="text-lg font-semibold">
-          {t(locale, 'plain.projects.links')}
-        </h2>
-        <ProjectLinks locale={locale} project={project} />
-      </section>
+      <div className="project-page">
+        <ProjectBackLink locale={locale} worksState={worksState} />
+        <ProjectTitleBlock locale={locale} snapshot={snapshot} project={project} />
+        <ProjectSectionChips locale={locale} sections={chipSections} />
+        <ProjectHeroFrame locale={locale} hero={project.hero} />
+        <ProjectIntro locale={locale} project={project} />
+        <ProjectSections locale={locale} sections={project.sections} counter={counter} />
+        <ProjectClosingLinks
+          locale={locale}
+          snapshot={snapshot}
+          project={project}
+          worksState={worksState}
+        />
+        <ProjectSectionRail locale={locale} sections={chipSections} />
+      </div>
     </PlainLayout>
   );
 }

@@ -121,6 +121,7 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-u6b.19.md](long18_github_io-u6b.19.md) | Project sections, blocks and media: local migration, schemas and snapshot |
 | [long18_github_io-u6b.20.md](long18_github_io-u6b.20.md) | Plain Works index: toolbar, filter chips, Showcase, Grid and Deck |
 | [long18_github_io-u6b.11.1.md](long18_github_io-u6b.11.1.md) | Admin shell to shadcn |
+| [long18_github_io-u6b.7.1.md](long18_github_io-u6b.7.1.md) | Plain project page parts and blocks |
 
 ## Known gaps
 
