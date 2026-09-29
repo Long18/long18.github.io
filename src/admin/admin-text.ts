@@ -7,6 +7,10 @@ export const adminText = {
     story: 'Story',
   },
   backToSite: '← Site',
+  sectionsMenu: 'Sections',
+  density: 'Density',
+  densityComfortable: 'Comfortable',
+  densityCompact: 'Compact',
   notConfiguredTitle: 'Supabase is not configured',
   notConfiguredBody:
     'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to use the admin.',
@@ -70,6 +74,7 @@ export const adminText = {
     prevPage: 'Previous',
     nextPage: 'Next',
     closeDetail: 'Close',
+    detailTitle: 'Detail',
     cancel: 'Cancel',
     confirm: 'Confirm',
     save: 'Save',

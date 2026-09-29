@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react';
 
+import { Button } from '../../components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '../../components/ui/dialog';
+
 import { adminText } from '../admin-text';
 
 type RecordDialogProps = {
@@ -10,27 +18,15 @@ type RecordDialogProps = {
 };
 
 export function RecordDialog({ open, title, onClose, children }: RecordDialogProps) {
-  if (!open) return null;
-
   return (
-    <dialog
-      open
-      className="fixed inset-0 z-50 m-auto max-h-[90vh] w-[min(42rem,calc(100%-2rem))] overflow-y-auto rounded-lg border border-zinc-700 bg-zinc-900 p-0 text-zinc-100 backdrop:bg-black/60"
-    >
-      <div className="p-5">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-medium text-white">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded border border-zinc-700 px-2 py-1 text-sm hover:bg-zinc-800"
-          >
-            {adminText.kit.closeDetail}
-          </button>
-        </div>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
         <div className="space-y-4">{children}</div>
-      </div>
-    </dialog>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -48,32 +44,23 @@ export function RecordFormToolbar({
   busy?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap gap-2 border-t border-zinc-800 pt-4">
-      <button
-        type="button"
-        disabled={busy}
-        onClick={onSave}
-        className="rounded bg-amber-500 px-3 py-1.5 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-60"
-      >
+    <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+      <Button type="button" disabled={busy} onClick={onSave}>
         {busy ? adminText.kit.saving : adminText.kit.save}
-      </button>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={onDiscard}
-        className="rounded border border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-800 disabled:opacity-60"
-      >
+      </Button>
+      <Button type="button" variant="outline" disabled={busy} onClick={onDiscard}>
         {adminText.kit.discard}
-      </button>
+      </Button>
       {onDelete ? (
-        <button
+        <Button
           type="button"
+          variant="destructive"
+          className="ml-auto"
           disabled={busy || deleteDisabled}
           onClick={onDelete}
-          className="ml-auto rounded border border-red-900/80 px-3 py-1.5 text-sm text-red-300 hover:bg-red-950/40 disabled:opacity-40"
         >
           {adminText.kit.delete}
-        </button>
+        </Button>
       ) : null}
     </div>
   );

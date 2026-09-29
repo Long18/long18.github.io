@@ -1,7 +1,21 @@
 import { useGetIdentity, useLogout } from '@refinedev/core';
 import { NavLink } from 'react-router';
+import { ListFilter } from 'runeicons-react';
 
+import { Button } from '../components/ui/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '../components/ui/sheet';
+import { cn } from '../lib/utils';
+
+import { AdminDensitySwitch } from './admin-density-switch';
 import { adminText } from './admin-text';
+import { useIsMobileAdmin } from './hooks/use-is-mobile-admin';
+import { useScrolled } from './hooks/use-scrolled';
 
 const sectionLinks = [
   { to: '/admin', label: adminText.sections.overview, end: true },
@@ -11,54 +25,81 @@ const sectionLinks = [
 ] as const;
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  [
-    'rounded px-3 py-1.5 text-sm transition-colors',
-    isActive ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-100',
-  ].join(' ');
+  cn(
+    'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+    isActive
+      ? 'bg-accent text-foreground'
+      : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+  );
+
+function SectionNav({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <nav className="flex flex-col gap-1 md:flex-row md:items-center">
+      {sectionLinks.map(({ to, label, end }) => (
+        <NavLink key={to} to={to} end={end} className={linkClass} onClick={onNavigate}>
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
 
 export function AdminTopBar() {
   const { data: identity } = useGetIdentity<{ email?: string }>();
   const { mutate: logout, isPending } = useLogout();
+  const scrolled = useScrolled(10);
+  const isMobile = useIsMobileAdmin();
 
   return (
-    <header className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <a href="/admin" className="flex items-center gap-2 text-sm font-medium text-white">
-          <img
-            src="/favicon.ico"
-            alt=""
-            width={28}
-            height={28}
-            className="h-7 w-7 rounded object-cover"
-          />
-          {adminText.brandTitle}
-        </a>
-        <nav className="flex flex-wrap items-center gap-1">
-          {sectionLinks.map(({ to, label, end }) => (
-            <NavLink key={to} to={to} end={end} className={linkClass}>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="flex flex-wrap items-center gap-3">
-          {identity?.email ? (
-            <span className="text-sm text-zinc-400">{identity.email}</span>
-          ) : null}
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={() => logout()}
-            className="rounded border border-zinc-700 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-900 disabled:opacity-60"
-          >
-            {adminText.signOut}
-          </button>
-          <a
-            href="/"
-            className="rounded border border-zinc-700 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-900"
-          >
-            {adminText.backToSite}
-          </a>
-        </div>
+    <header
+      className={cn(
+        'fixed inset-x-0 top-0 z-40 mx-auto flex h-14 w-full items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur md:h-16 md:px-6',
+        scrolled &&
+          'top-3 max-w-4xl rounded-xl border shadow-lg md:top-4',
+      )}
+    >
+      <a href="/admin" className="flex shrink-0 items-center gap-2 text-sm font-semibold">
+        <img src="/favicon.ico" alt="" width={28} height={28} className="size-7 rounded-md" />
+        {adminText.brandTitle}
+      </a>
+
+      {isMobile ? (
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" type="button" aria-label={adminText.sectionsMenu}>
+              <ListFilter size={16} />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-[min(20rem,85vw)]">
+            <SheetHeader>
+              <SheetTitle>{adminText.sectionsMenu}</SheetTitle>
+            </SheetHeader>
+            <SectionNav />
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <SectionNav />
+      )}
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <AdminDensitySwitch />
+        {identity?.email ? (
+          <span className="text-muted-foreground hidden max-w-[12rem] truncate text-sm sm:inline">
+            {identity.email}
+          </span>
+        ) : null}
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          disabled={isPending}
+          onClick={() => logout()}
+        >
+          {adminText.signOut}
+        </Button>
+        <Button variant="secondary" size="sm" asChild>
+          <a href="/">{adminText.backToSite}</a>
+        </Button>
       </div>
     </header>
   );

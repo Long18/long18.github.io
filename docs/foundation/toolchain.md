@@ -29,7 +29,10 @@ Target packages for the v4 scaffold. M1 bead `p1h.1` installed the build and qua
 |---|---|
 | `react`, `react-dom` | Interface |
 | `tailwindcss` | Styling from tokens |
-| `shadcn` | Component primitives |
+| `shadcn` | Component primitives (`components.json`, `src/components/ui/`) |
+| `radix-ui` 1.8.1 | Radix primitives for stock shadcn admin UI |
+| `class-variance-authority` 0.7.1 | shadcn variant helper |
+| `clsx` 2.1.1, `tailwind-merge` 3.7.1 | `cn()` in `src/lib/utils.ts` |
 | `motion` | Interface transitions only |
 | `zustand` | Store between core and interface |
 
@@ -56,6 +59,6 @@ Target packages for the v4 scaffold. M1 bead `p1h.1` installed the build and qua
 - `zustand` is installed (store bead `long18_github_io-3fm.8`).
 - `@supabase/supabase-js` is installed for the build-time content snapshot (bead `long18_github_io-63z.8`).
 - Admin shell (bead `long18_github_io-63z.11`): `react-router` 7.6.2, `@refinedev/core` 5.0.12, `@refinedev/react-router` 2.0.4, `@refinedev/supabase` 6.0.2, `@tanstack/react-query` 5.81.5 — react-router 7 used because `@refinedev/react-router` peer range is `^7.0.2`, not 8.x.
-- Engine and experience packages (three, howler, gsap, shadcn) are not installed yet.
+- Engine packages (howler, gsap) and experience-side shadcn usage are not wired yet; admin uses shadcn stock components only under `src/components/ui/`.
 - `vite-plugin-glsl` and Playwright wait for later beads.
 - Lockfile pins: see `pnpm-lock.yaml` after `pnpm install`.

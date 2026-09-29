@@ -1,3 +1,5 @@
+import './admin-shadcn.css';
+
 import { Authenticated, Refine } from '@refinedev/core';
 import routerProvider from '@refinedev/react-router';
 import { dataProvider } from '@refinedev/supabase';

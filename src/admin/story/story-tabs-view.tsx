@@ -1,3 +1,5 @@
+import { SectionRouteTabs } from '../kit/section-route-tabs';
+
 import type { StoryTab } from './story-helpers';
 import { storyText } from './story-text';
 
@@ -12,37 +14,17 @@ type StoryTabsViewProps = {
 };
 
 export function StoryTabsView({ activeTab, onTab }: StoryTabsViewProps) {
+  const tabs = (Object.keys(TAB_LABELS) as StoryTab[]).map((id) => ({
+    id,
+    label: TAB_LABELS[id],
+  }));
+
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <h1 className="text-xl font-medium text-white">{storyText.sectionTitle}</h1>
-      <div className="hidden sm:flex gap-1 rounded border border-zinc-800 p-0.5">
-        {(Object.keys(TAB_LABELS) as StoryTab[]).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => onTab(tab)}
-            className={
-              tab === activeTab
-                ? 'rounded px-3 py-1.5 text-sm bg-zinc-800 text-white'
-                : 'rounded px-3 py-1.5 text-sm text-zinc-400 hover:text-zinc-200'
-            }
-          >
-            {TAB_LABELS[tab]}
-          </button>
-        ))}
-      </div>
-      <select
-        className="sm:hidden rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-200"
-        value={activeTab}
-        onChange={(e) => onTab(e.target.value as StoryTab)}
-        aria-label="Section tab"
-      >
-        {(Object.keys(TAB_LABELS) as StoryTab[]).map((tab) => (
-          <option key={tab} value={tab}>
-            {TAB_LABELS[tab]}
-          </option>
-        ))}
-      </select>
-    </div>
+    <SectionRouteTabs
+      title={storyText.sectionTitle}
+      activeTab={activeTab}
+      tabs={tabs}
+      onTabChange={(id) => onTab(id as StoryTab)}
+    />
   );
 }
