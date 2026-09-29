@@ -9,6 +9,28 @@ export { categoryRowSchema, type CategoryRow } from './category';
 export { educationRowSchema, type EducationRow } from './education';
 export { experienceRowSchema, type ExperienceRow } from './experience';
 export {
+  projectBlockArrangementSchema,
+  projectBlockKindSchema,
+  projectBlockMotionSchema,
+  projectBlockRowSchema,
+  projectBlockWidthSchema,
+  type ProjectBlockKind,
+  type ProjectBlockRow,
+} from './project-block';
+export {
+  projectMediaKindSchema,
+  projectMediaPlaybackSchema,
+  projectMediaRowSchema,
+  projectMediaSlotSchema,
+  projectMediaSpeedSchema,
+  type ProjectMediaRow,
+  type ProjectMediaSlot,
+} from './project-media';
+export {
+  projectSectionRowSchema,
+  type ProjectSectionRow,
+} from './project-section';
+export {
   projectDownloadSourceSchema,
   projectLinksSchema,
   projectMetricsSchema,

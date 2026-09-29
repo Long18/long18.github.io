@@ -24,6 +24,21 @@ describe('buildSnapshot', () => {
     expect(snapshot.projects.map((p) => p.id)).toEqual(['proj-live']);
   });
 
+  it('exposes empty sections when no page rows exist', () => {
+    const snapshot = buildSnapshot(
+      {
+        ...snapshotFixture,
+        project_section: [],
+        project_block: [],
+        project_media: [],
+      },
+      'en',
+    );
+    expect(snapshot.projects[0]?.sections).toEqual([]);
+    expect(snapshot.projects[0]?.cover).toBeNull();
+    expect(snapshot.projects[0]?.hero).toBeNull();
+  });
+
   it('throws with table and row id on parse failure', () => {
     const bad: RawContentRows = {
       ...snapshotFixture,

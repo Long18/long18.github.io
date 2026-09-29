@@ -146,4 +146,89 @@ INSERT INTO public.stage_content (stage_id, slot, ref_table, ref_id, sort) VALUE
 INSERT INTO public.stage_content (stage_id, slot, ref_table, ref_id, sort) VALUES ('timeline', 'entries', 'experience', 'e1000003-0000-4000-8000-000000000003', 3);
 INSERT INTO public.stage_content (stage_id, slot, ref_table, ref_id, sort) VALUES ('timeline', 'entries', 'experience', 'e1000004-0000-4000-8000-000000000004', 4);
 
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps1000001-0000-4000-8000-000000000001',
+  'p1000001-0000-4000-8000-000000000001',
+  'overview',
+  '{"en": "Overview", "vi": "Tổng quan"}'::jsonb,
+  1
+);
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb1000001-0000-4000-8000-000000000001',
+  'ps1000001-0000-4000-8000-000000000001',
+  'text',
+  NULL,
+  '{"en": "Tower defense shipped to Android and iOS with a four-person team. Long-form page copy will grow in the admin.", "vi": "Tower defense ship Android và iOS với team 4 người. Nội dung trang dài sẽ bổ sung trong admin."}'::jsonb,
+  '[]'::jsonb,
+  NULL,
+  NULL,
+  NULL,
+  1
+);
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb1000001-0000-4000-8000-000000000002',
+  'ps1000001-0000-4000-8000-000000000001',
+  'stats',
+  NULL,
+  NULL,
+  '[{"figure": "250K+", "caption": {"en": "Combined store downloads (fallback)", "vi": "Lượt tải cửa hàng (fallback)"}}]'::jsonb,
+  NULL,
+  NULL,
+  NULL,
+  2
+);
+INSERT INTO public.project_media (
+  id,
+  project_id,
+  slot,
+  block_id,
+  kind,
+  path,
+  url,
+  poster_path,
+  playback,
+  alt,
+  caption,
+  width,
+  height,
+  speed,
+  sort
+) VALUES (
+  'pm1000001-0000-4000-8000-000000000001',
+  'p1000001-0000-4000-8000-000000000001',
+  'hero',
+  NULL,
+  'image',
+  'media/p1000001-0000-4000-8000-000000000001/hero/hero.webp',
+  NULL,
+  NULL,
+  NULL,
+  '{"en": "Heroic Defense key art", "vi": "Ảnh chính Heroic Defense"}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1920,
+  1080,
+  'still',
+  1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps1000002-0000-4000-8000-000000000002',
+  'p1000002-0000-4000-8000-000000000002',
+  'gameplay',
+  '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb,
+  1
+);
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb1000002-0000-4000-8000-000000000002',
+  'ps1000002-0000-4000-8000-000000000002',
+  'text',
+  '{"en": "Ice battle", "vi": "Ice battle"}'::jsonb,
+  '{"en": "Arcade ice battle built with a designer in three months.", "vi": "Game arcade ice battle làm cùng designer trong 3 tháng."}'::jsonb,
+  '[]'::jsonb,
+  NULL,
+  NULL,
+  NULL,
+  1
+);
+
 COMMIT;

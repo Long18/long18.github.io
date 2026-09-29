@@ -9,6 +9,9 @@ const CONTENT_TABLES = [
   'skill',
   'category',
   'project',
+  'project_section',
+  'project_block',
+  'project_media',
   'stage_content',
   'site_text',
 ] as const;
@@ -25,6 +28,9 @@ export async function fetchRows(
     skill: [],
     category: [],
     project: [],
+    project_section: [],
+    project_block: [],
+    project_media: [],
     stage_content: [],
     site_text: [],
   };

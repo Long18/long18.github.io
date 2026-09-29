@@ -1,4 +1,5 @@
 import type { RawContentRows } from './build-snapshot';
+import { fixtureProjectPageRows } from './fixture-project-page';
 
 const requiredI18n = { en: 'English copy', vi: 'Bản tiếng Việt' };
 const enOnlyI18n = { en: 'English only' };
@@ -177,6 +178,7 @@ export const snapshotFixture: RawContentRows = {
       sort: 1,
     },
   ],
+  ...fixtureProjectPageRows,
   stage_content: [...stageContentFixture],
   site_text: [{ key: 'gate.hold', value: enOnlyI18n }, ...stageSiteText],
 };
