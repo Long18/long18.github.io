@@ -22,6 +22,10 @@ import {
   shouldCaptureOutgoingFrame,
 } from '../../../src/engine/render/passes/handover-render';
 import { createPassWarmup } from '../../../src/engine/render/passes/pass-warmup';
+import { createFrostPass } from '../../../src/engine/render/passes/frost-pass';
+import { createFrostDrive, frostCursorUv } from '../../../src/engine/render/passes/frost-drive';
+import { holdGradeForCover } from '../../../src/engine/render/passes/hold-grade-target';
+import { readPalette } from '../../../src/engine/render/read-palette';
 
 function snapshot(overrides: Partial<EngineSnapshot> = {}): EngineSnapshot {
   return {
@@ -142,6 +146,43 @@ describe('pass warm-up', () => {
     expect(warm.consumeWarmup('frost')).toBe(false);
     warm.request('frost');
     expect(warm.consumeWarmup('frost')).toBe(false);
+  });
+});
+
+describe('gate frost drive', () => {
+  it('keeps uWhite at zero when loading is done and the gate is not accepted', () => {
+    const frost = createFrostPass();
+    frost.resize(320, 180);
+    const drive = createFrostDrive();
+    const dt = 1 / 60;
+    for (let i = 0; i < 120; i += 1) {
+      const gate = {
+        shown: true,
+        holdProgress: 0,
+        strokeProgress: 0,
+        strokeDrawing: false,
+        strokeNearComplete: false,
+        strokeSpeed: 0,
+        strokeAccepted: false,
+        holding: false,
+        cover: 'shatter' as const,
+      };
+      const out = drive.tick(dt, gate, false);
+      frost.tick(0.1 * i, 16 / 9, frostCursorUv(0, 0), out.strokeStrength, out.freeze, out.melt, out.white, [0.96, 0.95, 0.91], [0.86, 0.87, 0.86]);
+      frost.renderTrail({ setRenderTarget: vi.fn(), render: vi.fn() } as never, dt, out.sinceAccepted, out.spreadStep);
+    }
+    const uniforms = frost.readScreenUniforms();
+    expect(uniforms.uWhite).toBe(0);
+    expect(uniforms.uFreeze).toBeGreaterThan(0.5);
+    expect(uniforms.uFreeze).toBeLessThanOrEqual(1);
+    frost.dispose();
+  });
+
+  it('ramps shatter ripple from the hold button', () => {
+    const palette = readPalette();
+    const half = holdGradeForCover('shatter', 0.5, palette);
+    expect(half.grade.ripple).toBeCloseTo(0.7, 5);
+    expect(half.grade.rippleWidth).toBeCloseTo(0.275, 5);
   });
 });
 

@@ -10,6 +10,7 @@ export function mountTimelineYearsFront(frontScene: Scene, stageRoot: Object3D):
   if (!yearsRoot) return;
   if (yearsRoot.parent === stageRoot) stageRoot.remove(yearsRoot);
   if (yearsRoot.parent !== frontScene) {
+    yearsRoot.userData.stageId = 'timeline';
     frontScene.add(yearsRoot);
   }
 }

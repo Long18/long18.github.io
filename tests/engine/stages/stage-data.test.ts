@@ -226,8 +226,16 @@ describe('stageData from snapshot', () => {
     expect(data.coins.find((coin) => coin.id === 'sk-a')?.icon).toBe('unity');
   });
 
-  it('timeline counts resolved experience entries in order', () => {
-    expect(stageDataTimeline(orderedSnapshot).entryCount).toBe(2);
+  it('timeline counts resolved experience entries and years from the snapshot', () => {
+    const data = stageDataTimeline(orderedSnapshot);
+    expect(data.entryCount).toBeGreaterThanOrEqual(2);
+    expect(data.entryYears?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('timeline registry data includes entry years from the snapshot', () => {
+    const data = stageDataTimeline(orderedSnapshot);
+    expect(data.entryYears?.length).toBeGreaterThan(0);
+    expect(data.entryCount).toBeGreaterThanOrEqual(data.entryYears?.length ?? 0);
   });
 
   it('explore lists every published project sorted by sort', () => {

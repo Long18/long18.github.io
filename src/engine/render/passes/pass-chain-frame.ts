@@ -2,6 +2,8 @@ import type { Camera, Scene, WebGLRenderer } from 'three';
 
 import type { EngineSnapshot } from '../../core/engine/snapshot';
 import type { StagePalette } from '../../stages/stage-context';
+import { syncFrontSceneVisibility } from '../scene-director-wire';
+import { frostCursorUv, type FrostDrive } from './frost-drive';
 import {
   dofEnabledForTier,
   frontSceneActive,
@@ -32,6 +34,8 @@ export type PassChainFrameInput = {
   warmup: PassWarmup;
   onFrameKept: () => void;
   lastHandover: import('../../core/engine/snapshot').EngineHandoverSnapshot | null;
+  pointerNdc: [number, number];
+  frostDrive: FrostDrive;
 };
 
 function hexPaper(palette: StagePalette): [number, number, number] {
@@ -64,18 +68,20 @@ export function tickPassChainFrame(
     const paper = hexPaper(palette);
     const edge: [number, number, number] = [paper[0] * 0.9, paper[1] * 0.92, paper[2] * 0.95];
     const aspect = renderer.domElement.clientWidth / Math.max(renderer.domElement.clientHeight, 1);
+    const frost = input.frostDrive.tick(dt, gate, reducedMotion);
+    const cursor = frostCursorUv(input.pointerNdc[0], input.pointerNdc[1]);
     built.frost.tick(
       time,
       aspect,
-      [0.5, 0.35],
-      gate?.strokeDrawing ? gate.strokeSpeed : 0,
-      Math.min(1, snapshot.loadProgress),
-      gate?.strokeAccepted ? 1 : 0,
-      snapshot.loadProgress,
+      cursor,
+      frost.strokeStrength,
+      frost.freeze,
+      frost.melt,
+      frost.white,
       paper,
       edge,
     );
-    built.frost.renderTrail(renderer);
+    built.frost.renderTrail(renderer, dt, frost.sinceAccepted, frost.spreadStep);
     if (warmup.consumeWarmup('frost')) {
       built.frost.pass.enabled = false;
       built.frost.pass.render(renderer, built.composer.writeBuffer, built.composer.readBuffer, 0, false);
@@ -83,6 +89,7 @@ export function tickPassChainFrame(
     }
   }
 
+  syncFrontSceneVisibility(built.frontScene, snapshot.stageId);
   const frontOn = frontSceneActive(built.frontScene.children.length);
   built.frontPass.enabled = frontOn;
   if (frontOn) {

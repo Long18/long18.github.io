@@ -11,13 +11,13 @@ Three.js renderer, composer passes, materials and shaders.
 | `createRendererHost` (`renderer-host.ts`) | Built — WebGLRenderer, tier pixel-ratio caps, resize, context loss/restored, render scale |
 | `pixelRatioFor` (`pixel-ratio.ts`) | Built — pure min(device, tier cap) × scale |
 | Tier caps (`render-config.ts`) | Built — high 2, medium 1.75, low 1.5 |
-| Scene director (`scene-director.ts`) | Built — one scene and camera, prebuilds stage views, subject swap scales, ink/paper backdrop crossfade |
+| Scene director (`scene-director.ts`) | Built — one scene and camera, prebuilds stage views, pointer → active view, `mountFront` on pass chain, subject swap scales, ink/paper backdrop crossfade |
 | `readPalette` / `scene-director-config` | Built — token palette once per build; swap timings from stages spec §6 |
 | Pass chain (`passes/pass-chain.ts`) | Built — 4× MSAA HalfFloat; scene → DoF (off on low) → frost (gate) → front → bloom → tone map → grade → cover |
 | Grade pass (`passes/grade-pass.ts`, `shaders/grade.glsl.ts`) | Built — exposure, contrast, saturation, tint, ripple, rays, grain, vignette, paper; `GradeLook` eases 0.25 s (0.05 s on hold) |
-| Frost / front passes (`frost-pass.ts`, `front-pass.ts`) | Built — gate frost (D43) and front scene slot; disabled when unused; warm-up once |
+| Frost / front passes (`frost-pass.ts`, `front-pass.ts`) | Built — gate frost (D43) driven by gate state (freeze ramp, trail, octagon melt); front scene slot with per-stage visibility; warm-up once |
 | Cover pass (`passes/cover-pass.ts`) | Built — paper/shatter/tunnel; outgoing RT + `frameKept`; disabled for cut |
-| Hold look feed (`scene-director-frame.ts`, `hold-grade-target.ts`) | Built — gate cover defaults + view `look`; camera zoom for shatter/tunnel |
+| Hold look feed (`scene-director-frame.ts`, `hold-grade-target.ts`) | Built — numeric `look` + gate cover (shatter ripple 0.4+0.6p); `GradeLook` from active view; camera zoom for shatter/tunnel |
 | Handover render scale (`handover-render.ts`) | Built — 0.8× for non-cut covers; reduced motion forces cut at core |
 | Context loss recovery (`context-recovery.ts`, `App`) | Built — pause render, `dataset.webgl=lost`, director dispose/rebuild on restore |
 | GPU particles (`render/vfx/`) | Built — `spark`, `petal`, `dust`, `ember`; one instanced mesh per effect; stage CPU sparks/embers unchanged until a later wave |

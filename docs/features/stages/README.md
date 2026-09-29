@@ -18,6 +18,9 @@ Opening gate and stages Player, Shipped, Stack, Timeline, Explore. Each stage is
 | `hold(p)` (optional) | Hold timeline progress while the gate is held |
 | `holdCancel()` (optional) | Hold released before completion |
 | `holdLook(p)` (optional) | Visual look driven by hold progress |
+| `pointer(x, y)` (optional) | Normalised pointer for gate subjects |
+| `mountFront(front)` (optional) | Meshes drawn after the frost pass |
+| `look` (optional) | `number` hold amount or `GradeLook` for the grade pass |
 
 Rule: **enter plus a full scrub must leave the stage in its end state** (same rule as jump replay in the engine).
 

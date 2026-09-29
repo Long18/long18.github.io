@@ -10,7 +10,7 @@ export function mountPressStartHandFront(frontScene: Scene, stageRoot: Object3D)
   if (!handRoot) return;
   if (handRoot.parent === stageRoot) stageRoot.remove(handRoot);
   if (handRoot.parent !== frontScene) {
-    while (frontScene.children.length > 0) frontScene.remove(frontScene.children[0]!);
+    handRoot.userData.stageId = 'press-start';
     frontScene.add(handRoot);
   }
 }

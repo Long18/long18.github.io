@@ -30,6 +30,7 @@ export type DirectorFrameCtx = {
   activeStageId: string | null;
   swap: SwapTween | null;
   syncBackdrop: (tone: EngineSnapshot['sceneTone'], dt: number) => void;
+  pointerNdc: [number, number];
 };
 
 export function tickSceneDirectorFrame(
@@ -78,6 +79,7 @@ export function tickSceneDirectorFrame(
       ctx.reducedMotion,
       keepFrame,
       ctx.palette,
+      ctx.pointerNdc,
     );
     ctx.host.setRenderScale(scale);
   } else {

@@ -1,12 +1,15 @@
-import type { Object3D } from 'three';
+import type { Object3D, Scene } from 'three';
 
 import type { CameraPath } from '../camera/camera-path';
+import type { GradeLook } from '../render/grade-config';
 
 export type StageCamera = {
   path: CameraPath;
   designAspect: number;
   designFov: number;
 };
+
+export type StageViewLook = number | GradeLook;
 
 /** Rule: enter plus a full scrub must leave the stage in its end state. */
 export type StageView<Ctx> = {
@@ -19,6 +22,12 @@ export type StageView<Ctx> = {
   hold?: (p: number) => void;
   holdCancel?: () => void;
   holdLook?: (p: number) => void;
+  /** Normalised pointer in NDC (−1…1). Gate hand and similar subjects. */
+  pointer?: (x: number, y: number) => void;
+  /** Objects drawn after the frost pass (hand, years line, …). */
+  mountFront?: (front: Scene) => void;
+  /** Scroll or hold grade amount, or a full grade look for the grade pass. */
+  look?: StageViewLook;
   /** Objects the visitor can hover, drag and poke. */
   pickables?: () => Object3D[];
   poke?: (id: string) => void;

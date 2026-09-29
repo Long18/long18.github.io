@@ -5,6 +5,7 @@ import type { StagePalette } from '../../stages/stage-context';
 import { neutralGradeLook } from '../grade-config';
 import { gradeUniformsFromLook } from './grade-ease';
 import { buildPassChain, resizeBuiltPassChain, syncPassChainCamera, type BuiltPassChain } from './pass-chain-build';
+import { createFrostDrive, type FrostDrive } from './frost-drive';
 import { passChainSlotEnabled, tickPassChainFrame } from './pass-chain-frame';
 import { createPassWarmup } from './pass-warmup';
 import type { GradeUniforms } from './grade-ease';
@@ -28,6 +29,7 @@ export type PassChain = {
     reducedMotion: boolean,
     onFrameKept: () => void,
     palette: StagePalette,
+    pointerNdc: [number, number],
   ) => number;
   dispose: () => void;
   passNames: () => string[];
@@ -37,6 +39,7 @@ export type PassChain = {
 export function createPassChain(renderer: WebGLRenderer, scene: Scene): PassChain {
   const built = buildPassChain(renderer, scene);
   const warmup = createPassWarmup();
+  const frostDrive: FrostDrive = createFrostDrive();
   let lastHandover: EngineHandoverSnapshot | null = null;
 
   return {
@@ -46,7 +49,7 @@ export function createPassChain(renderer: WebGLRenderer, scene: Scene): PassChai
     resize(width, height) {
       resizeBuiltPassChain(built, width, height);
     },
-    render(scene, camera, snapshot, dt, time, gradeTarget, tintColor, reducedMotion, onFrameKept, palette) {
+    render(scene, camera, snapshot, dt, time, gradeTarget, tintColor, reducedMotion, onFrameKept, palette, pointerNdc) {
       syncPassChainCamera(built, camera);
       const result = tickPassChainFrame({
         built,
@@ -63,6 +66,8 @@ export function createPassChain(renderer: WebGLRenderer, scene: Scene): PassChai
         warmup,
         onFrameKept,
         lastHandover,
+        pointerNdc,
+        frostDrive,
       });
       lastHandover = result.lastHandover;
       return result.scale;

@@ -64,7 +64,13 @@ export type FrostPassHandle = {
     paper: [number, number, number],
     edge: [number, number, number],
   ) => void;
-  renderTrail: (renderer: WebGLRenderer) => void;
+  renderTrail: (
+    renderer: WebGLRenderer,
+    dt: number,
+    sinceAccepted: number,
+    spreadStep: number,
+  ) => void;
+  readScreenUniforms: () => { uFreeze: number; uMelt: number; uWhite: number };
   resize: (width: number, height: number) => void;
   dispose: () => void;
 };
@@ -91,6 +97,9 @@ export function createFrostPass(): FrostPassHandle {
 
   let trailTarget: WebGLRenderTarget | null = null;
   let trailPing: WebGLRenderTarget | null = null;
+  const TRAIL_FADE = 0.2;
+  const HEAD_FADE = 6;
+  const SQRT1_2 = Math.SQRT1_2;
 
   const ensureTrail = (w: number, h: number): void => {
     const tw = Math.max(1, Math.floor(w * 0.25));
@@ -118,15 +127,47 @@ export function createFrostPass(): FrostPassHandle {
       trailMat.uniforms.uStrength.value = strokeStrength;
       trailMat.uniforms.uAspect.value = aspect;
     },
-    renderTrail(renderer) {
+    renderTrail(renderer, dt, sinceAccepted, spreadStep) {
       if (!trailTarget || !trailPing) return;
-      trailMat.uniforms.uPrevious.value = trailTarget.texture;
-      renderer.setRenderTarget(trailPing);
-      renderer.render(trailScene, trailCam);
-      const swap = trailTarget;
-      trailTarget = trailPing;
-      trailPing = swap;
+      trailMat.uniforms.uFade.value = Math.exp(-dt * TRAIL_FADE);
+      trailMat.uniforms.uHeadFade.value = Math.exp(-dt * HEAD_FADE);
+      let read = trailTarget;
+      let write = trailPing;
+      if (sinceAccepted >= 0) {
+        trailMat.uniforms.uSpread.value = 1;
+        trailMat.uniforms.uStep.value = spreadStep;
+        const axes: [number, number][] = [
+          [1, 0],
+          [0, 1],
+          [SQRT1_2, SQRT1_2],
+          [SQRT1_2, -SQRT1_2],
+        ];
+        for (const [x, y] of axes) {
+          trailMat.uniforms.uAxis.value.set(x, y);
+          trailMat.uniforms.uPrevious.value = read.texture;
+          renderer.setRenderTarget(write);
+          renderer.render(trailScene, trailCam);
+          const swap = read;
+          read = write;
+          write = swap;
+        }
+      } else {
+        trailMat.uniforms.uSpread.value = 0;
+        trailMat.uniforms.uPrevious.value = read.texture;
+        renderer.setRenderTarget(write);
+        renderer.render(trailScene, trailCam);
+        const swap = read;
+        read = write;
+        write = swap;
+      }
+      renderer.setRenderTarget(null);
+      trailTarget = read;
+      trailPing = write;
       pass.material.uniforms.tTrail.value = trailTarget.texture;
+    },
+    readScreenUniforms() {
+      const u = pass.material.uniforms;
+      return { uFreeze: u.uFreeze.value as number, uMelt: u.uMelt.value as number, uWhite: u.uWhite.value as number };
     },
     resize(width, height) {
       if (width <= 0 || height <= 0) return;

@@ -4,6 +4,7 @@ import type { ExploreMarkerCategory, ExploreViewData } from './explore/explore-d
 import type { ShippedViewData } from './shipped/shipped-view';
 import type { StackCoinSkill } from './stack/stack-data';
 import type { StackViewData } from './stack/stack-view';
+import { timelineViewDataFromSnapshot } from './timeline/timeline-snapshot-data';
 import type { TimelineViewData } from './timeline/timeline-view';
 
 const stackCoinGroups = new Set<StackCoinSkill['group']>(['engine', 'language', 'tool']);
@@ -69,14 +70,7 @@ export function stageDataStack(snapshot: ContentSnapshot): StackViewData {
 }
 
 export function stageDataTimeline(snapshot: ContentSnapshot): TimelineViewData {
-  const entries = resolveByRefTable(
-    snapshot,
-    'timeline',
-    'entries',
-    'experience',
-    snapshot.experience,
-  );
-  return { entryCount: entries.length };
+  return timelineViewDataFromSnapshot(snapshot);
 }
 
 export function stageDataExplore(snapshot: ContentSnapshot): ExploreViewData {

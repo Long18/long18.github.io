@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 
-import type { EngineSnapshot, SceneTone } from '../core/engine/snapshot';
+import type { EngineSnapshot } from '../core/engine/snapshot';
 import type { LoadingState } from '../core/loading/loading-state';
 import { stageGroupId } from '../core/loading/loading-types';
 import type { QualityTier } from '../core/quality/quality-manager';
 import { createDisposalTracker } from '../stages/disposal-tracker';
-import type { StageContext, StagePalette } from '../stages/stage-context';
+import type { StageContext } from '../stages/stage-context';
 import { viewFor } from '../stages/stage-registry';
 import type { StageView } from '../stages/stage-view';
 import { attachPointer } from '../input/attach-pointer';
 import { installSceneEnvironment, type SceneEnvironment } from './materials/scene-environment';
 import { readPalette } from './read-palette';
-import { SCENE_DIRECTOR_TIMINGS } from './scene-director-config';
+import { createBackdropCrossfade } from './scene-director-backdrop';
 import { createDirectorCameraState } from './scene-director-camera';
 import { type StageHoldState } from './scene-director-frame';
 import { createPassChain, type PassChain } from './passes/pass-chain';
@@ -19,6 +19,10 @@ import { tickSceneDirectorFrame } from './scene-director-render';
 import type { SwapTween } from './scene-director-swap';
 import type { RendererHost } from './renderer-host';
 import { createStageAssetBinder } from './stage-assets';
+import {
+  forwardStagePointer,
+  mountStageFrontScenes,
+} from './scene-director-wire';
 export type SceneDirectorOptions = {
   host: RendererHost;
   loading: LoadingState;
@@ -43,11 +47,6 @@ type StageSlot = {
   root: THREE.Group;
   tracker: ReturnType<typeof createDisposalTracker>;
 };
-function backdropForTone(tone: SceneTone, palette: StagePalette): THREE.Color {
-  const hex = tone === 'light' ? palette.paper : palette.ink;
-  return new THREE.Color(hex);
-}
-
 export function createSceneDirector(options: SceneDirectorOptions): SceneDirector {
   const { host, loading, stageIds, tier, reducedMotion, narrow, stageViews } = options;
 
@@ -65,26 +64,10 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
   let passChain: PassChain | null = null;
   let gradeTime = 0;
   const holdState: StageHoldState = { lastHold: 0 };
-  const backdropCurrent = backdropForTone('dark', palette);
-  let backdropTarget = backdropCurrent.clone();
-  let backdropElapsed: number = SCENE_DIRECTOR_TIMINGS.backdropCrossfadeSec;
-
-  const syncBackdrop = (tone: SceneTone, dt: number): void => {
-    const next = backdropForTone(tone, palette);
-    if (!next.equals(backdropTarget)) {
-      backdropTarget = next;
-      backdropElapsed = 0;
-    }
-    const duration = SCENE_DIRECTOR_TIMINGS.backdropCrossfadeSec;
-    if (reducedMotion || dt <= 0) {
-      backdropCurrent.copy(backdropTarget);
-      backdropElapsed = duration;
-    } else {
-      backdropElapsed += dt;
-      const t = Math.min(1, backdropElapsed / duration);
-      backdropCurrent.lerp(backdropTarget, t);
-    }
-    scene.background = backdropCurrent;
+  let pointerNdc: [number, number] = [0, 0];
+  const backdrop = createBackdropCrossfade();
+  const syncBackdrop = (tone: EngineSnapshot['sceneTone'], dt: number): void => {
+    backdrop.sync(scene, tone, palette, dt, reducedMotion);
   };
 
   const build = async (): Promise<void> => {
@@ -126,6 +109,7 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
       passChain = createPassChain(host.renderer, scene);
       const { clientWidth: w, clientHeight: h } = host.renderer.domElement;
       if (w > 0 && h > 0) passChain.resize(w, h);
+      mountStageFrontScenes(passChain.frontScene, stageIds, stageViews, scene);
     }
   };
 
@@ -145,6 +129,7 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
         activeStageId,
         swap,
         syncBackdrop,
+        pointerNdc,
       },
       snapshot,
       dt,
@@ -156,7 +141,9 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
   };
 
   const onPointer = (x: number, y: number): void => {
+    pointerNdc = [x, y];
     cameraState.rig.setPointer(x, y);
+    forwardStagePointer(activeStageId, x, y, stageViews);
   };
 
   const bindPointer = (target: HTMLElement): void => {
