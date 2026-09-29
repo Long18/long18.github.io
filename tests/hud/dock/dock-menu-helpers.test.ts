@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { buildSnapshot } from '../../../src/content/snapshot/build-snapshot';
 import { snapshotFixture } from '../../../src/content/snapshot/fixture';
-import { loadSnapshot } from '../../../src/content/snapshot/load-snapshot';
 import { dockMenuLinks } from '../../../src/hud/dock/dock-menu-helpers';
 import { routePath } from '../../../src/plain/routes';
 
 describe('dockMenuLinks', () => {
-  const withResume = loadSnapshot('en');
-  const noResume = buildSnapshot(snapshotFixture, 'en');
+  // Each case gets its own copy: the built snapshot may share objects with the fixture.
+  const noResume = structuredClone(buildSnapshot(snapshotFixture, 'en'));
+  const withResume = structuredClone(buildSnapshot(snapshotFixture, 'en'));
+  withResume.profile.resume_path = '/assets/resume/William_Resume.pdf';
 
   it('builds locale-specific plain routes', () => {
     const en = dockMenuLinks('en', withResume);

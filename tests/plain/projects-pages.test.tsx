@@ -60,12 +60,11 @@ describe('plain projects pages', () => {
     );
     assertPlainShell(html, locale, 'projects');
     expect(html).toContain(t(locale, 'plain.projects.h1'));
-    const project = snapshot.projects[0]!;
+    const project = snapshot.projects.find((p) => p.published)!;
     expect(html).toContain(project.title);
     expect(html).toContain(routePath('project', locale, project.slug));
-    const headings = [...html.matchAll(/<h[12]\b[^>]*>([^<]+)</g)].map((m) => m[1]);
-    expect(headings[0]).toBe(t(locale, 'plain.projects.h1'));
-    expect(headings[1]).toBe(snapshot.categories[0]!.label);
+    expect(html).toContain(t(locale, 'plain.works.layout.showcase'));
+    expect(html).toContain(t(locale, 'plain.works.filter.all'));
   });
 
   it.each(locales)('project page (%s): facts, links, shell', (locale) => {

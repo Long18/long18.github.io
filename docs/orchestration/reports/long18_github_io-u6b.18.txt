@@ -1,0 +1,43 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.18
+FILES:
+src/engine/stages/stage-view.ts
+src/engine/stages/stage-data.ts
+src/engine/stages/press-start/press-start-front.ts
+src/engine/stages/timeline/timeline-front.ts
+src/engine/render/scene-director.ts
+src/engine/render/scene-director-backdrop.ts
+src/engine/render/scene-director-wire.ts
+src/engine/render/scene-director-render.ts
+src/engine/render/scene-director-frame.ts
+src/engine/render/passes/frost-drive.ts
+src/engine/render/passes/frost-pass.ts
+src/engine/render/passes/pass-chain-frame.ts
+src/engine/render/passes/pass-chain.ts
+src/engine/render/passes/hold-grade-target.ts
+tests/engine/render/scene-director-wiring.test.ts
+tests/engine/render/pass-chain.test.ts
+tests/engine/stages/stage-data.test.ts
+docs/features/rendering/README.md
+docs/features/stages/README.md
+COMMANDS:
+bd update long18_github_io-u6b.18 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify
+pnpm exec vitest run tests/engine/render/scene-director-wiring.test.ts tests/engine/render/pass-chain.test.ts tests/engine/stages/stage-data.test.ts
+perl -e 'alarm 300; exec @ARGV' pnpm run test:unit
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+pnpm exec eslint (owned paths)
+bd close long18_github_io-u6b.18
+METRICS:
+- typecheck: fail (src/content/snapshot/fixture.ts RawContentRows / project_media readonly; not in brief owns)
+- lint: fail (fixture.ts unused import; not in brief owns)
+- unit: pass (696)
+- verify: fail (typecheck/lint gates above)
+- test:a11y: pass (127)
+NOTES:
+- StageView contract: optional pointer, mountFront, look as number | GradeLook.
+- Director forwards pointer to active stage; mountStageFrontScenes after pass chain build; front children tagged with stageId and toggled per active stage.
+- gradeAndZoomForFrame: GradeLook → grade uniforms; number → hold path; shatter ripple 0.4+0.6p.
+- Frost: freeze ramp 1.6s, trail + octagon spread on acceptance, uWhite only after strokeAccepted; pointer drives trail cursor.
+- stageDataTimeline uses timelineViewDataFromSnapshot (years).
+ASK: none

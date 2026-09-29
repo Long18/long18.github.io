@@ -1,0 +1,43 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.19
+FILES:
+supabase/migrations/20261123120000_project_sections.sql
+supabase/tests/project_sections_rls.test.sql
+supabase/seed.sql
+src/content/schema/project-section.ts
+src/content/schema/project-block.ts
+src/content/schema/project-media.ts
+src/content/schema/index.ts
+src/content/snapshot/group-project-page.ts
+src/content/snapshot/snapshot-row-resolve.ts
+src/content/snapshot/snapshot-types.ts
+src/content/snapshot/fixture-project-page.ts
+src/content/snapshot/build-snapshot.ts
+src/content/snapshot/fixture.ts
+src/content/snapshot/fetch-rows.ts
+tests/content/project-page.test.ts
+tests/content/build-snapshot.test.ts
+docs/features/content/README.md
+src/content/snapshot/generated/en.json
+src/content/snapshot/generated/vi.json
+COMMANDS:
+bd update long18_github_io-u6b.19 --claim
+pnpm db:reset
+pnpm db:test
+pnpm content:snapshot
+node scripts/check-file-length.mjs
+node scripts/check-docs.mjs
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2, 60s apart)
+METRICS:
+- typecheck: pass
+- lint: pass
+- unit: fail (695 passed, 1 failed — tests/hud/dock/dock-menu-helpers.test.ts resume href)
+- verify: fail (same unit failure; owned checks passed through build unit gate)
+- db: pass (34 pgTAP tests)
+NOTES:
+- Migration adds project_section, project_block, project_media with enums, FKs, RLS tied to project.published, media bucket paths unchanged.
+- Snapshot nests sections/blocks/media per published project; fetch-rows includes new tables.
+- Seed + fixture: starter sections for Heroic Defense, Ice Breaking Battle, and proj-live.
+- ResolvedProjectMedia includes asset_path for parallel plain/works cover typing.
+- D28: migration applied locally only (db:reset); not pushed remotely.
+ASK: none

@@ -1,0 +1,35 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.20
+FILES:
+src/plain/projects-index-page.tsx
+src/plain/works/works-query.ts
+src/plain/works/works-data.ts
+src/plain/works/works-cover.tsx
+src/plain/works/works-toolbar.tsx
+src/plain/works/works-showcase-layout.tsx
+src/plain/works/works-grid-layout.tsx
+src/plain/works/works-deck-layout.tsx
+src/plain/works/works-result-count.tsx
+src/styles/works.css
+src/i18n/en.json
+src/i18n/vi.json
+tests/plain/works-index.test.tsx
+tests/plain/projects-pages.test.tsx
+docs/features/projects/README.md
+COMMANDS:
+bd update long18_github_io-u6b.20 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x3, 60s between retries on parallel failures)
+perl -e 'alarm 300; exec @ARGV' pnpm run build && node scripts/check-prerender.mjs
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y (x2; first run flaky parallel, second all pass)
+METRICS:
+- typecheck: pass (~3s)
+- lint: pass
+- unit: fail (695 pass / 1 fail — tests/hud/dock/dock-menu-helpers.test.ts resume href; not in owns)
+- verify: fail (blocked by same unit failure; typecheck, lint, file-length ok; build + check-prerender ok)
+NOTES:
+- Plain Works index: toolbar (category chips + counts, layout links), `?layout=` and `?cat=` query helpers, live result count
+- Only the selected layout SSR-rendered; default Showcase for pre-render; deck flip via checkbox CSS; grid quick look via details
+- works-index unit tests: query parse/build, chips/counts, showcase/grid/deck renderToString en+vi
+- pnpm test:a11y green on retry (27 passed); /projects/ and /vi/projects/ axe ok
+- plain-page-render still prerenders default Showcase only (no search wiring — out of owns)
+ASK: Who fixes tests/hud/dock/dock-menu-helpers.test.ts so verify can complete and this bead can close?

@@ -121,6 +121,9 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-u6b.15.txt](long18_github_io-u6b.15.txt) | METRICS — Stage 3 fidelity; merged tree pass, director wiring pending |
 | [long18_github_io-u6b.16.txt](long18_github_io-u6b.16.txt) | METRICS — Stage 4 fidelity; merged tree pass, director wiring pending |
 | [long18_github_io-u6b.17.txt](long18_github_io-u6b.17.txt) | METRICS — Stage 5 fidelity; merged tree pass, director wiring pending |
+| [long18_github_io-u6b.18.txt](long18_github_io-u6b.18.txt) | METRICS — director wiring; orchestrator lit the front scene; merged tree pass |
+| [long18_github_io-u6b.19.txt](long18_github_io-u6b.19.txt) | METRICS — sections/blocks/media local migration; merged tree pass |
+| [long18_github_io-u6b.20.txt](long18_github_io-u6b.20.txt) | METRICS — Works index layouts; merged tree pass |
 
 ## Known gaps
 

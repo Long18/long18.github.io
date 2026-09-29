@@ -117,6 +117,9 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-u6b.15.md](long18_github_io-u6b.15.md) | Stage 3 fidelity |
 | [long18_github_io-u6b.16.md](long18_github_io-u6b.16.md) | Stage 4 fidelity |
 | [long18_github_io-u6b.17.md](long18_github_io-u6b.17.md) | Stage 5 fidelity |
+| [long18_github_io-u6b.18.md](long18_github_io-u6b.18.md) | Wire stage hooks into the director: pointer, front scene, grade looks, gate-driven frost |
+| [long18_github_io-u6b.19.md](long18_github_io-u6b.19.md) | Project sections, blocks and media: local migration, schemas and snapshot |
+| [long18_github_io-u6b.20.md](long18_github_io-u6b.20.md) | Plain Works index: toolbar, filter chips, Showcase, Grid and Deck |
 
 ## Known gaps
 

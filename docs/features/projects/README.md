@@ -23,9 +23,16 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Map (default): `explore-map-*` engine modules plus `ExploreMapUi` (pad, hover label, List/Map toggle) and `ExploreMapCard` (`embedded` `ExploreCard` beside the marker on wide viewports).
 - List: `ExploreGrid` on wide viewports; `ExploreDeck` below 48rem; `ExploreCard` dialog with Close/Escape.
 
+## Plain Works index
+
+- Path: `src/plain/projects-index-page.tsx` with layouts under `src/plain/works/`.
+- Toolbar: category chips with counts, layout switch (Showcase, Grid, Deck) via query params (`?layout=grid&cat=web&deck=1`).
+- Default pre-render is Showcase; layout and filter links work without JavaScript (full navigation).
+- Styles: `src/styles/works.css` (imported from the projects index page).
+
 ## Known gaps
 
-- Plain Works toolbar (Showcase / Grid / Deck layouts) and address-persisted filters are not built in this repo yet.
+- Plain index does not hydrate client-side layout switching (query links reload or full navigation); a small enhancer in the app shell is not wired yet.
 - Map camera still follows the stage path; pan/zoom nudge map groups rather than replacing director camera (full Port map camera is a follow-up).
 - “Open the project” hero flight from the map card is not built.
 - Share action on the quick-look card (Web Share API) is not implemented.
