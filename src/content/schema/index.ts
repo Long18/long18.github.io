@@ -50,3 +50,19 @@ export {
 } from './skill';
 export { siteTextRowSchema, type SiteTextRow } from './site-text';
 export { stageContentRowSchema, type StageContentRow } from './stage-content';
+export {
+  gameSettingRowSchema,
+  type GameSettingRow,
+} from './progression-game-setting';
+export {
+  visitorProfileRowSchema,
+  type VisitorProfileRow,
+} from './progression-visitor-profile';
+export { xpAwardRowSchema, type XpAwardRow } from './progression-xp-award';
+export { xpLevelRowSchema, type XpLevelRow } from './progression-xp-level';
+export {
+  xpCountedSchema,
+  xpRuleRowSchema,
+  type XpCounted,
+  type XpRuleRow,
+} from './progression-xp-rule';
