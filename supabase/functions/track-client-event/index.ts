@@ -1,0 +1,113 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+import {
+  ALLOWED_TRACKING_EVENT_NAMES,
+  handleTrackClientEvent,
+  type TrackClientEventDeps,
+  type TrackInsertRow,
+  type TrackingSessionInput,
+} from './handler.ts';
+
+const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const ipHashSalt = Deno.env.get('TRACKING_IP_HASH_SALT') ?? 'local-dev-salt';
+
+function buildDeps(req: Request): TrackClientEventDeps {
+  const service = createClient(supabaseUrl, serviceRoleKey);
+
+  return {
+    allowlist: new Set(ALLOWED_TRACKING_EVENT_NAMES),
+    ipHashSalt,
+    hashValue: async (value, salt) => {
+      const data = new TextEncoder().encode(`${salt}:${value}`);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    },
+    countSessionEventsLastMinute: async (sessionId) => {
+      const since = new Date(Date.now() - 60_000).toISOString();
+      const { count, error } = await service
+        .from('user_tracking_events')
+        .select('id', { count: 'exact', head: true })
+        .eq('session_id', sessionId)
+        .gte('occurred_at', since);
+      if (error) return 0;
+      return count ?? 0;
+    },
+    countIpEventsLastMinute: async (ipHash) => {
+      const since = new Date(Date.now() - 60_000).toISOString();
+      const { data: sessions, error: sessionError } = await service
+        .from('user_tracking_sessions')
+        .select('id')
+        .eq('ip_hash', ipHash)
+        .gte('last_seen_at', since);
+      if (sessionError || !sessions?.length) return 0;
+      const ids = sessions.map((row) => row.id as string);
+      const { count, error } = await service
+        .from('user_tracking_events')
+        .select('id', { count: 'exact', head: true })
+        .in('session_id', ids)
+        .gte('occurred_at', since);
+      if (error) return 0;
+      return count ?? 0;
+    },
+    isIgnoredUser: async (userId) => {
+      if (!userId) return false;
+      const { data, error } = await service
+        .from('user_tracking_ignored_users')
+        .select('user_id')
+        .eq('user_id', userId)
+        .maybeSingle();
+      return !error && Boolean(data);
+    },
+    resolveUserId: async (accessToken) => {
+      if (!accessToken) return null;
+      const userClient = createClient(
+        supabaseUrl,
+        Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+        { global: { headers: { Authorization: `Bearer ${accessToken}` } } },
+      );
+      const { data, error } = await userClient.auth.getUser();
+      if (error || !data.user) return null;
+      return data.user.id;
+    },
+    upsertSession: async ({ session, userId, ipHash, userAgentHash }) => {
+      const row = sessionRow(session, userId, ipHash, userAgentHash);
+      const { error } = await service.from('user_tracking_sessions').upsert(row, {
+        onConflict: 'id',
+      });
+      if (error) throw error;
+    },
+    insertEvents: async (rows: TrackInsertRow[]) => {
+      const { error } = await service.from('user_tracking_events').insert(rows);
+      if (error) throw error;
+    },
+    now: () => new Date(),
+  };
+}
+
+function sessionRow(
+  session: TrackingSessionInput,
+  userId: string | null,
+  ipHash: string | null,
+  userAgentHash: string | null,
+) {
+  const landingPath = session.landing_path?.trim() || '/';
+  const entryLink = session.entry_link?.trim() || landingPath;
+  return {
+    id: session.id,
+    visitor_id: session.visitor_id.trim(),
+    user_id: userId,
+    landing_path: landingPath,
+    landing_referrer: session.landing_referrer ?? null,
+    entry_link: entryLink,
+    device_type: session.device_type ?? null,
+    locale: session.locale ?? null,
+    ip_hash: ipHash,
+    user_agent_hash: userAgentHash,
+    last_seen_at: new Date().toISOString(),
+  };
+}
+
+Deno.serve((req) => handleTrackClientEvent(req, buildDeps(req)));

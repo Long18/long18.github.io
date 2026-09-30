@@ -1,5 +1,6 @@
 import './styles/base.css';
 
+import { initAnalytics } from './analytics/track-init';
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
@@ -42,6 +43,8 @@ function ensureFirstPaintBackdrop(): void {
     '<div id="fp-backdrop__gradient"></div><div id="fp-backdrop__counter">00</div>';
   document.body.prepend(backdrop);
 }
+
+initAnalytics();
 
 const root = document.getElementById('root');
 if (root) {

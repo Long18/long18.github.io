@@ -1,0 +1,270 @@
+const ALLOWED_ORIGINS = new Set([
+  'https://long18.github.io',
+  'http://localhost:5173',
+]);
+
+export const ALLOWED_TRACKING_EVENT_NAMES = [
+  'session_started',
+  'page_view',
+  'nav_click',
+  'cta_click',
+  'gate_passed',
+  'stage_entered',
+  'stage_completed',
+  'stage_jumped',
+  'menu_opened',
+  'language_switched',
+  'sound_toggled',
+  'plain_offer_opened',
+  'works_layout_changed',
+  'works_filter_applied',
+  'project_quick_look_opened',
+  'project_opened',
+  'project_section_viewed',
+  'project_media_opened',
+  'project_media_played',
+  'project_embed_played',
+  'project_link_clicked',
+  'project_shared',
+  'contact_opened',
+  'contact_submitted',
+  'contact_success',
+  'contact_failed',
+  'auth_signin_started',
+  'auth_signin_success',
+  'auth_signin_failed',
+  'auth_signout',
+  'profile_opened',
+  'error_boundary_caught',
+  'webgl_context_lost',
+  'api_error',
+  'xp_awarded',
+  'level_reached',
+] as const;
+
+const SERVER_ONLY_EVENTS = new Set(['xp_awarded', 'level_reached']);
+
+const BLOCKED_PROPERTY_KEYS = new Set([
+  'password',
+  'token',
+  'secret',
+  'key',
+  'auth',
+  'session',
+  'email',
+  'message',
+  'comment',
+  'note',
+  'content',
+  'access_token',
+  'refresh_token',
+]);
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export const RATE_LIMIT_PER_SESSION = 120;
+export const RATE_LIMIT_PER_IP = 600;
+
+export type TrackingSessionInput = {
+  id: string;
+  visitor_id: string;
+  landing_path?: string;
+  landing_referrer?: string | null;
+  entry_link?: string;
+  device_type?: string | null;
+  locale?: string | null;
+};
+
+export type TrackingEventInput = {
+  event_name: string;
+  page_path: string;
+  properties?: Record<string, unknown> | null;
+  occurred_at?: string;
+};
+
+export type TrackRequestBody = {
+  session?: TrackingSessionInput;
+  events?: TrackingEventInput[];
+};
+
+export type TrackInsertRow = {
+  session_id: string;
+  visitor_id: string;
+  user_id: string | null;
+  event_name: string;
+  page_path: string;
+  properties: Record<string, unknown>;
+  occurred_at: string;
+};
+
+export type TrackClientEventDeps = {
+  allowlist: ReadonlySet<string>;
+  hashValue: (value: string, salt: string) => Promise<string>;
+  ipHashSalt: string;
+  countSessionEventsLastMinute: (sessionId: string) => Promise<number>;
+  countIpEventsLastMinute: (ipHash: string) => Promise<number>;
+  isIgnoredUser: (userId: string | null) => Promise<boolean>;
+  resolveUserId: (accessToken: string | null) => Promise<string | null>;
+  upsertSession: (input: {
+    session: TrackingSessionInput;
+    userId: string | null;
+    ipHash: string | null;
+    userAgentHash: string | null;
+  }) => Promise<void>;
+  insertEvents: (rows: TrackInsertRow[]) => Promise<void>;
+  now: () => Date;
+};
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers':
+      'authorization, x-client-info, apikey, content-type',
+    'Content-Type': 'application/json',
+  };
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
+}
+
+function json(body: unknown, status: number, origin: string | null): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: corsHeaders(origin),
+  });
+}
+
+function normalizeText(value: string | null | undefined, max = 512): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return trimmed.slice(0, max);
+}
+
+function sanitizeProperties(
+  input: Record<string, unknown> | null | undefined,
+): Record<string, unknown> {
+  if (!input) return {};
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(input)) {
+    const lower = key.toLowerCase();
+    if (BLOCKED_PROPERTY_KEYS.has(lower)) continue;
+    if (typeof value === 'string') {
+      out[key] = value.slice(0, 1024);
+    } else if (value === null || typeof value === 'number' || typeof value === 'boolean') {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+export async function handleTrackClientEvent(
+  req: Request,
+  deps: TrackClientEventDeps,
+): Promise<Response> {
+  const origin = req.headers.get('Origin');
+
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+
+  if (req.method !== 'POST') {
+    return json({ error: 'method_not_allowed' }, 405, origin);
+  }
+
+  let body: TrackRequestBody;
+  try {
+    body = (await req.json()) as TrackRequestBody;
+  } catch {
+    return json({ error: 'invalid_json' }, 400, origin);
+  }
+
+  const session = body.session;
+  const events = body.events ?? [];
+  if (!session || events.length === 0) {
+    return json({ error: 'missing_session_or_events' }, 400, origin);
+  }
+  if (!UUID_RE.test(session.id)) {
+    return json({ error: 'invalid_session_id' }, 400, origin);
+  }
+  const visitorId = normalizeText(session.visitor_id, 128);
+  if (!visitorId) {
+    return json({ error: 'invalid_visitor_id' }, 400, origin);
+  }
+
+  const clientIp =
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    req.headers.get('cf-connecting-ip') ??
+    '0.0.0.0';
+  const userAgent = req.headers.get('user-agent') ?? '';
+  const ipHash = await deps.hashValue(clientIp, deps.ipHashSalt);
+  const userAgentHash = userAgent
+    ? await deps.hashValue(userAgent, deps.ipHashSalt)
+    : null;
+
+  const accessToken = normalizeText(
+    req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+    8192,
+  );
+  const userId = await deps.resolveUserId(accessToken);
+  if (await deps.isIgnoredUser(userId)) {
+    return json({ accepted: 0, skipped: 'ignored_user' }, 202, origin);
+  }
+
+  const sessionCount = await deps.countSessionEventsLastMinute(session.id);
+  const ipCount = await deps.countIpEventsLastMinute(ipHash);
+  const projectedSession = sessionCount + events.length;
+  const projectedIp = ipCount + events.length;
+  if (
+    projectedSession > RATE_LIMIT_PER_SESSION ||
+    projectedIp > RATE_LIMIT_PER_IP
+  ) {
+    return json({ error: 'rate_limited' }, 429, origin);
+  }
+
+  const acceptedRows: TrackInsertRow[] = [];
+  const rejected: string[] = [];
+  const nowIso = deps.now().toISOString();
+
+  for (const event of events) {
+    const name = normalizeText(event.event_name, 128);
+    const pagePath = normalizeText(event.page_path, 1024);
+    if (!name || !pagePath) {
+      rejected.push(event.event_name ?? '(empty)');
+      continue;
+    }
+    if (SERVER_ONLY_EVENTS.has(name)) {
+      rejected.push(name);
+      continue;
+    }
+    if (!deps.allowlist.has(name)) {
+      rejected.push(name);
+      continue;
+    }
+    acceptedRows.push({
+      session_id: session.id,
+      visitor_id: visitorId,
+      user_id: userId,
+      event_name: name,
+      page_path: pagePath,
+      properties: sanitizeProperties(event.properties),
+      occurred_at: event.occurred_at ?? nowIso,
+    });
+  }
+
+  if (acceptedRows.length === 0) {
+    return json({ accepted: 0, rejected }, 422, origin);
+  }
+
+  await deps.upsertSession({
+    session,
+    userId,
+    ipHash,
+    userAgentHash,
+  });
+  await deps.insertEvents(acceptedRows);
+
+  return json({ accepted: acceptedRows.length, rejected }, 200, origin);
+}

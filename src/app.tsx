@@ -24,6 +24,8 @@ import { StagePanels } from './panels/stage-panels';
 import { useDocumentLocale } from './panels/use-document-locale';
 import { attachAudio } from './engine/audio/attach-audio';
 import { redirectToPlainMode } from './plain/mode/redirect-to-plain';
+import { attachExperienceTracking } from './analytics/track-experience';
+import { trackEvent } from './analytics/track';
 import { createEngineStore, type EngineStore } from './store/engine-store';
 
 function readQualitySignals(): QualitySignals {
@@ -69,11 +71,15 @@ export function App() {
       let syncCamera = (): void => {};
 
       let host: ReturnType<typeof createRendererHost>;
+      let detachExperienceTracking: (() => void) | null = null;
       try {
         host = createRendererHost({
           canvas,
           tier: quality.tier,
-          onContextLost: () => recovery.onContextLost(),
+          onContextLost: () => {
+            trackEvent({ event_name: 'webgl_context_lost' });
+            recovery.onContextLost();
+          },
           onContextRestored: () => {
             void rebuildSceneDirectorOnce(
               recovery,
@@ -137,6 +143,7 @@ export function App() {
       const engineStore = createEngineStore(engine);
       dispatchToEngine = engineStore.dispatch;
       queueMicrotask(() => setStore(engineStore));
+      detachExperienceTracking = attachExperienceTracking(engineStore);
 
       const input = attachInput(window, engineStore.dispatch, {
         viewportHeight: () => window.innerHeight,
@@ -161,6 +168,8 @@ export function App() {
       loopStop = loop.stop;
 
       teardown = () => {
+        detachExperienceTracking?.();
+        detachExperienceTracking = null;
         loop.stop();
         audio.detach();
         input.detach();
