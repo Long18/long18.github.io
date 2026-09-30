@@ -120,8 +120,17 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-u6b.18.md](long18_github_io-u6b.18.md) | Wire stage hooks into the director: pointer, front scene, grade looks, gate-driven frost |
 | [long18_github_io-u6b.19.md](long18_github_io-u6b.19.md) | Project sections, blocks and media: local migration, schemas and snapshot |
 | [long18_github_io-u6b.20.md](long18_github_io-u6b.20.md) | Plain Works index: toolbar, filter chips, Showcase, Grid and Deck |
-| [long18_github_io-u6b.11.1.md](long18_github_io-u6b.11.1.md) | Admin shell to shadcn |
 | [long18_github_io-u6b.7.1.md](long18_github_io-u6b.7.1.md) | Plain project page parts and blocks |
+| [long18_github_io-u6b.11.1.md](long18_github_io-u6b.11.1.md) | Admin shell to shadcn |
+| [long18_github_io-u6b.8.1.md](long18_github_io-u6b.8.1.md) | Consent banner, categories and the Cookies link |
+| [long18_github_io-u6b.8.2.md](long18_github_io-u6b.8.2.md) | Tracking client: event allowlist, batched queue, ids and attribution |
+| [long18_github_io-u6b.8.3.md](long18_github_io-u6b.8.3.md) | Tracking backend: tables, track-client-event function, rate limit, cleanup (local) |
+| [long18_github_io-u6b.9.1.md](long18_github_io-u6b.9.1.md) | Progression backend: visitor profile, XP rules, levels and awards (local) |
+| [long18_github_io-kab.19.1.md](long18_github_io-kab.19.1.md) | Subject framing from the DOM slot |
+| [long18_github_io-u6b.7.2.md](long18_github_io-u6b.7.2.md) | Project page media, galleries and viewer |
+| [long18_github_io-u6b.21.md](long18_github_io-u6b.21.md) | Docs drift fixes |
+| [long18_github_io-u6b.22.md](long18_github_io-u6b.22.md) | Contact form over EmailJS |
+| [long18_github_io-u6b.7.3.md](long18_github_io-u6b.7.3.md) | Seed project media from legacy assets |
 
 ## Known gaps
 

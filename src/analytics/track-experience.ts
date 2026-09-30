@@ -1,4 +1,5 @@
 import type { EngineStore } from '../store/engine-store';
+import { isWebglContextLost, WEBGL_CONTEXT_EVENT } from '../engine/render/context-recovery';
 import { trackEvent } from './track';
 
 export function attachExperienceTracking(store: EngineStore): () => void {
@@ -10,7 +11,12 @@ export function attachExperienceTracking(store: EngineStore): () => void {
   let prevStrokeAccepted = false;
   let wasJumping = false;
 
-  return store.subscribe((state) => {
+  const onWebglContext = (): void => {
+    if (isWebglContextLost()) trackEvent({ event_name: 'webgl_context_lost' });
+  };
+  document.documentElement.addEventListener(WEBGL_CONTEXT_EVENT, onWebglContext);
+
+  const unsubscribe = store.subscribe((state) => {
     const snap = state.snapshot;
     const stageId = snap.stageId;
 
@@ -42,4 +48,8 @@ export function attachExperienceTracking(store: EngineStore): () => void {
     }
     prevStrokeAccepted = strokeAccepted;
   });
+  return () => {
+    unsubscribe();
+    document.documentElement.removeEventListener(WEBGL_CONTEXT_EVENT, onWebglContext);
+  };
 }

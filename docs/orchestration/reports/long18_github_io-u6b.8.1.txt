@@ -1,0 +1,37 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.8.1
+FILES:
+src/analytics/consent-store.ts
+src/panels/consent/consent-open.ts
+src/panels/consent/consent-banner.tsx
+src/panels/consent/consent-customize.tsx
+src/panels/consent/consent-host.tsx
+src/panels/consent/consent-keyboard-helpers.ts
+src/panels/consent/mount-consent-client.tsx
+src/panels/consent/use-consent-banner-lift.ts
+src/styles/consent-panel.css
+src/hud/hud-root.tsx
+src/hud/dock/hud-menu.tsx
+src/plain/plain-layout.tsx
+src/i18n/en.json
+src/i18n/vi.json
+docs/features/analytics/README.md
+tests/analytics/consent-store.test.ts
+tests/panels/consent/consent-ui.test.tsx
+COMMANDS:
+bd update long18_github_io-u6b.8.1 --claim
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x3, 60s wait between reruns)
+pnpm exec vitest run tests/analytics/consent-store.test.ts tests/panels/consent/consent-ui.test.tsx
+perl -e 'alarm 420; exec @ARGV' pnpm test:a11y
+bd close long18_github_io-u6b.8.1 --reason="Consent banner shipped; verify blocked by parallel plain/project WIP"
+METRICS:
+- typecheck: fail (src/plain/project/** missing i18n keys and schema types — not owned)
+- lint: fail (src/analytics/track-dev-log.ts unused eslint-disable — u6b.8.2, not owned)
+- unit: fail (8 failures in other suites; consent 12/12 pass)
+- verify: fail (blocked by src/plain/project/** typecheck)
+NOTES:
+- Consent store v1, banner, customize dialog, HUD dock lift via --consent-dock-lift, Cookies in footer and dock menu.
+- mountConsentClient() exported for u6b.8.2 to wire src/main.tsx on static plain pages.
+- pnpm test:a11y passed 127/127 on existing prerendered dist (banner not yet mounted on static plain without main wiring).
+- Full verify fails only due to parallel WIP under src/plain/project/** and a lint warning in src/analytics/track-dev-log.ts.
+ASK: Should the bead be reopened until repo-wide verify passes, or leave closed with consent slice done?

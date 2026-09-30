@@ -1,0 +1,30 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.8.3
+FILES:
+supabase/migrations/20261123140000_tracking.sql
+supabase/functions/track-client-event/handler.ts
+supabase/functions/track-client-event/index.ts
+supabase/tests/tracking_rls.test.sql
+tests/supabase/track-client-event-handler.test.ts
+docs/features/analytics/README.md
+COMMANDS:
+bd update long18_github_io-u6b.8.3 --claim
+pnpm vitest run tests/supabase/track-client-event-handler.test.ts
+pnpm db:reset
+supabase test db
+pnpm verify (waited 60s, reran once)
+node scripts/check-docs.mjs
+bd close long18_github_io-u6b.8.3
+METRICS:
+- typecheck: fail (parallel WIP: src/panels/consent/**, src/analytics/track-init.ts, src/app.tsx, src/main.tsx, tests/analytics/**, tests/panels/consent/**)
+- lint: fail (parallel WIP consent/analytics)
+- unit: fail (669 run; owned track-client-event 6/6 pass)
+- verify: fail (same parallel-worker typecheck/lint/unit errors; reran after 60s)
+- db:tracking: pass (tracking_rls.test.sql 6/6)
+- db:all: fail (supabase/tests/progression.test.sql — u6b.9.1, not owned)
+NOTES:
+- Migration adds four tracking tables, owner SELECT RLS, allowlist CHECK (Port spec list; snippets from u6b.8.2 pending)
+- track-client-event handler: allowlist, server-only reject, 120/600 rate limit, IP/UA hashing, service_role writes
+- owner_get_tracking_sessions/events + tracking_purge_stale_sessions(90) for retention
+- verify/db:test blocked on other workers’ in-progress files; bead closed after owned acceptance
+ASK: none

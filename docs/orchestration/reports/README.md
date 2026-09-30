@@ -124,6 +124,10 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-u6b.18.txt](long18_github_io-u6b.18.txt) | METRICS — director wiring; orchestrator lit the front scene; merged tree pass |
 | [long18_github_io-u6b.19.txt](long18_github_io-u6b.19.txt) | METRICS — sections/blocks/media local migration; merged tree pass |
 | [long18_github_io-u6b.20.txt](long18_github_io-u6b.20.txt) | METRICS — Works index layouts; merged tree pass |
+| [long18_github_io-u6b.8.1.txt](long18_github_io-u6b.8.1.txt) | METRICS — consent banner; clean-worktree pass |
+| [long18_github_io-u6b.8.2.txt](long18_github_io-u6b.8.2.txt) | METRICS — tracking client; clean-worktree pass |
+| [long18_github_io-u6b.8.3.txt](long18_github_io-u6b.8.3.txt) | METRICS — tracking backend (local); clean-worktree pass |
+| [long18_github_io-u6b.9.1.txt](long18_github_io-u6b.9.1.txt) | METRICS — progression backend (local); clean-worktree pass |
 
 ## Known gaps
 

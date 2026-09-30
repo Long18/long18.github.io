@@ -1,0 +1,32 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.9.1
+FILES:
+supabase/migrations/20261123130000_progression.sql
+supabase/tests/progression.test.sql
+src/content/schema/progression-game-setting.ts
+src/content/schema/progression-visitor-profile.ts
+src/content/schema/progression-xp-award.ts
+src/content/schema/progression-xp-level.ts
+src/content/schema/progression-xp-rule.ts
+src/content/schema/index.ts
+tests/content/progression-schema.test.ts
+docs/features/progression/README.md
+COMMANDS:
+bd update long18_github_io-u6b.9.1 --claim
+pnpm db:reset
+supabase test db supabase/tests/progression.test.sql
+pnpm exec vitest run tests/content/progression-schema.test.ts
+node scripts/check-docs.mjs
+pnpm exec eslint src/content/schema/progression-*.ts tests/content/progression-schema.test.ts --max-warnings 0
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2, second after 60s wait)
+METRICS:
+- typecheck: fail (parallel workers: src/panels/consent/consent-customize.tsx unused import; earlier src/analytics/track-init.ts and tests/analytics/*)
+- lint: pass (owned progression files only; full verify did not reach lint)
+- unit: pass (4 progression schema tests; full suite not run to completion via verify)
+- verify: fail (typecheck blocked; not progression-owned)
+NOTES:
+- Migration `20261123130000_progression.sql` (renamed from 140000 to avoid schema_migrations clash with tracking at same timestamp).
+- Seven rules, six levels, `game_setting.daily_xp_cap` 500, `award_xp` + `delete_my_account` security definer RPCs; no `award-xp` Edge Function (spec satisfied in SQL).
+- pgTAP `progression.test.sql`: 21/21 pass in isolation; full `pnpm db:test` still fails on `tracking_rls.test.sql` (u6b.8.3, not owned).
+- Google/GitHub auth providers remain owner setup (Known gaps in feature doc).
+ASK: none

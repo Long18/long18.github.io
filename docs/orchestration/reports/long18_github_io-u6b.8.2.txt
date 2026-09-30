@@ -1,0 +1,48 @@
+STATUS: fail
+BEAD: long18_github_io-u6b.8.2
+FILES:
+src/analytics/events.ts
+src/analytics/attribution.ts
+src/analytics/track-clicks.ts
+src/analytics/track-consent-gate.ts
+src/analytics/track-constants.ts
+src/analytics/track-dev-log.ts
+src/analytics/track-env.ts
+src/analytics/track-experience.ts
+src/analytics/track-flush.ts
+src/analytics/track-init.ts
+src/analytics/track-properties.ts
+src/analytics/track-queue-enrich.ts
+src/analytics/track-queue-types.ts
+src/analytics/track-queue.ts
+src/analytics/track-session.ts
+src/analytics/track-url.ts
+src/analytics/track.ts
+scripts/generate-event-allowlist.mjs
+supabase/functions/track-client-event/allowlist.ts
+supabase/snippets/event-allowlist.sql
+src/main.tsx
+src/app.tsx
+docs/features/analytics/README.md
+tests/analytics/events.test.ts
+tests/analytics/track-queue.test.ts
+tests/analytics/attribution.test.ts
+COMMANDS:
+bd update long18_github_io-u6b.8.2 --claim
+node scripts/generate-event-allowlist.mjs
+perl -e 'alarm 600; exec @ARGV' pnpm verify (x2, 60s apart)
+pnpm exec vitest run tests/analytics
+pnpm exec eslint src/analytics src/main.tsx src/app.tsx tests/analytics scripts/generate-event-allowlist.mjs --max-warnings 0
+node scripts/check-file-length.mjs
+METRICS:
+- typecheck: fail (errors in src/plain/project/** and src/panels/stage-panels.tsx — out of scope)
+- lint: pass (owned paths)
+- unit: pass (14 tests in tests/analytics/**)
+- verify: fail (blocked by parallel workers’ plain/project and stage-panels type errors after 60s retry)
+NOTES:
+- 36 client event names in events.ts; generator writes edge allowlist.ts and event-allowlist.sql; parity test in tests/analytics/events.test.ts
+- Queue: cap 50, batches of 20, 1.5s flush, sendBeacon on hide; consent via registerConsentGate + consent-store
+- initAnalytics in main.tsx; stage_entered / gate_passed / stage_jumped / webgl_context_lost in app.tsx
+- Attribution uses portfolio.attribution:v1 (marketing consent)
+- pnpm verify still fails on files this bead must not touch (plain/project, stage-panels)
+ASK: none
