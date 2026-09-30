@@ -30,6 +30,9 @@ Runs on push to `main`, `workflow_dispatch`, and `repository_dispatch` with type
 |---|---|---|
 | `VITE_SUPABASE_URL` | Build and browser | Public by design; injected at build |
 | `VITE_SUPABASE_ANON_KEY` | Build and browser | Public by design; injected at build |
+| `VITE_EMAILJS_SERVICE_ID` | Build and browser (contact form) | Public by design; injected at build; defaults match legacy portfolio if unset |
+| `VITE_EMAILJS_TEMPLATE_ID` | Build and browser (contact form) | Public by design; injected at build; defaults match legacy portfolio if unset |
+| `VITE_EMAILJS_PUBLIC_KEY` | Build and browser (contact form) | Public by design; injected at build; defaults match legacy portfolio if unset |
 | `SUPABASE_SERVICE_ROLE_KEY` | Build only if needed for previews | Actions secret; never under a browser-exposed prefix |
 | `GITHUB_DISPATCH_TOKEN` | `publish` Edge Function only | Supabase function secret |
 
