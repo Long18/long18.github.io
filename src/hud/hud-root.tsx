@@ -21,6 +21,7 @@ import { HudStageAnnouncer } from './a11y/hud-stage-announcer';
 import { HudStageAlternative } from './a11y/hud-stage-alternative';
 import { useNarrowViewport } from '../panels/explore/use-narrow-viewport';
 import { ContactDialog } from '../panels/contact/contact-dialog';
+import { ConsentHost } from '../panels/consent/consent-host';
 
 const FINE_POINTER_QUERY = '(pointer: fine)';
 
@@ -74,6 +75,7 @@ export function HudRoot({ store }: HudRootProps) {
   const narrow = useNarrowViewport();
   const finePointer = useFinePointer();
   const contactTriggerRef = useRef<HTMLButtonElement>(null);
+  const hudRef = useRef<HTMLDivElement>(null);
   const snapshot = useMemo(() => loadSnapshot(locale), [locale]);
   const keysKey = resolveKeysI18nKey(phase, gateShown, menuOpen);
   const showKeys = keysKey !== null && keysLineVisible(finePointer, phase, menuOpen);
@@ -112,6 +114,7 @@ export function HudRoot({ store }: HudRootProps) {
 
   return (
     <div
+      ref={hudRef}
       className="hud pointer-events-none fixed inset-0"
       data-state={hudState(phase, menuOpen)}
       data-gate={gateShown ? 'shown' : 'hidden'}
@@ -143,7 +146,17 @@ export function HudRoot({ store }: HudRootProps) {
       <div className="absolute bottom-4 left-4 md:bottom-5 md:left-5">
         <HudLoader store={store} locale={locale} />
       </div>
-      <div className="pointer-events-auto absolute inset-x-4 bottom-4 flex justify-center md:bottom-5">
+      <div
+        className="pointer-events-auto absolute inset-x-4 bottom-4 flex justify-center md:bottom-5"
+        style={
+          narrow
+            ? {
+                bottom:
+                  'calc(1rem + var(--consent-dock-lift, 0px))',
+              }
+            : undefined
+        }
+      >
         <HudDock
           store={store}
           locale={locale}
@@ -166,6 +179,7 @@ export function HudRoot({ store }: HudRootProps) {
       <HudStageAlternative store={store} locale={locale} />
       <HudStageAnnouncer store={store} locale={locale} />
       <HudPlainOffer locale={locale} />
+      <ConsentHost locale={locale} tone={tone} liftTargetRef={hudRef} />
     </div>
   );
 }

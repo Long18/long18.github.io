@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import type { ContentSnapshot } from '../content/snapshot/build-snapshot';
 import type { Locale } from '../i18n';
 import { t } from '../i18n';
+import { ConsentHost } from '../panels/consent/consent-host';
+import { requestConsentOpen } from '../panels/consent/consent-open';
 import {
   navLabelKey,
   plainNavRouteIds,
@@ -99,8 +101,19 @@ export function PlainLayout({
           <a href={routePath('versions', locale)} className={linkClass}>
             {t(locale, 'plain.footer.earlierVersions')}
           </a>
+          {' · '}
+          <button
+            type="button"
+            className={`${linkClass} border-0 bg-transparent p-0 font-inherit text-inherit`}
+            onClick={() => requestConsentOpen()}
+          >
+            {t(locale, 'consent.cookies')}
+          </button>
         </p>
       </footer>
+      <div className="plain-consent-host">
+        <ConsentHost locale={locale} tone="dark" />
+      </div>
     </div>
   );
 }
