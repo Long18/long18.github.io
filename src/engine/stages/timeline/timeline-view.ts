@@ -88,6 +88,7 @@ export function createTimelineView(data?: TimelineViewData): TimelineStageView {
         path: config.camera.keyframes,
         designAspect: config.camera.designAspect,
         designFov: config.camera.designFov,
+        frameSubject: false,
       };
     },
     mountFront(frontScene) {

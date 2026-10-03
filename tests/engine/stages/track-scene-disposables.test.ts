@@ -21,6 +21,7 @@ function stageCtx(): StageContext {
     reducedMotion: true,
     narrow: false,
     tracker,
+    subjectFrameDistance: { value: 5 },
     palette: {
       ink: '#111',
       inkRaised: '#222',

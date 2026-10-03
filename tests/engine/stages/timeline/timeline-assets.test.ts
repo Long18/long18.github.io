@@ -37,6 +37,7 @@ function makeContext(assets?: StageAssets): { ctx: StageContext; root: Group } {
     narrow: false,
     palette,
     tracker,
+    subjectFrameDistance: { value: 5 },
     assets,
   };
   return { ctx, root };

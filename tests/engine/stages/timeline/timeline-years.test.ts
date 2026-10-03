@@ -32,6 +32,7 @@ function makeContext(): StageContext {
     narrow: false,
     palette,
     tracker: createDisposalTracker(),
+    subjectFrameDistance: { value: 5 },
   };
 }
 

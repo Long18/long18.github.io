@@ -1,3 +1,4 @@
+import { neutralGradeLook } from '../../render/grade-config';
 import { beatWindow } from '../beat-window';
 import type { StageContext } from '../stage-context';
 import type { StageView } from '../stage-view';
@@ -26,23 +27,21 @@ function applyScrub(
   ctx: StageContext,
   rippleTime: number,
   zoomHalf: number,
+  handoffFraming: number,
 ): void {
-  const framing = framingScale(progress, config);
+  const scrollFraming = framingScale(progress, config);
+  const framing = scrollFraming * handoffFraming;
   const rimInset = beatWindow(progress, config.beats.rim.from, config.beats.rim.to);
   const ringOpacity = beatWindow(progress, config.beats.ringFade.from, config.beats.ringFade.to);
   const columnGrow = beatWindow(progress, config.beats.columnGrow.from, config.beats.columnGrow.to);
   const ripplesOn = progress >= config.beats.ripples.from;
 
   map.pose({ framingScale: framing });
-  const tan = Math.tan((ctx.camera.fov * Math.PI) / 360);
-  const zoomScale = config.map.viewHalfHeight / Math.max(zoomHalf, 0.01);
-  const screenScale =
-    (config.map.viewHalfHeight * framing * zoomScale) /
-    Math.max(480, ctx.camera.aspect * 270) /
-    tan /
-    10;
+  const vh =
+    typeof window !== 'undefined' ? Math.max(window.innerHeight, 1) : 800;
+  const perPixel = (2 * zoomHalf) / vh;
 
-  markers.pose({ screenScale });
+  markers.pose({ screenScale: perPixel });
   rim.pose({ inset: rimInset });
   plaza.pose({
     ringOpacity,
@@ -70,23 +69,27 @@ export function createExploreView(data: ExploreViewData = exploreViewDataDefault
   let rim: RimSubject | null = null;
   let mapStage: ExploreMapStage | null = null;
   let mapZoomHalf = config.map.viewHalfHeight;
+  let entryFramingMul = 1;
 
   const applyPan = (): void => {
     if (!mapStage || !map || !markers) return;
     const pan = mapStage.panOffset();
     map.group.position.x = pan.x;
     map.group.position.y = pan.y;
-    markers.group.position.x = pan.x;
-    markers.group.position.y = pan.y;
   };
 
   const apply = (): void => {
     if (!ctx || !map || !markers || !plaza || !rim) return;
-    applyScrub(progress, config, map, markers, plaza, rim, ctx, rippleTime, mapZoomHalf);
+    applyScrub(progress, config, map, markers, plaza, rim, ctx, rippleTime, mapZoomHalf, entryFramingMul);
     applyPan();
   };
 
   const view: ExploreStageView = {
+    look: neutralGradeLook(),
+    subject() {
+      if (map) return map.group;
+      return ctx ? ctx.root : [];
+    },
     pickables() {
       return markers?.pickables() ?? [];
     },
@@ -123,17 +126,19 @@ export function createExploreView(data: ExploreViewData = exploreViewDataDefault
       plaza = buildPlazaSubject(stageCtx, config, map.width, map.height);
       rim = buildRimSubject(stageCtx, config);
 
-      stageCtx.root.add(map.group, markers.group, plaza.group, rim.group);
+      map.content.add(markers.group, plaza.group);
+      stageCtx.root.add(map.group, rim.group);
     },
 
     enter() {
-      progress = 1;
+      progress = 0;
       rippleTime = 0;
       mapZoomHalf = config.map.viewHalfHeight;
+      entryFramingMul = 1;
       if (ctx && map && markers && typeof window !== 'undefined' && !mapStage) {
         mapStage = createExploreMapStage(
           ctx,
-          config.map.aspect,
+          map.width / map.height,
           map.width,
           map.height,
           markers.group,
@@ -153,6 +158,7 @@ export function createExploreView(data: ExploreViewData = exploreViewDataDefault
       if (mapStage) {
         const stepped = mapStage.update(dt);
         mapZoomHalf = stepped.zoomHalf;
+        entryFramingMul = stepped.framingMul;
       }
       if (!ctx.reducedMotion) rippleTime += dt;
       apply();

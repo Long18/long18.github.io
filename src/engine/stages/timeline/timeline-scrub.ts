@@ -49,11 +49,10 @@ export function applyTimelineScrub(params: TimelineScrubParams): void {
   const { beats } = config;
   const flight = flightBlend(progress, beats.cloudFly.to);
   const thin = thinEnvelope(progress, beats.cloudThin.from, beats.cloudThin.to);
-  const mapBeat = beatWindow(progress, beats.mapFadeIn.from, beats.mapFadeIn.to);
   const effectiveIntro =
-    ctx.reducedMotion || progress >= 0.12 ? 1 : Math.min(intro, progress / 0.12);
+    ctx.reducedMotion || progress > 0 ? 1 : Math.min(intro, 1);
 
-  map.pose({ flight, mapFade: mapBeat, intro: effectiveIntro, camera: ctx.camera });
+  map.pose({ flight, mapFade: 1, intro: effectiveIntro, camera: ctx.camera });
   clouds.pose({
     flight,
     thin,

@@ -32,6 +32,9 @@ const palette: StagePalette = {
 
 const ASPECTS = [16 / 9, 9 / 19.5] as const;
 const SCRUB_T = [0, 0.5, 0.95] as const;
+/** Stage 0 only: hand is below the band while rise=0 (t<ready) and while it drops on complete (Port hand.js HAND_DROP / rise·drop). */
+const PRESS_START_SCRUB_T = [0.35, 0.5] as const;
+const PRESS_START_EDGE_SCRUB_T = [0, 0.95] as const;
 const NDC_X_MIN = -0.9;
 const NDC_X_MAX = 0.9;
 const NDC_Y_MIN = -0.7;
@@ -71,11 +74,15 @@ function makeContext(aspect: number): { ctx: StageContext; camera: PerspectiveCa
     narrow: aspect < 1,
     palette,
     tracker,
+    subjectFrameDistance: { value: 5 },
   };
   return { ctx, camera };
 }
 
-function mainSubject(view: StageView<StageContext>, root: Group): Object3D {
+function mainSubject(view: StageView<StageContext>, root: Group, stageId: string): Object3D {
+  if (stageId === 'press-start') return root.children[0] ?? root;
+  const measure = view.subject?.();
+  if (measure && 'isObject3D' in measure) return measure;
   const picks = view.pickables?.() ?? [];
   if (picks.length > 0) return picks[0];
   if (root.children.length === 0) throw new Error('empty stage root');
@@ -127,6 +134,30 @@ function applyStageCamera(camera: PerspectiveCamera, stageCam: StageCamera, t: n
 }
 
 describe('stage subjects stay in frame', () => {
+  it('press-start hand centre is intentionally out of band at segment edges (Port rise/drop)', async () => {
+    const view = stageViewFactories['press-start'](snapshot);
+    const { ctx } = makeContext(16 / 9);
+    const stageCam = resolveStageCamera('press-start', view);
+    await view.build(ctx, ctx.tracker.signal);
+    view.enter();
+
+    for (const t of PRESS_START_EDGE_SCRUB_T) {
+      applyStageCamera(ctx.camera, stageCam, t);
+      view.scrub(t);
+      ctx.root.updateMatrixWorld(true);
+      const subject = mainSubject(view, ctx.root, 'press-start');
+      const ndc = projectCentreNdC(subject, ctx.camera);
+      const inBand =
+        ndc.x >= NDC_X_MIN &&
+        ndc.x <= NDC_X_MAX &&
+        ndc.y >= NDC_Y_MIN &&
+        ndc.y <= NDC_Y_MAX;
+      expect(inBand, `press-start t=${t} should sit below/outside band while rising or dropping`).toBe(false);
+    }
+
+    view.teardown();
+    ctx.tracker.release();
+  });
   it.each(stageIds)('stage %s main subject within NDC band at both aspects', async (stageId) => {
     const factory = stageViewFactories[stageId];
     const view = factory(snapshot);
@@ -137,12 +168,13 @@ describe('stage subjects stay in frame', () => {
       await view.build(ctx, ctx.tracker.signal);
       view.enter();
 
-      for (const t of SCRUB_T) {
+      const scrubTimes = stageId === 'press-start' ? PRESS_START_SCRUB_T : SCRUB_T;
+      for (const t of scrubTimes) {
         applyStageCamera(ctx.camera, stageCam, t);
         view.scrub(t);
         ctx.root.updateMatrixWorld(true);
 
-        const subject = mainSubject(view, ctx.root);
+        const subject = mainSubject(view, ctx.root, stageId);
         const ndc = projectCentreNdC(subject, ctx.camera);
 
         expect(

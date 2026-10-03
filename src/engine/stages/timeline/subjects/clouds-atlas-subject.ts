@@ -108,7 +108,7 @@ export async function buildCloudsAtlasSubject(
           x = ((((x + half) % (2 * half)) + 2 * half) % (2 * half)) - half;
           const y = c.ny * reachH * 1.9;
           const near = smoothstep(0.3, 2, depth);
-          const far = smoothstep(10, 62, depth);
+          const far = smoothstep(0, 52, 62 - depth);
           const { halfW } = viewHalfExtents(camera, depth);
           const edge = 1 - smoothstep(0.9, 1.5, Math.abs(x) / (halfW + c.size * 0.5));
           opacity = near * far * edge * thin * 0.8;

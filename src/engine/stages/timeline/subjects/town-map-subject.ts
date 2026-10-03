@@ -1,4 +1,12 @@
-import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, type Texture } from 'three';
+import {
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  PlaneGeometry,
+  SRGBColorSpace,
+  type Texture,
+} from 'three';
 
 import type { StageContext } from '../../stage-context';
 import type { TimelineConfig } from '../timeline-config';
@@ -36,6 +44,7 @@ export async function buildTownMapSubject(
   const group = new Group();
   group.userData.mapKind = TOWN_MAP_KIND;
 
+  mapTex.colorSpace = SRGBColorSpace;
   const mapMat = tracker.track(
     new MeshBasicMaterial({
       map: mapTex,
@@ -44,12 +53,14 @@ export async function buildTownMapSubject(
       depthWrite: false,
     }),
   );
+  mapMat.toneMapped = false;
   const mapMesh = new Mesh(tracker.track(new PlaneGeometry(1, 1)), mapMat);
+  mapMesh.renderOrder = -1e8 + 1;
+  mapMesh.frustumCulled = false;
   mapMesh.position.z = config.map.z;
   group.add(mapMesh);
 
   const landmarks: Mesh[] = [];
-  const landmarkColors = [palette.accentSoft, palette.accent, palette.signal, palette.inkRaised];
   const spots: Array<[number, number]> = [
     [0, 0],
     [-0.22, 0.14],
@@ -59,9 +70,11 @@ export async function buildTownMapSubject(
   for (let i = 0; i < spots.length; i += 1) {
     const mat = tracker.track(
       new MeshBasicMaterial({
-        color: landmarkColors[i % landmarkColors.length],
+        color: palette.ink,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0,
+        depthWrite: false,
+        depthTest: false,
       }),
     );
     const box = new Mesh(tracker.track(new PlaneGeometry(0.08, 0.06)), mat);

@@ -14,19 +14,32 @@ export type ExploreMapUiProps = {
   listMode: boolean;
   projects: ResolvedProject[];
   onToggleList: () => void;
+  /** Bar = list/map toggle only; controls = zoom/prev/next pad; all = legacy single block */
+  part?: 'bar' | 'controls' | 'all';
 };
 
-export function ExploreMapUi({ locale, listMode, projects, onToggleList }: ExploreMapUiProps) {
+export function ExploreMapUi({
+  locale,
+  listMode,
+  projects,
+  onToggleList,
+  part = 'all',
+}: ExploreMapUiProps) {
   const [label, setLabel] = useState<{ name: string; x: number; y: number } | null>(null);
 
-  useEffect(() => onExploreHover((detail) => {
-    if (detail.index === null) {
-      setLabel(null);
-      return;
-    }
-    const name = projects[detail.index]?.title ?? '';
-    setLabel({ name, x: detail.x, y: detail.y });
-  }), [projects]);
+  const showControls = part === 'controls' || part === 'all';
+
+  useEffect(() => {
+    if (!showControls) return;
+    return onExploreHover((detail) => {
+      if (detail.index === null) {
+        setLabel(null);
+        return;
+      }
+      const name = projects[detail.index]?.title ?? '';
+      setLabel({ name, x: detail.x, y: detail.y });
+    });
+  }, [projects, showControls]);
 
   const pad = (command: 'zoom-in' | 'zoom-out' | 'prev' | 'next', name: string) => (
     <button
@@ -42,27 +55,35 @@ export function ExploreMapUi({ locale, listMode, projects, onToggleList }: Explo
     </button>
   );
 
+  const listToggle = (
+    <button
+      type="button"
+      className="explore-chips__item explore-panel__view-toggle"
+      aria-pressed={listMode}
+      onClick={() => {
+        dispatchPortfolioUiClick();
+        onToggleList();
+      }}
+    >
+      {listMode ? t(locale, 'panels.explore.view.map') : t(locale, 'panels.explore.view.list')}
+    </button>
+  );
+
+  const padRow = !listMode ? (
+    <div className="explore-chips explore-panel__pad">
+      {pad('zoom-in', t(locale, 'panels.explore.pad.zoomIn'))}
+      {pad('zoom-out', t(locale, 'panels.explore.pad.zoomOut'))}
+      {pad('prev', t(locale, 'panels.explore.deck.prev'))}
+      {pad('next', t(locale, 'panels.explore.deck.next'))}
+    </div>
+  ) : null;
+
+  const showBar = part === 'bar' || part === 'all';
+
   return (
     <>
-      <button
-        type="button"
-        className="explore-chips__item"
-        aria-pressed={listMode}
-        onClick={() => {
-          dispatchPortfolioUiClick();
-          onToggleList();
-        }}
-      >
-        {listMode ? t(locale, 'panels.explore.view.map') : t(locale, 'panels.explore.view.list')}
-      </button>
-      {!listMode ? (
-        <div className="explore-chips" style={{ pointerEvents: 'auto' }}>
-          {pad('zoom-in', t(locale, 'panels.explore.pad.zoomIn'))}
-          {pad('zoom-out', t(locale, 'panels.explore.pad.zoomOut'))}
-          {pad('prev', t(locale, 'panels.explore.deck.prev'))}
-          {pad('next', t(locale, 'panels.explore.deck.next'))}
-        </div>
-      ) : null}
+      {showBar ? listToggle : null}
+      {showControls ? padRow : null}
       {label ? (
         <div
           className="explore-map-label"

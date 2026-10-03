@@ -4,6 +4,7 @@ import type { ExploreCategoryChip } from './explore-projects';
 
 export type ExploreChipsProps = {
   allLabel: string;
+  allCount: number;
   ariaLabel: string;
   chips: ExploreCategoryChip[];
   selectedId: string | 'all';
@@ -12,6 +13,7 @@ export type ExploreChipsProps = {
 
 export function ExploreChips({
   allLabel,
+  allCount,
   ariaLabel,
   chips,
   selectedId,
@@ -31,7 +33,10 @@ export function ExploreChips({
           checked={selectedId === 'all'}
           onChange={() => select('all')}
         />
-        <span>{allLabel}</span>
+        <span>
+          {allLabel}{' '}
+          <span className="explore-chips__count">{allCount}</span>
+        </span>
       </label>
       {chips.map((chip) => (
         <label key={chip.id} className="explore-chips__item">
@@ -42,7 +47,8 @@ export function ExploreChips({
             onChange={() => select(chip.id)}
           />
           <span>
-            {chip.label} ({chip.count})
+            {chip.label}{' '}
+            <span className="explore-chips__count">{chip.count}</span>
           </span>
         </label>
       ))}

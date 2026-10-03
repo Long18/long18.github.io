@@ -20,6 +20,7 @@ export type ExploreCamera = {
   path: CameraPath;
   designAspect: number;
   designFov: number;
+  frameSubject: false;
 };
 
 export type ExploreConfig = {
@@ -85,6 +86,7 @@ const BASE: ExploreConfig = {
   camera: {
     designAspect: 16 / 9,
     designFov: 30,
+    frameSubject: false,
     path: [
       { t: 0, position: [-0.2, 0, Z_ENTRY], target: [-0.26, 0, 0] },
       { t: beatEnd(2.4), position: [-0.2, 0, Z_FULL], target: [-0.26, 0, 0] },

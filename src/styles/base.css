@@ -1,7 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './stage-panels.css';
+@import './subject-slot.css';
 @import './explore-panel.css';
+@import './explore-panel-list.css';
 @import './hud.css';
 
 /* Fonts: SIL Open Font License 1.1, self-hosted. Licences in public/fonts/. */

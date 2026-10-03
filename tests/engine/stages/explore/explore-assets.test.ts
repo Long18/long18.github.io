@@ -36,6 +36,7 @@ function makeContext(assets?: StageAssets): { ctx: StageContext; root: Group } {
     narrow: false,
     palette,
     tracker,
+    subjectFrameDistance: { value: 5 },
     assets,
   };
   return { ctx, root };
@@ -60,15 +61,17 @@ function mapKind(root: Group): string | undefined {
 }
 
 function districtMeshCount(root: Group): number {
+  const mapGroup = root.children[0] as Group | undefined;
+  const content = mapGroup?.children[0] as Group | undefined;
+  if (!content) return 0;
   let districts = 0;
-  root.traverse((object) => {
-    const mesh = object as Mesh;
-    if (!mesh.isMesh || mesh.geometry?.type !== 'PlaneGeometry') return;
-    if (mesh.parent?.type === 'Group' && mesh.parent.parent?.type === 'Group') {
-      const mapGroup = root.children[0];
-      if (mesh.parent === mapGroup && mesh !== mapGroup.children[0]) districts += 1;
-    }
-  });
+  const base = content.children[0];
+  for (const child of content.children) {
+    if (child === base) continue;
+    if (child.type === 'Group') continue;
+    const mesh = child as Mesh;
+    if (mesh.isMesh && mesh.geometry?.type === 'PlaneGeometry') districts += 1;
+  }
   return districts;
 }
 

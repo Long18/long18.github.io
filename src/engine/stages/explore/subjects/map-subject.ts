@@ -9,6 +9,8 @@ export type MapSubjectPose = {
 
 export type MapSubject = {
   group: Group;
+  /** Map artwork, markers and plaza share this group’s scale during entry framing. */
+  content: Group;
   width: number;
   height: number;
   pose: (params: MapSubjectPose) => void;
@@ -30,12 +32,14 @@ export function buildMapSubject(ctx: StageContext, config: ExploreConfig): MapSu
   const height = config.map.height;
   const width = height * config.map.aspect;
   const group = new Group();
+  const content = new Group();
+  group.add(content);
 
   const baseMat = tracker.track(
     new MeshBasicMaterial({ color: palette.paperSunk, side: 2 }),
   );
   const base = new Mesh(tracker.track(new PlaneGeometry(width, height)), baseMat);
-  group.add(base);
+  content.add(base);
 
   const districts: DistrictSpec[] = [
     { color: palette.accentSoft, u: 0.585, v: 0.24, w: 0.33, h: 0.35 },
@@ -51,15 +55,16 @@ export function buildMapSubject(ctx: StageContext, config: ExploreConfig): MapSu
     const mesh = new Mesh(tracker.track(new PlaneGeometry(dw, dh)), mat);
     const p = mapPoint(district.u, district.v, width, height);
     mesh.position.set(p.x, p.y, 0.001);
-    group.add(mesh);
+    content.add(mesh);
   }
 
   return {
     group,
+    content,
     width,
     height,
     pose({ framingScale }) {
-      group.scale.setScalar(framingScale);
+      content.scale.setScalar(framingScale);
     },
   };
 }

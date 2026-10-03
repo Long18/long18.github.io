@@ -21,6 +21,7 @@ import {
   TimelineCardSlot,
 } from './stage-panel-slots';
 import { beatsForStage } from './stage-text-beats';
+import { SubjectOutlineSlot } from './subject-outline-slot';
 
 export type StagePanelsProps = {
   store: EngineStore;
@@ -63,7 +64,9 @@ export function StagePanels({
       className="stage-panels pointer-events-none fixed inset-0"
       data-tone={tone}
       data-stage={stageId}
+      data-scene-root
     >
+      <SubjectOutlineSlot stageId={stageId} active />
       <HeadlinePair
         start={headlineBeat.start}
         end={headlineBeat.end}

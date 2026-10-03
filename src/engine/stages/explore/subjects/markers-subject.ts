@@ -1,4 +1,4 @@
-import { CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry } from 'three';
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 
 import type { StageContext } from '../../stage-context';
 import type { ExploreConfig } from '../explore-config';
@@ -27,8 +27,23 @@ const APPS: Array<[number, number]> = [
 ];
 const ARCADE = { u: 0.585, v: 0.24, ru: 0.165, rv: 0.175 };
 
-function mapPoint(u: number, v: number, width: number, height: number): { x: number; y: number } {
+/** Port map.js `at(u,v)` — normalised texture coordinates to map-plane units. */
+export function mapPointFromUv(
+  u: number,
+  v: number,
+  width: number,
+  height: number,
+): { x: number; y: number } {
   return { x: (u - 0.5) * width, y: (0.5 - v) * height };
+}
+
+function mapPoint(
+  u: number,
+  v: number,
+  width: number,
+  height: number,
+): { x: number; y: number } {
+  return mapPointFromUv(u, v, width, height);
 }
 
 function seeded(seed: number): () => number {
@@ -111,35 +126,6 @@ export function buildMarkersSubject(
       }),
     );
 
-  const glowFill = tracker.track(
-    new MeshStandardMaterial({
-      color: palette.accent,
-      emissive: new Color(palette.accent),
-      emissiveIntensity: 0.55,
-      roughness: 1,
-      metalness: 0,
-      transparent: true,
-      opacity: 1,
-      depthTest: false,
-      depthWrite: false,
-      side: 2,
-    }),
-  );
-  const glowHalo = tracker.track(
-    new MeshStandardMaterial({
-      color: palette.paper,
-      emissive: new Color(palette.paper),
-      emissiveIntensity: 0.2,
-      roughness: 1,
-      metalness: 0,
-      transparent: true,
-      opacity: 0.7,
-      depthTest: false,
-      depthWrite: false,
-      side: 2,
-    }),
-  );
-
   const group = new Group();
   const placed = layoutMarkers(markers, mapWidth, mapHeight);
   const pokeScale = markers.map(() => 1);
@@ -148,13 +134,17 @@ export function buildMarkersSubject(
     const marker = new Group();
     marker.name = `marker-${i}`;
     marker.userData.pickId = `marker-${i}`;
-    const halo = new Mesh(circle, glowHalo);
+    const halo = new Mesh(circle, flat(palette.paper, 0.7));
     const core = new Group();
     core.add(
-      new Mesh(circle, glowFill),
+      new Mesh(circle, flat(palette.accent, 1)),
       new Mesh(edge, flat(palette.ink, 1)),
     );
     core.scale.setScalar(coreRatio);
+    halo.renderOrder = 10;
+    core.children.forEach((child) => {
+      (child as Mesh).renderOrder = 11;
+    });
     marker.add(halo, core);
     marker.position.set(placed[i].x, placed[i].y, 0.02);
     marker.userData.halo = halo;

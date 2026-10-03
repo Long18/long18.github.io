@@ -32,6 +32,7 @@ function makeContext(tier: StageContext['tier'] = 'high'): {
     narrow: false,
     palette,
     tracker,
+    subjectFrameDistance: { value: 5 },
   };
   return { ctx, root };
 }
@@ -89,7 +90,7 @@ describe('createExploreView', () => {
     const view = createExploreView();
     await view.build(ctx, ctx.tracker.signal);
 
-    expect(root.children.length).toBe(4);
+    expect(root.children.length).toBe(2);
     expect(rootChildCount(root)).toBeGreaterThan(8);
     for (const child of root.children) {
       expect(child.parent).toBe(root);
@@ -167,10 +168,24 @@ describe('createExploreView', () => {
     await view.build(ctx, ctx.tracker.signal);
     const cfg = getExploreConfig('high');
     const mapGroup = ctx.root.children[0] as Group;
-  view.scrub(0);
-  expect(mapGroup.scale.x).toBeCloseTo(cfg.map.fromStage4Framing, 4);
+    const mapContent = mapGroup.children[0] as Group;
+    view.scrub(0);
+    expect(mapContent.scale.x).toBeCloseTo(cfg.map.fromStage4Framing, 4);
     view.scrub(cfg.beats.framing.to);
-    expect(mapGroup.scale.x).toBeCloseTo(1, 4);
+    expect(mapContent.scale.x).toBeCloseTo(1, 4);
+  });
+
+  it('exposes the neutral Port grade look', async () => {
+    const view = createExploreView();
+    expect(view.look).toEqual(
+      expect.objectContaining({
+        exposure: 1,
+        contrast: 1,
+        saturation: 1,
+        tintAmount: 0,
+        paper: 0,
+      }),
+    );
   });
 
   it('pickables and poke enlarge a marker', async () => {

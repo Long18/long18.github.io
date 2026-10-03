@@ -1,4 +1,11 @@
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, type Texture } from 'three';
+import {
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
+  type Texture,
+} from 'three';
 
 import type { StageContext } from '../../stage-context';
 import type { ExploreConfig } from '../explore-config';
@@ -20,25 +27,30 @@ export async function buildTownMapSubject(
   }
 
   const image = (mapTex as { image?: { width: number; height: number } }).image;
+  mapTex.colorSpace = SRGBColorSpace;
   mapTex.anisotropy = Math.min(4, ctx.tier === 'low' ? 2 : 4);
   const aspect = image?.width && image.height ? image.width / image.height : config.map.aspect;
   const height = config.map.height;
   const width = height * aspect;
   const group = new Group();
   group.userData.mapKind = TOWN_MAP_KIND;
+  const content = new Group();
+  group.add(content);
 
   const baseMat = ctx.tracker.track(
     new MeshBasicMaterial({ map: mapTex, side: 2 }),
   );
+  baseMat.toneMapped = false;
   const base = new Mesh(ctx.tracker.track(new PlaneGeometry(width, height)), baseMat);
-  group.add(base);
+  content.add(base);
 
   return {
     group,
+    content,
     width,
     height,
     pose({ framingScale }: MapSubjectPose) {
-      group.scale.setScalar(framingScale);
+      content.scale.setScalar(framingScale);
     },
   };
 }

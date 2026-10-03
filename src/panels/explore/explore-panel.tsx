@@ -4,7 +4,6 @@ import type { ContentSnapshot } from '../../content/snapshot/build-snapshot';
 import type { Locale } from '../../i18n';
 import { t } from '../../i18n';
 import { onExploreSelect } from '../../engine/stages/explore/explore-map-events';
-import { anchorClass } from '../panel-anchors';
 import { useTriggered } from '../use-triggered';
 
 import { ExploreCard } from './explore-card';
@@ -105,42 +104,59 @@ export function ExplorePanel({
   <>
     <div
       ref={panelRef}
-      className={`explore-panel pointer-events-auto ${anchorClass('bottom-left')}`}
+      className="explore-panel"
       data-visible={visible ? 'true' : 'false'}
       data-view={listMode ? 'list' : 'city'}
     >
-      <ExploreMapUi
-        locale={locale}
-        listMode={listMode}
-        projects={allProjects}
-        onToggleList={() => setListMode((v) => !v)}
-      />
-      <ExploreChips
-        allLabel={allChipLabel}
-        ariaLabel={t(locale, 'panels.explore.chips.aria')}
-        chips={chips}
-        selectedId={categoryId}
-        onSelect={handleCategory}
-      />
-      {listMode ? (
-        narrow ? (
-          <ExploreDeck
+      <div className="explore-panel__bar pointer-events-auto">
+        <ExploreChips
+          allLabel={allChipLabel}
+          allCount={allProjects.length}
+          ariaLabel={t(locale, 'panels.explore.chips.aria')}
+          chips={chips}
+          selectedId={categoryId}
+          onSelect={handleCategory}
+        />
+        <ExploreMapUi
+          locale={locale}
+          listMode={listMode}
+          projects={allProjects}
+          part="bar"
+          onToggleList={() => setListMode((v) => !v)}
+        />
+      </div>
+      {!listMode ? (
+        <div className="explore-panel__controls pointer-events-auto">
+          <ExploreMapUi
             locale={locale}
-            projects={filtered}
-            index={Math.min(deckIndex, Math.max(0, filtered.length - 1))}
-            ariaLabel={t(locale, 'panels.explore.deck.aria')}
-            onIndexChange={setDeckIndex}
-            onOpenProject={handleOpen}
+            listMode={listMode}
+            projects={allProjects}
+            part="controls"
+            onToggleList={() => setListMode((v) => !v)}
           />
-        ) : (
-          <ExploreGrid
-            projects={filtered}
-            ariaLabel={t(locale, 'panels.explore.grid.aria')}
-            focusedIndex={Math.min(focusedIndex, Math.max(0, filtered.length - 1))}
-            onFocusIndexChange={setFocusedIndex}
-            onOpenProject={handleOpen}
-          />
-        )
+        </div>
+      ) : null}
+      {listMode ? (
+        <div className="explore-panel__list pointer-events-auto">
+          {narrow ? (
+            <ExploreDeck
+              locale={locale}
+              projects={filtered}
+              index={Math.min(deckIndex, Math.max(0, filtered.length - 1))}
+              ariaLabel={t(locale, 'panels.explore.deck.aria')}
+              onIndexChange={setDeckIndex}
+              onOpenProject={handleOpen}
+            />
+          ) : (
+            <ExploreGrid
+              projects={filtered}
+              ariaLabel={t(locale, 'panels.explore.grid.aria')}
+              focusedIndex={Math.min(focusedIndex, Math.max(0, filtered.length - 1))}
+              onFocusIndexChange={setFocusedIndex}
+              onOpenProject={handleOpen}
+            />
+          )}
+        </div>
       ) : null}
       {listMode && openProject ? (
         <ExploreCard

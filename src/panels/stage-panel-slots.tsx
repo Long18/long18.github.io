@@ -14,7 +14,11 @@ import type { PanelAnchor } from './stage-text-beats';
 import { useTriggered } from './use-triggered';
 
 function Anchored({ anchor, children }: { anchor: PanelAnchor; children: ReactNode }) {
-  return <div className={anchorClass(anchor)}>{children}</div>;
+  return (
+    <div className={anchorClass(anchor)} data-frame-block>
+      {children}
+    </div>
+  );
 }
 
 export function HeadlinePair({
@@ -36,14 +40,14 @@ export function HeadlinePair({
 }) {
   const phase = useTriggered(localProgress, start, end);
   return (
-    <Anchored anchor={anchor}>
+    <div className={anchorClass(anchor)} data-frame-headline data-active="true">
       <StageHeadline
         headline={headline}
         subtitle={subtitle}
         phase={phase}
         reducedMotion={reducedMotion}
       />
-    </Anchored>
+    </div>
   );
 }
 
