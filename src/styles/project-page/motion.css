@@ -1,0 +1,18 @@
+[data-arrive] {
+  opacity: 0;
+  translate: 0 var(--space-4);
+  transition:
+    opacity var(--duration-arrive) var(--ease-out),
+    translate var(--duration-arrive) var(--ease-out);
+}
+[data-arrive].is-in {
+  opacity: 1;
+  translate: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-arrive] {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}

@@ -337,7 +337,7 @@ describe('project page blocks', () => {
     expect(html).toContain('Quoted line.');
     expect(html).toContain(t(locale, 'plain.project.figure').replace('{n}', '01'));
     expect(html).toContain(t(locale, 'plain.project.figure').replace('{n}', '03'));
-    expect(html).toContain('https://example.com/watch');
+    expect(html).toContain('data-embed="https://example.com/watch"');
   });
 });
 

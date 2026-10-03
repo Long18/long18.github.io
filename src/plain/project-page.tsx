@@ -13,6 +13,7 @@ import { ProjectIntro } from './project/project-intro';
 import { ProjectSectionChips } from './project/project-section-chips';
 import { ProjectSectionRail } from './project/project-section-rail';
 import { ProjectSections } from './project/project-sections';
+import { ProjectMediaViewer } from './project/project-media-viewer';
 import { ProjectTitleBlock } from './project/project-title-block';
 import {
   DEFAULT_WORKS_STATE,
@@ -97,6 +98,7 @@ export function ProjectPage({ locale, snapshot, slug, ...rest }: ProjectPageProp
           worksState={worksState}
         />
         <ProjectSectionRail locale={locale} sections={chipSections} />
+        <ProjectMediaViewer locale={locale} />
       </div>
     </PlainLayout>
   );

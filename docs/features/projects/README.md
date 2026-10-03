@@ -15,7 +15,8 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 | Explore panels | `src/panels/explore/` |
 | Plain index and project pages | `src/plain/projects-index-page.tsx`, `src/plain/project-page.tsx`, `src/plain/project/**` |
 | Shared helpers | `src/plain/project-links.tsx`, `src/plain/project-years.ts` |
-| Project page styles | `src/styles/project-page.css` |
+| Project page styles | `src/styles/project-page.css`, `src/styles/project-page/**` |
+| Project page enhancer | `src/plain/project/enhance/enhance-project-page.ts` |
 
 ## 3. Explore (Stage 5)
 
@@ -29,10 +30,11 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Path: `src/plain/project-page.tsx` composes parts under `src/plain/project/`.
 - Back links restore works index query (`?layout=&cat=`) via `works-query.ts`.
 - Facts panel: fixed label order from i18n; optional fields use Coming soon; non-applicable rows omitted.
-- Blocks: `text`, `cards`, `stats`, `quote`, `embed` (poster + link); `media` and `gallery` render numbered placeholders until the media bead lands.
+- Blocks: `text`, `cards`, `stats`, `quote`, `embed`, `media`, and `gallery` (collage, row, columns, carousel) render real media with figure numbers, posters, and no-script-safe markup.
 - Section chips and the edge rail are plain `#` anchors (no JS required).
 - No sections: one **The story** section with Coming soon.
-- Styles: `src/styles/project-page.css`.
+- Styles: `src/styles/project-page.css` (imports `src/styles/project-page/**`).
+- Client enhancer: `enhanceProjectPage(root)` in `src/plain/project/enhance/enhance-project-page.ts` (drift, arrival, movers, carousel, embed, viewer, rail), run on plain pages by `src/plain/enhance-plain-page.ts`.
 
 ## Plain Works index
 
@@ -43,7 +45,7 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 
 ## Known gaps
 
-- Project page hero and figure placeholders do not run the media viewer or drift motion yet (follow-on beads).
+- Next-project flight is not in the project page enhancer yet.
 - Plain index does not hydrate client-side layout switching (query links reload or full navigation); a small enhancer in the app shell is not wired yet.
 - Map camera still follows the stage path; pan/zoom nudge map groups rather than replacing director camera (full Port map camera is a follow-up).
 - “Open the project” hero flight from the map card is not built.
