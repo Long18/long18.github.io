@@ -66,6 +66,7 @@ function makeContext(tier: StageContext['tier'] = 'high'): {
     narrow: false,
     palette,
     tracker,
+    subjectFrameDistance: { value: 5 },
   };
   return { ctx, root };
 }
@@ -115,6 +116,8 @@ describe('createStackView', () => {
 
     expect(root.children.length).toBeGreaterThan(0);
     expect(rootChildCount(root)).toBeGreaterThan(5);
+    const content = (view.subject?.() as import('three').Group[])[0];
+    expect(content?.renderOrder).toBe(0);
     for (const child of root.children) {
       expect(child.parent).toBe(root);
     }

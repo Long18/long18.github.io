@@ -1,4 +1,4 @@
-import { CylinderGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
+import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 
 import { beatWindow } from '../../beat-window';
 import type { StageContext } from '../../stage-context';
@@ -35,9 +35,11 @@ export function buildCoinRingSubject(
   skills: StackCoinSkill[],
 ): CoinRingSubject {
   const { palette, tracker } = ctx;
-  const rim = tracker.track(new MeshStandardMaterial({ color: palette.accent, metalness: 0.2 }));
+  const rim = tracker.track(
+    new MeshStandardMaterial({ color: palette.accent, metalness: 0.2, roughness: 0.45 }),
+  );
   const geo = tracker.track(
-    new CylinderGeometry(config.coinRadius, config.coinRadius, 0.02, 24),
+    new CylinderGeometry(config.coinRadius, config.coinRadius, config.coinRadius * 0.22, 48),
   );
 
   const beats = skills.map((_, i) =>
@@ -51,16 +53,13 @@ export function buildCoinRingSubject(
       mark: skill.mark,
     });
     const faceMap = tracker.track(buildCoinFaceTexture(face, palette));
-    const coinMat = tracker.track(
-      new MeshStandardMaterial({ color: palette.paper, map: faceMap, roughness: 0.85 }),
+    const faceMat = tracker.track(
+      new MeshBasicMaterial({ map: faceMap, toneMapped: false }),
     );
-    const coin = new Mesh(geo, coinMat);
-    const rimMesh = new Mesh(
-      tracker.track(new CylinderGeometry(config.coinRadius * 1.04, config.coinRadius * 1.04, 0.024, 24)),
-      rim,
-    );
+    const coin = new Mesh(geo, [rim, faceMat, faceMat]);
+    coin.rotation.x = Math.PI / 2;
     const holder = new Group();
-    holder.add(coin, rimMesh);
+    holder.add(coin);
     holder.visible = false;
     holder.userData.skillGroup = skill.group;
     holder.userData.beat = beats[i];
@@ -98,7 +97,7 @@ export function buildCoinRingSubject(
 
   return {
     group,
-    pickables: () => coins,
+    pickables: () => [...coins],
     pokeFlip(id) {
       flipOffset.set(id, (flipOffset.get(id) ?? 0) + Math.PI);
     },

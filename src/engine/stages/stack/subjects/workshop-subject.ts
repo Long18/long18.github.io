@@ -1,32 +1,35 @@
 import {
   BoxGeometry,
+  Color,
   CylinderGeometry,
   Group,
   Mesh,
+  MeshStandardMaterial,
   type BufferGeometry,
 } from 'three';
 
-import { createClayMaterial } from '../../../render/materials/clay-material';
 import { createInkOutline } from '../../../render/materials/ink-outline';
 import type { StageContext } from '../../stage-context';
+import { fitAssembly } from '../fit-assembly';
 import type { StackConfig } from '../stack-config';
-
-export type WorkshopPoseParams = {
-  wideShiftX: number;
-  unit: number;
-};
 
 export type WorkshopSubject = {
   group: Group;
   pickTarget: Group;
-  pose: (params: WorkshopPoseParams) => void;
+  pose: () => void;
 };
 
 function clayMesh(ctx: StageContext, geometry: BufferGeometry): Mesh {
-  const clay = createClayMaterial(ctx.palette);
-  const mesh = new Mesh(ctx.tracker.track(geometry), ctx.tracker.track(clay.material));
+  const material = ctx.tracker.track(
+    new MeshStandardMaterial({
+      color: new Color(ctx.palette.paper),
+      roughness: 0.65,
+      metalness: 0.05,
+    }),
+  );
+  const mesh = new Mesh(ctx.tracker.track(geometry), material);
+  mesh.frustumCulled = false;
   const outline = createInkOutline(mesh, 0.04, ctx.palette);
-  ctx.tracker.track({ dispose: () => clay.dispose() });
   ctx.tracker.track(outline);
   return mesh;
 }
@@ -42,18 +45,15 @@ export function buildWorkshopSubject(ctx: StageContext, config: StackConfig): Wo
 
   const forge = new Group();
   forge.add(tile, body, roofMesh, chimney);
-  forge.scale.setScalar(config.workshop.scale);
-  forge.position.y = config.workshop.offsetY;
   forge.userData.pickId = 'workshop-forge';
 
-  const group = new Group();
-  group.add(forge);
+  const fitted = fitAssembly(forge);
+  fitted.group.scale.setScalar(config.workshop.scale);
+  fitted.group.position.y = config.workshop.offsetY;
 
   return {
-    group,
+    group: fitted.group,
     pickTarget: forge,
-    pose({ wideShiftX, unit }) {
-      group.position.set(wideShiftX * unit, 0, 0);
-    },
+    pose() {},
   };
 }

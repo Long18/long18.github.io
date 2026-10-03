@@ -1,3 +1,4 @@
+import { Group } from 'three';
 import type { StageContext } from '../stage-context';
 import type { StageView } from '../stage-view';
 import { stackTestCoins, type StackCoinSkill } from './stack-data';
@@ -11,9 +12,9 @@ import { buildEmbersSubject } from './subjects/embers-subject';
 import { buildTunnelBackdropModelSubject } from './subjects/tunnel-backdrop-model-subject';
 import { buildTunnelBackdropSubject } from './subjects/tunnel-backdrop-subject';
 import { buildTunnelRingsSubject } from './subjects/tunnel-rings-subject';
-import { buildWorkshopModelSubject } from './subjects/workshop-model-subject';
 import { buildWorkshopSubject } from './subjects/workshop-subject';
-
+import { loadStackWorkshopSubject } from './stack-view-workshop';
+import { clearStackRoot } from './clear-stack-root';
 export type StackViewData = {
   coins: StackCoinSkill[];
 };
@@ -37,6 +38,7 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
   let hoverPick: ReturnType<typeof installStackCoinPickHover> | null = null;
   let stopHoverListen: (() => void) | null = null;
 
+  const content = { current: null as Group | null };
   const backdrop = { current: null as ReturnType<typeof buildTunnelBackdropSubject> | null };
   const workshop = { current: null as ReturnType<typeof buildWorkshopSubject> | null };
   const coins = { current: null as ReturnType<typeof buildCoinRingSubject> | null };
@@ -52,6 +54,7 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
     travel,
     scrollSpeed,
     holdAmount,
+    content: content.current,
     backdrop: backdrop.current,
     workshop: workshop.current,
     coins: coins.current,
@@ -68,9 +71,13 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
   let lookAmount = 0;
 
   const view: StackView = {
+    subject() {
+      return workshop.current ? [workshop.current.group] : [];
+    },
     pickables() {
-      const list = coins.current?.pickables() ?? [];
-      if (list.length === 0 && workshop.current) return [workshop.current.group];
+      const coinPicks = coins.current?.pickables() ?? [];
+      if (coinPicks.length === 0 && workshop.current) return [workshop.current.group];
+      const list = [...coinPicks];
       if (workshop.current?.pickTarget) list.push(workshop.current.pickTarget);
       return list;
     },
@@ -97,12 +104,7 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
           if (signal.aborted) throw error;
           backdrop.current = buildTunnelBackdropSubject(stageCtx);
         }
-        try {
-          workshop.current = await buildWorkshopModelSubject(stageCtx, config);
-        } catch (error) {
-          if (signal.aborted) throw error;
-          workshop.current = buildWorkshopSubject(stageCtx, config);
-        }
+        workshop.current = await loadStackWorkshopSubject(stageCtx, config, signal);
       } else {
         backdrop.current = buildTunnelBackdropSubject(stageCtx);
         workshop.current = buildWorkshopSubject(stageCtx, config);
@@ -113,13 +115,14 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
       sheets.current = buildCodeSheetsSubject(stageCtx, config);
       embers.current = buildEmbersSubject(stageCtx, config);
 
+      content.current = new Group();
+      content.current.add(workshop.current.group, coins.current.group);
       stageCtx.root.add(
         backdrop.current.group,
         rings.current.group,
         sheets.current.group,
         embers.current.group,
-        workshop.current.group,
-        coins.current.group,
+        content.current,
       );
 
       stopHoverListen = onStackHover((skillId) => {
@@ -127,6 +130,7 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
         applyScrub();
       });
       hoverPick = installStackCoinPickHover(() => view.pickables());
+      applyScrub();
     },
 
     enter() {
@@ -164,7 +168,6 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
       lookAmount = 0;
       applyScrub();
     },
-
     holdLook(p) {
       lookAmount = Math.min(Math.max(p, 0), 1);
     },
@@ -175,9 +178,10 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
       hoverPick?.dispose();
       hoverPick = null;
       if (trackerBound && ctx) {
-        ctx.tracker.release();
+        clearStackRoot(ctx);
         trackerBound = false;
       }
+      content.current = null;
       backdrop.current = null;
       workshop.current = null;
       coins.current = null;
@@ -187,6 +191,5 @@ export function createStackView(data: StackViewData = { coins: stackTestCoins })
       ctx = null;
     },
   };
-
   return view;
 }

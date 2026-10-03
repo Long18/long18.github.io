@@ -6,11 +6,17 @@ import type { buildCoinRingSubject } from './subjects/coin-ring-subject';
 import type { buildEmbersSubject } from './subjects/embers-subject';
 import type { buildTunnelBackdropSubject } from './subjects/tunnel-backdrop-subject';
 import type { buildTunnelRingsSubject } from './subjects/tunnel-rings-subject';
+import type { Group } from 'three';
 import type { buildWorkshopSubject } from './subjects/workshop-subject';
 
-function smoothstep(t: number): number {
-  const x = Math.min(Math.max(t, 0), 1);
-  return x * x * (3 - 2 * x);
+/** Port `stack.js` aspect blend for moving the workshop right on wide layouts. */
+function stackWideShift(aspect: number): number {
+  return Math.min(Math.max((aspect - 1) / 0.4, 0), 1);
+}
+
+/** Port `stack.js` `group.position.x = 0.32 * wide` inside DOM slot framing. */
+export function stackContentShiftX(aspect: number): number {
+  return 0.32 * stackWideShift(aspect);
 }
 
 export type StackScrubSubjects = {
@@ -21,6 +27,7 @@ export type StackScrubSubjects = {
   travel: number;
   scrollSpeed: number;
   holdAmount: number;
+  content: Group | null;
   backdrop: ReturnType<typeof buildTunnelBackdropSubject> | null;
   workshop: ReturnType<typeof buildWorkshopSubject> | null;
   coins: ReturnType<typeof buildCoinRingSubject> | null;
@@ -33,7 +40,7 @@ export function applyStackScrub(subjects: StackScrubSubjects): void {
   const { ctx, config, progress, time, travel, scrollSpeed, holdAmount } = subjects;
   if (!subjects.workshop || !subjects.coins) return;
   const tuck = beatWindow(progress, config.beats.orbitTuck.from, config.beats.orbitTuck.to);
-  const wide = smoothstep((ctx.camera.aspect - 1) / 0.4);
+  const aspect = ctx.camera.aspect > 0 ? ctx.camera.aspect : 1;
   const orbitTurn = progress * Math.PI * 2 + (ctx.reducedMotion ? 0 : time * 0.25);
   const emberEntry = beatWindow(progress, 0, 0.08);
   const emberFade = beatWindow(progress, config.beats.embersFade.from, config.beats.embersFade.to);
@@ -44,7 +51,8 @@ export function applyStackScrub(subjects: StackScrubSubjects): void {
     hold: holdAmount,
     flight: 0,
   });
-  subjects.workshop.pose({ wideShiftX: 0.32 * wide, unit: 1 });
+  subjects.workshop.pose();
+  if (subjects.content) subjects.content.position.set(stackContentShiftX(aspect), 0, 0);
   subjects.coins.pose({
     progress,
     coinWindow: config.beats.coins,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CanvasTexture, Group, Mesh, MeshStandardMaterial, PerspectiveCamera } from 'three';
+import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PerspectiveCamera } from 'three';
 
 import { createDisposalTracker } from '../../../../src/engine/stages/disposal-tracker';
 import { getStackConfig } from '../../../../src/engine/stages/stack/stack-config';
@@ -27,18 +27,22 @@ function makeContext(): StageContext {
     narrow: false,
     palette,
     tracker: createDisposalTracker(),
+    subjectFrameDistance: { value: 5 },
   };
 }
 
 function coinFaceTextures(root: Group): CanvasTexture[] {
-  const out: CanvasTexture[] = [];
+  const out = new Set<CanvasTexture>();
   root.traverse((object) => {
     const mesh = object as Mesh;
     if (!mesh.isMesh) return;
-    const mat = mesh.material as MeshStandardMaterial;
-    if (mat.map instanceof CanvasTexture) out.push(mat.map);
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const mat of mats) {
+      const basic = mat as MeshBasicMaterial;
+      if (basic.map instanceof CanvasTexture) out.add(basic.map);
+    }
   });
-  return out;
+  return [...out];
 }
 
 describe('buildCoinRingSubject', () => {
@@ -64,6 +68,19 @@ describe('buildCoinRingSubject', () => {
     });
     const after = subject.pickables()[0]?.scale.x ?? 0;
     expect(after).toBeGreaterThan(before);
+  });
+
+  it('returns a copy from pickables so callers cannot mutate the ring', () => {
+    const ctx = makeContext();
+    const config = getStackConfig('high');
+    const subject = buildCoinRingSubject(ctx, config, stackTestCoins);
+
+    const first = subject.pickables();
+    const count = first.length;
+    first.push(new Group());
+    const second = subject.pickables();
+    expect(second).toHaveLength(count);
+    expect(second).not.toBe(first);
   });
 
   it('gives each coin a canvas face texture tracked for disposal', () => {

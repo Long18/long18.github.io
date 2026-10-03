@@ -43,6 +43,7 @@ function makeContext(tier: StageContext['tier'] = 'high'): {
     narrow: false,
     palette,
     tracker,
+    subjectFrameDistance: { value: 5 },
   };
   return { ctx, root };
 }

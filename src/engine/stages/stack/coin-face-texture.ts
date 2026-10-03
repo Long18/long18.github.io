@@ -1,9 +1,9 @@
-import { CanvasTexture } from 'three';
+import { CanvasTexture, SRGBColorSpace } from 'three';
 
 import type { StagePalette } from '../stage-context';
 import type { SkillCoinFace } from './skill-icons';
 
-const FACE_SIZE = 128;
+const FACE_SIZE = 256;
 const ICON_VIEW = 24;
 
 function noopCtx(): CanvasRenderingContext2D {
@@ -12,10 +12,16 @@ function noopCtx(): CanvasRenderingContext2D {
     font: '',
     textAlign: 'left',
     textBaseline: 'alphabetic',
+    lineWidth: 0,
+    globalAlpha: 1,
     save() {},
     restore() {},
     translate() {},
     scale() {},
+    clearRect() {},
+    beginPath() {},
+    arc() {},
+    stroke() {},
     fill() {},
     fillText() {},
   } as unknown as CanvasRenderingContext2D;
@@ -33,6 +39,26 @@ function testCanvas(): FaceCanvas {
   };
 }
 
+function paintCoinBase(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  paper: string,
+  accent: string,
+): void {
+  const center = size / 2;
+  const radius = size / 2;
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = paper;
+  ctx.beginPath();
+  ctx.arc(center, center, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = Math.round(size * 0.04);
+  ctx.beginPath();
+  ctx.arc(center, center, radius * 0.88, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
 function fillIconPath(
   ctx: CanvasRenderingContext2D,
   pathData: string,
@@ -40,7 +66,7 @@ function fillIconPath(
   size: number,
 ): void {
   if (typeof Path2D === 'undefined') return;
-  const pad = 18;
+  const pad = size * 0.14;
   const scale = (size - pad * 2) / ICON_VIEW;
   ctx.save();
   ctx.translate(size / 2, size / 2);
@@ -53,10 +79,10 @@ function fillIconPath(
 
 function fillLetters(ctx: CanvasRenderingContext2D, text: string, ink: string, size: number): void {
   ctx.fillStyle = ink;
-  ctx.font = `bold ${text.length > 2 ? 40 : 48}px Nunito, system-ui, sans-serif`;
+  ctx.font = `800 ${text.length > 2 ? 62 : 104}px Nunito, system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, size / 2, size / 2);
+  ctx.fillText(text, size / 2, size * 0.53);
 }
 
 export function buildCoinFaceTexture(face: SkillCoinFace, palette: StagePalette): CanvasTexture {
@@ -69,11 +95,15 @@ export function buildCoinFaceTexture(face: SkillCoinFace, palette: StagePalette)
 
   const ctx = canvas.getContext('2d');
   if (ctx) {
+    paintCoinBase(ctx, FACE_SIZE, palette.paper, palette.accent);
     if (face.kind === 'icon') fillIconPath(ctx, face.path, ink, FACE_SIZE);
     else fillLetters(ctx, face.text, ink, FACE_SIZE);
   }
 
   const texture = new CanvasTexture(canvas as unknown as HTMLCanvasElement);
+  texture.colorSpace = SRGBColorSpace;
+  texture.center.set(0.5, 0.5);
+  texture.rotation = Math.PI / 2;
   texture.needsUpdate = true;
   return texture;
 }

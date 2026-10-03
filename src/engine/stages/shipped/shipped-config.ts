@@ -13,6 +13,7 @@ export type ShippedCamera = {
   path: CameraPath;
   designAspect: number;
   designFov: number;
+  frameSubject: false;
 };
 
 export type ShippedConfig = {
@@ -36,6 +37,7 @@ const BASE: ShippedConfig = {
   camera: {
     designAspect: 16 / 9,
     designFov: 30,
+    frameSubject: false,
     path: [
       { t: 0, position: [0, 0, 8], target: [0, 0, 0] },
       { t: 1, position: [0, 0, 8], target: [0, 0, 0] },

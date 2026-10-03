@@ -9,7 +9,7 @@ import {
 
 import type { StageContext } from '../../stage-context';
 import type { ShippedConfig } from '../shipped-config';
-import { layoutFrameView, seededRandom } from '../shipped-motion';
+import { layoutFrameView, layoutPaneMesh, seededRandom } from '../shipped-motion';
 import { createPaneGlassMaterial, type PaneGlassMaterial } from './pane-glass-material';
 
 export type PanePoseParams = {
@@ -26,6 +26,7 @@ export type PanePoseParams = {
 export type PaneSubject = {
   group: Group;
   paneCount: number;
+  heroMesh: () => Mesh | null;
   pickables: () => Mesh[];
   pokeFlip: (index: number) => void;
   pose: (params: PanePoseParams) => void;
@@ -49,6 +50,7 @@ type PaneState = {
   phase: [number, number, number];
   amp: number;
   focus: number;
+  hot: number;
   kick: number;
 };
 
@@ -109,6 +111,7 @@ export function buildPaneSubject(
       phase: [random() * 6.28, random() * 6.28, random() * 6.28],
       amp: (4 + 8 * random()) * (Math.PI / 180),
       focus: 0,
+      hot: 0,
       kick: 1,
     };
     mesh.name = `pane-${i}`;
@@ -122,20 +125,29 @@ export function buildPaneSubject(
   const wobbleQ = new Quaternion();
   const euler = new Euler();
   const faceQ = new Quaternion().setFromEuler(new Euler(0.06, 0.2, -0.03));
+  let heroIndex = 0;
 
   return {
     group,
     paneCount: panes.length,
-    pickables: () => panes.map((pane) => pane.mesh),
+    heroMesh: () => panes[heroIndex]?.mesh ?? null,
+    pickables: () => {
+      const hero = panes[heroIndex]?.mesh;
+      if (!hero) return panes.map((pane) => pane.mesh);
+      const rest = panes.filter((_, index) => index !== heroIndex).map((pane) => pane.mesh);
+      return [hero, ...rest];
+    },
     pokeFlip(index) {
       if (index < 0 || index >= panes.length) return;
       panes[index].kick = 0;
     },
-    pose({ scrollEased, currentFeatured, held, energy, time, dt, reducedMotion, narrowFactor }) {
+    pose({ scrollEased, currentFeatured, held, energy, time, dt, reducedMotion }) {
       const frame = layoutFrameView(camera.fov, camera.aspect, config.panes.zCamera);
-      const zCam = config.panes.zCamera;
       const focusK = dt > 0 ? 1 - Math.exp(-dt / 0.35) : 1;
       const kickStep = reducedMotion ? 1 : dt > 0 ? dt / 0.7 : 0;
+      if (currentFeatured >= 0 && currentFeatured < 3) {
+        heroIndex = currentFeatured;
+      }
 
       for (let index = 0; index < panes.length; index += 1) {
         const pane = panes[index];
@@ -144,27 +156,23 @@ export function buildPaneSubject(
         pane.kick = Math.min(pane.kick + kickStep, 1);
         const f = pane.focus;
 
-        const z = pane.z + f * (3.4 - pane.z) + held * 0.7 * (pane.back ? 0.3 : 1);
-        const dist = zCam - z;
-        const vh = 2 * dist * frame.tan;
-        const vw = vh * frame.aspect;
-        const nx = pane.x0 + (pane.x1 - pane.x0) * scrollEased;
-        const ny = pane.y0 + (pane.y1 - pane.y0) * scrollEased;
-        const x = nx * 0.5 * vw * (1 - f * 0.35) - 0.18 * vw * frame.near * f;
-        const y =
-          ny * 0.42 * vh +
-          (0.12 + (-0.04 - 0.12) * frame.near) * vh * f +
-          (reducedMotion ? 0 : Math.sin(time * 0.6 + pane.phase[1]) * 0.012 * vh);
-        const baseH = pane.height * 0.68 * (0.65 + 0.35 * frame.near);
-        const height =
-          vh *
-          (baseH + (0.4 * (0.5 + 0.5 * frame.near) - baseH) * f) *
-          (1 + 0.05 * held);
-        pane.mesh.scale.set(height * pane.aspect, height, 1);
-        pane.mesh.position.set(x, y, z);
+        const laid = layoutPaneMesh({
+          pane,
+          scrollEased,
+          focus: f,
+          held,
+          hot: pane.hot,
+          frame,
+          zCamera: config.panes.zCamera,
+          time,
+          phaseY: pane.phase[1],
+          reducedMotion,
+        });
+        pane.mesh.scale.set(laid.scaleX, laid.scaleY, 1);
+        pane.mesh.position.set(laid.x, laid.y, laid.z);
 
         slerped.slerpQuaternions(pane.q0, pane.q1, scrollEased);
-        aim.slerpQuaternions(slerped, faceQ, f * 0.85 * narrowFactor);
+        aim.slerpQuaternions(slerped, faceQ, f * 0.85);
         const w =
           reducedMotion ? 0 : pane.amp * (1 + 2 * held + 0.6 * energy) * (1 - 0.6 * f);
         euler.set(
@@ -178,7 +186,7 @@ export function buildPaneSubject(
 
         const u = pane.material.uniforms;
         u.uTime.value = time;
-        u.uBright.value = (pane.back ? 0.9 : 1) * (1 + 0.5 * f + 0.2 * held);
+        u.uBright.value = (pane.back ? 0.9 : 1) * (1 + 0.5 * f + 0.15 * pane.hot + 0.2 * held);
         u.uOpacity.value = pane.back ? 0.62 + 0.15 * f : 0.95;
       }
     },

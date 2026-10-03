@@ -23,6 +23,10 @@ export type StackCameraConfig = {
   path: CameraPath;
   designAspect: number;
   designFov: number;
+  /** Port `tunnel: true` draws its own rings; DOM slot framing still applies (no `view` camera). */
+  frameSubject?: boolean;
+  /** Port `fit()` unit sphere for slot distance when set. */
+  subjectRadius?: number;
 };
 
 export type StackConfig = {
@@ -54,9 +58,12 @@ const BASE: StackConfig = {
   camera: {
     designAspect: DEFAULT_DESIGN_ASPECT,
     designFov: DEFAULT_DESIGN_FOV,
+    frameSubject: true,
+    /** Port `fit()` unit sphere; `workshop.scale` is visual-only for camera distance. */
+    subjectRadius: 1,
     path: [
-      { t: 0, position: [0.12, 0.18, 4.6], target: [0.32, 0, 0] },
-      { t: 1, position: [0.18, 0.22, 4.2], target: [0.38, -0.04, 0] },
+      { t: 0, position: [0.12, 0.05, 4.6], target: [0, 0, 0] },
+      { t: 1, position: [0.18, 0.1, 4.2], target: [0.06, -0.04, 0] },
     ],
   },
   orbits: {

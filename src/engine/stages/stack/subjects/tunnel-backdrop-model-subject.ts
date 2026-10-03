@@ -1,10 +1,9 @@
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 
-import { beatWindow } from '../../beat-window';
 import type { StageContext } from '../../stage-context';
 import {
   buildTunnelBackdropSubject,
-  type TunnelBackdropPoseParams,
+  poseTunnelBackdropTexture,
   type TunnelBackdropSubject,
 } from './tunnel-backdrop-subject';
 
@@ -23,10 +22,12 @@ export async function buildTunnelBackdropModelSubject(
         transparent: true,
         opacity: 0.5,
         depthWrite: false,
+        fog: false,
       }),
     );
-    const mesh = new Mesh(ctx.tracker.track(new PlaneGeometry(14, 8)), material);
-    mesh.position.z = -8;
+    const mesh = new Mesh(ctx.tracker.track(new PlaneGeometry(1, 1)), material);
+    mesh.renderOrder = -1_000_000;
+    mesh.frustumCulled = false;
 
     const group = new Group();
     group.userData.backdropKind = TUNNEL_BACKDROP_MODEL_KIND;
@@ -34,10 +35,8 @@ export async function buildTunnelBackdropModelSubject(
 
     return {
       group,
-      pose({ progress, dim, hold, flight }: TunnelBackdropPoseParams) {
-        const dimAmt = beatWindow(progress, dim.from, dim.to) * 0.4;
-        const level = Math.min(0.5 * (1 - dimAmt) + 0.4 * hold + 0.5 * flight, 1);
-        material.opacity = 0.5 * level;
+      pose(params) {
+        poseTunnelBackdropTexture(ctx, group, mesh, map, params, material);
       },
     };
   } catch {

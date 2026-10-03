@@ -69,13 +69,34 @@ Text uses triggered windows (not scrubbed): CSS arrival uses `--duration-arrive`
 | Disposal | `src/engine/stages/disposal-tracker.ts` |
 | Content-backed empty segments | `src/engine/stages/empty-stage.ts` |
 | Stage text panels | `src/panels/**` |
+| Player (stage 1) view | `src/engine/stages/player/**` |
+
+### Player (stage 1)
+
+Painted layers use `buildBackdropModelSubject` (`backdrop-model-subject.ts`): each frame the backdrop group follows the active camera (Port `portVfx.backdropStack`), and `backdropLayerPlaneSize` sizes sky with `anchor: 'cover'` and hill strips with `anchor: 'bottom'`. Clay hands use `buildHandsModelSubject` with the `player` curl preset, middle-knuckle pivot, and a six× wrist-to-tip knit sleeve; meet and tip distances come from `layoutFrame` (`player-view-pose.ts`), with group scale `handLenShare × unit / wristTip` via `player-hand-placement.ts`, matching Port `player.js`. Like Port `view(cam)`, player sets `frameSubject: false` on its camera so the painted backdrop and hands use the full canvas (no DOM subject-slot crop); `layoutFrame` scales `w`/`h`/`unit` when a view offset is active so placement stays in the visible frustum.
+
+### Shipped (stage 2)
+
+Glass panes use `layoutPaneMesh` in `shipped-motion.ts` with the same screen-share maths as Port `game.js` (16 panes, 7 front / 9 back, `zCamera` 8). The backdrop uses `poseShippedBackdropPlane` in `shipped-backdrop-layout.ts` (Port `backdropStack` cover at depth 14, camera-attached); textured builds load `s2-backdrop` through `buildShippedBackdropArtSubject`. Shipped sets `frameSubject: false` on its camera so the stage view fills the canvas like Port `game.js` `view(cam)` (no subject-slot view offset).
+
+### Stack (stage 3)
+
+Workshop and coins sit in one `content` group (`stack-view.ts`) shifted with Port `stack.js` `0.32 ×` wide (`stackContentShiftX` in `stack-view-scrub.ts`) inside the director’s right-slot `setViewOffset` framing. `subject()` returns only the fitted workshop assembly (Port `fit()`, camera `subjectRadius: 1`); coins stay in the content group. The reader re-measures the slot until `data-stage` matches after a stage jump (`subject-frame-read.ts`, `scene-director-camera.ts`). `frameSubject: true`; Port `tunnel: true` only disables procedural rings. Do not set `renderOrder` on that group: the graded pass chain drops sorted opaque draws. The `s3-tunnel` painting uses Port `backdropStack` rules (`stack-tunnel-backdrop-layout.ts`): camera-attached cover plane at depth 14 behind the framed subject distance, `depthWrite: false`, `renderOrder` well behind the subject (not a fixed world `z = -8` quad). KayKit forge loads via `buildWorkshopModelSubject` with Port `tile` slab + `fit` (`fit-assembly.ts`) then `workshop.scale`, keeping GLTF materials (no clay override); the primitive fallback uses fitted clay meshes. Do not return an internal array from `pickables()`: callers that `push` into it corrupt the stage (stack coin ring treated the workshop as a coin → NaN scale every frame). Tunnel code sheets raster Port mini-snippets into a `DataTexture` (`stack-sheet-texture.ts`); coin faces draw paper and an accent ring (`coin-face-texture.ts`). `build()` ends with an initial scrub so wide shift and sheet poses match `enter()` + `scrub(0)`.
+
+### Timeline (stage 4)
+
+Town map opacity follows Port `path.js`: time-based `intro` only, not scroll `mapFadeIn` (do not gate map opacity on `localProgress` at segment start or the map stays invisible at fidelity jump). The textured map uses `SRGBColorSpace`, `toneMapped: false`, and invisible pick quads (`opacity: 0`) instead of palette landmark chips. Cloud far-fade uses `smoothstep(0, 52, 62 − depth)` to match Port. Years render on `passChain.frontScene` via `mountTimelineYearsFront`; labels come from `timelineExperienceYears`.
+
+### Explore (stage 5)
+
+The town map loads `town-map` with `SRGBColorSpace` and `toneMapped: false` on the base material (`buildTownMapSubject`). Markers and plaza parent to the map `content` group so entry framing scales them with the artwork; `mapPointFromUv` matches Port `map.js` `at(u,v)`. Markers use `MeshBasicMaterial` halos and Port screen size `(2 × zoomHalf) / viewport height` with `haloScreenPx` 30 while `content` carries scroll and handoff framing. Fidelity capture scrolls Stage 5 to full local progress before the shot.
 
 ## Known gaps
 
-- Stages load Port's CC0 models and the owner's generated art (D24) through `ctx.assets`, with primitive subjects as the fallback; the prototype's custom materials (glass shader, knitted sleeve, finger curl, knight animations) are not rebuilt yet.
-- Framing still needs a pass: Stage 0 shows a dark frame with the hand out of view; Stage 2's panes reach the hint.
+- Stages load Port's CC0 models and the owner's generated art (D24) through `ctx.assets`, with primitive subjects as the fallback; custom pieces include `knit-material.ts`, `hand-curl-rig.ts`, `knight-mixer.ts`, and `pane-glass-shaders.ts`.
+- Stage 0 (press-start) loads `godot-xr-hand.glb` through `buildHandModelSubject` with meshopt decode in `src/engine/assets/model-loader.ts`, the shared `gate` curl preset (straight index, curled middle–little, thumb over middle), a four× wrist-to-tip knit sleeve, measured wrist-to-tip length, and Port-style fingertip pivot; viewport scale uses `subjectFrameDistance` and falls back to the primitive subject only when the model load or rig fails (dev builds log one `console.warn` with the URL). Stage 2 pane rig parallax on pointer is not wired yet (`rigShift` / `rigLift` in `layoutPaneMesh` stay at zero).
 - Frame rate is unmeasured: the in-app browser throttles to 2–6 fps when the window is not in view, even on a static plain page. Measure on a real mid-range phone (M4 done-when).
-- Lighting is a placeholder hemisphere and key light (`src/engine/render/placeholder-lights.ts`), not matcaps and baked light.
+- Lighting uses Room PMREM and a key light in `installSceneEnvironment` (`src/engine/render/materials/scene-environment.ts`), not the prototype's full matcap and baked-light set.
 - Do not spread a list that may be empty into `Object3D.add(...)`: with no arguments three logs an error for every build (Stack with no featured skills did this).
 - Do not use stale hover from the prior frame on `pointerdown` without a move: the tap pokes the wrong subject.
 - Do not omit `touch-action: none` and `pointercancel` on the scene canvas: the browser keeps a ghost drag after a cancelled gesture.

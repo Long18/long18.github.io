@@ -2,6 +2,8 @@ import { DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three
 
 import type { StageContext } from '../../stage-context';
 import type { StackConfig } from '../stack-config';
+import { STACK_CODE_SNIPPETS } from '../stack-code-snippets';
+import { buildStackSheetTexture } from '../stack-sheet-texture';
 
 export type CodeSheetsPoseParams = {
   progress: number;
@@ -22,23 +24,29 @@ function envelope(z: number, zFar: number, zNear: number): number {
 }
 
 export function buildCodeSheetsSubject(ctx: StageContext, config: StackConfig): CodeSheetsSubject {
-  const { palette, tracker } = ctx;
+  const { tracker, palette } = ctx;
   const count = config.tunnel.sheetCount;
-  const geo = tracker.track(new PlaneGeometry(0.4, 0.52));
   const span = config.tunnel.zNear - config.tunnel.zFar;
+  const sheetGeometry = tracker.track(new PlaneGeometry(0.4, 0.52));
 
   const seeds = [0.12, 0.45, 0.71, 0.88].slice(0, count);
   const sheets = seeds.map((at, i) => {
+    const lines = STACK_CODE_SNIPPETS[i % STACK_CODE_SNIPPETS.length] ?? STACK_CODE_SNIPPETS[0];
+    const map = buildStackSheetTexture(lines, palette, i);
     const material = tracker.track(
       new MeshBasicMaterial({
+        map,
         color: palette.paper,
         transparent: true,
         opacity: 0,
         side: DoubleSide,
         depthWrite: false,
+        toneMapped: false,
+        fog: false,
       }),
     );
-    const mesh = new Mesh(geo, material);
+    const mesh = new Mesh(sheetGeometry, material);
+    mesh.frustumCulled = false;
     const angle = i * 1.7 + 0.3;
     return { mesh, material, at, angle, radius: 2.6 + (i % 3) * 0.35, speed: 0.5 + i * 0.15 };
   });
