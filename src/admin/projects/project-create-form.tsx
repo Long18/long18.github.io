@@ -69,8 +69,16 @@ export function ProjectCreateForm({ categories, nextSort, onCreated }: ProjectCr
       metricsText={metricsText}
       metricsError={metricsError}
       saving={isPending}
+      publishFailures={[]}
+      saveBlockedByPublish={false}
+      publishedToggleDisabled={false}
+      media={[]}
+      sections={[]}
+      blocks={[]}
+      onMediaState={() => {}}
       onField={setField}
       onMetricsText={setMetricsText}
+      onPublishedChange={(v) => setField('published', v)}
       onSave={onSave}
       onDiscard={() => setDraft(newProjectDraft(categories, nextSort))}
       onDelete={() => {}}

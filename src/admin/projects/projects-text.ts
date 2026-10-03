@@ -1,3 +1,5 @@
+import type { PublishCheckFailure, PublishCheckTab } from './publish-checks';
+
 export const projectsText = {
   sectionTitle: 'Projects',
   tabProjects: 'Projects',
@@ -30,6 +32,99 @@ export const projectsText = {
     'Published records are unpublished before delete. Continue?',
   categoryHasProjects: 'Remove or move projects before deleting this category.',
   metricsInvalid: 'Metrics JSON is invalid.',
+  pageSaveError: 'Could not save page sections or blocks.',
+  editorTabs: {
+    label: 'Project editor',
+    basics: 'Basics',
+    card: 'Card',
+    page: 'Page',
+  },
+  publishChecks: {
+    publishBlockedSave: 'Fix publishing checks before saving a published project.',
+    publishBlockedOn: 'Complete these checks before turning Published on.',
+    goToTab: (tab: PublishCheckTab) =>
+      `Focus the ${tab} tab` as const,
+    mediaAltEn: 'English text alternative required for this media item.',
+    mediaPoster: 'Poster required for this video or animation.',
+    highlightsCount: 'At most four highlights are allowed.',
+    sectionEmpty: 'This section has no blocks.',
+  },
+  sections: {
+    empty: 'No sections yet. Add one to build the project page.',
+    addSection: 'Add section',
+    removeSection: 'Remove section',
+    sectionTitle: 'Section title',
+    sectionAnchor: 'Anchor slug',
+    anchorHint: (slug: string) => `#${slug}`,
+    addBlock: 'Add block:',
+    blockComingNext: 'Coming next',
+    blockEmpty: 'Empty block',
+    moveBlockTo: 'Move block to section',
+    addCardRow: 'Add card row',
+    addStatRow: 'Add stat row',
+    addGalleryItem: 'Add gallery image',
+    gallerySingleItem: 'One image is a media block, not a gallery.',
+    galleryConvertToMedia: 'Turn into media block',
+    galleryArrangementSwitched:
+      'Item count changed — arrangement switched to the one that fits.',
+    emptyPreview: '—',
+    blockKinds: {
+      text: 'Text',
+      media: 'Media',
+      gallery: 'Gallery',
+      cards: 'Cards',
+      stats: 'Stats',
+      quote: 'Quote',
+      embed: 'Embed',
+    },
+    blockFields: {
+      textHeading: 'Heading (optional)',
+      textBody: 'Body (Markdown)',
+      textPreview: 'Preview (English)',
+      quoteBody: 'Quote',
+      quoteAttribution: 'Attribution',
+      cardRow: (n: number) => `Card ${n}`,
+      cardTitle: 'Title',
+      cardText: 'Sentence',
+      statRow: (n: number) => `Stat ${n}`,
+      statFigure: 'Figure',
+      statCaption: 'Caption',
+      mediaWidth: 'Width',
+      widthFull: 'Full width',
+      widthNarrow: 'Narrow',
+      mediaMotion: 'Movement',
+      motionDrift: 'Drift',
+      motionNone: 'None',
+      galleryArrangement: 'Arrangement',
+      galleryMotion: 'Movement',
+      galleryMotionOn: 'Drift (arrangement presets)',
+      galleryItem: (n: number) => `Image ${n}`,
+      gallerySpeed: 'Speed',
+      speedAuto: 'Auto (preset)',
+      gallerySpeeds: {
+        still: 'Still',
+        slow: 'Slow',
+        medium: 'Medium',
+        fast: 'Fast',
+        counter: 'Counter',
+      },
+    },
+    galleryArrangements: {
+      collage: 'Collage',
+      row: 'Row',
+      columns: 'Columns',
+      carousel: 'Carousel',
+    },
+    blockErrors: {
+      textHtml: 'Markdown cannot contain raw HTML tags.',
+      cardsCount: 'Cards need between two and six rows.',
+      statsCount: 'Stats need between one and three rows.',
+      quoteSentence: 'Quote must be one sentence.',
+      mediaFields: 'Complete the media field (alt text, poster if video).',
+      galleryFields: 'Gallery needs two or more complete media items.',
+      embedFields: 'Paste an allowed YouTube or Vimeo link with an English alt.',
+    },
+  },
   addHighlight: 'Add highlight',
   addTech: 'Add technology',
   columns: {
@@ -64,8 +159,25 @@ export const projectsText = {
     featured: 'Featured',
     published: 'Published',
     highlights: 'Highlights',
+    coverMedia: 'Cover media',
+    heroMedia: 'Hero media',
     metrics: 'Metrics (JSON)',
     label: 'Label',
     sort: 'Sort order',
   },
 } as const;
+
+export function publishCheckLabel(failure: PublishCheckFailure): string {
+  switch (failure.code) {
+    case 'media_alt_en':
+      return projectsText.publishChecks.mediaAltEn;
+    case 'media_poster':
+      return projectsText.publishChecks.mediaPoster;
+    case 'highlights_count':
+      return projectsText.publishChecks.highlightsCount;
+    case 'section_empty':
+      return projectsText.publishChecks.sectionEmpty;
+    default:
+      return projectsText.publishChecks.mediaAltEn;
+  }
+}

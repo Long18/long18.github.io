@@ -131,6 +131,31 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-u6b.21.md](long18_github_io-u6b.21.md) | Docs drift fixes |
 | [long18_github_io-u6b.22.md](long18_github_io-u6b.22.md) | Contact form over EmailJS |
 | [long18_github_io-u6b.7.3.md](long18_github_io-u6b.7.3.md) | Seed project media from legacy assets |
+| [long18_github_io-u6b.9.2.md](long18_github_io-u6b.9.2.md) | Visitor sign-in, /me profile and Delete my account |
+| [long18_github_io-u6b.9.3.md](long18_github_io-u6b.9.3.md) | HUD level pill, +XP toast and plain header pill |
+| [long18_github_io-kab.19.2.md](long18_github_io-kab.19.2.md) | Framing distance from subject size |
+| [long18_github_io-u6b.23.md](long18_github_io-u6b.23.md) | Fidelity shots harness |
+| [long18_github_io-kab.19.3.md](long18_github_io-kab.19.3.md) | Stage 0 hand and headline match Port |
+| [long18_github_io-kab.19.4.md](long18_github_io-kab.19.4.md) | Framing radius from the subject only |
+| [long18_github_io-u6b.24.md](long18_github_io-u6b.24.md) | Experience language switch navigates again |
+| [long18_github_io-u6b.25.md](long18_github_io-u6b.25.md) | Contact submit button contrast |
+| [long18_github_io-u6b.11.2.md](long18_github_io-u6b.11.2.md) | Admin checks before publishing |
+| [long18_github_io-u6b.11.3.md](long18_github_io-u6b.11.3.md) | Admin media field and upload |
+| [long18_github_io-u6b.10.1.md](long18_github_io-u6b.10.1.md) | Returning visitor skips the gate |
+| [long18_github_io-u6b.10.2.md](long18_github_io-u6b.10.2.md) | Ruler and language tips |
+| [long18_github_io-u6b.10.3.md](long18_github_io-u6b.10.3.md) | i18n parity check in verify |
+| [long18_github_io-u6b.7.4.md](long18_github_io-u6b.7.4.md) | Admin sections and text block forms |
+| [long18_github_io-u6b.7.5.md](long18_github_io-u6b.7.5.md) | Admin media, gallery and embed block forms |
+| [long18_github_io-kab.19.5.md](long18_github_io-kab.19.5.md) | Stage 0 clay hand instead of the primitive |
+| [long18_github_io-kab.19.6.md](long18_github_io-kab.19.6.md) | Stage 1 full-bleed dawn and clay hands |
+| [long18_github_io-kab.19.7.md](long18_github_io-kab.19.7.md) | Stage 2 pane size and spread |
+| [long18_github_io-kab.19.8.md](long18_github_io-kab.19.8.md) | Stage 3 island props and textured chips |
+| [long18_github_io-kab.19.9.md](long18_github_io-kab.19.9.md) | Stage 5 map colours, pins and chips |
+| [long18_github_io-u6b.28.md](long18_github_io-u6b.28.md) | HUD ruler, dock and scroll pill fidelity |
+| [long18_github_io-kab.19.7.md](long18_github_io-kab.19.7.md) | Stage 2 pane size and spread |
+| [long18_github_io-kab.19.8.md](long18_github_io-kab.19.8.md) | Stage 3 island props and textured chips |
+| [long18_github_io-kab.19.9.md](long18_github_io-kab.19.9.md) | Stage 5 map colours, pins and chips |
+| [long18_github_io-u6b.28.md](long18_github_io-u6b.28.md) | HUD ruler, dock and scroll pill fidelity |
 
 ## Known gaps
 

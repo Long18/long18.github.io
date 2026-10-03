@@ -66,15 +66,25 @@ export function LinksFields({
 export function ToggleField({
   label,
   checked,
+  disabled,
+  title,
   onChange,
 }: {
   label: string;
   checked: boolean;
+  disabled?: boolean;
+  title?: string;
   onChange: (value: boolean) => void;
 }) {
   return (
     <label className="flex items-center gap-2 text-sm text-zinc-200">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        title={title}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       {label}
     </label>
   );

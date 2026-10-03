@@ -47,6 +47,7 @@ One row per decision. A decision is added here in the same change that acts on i
 | D27 | 2026-11-23 | Explore | Stage 5 is Port W40's pannable, zoomable map (drag with inertia, wheel and pad zoom, joystick/WASD, marker card fitted beside its marker, project flight); a List switch shows Port D35's Grid with quick look (Deck on narrow) for keyboard and phones | Owner's choice between Port D35 and W40, which disagreed |
 | D28 | 2026-11-23 | New tables | Analytics, progression and project sections/blocks/media are written as migrations with RLS and pgTAP and run only on the local stack (ports 553xx); nothing is applied remotely until the owner approves each migration | Owner's choice; CLAUDE.md keeps migrations and RLS under owner approval |
 | D29 | 2026-11-23 | Archive | v1 and v2 move from `public/v1.0` and `public/v2.0` to `public/archive/v1` and `public/archive/v2` as Port D33 says, with a fixed back link, `noindex`, and redirects from the old URLs | Owner approved touching `public/archive` for this move |
+| D30 | 2026-11-23 | Embed hosts | An `embed` block accepts links from YouTube (and youtube-nocookie), Vimeo, itch.io, Streamable and Loom; any other host is refused in the admin | Owner's choice; Port project-editor Known gaps left the list open |
 
 ## Known gaps
 

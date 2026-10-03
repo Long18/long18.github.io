@@ -1,6 +1,7 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { ProjectFormCardPanel } from '../../../src/admin/projects/project-form-card-panel';
 import { ProjectFormView } from '../../../src/admin/projects/project-form-view';
 import { adminText } from '../../../src/admin/admin-text';
 import type { CategoryRow, ProjectRow } from '../../../src/content/schema';
@@ -35,6 +36,24 @@ const draft: ProjectRow = {
 describe('ProjectFormView', () => {
   it('marks missing Vietnamese on headline', () => {
     const html = renderToString(
+      <ProjectFormCardPanel
+        draft={draft}
+        errors={{}}
+        publishedDisabled={false}
+        publishHint={null}
+        publishAside={null}
+        projectId={draft.id}
+        media={[]}
+        onMediaState={() => {}}
+        onField={() => {}}
+        onPublishedChange={() => {}}
+      />,
+    );
+    expect(html).toContain(adminText.kit.viMissing);
+  });
+
+  it('renders editor tabs', () => {
+    const html = renderToString(
       <ProjectFormView
         draft={draft}
         categories={categories}
@@ -42,13 +61,21 @@ describe('ProjectFormView', () => {
         metricsText="{}"
         metricsError={null}
         saving={false}
+        publishFailures={[]}
+        saveBlockedByPublish={false}
+        publishedToggleDisabled={false}
+        media={[]}
+        sections={[]}
+        blocks={[]}
+        onMediaState={() => {}}
         onField={() => {}}
         onMetricsText={() => {}}
+        onPublishedChange={() => {}}
         onSave={() => {}}
         onDiscard={() => {}}
         onDelete={() => {}}
       />,
     );
-    expect(html).toContain(adminText.kit.viMissing);
+    expect(html).toContain('Project editor');
   });
 });

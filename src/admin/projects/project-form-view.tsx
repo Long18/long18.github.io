@@ -1,18 +1,24 @@
-import type { CategoryRow, ProjectRow } from '../../content/schema';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
-import { MonthInput } from '../kit/month-input';
-import { dateColumnToMonth, monthToDateColumn } from '../kit/month-value';
-import { TextArrayInput } from '../kit/text-array-input';
+import { useMemo, useState } from 'react';
 
-import { ProjectHighlightsInput } from './project-highlights-input';
+import type {
+  CategoryRow,
+  ProjectBlockRow,
+  ProjectMediaRow,
+  ProjectMediaSlot,
+  ProjectRow,
+  ProjectSectionRow,
+} from '../../content/schema';
+import type { PageRowsDraft } from '../sections/page-rows-save';
+import type { SlotMediaState } from './project-form-media-slot';
+
+import type { PublishCheckFailure } from './publish-checks';
+import { ProjectFormEditorTabs, type ProjectEditorTab } from './project-form-editor-tabs';
+import { ProjectFormPublishFailures } from './project-form-publish-failures';
 import {
-  FormActions,
-  I18nOptionalField,
-  inputClass,
-  LinksFields,
-  ToggleField,
-} from './project-form-view-parts';
+  ProjectFormBasicsPanel,
+  ProjectFormCardPanel,
+  ProjectFormPagePanel,
+} from './project-form-tab-panels';
 import { projectsText } from './projects-text';
 
 export type ProjectFormViewProps = {
@@ -22,12 +28,34 @@ export type ProjectFormViewProps = {
   metricsText: string;
   metricsError: string | null;
   saving: boolean;
+  publishFailures: PublishCheckFailure[];
+  saveBlockedByPublish: boolean;
+  publishedToggleDisabled: boolean;
   onField: (path: string, value: unknown) => void;
   onMetricsText: (value: string) => void;
+  onPublishedChange: (value: boolean) => void;
   onSave: () => void;
   onDiscard: () => void;
   onDelete: () => void;
+  media: ProjectMediaRow[];
+  sections: ProjectSectionRow[];
+  blocks: ProjectBlockRow[];
+  pageRowsLoading?: boolean;
+  onMediaState: (slot: ProjectMediaSlot, state: SlotMediaState) => void;
+  onPageDraft?: (draft: PageRowsDraft) => void;
+  onBlockMediaState?: (blockId: string, states: SlotMediaState[]) => void;
+  onBlockMediaClear?: (blockId: string) => void;
+  mediaDisabled?: boolean;
+  mediaSaveError?: string | null;
 };
+
+function tabMarks(failures: PublishCheckFailure[]): Partial<Record<ProjectEditorTab, boolean>> {
+  const marks: Partial<Record<ProjectEditorTab, boolean>> = {};
+  for (const failure of failures) {
+    marks[failure.place.tab] = true;
+  }
+  return marks;
+}
 
 export function ProjectFormView({
   draft,
@@ -36,12 +64,44 @@ export function ProjectFormView({
   metricsText,
   metricsError,
   saving,
+  publishFailures,
+  saveBlockedByPublish,
+  publishedToggleDisabled,
   onField,
   onMetricsText,
+  onPublishedChange,
   onSave,
   onDiscard,
   onDelete,
+  media,
+  sections,
+  blocks,
+  pageRowsLoading,
+  onMediaState,
+  onPageDraft,
+  onBlockMediaState,
+  onBlockMediaClear,
+  mediaDisabled,
+  mediaSaveError,
 }: ProjectFormViewProps) {
+  const [editorTab, setEditorTab] = useState<ProjectEditorTab>('basics');
+  const markedTabs = useMemo(() => tabMarks(publishFailures), [publishFailures]);
+
+  const focusTab = (tab: ProjectEditorTab) => {
+    setEditorTab(tab);
+    document.getElementById(`project-editor-tab-${tab}`)?.focus();
+  };
+
+  const publishAside = publishFailures.length > 0 ? (
+    <ProjectFormPublishFailures failures={publishFailures} onFocusTab={focusTab} />
+  ) : null;
+
+  const publishHint = publishedToggleDisabled
+    ? projectsText.publishChecks.publishBlockedOn
+    : saveBlockedByPublish
+      ? projectsText.publishChecks.publishBlockedSave
+      : null;
+
   return (
     <form
       className="space-y-4"
@@ -50,129 +110,57 @@ export function ProjectFormView({
         onSave();
       }}
     >
-      <Field label={projectsText.fields.slug} required error={errors.slug}>
-        <input
-          className={inputClass}
-          value={draft.slug}
-          onChange={(e) => onField('slug', e.target.value)}
-        />
-      </Field>
-      <Field label={projectsText.fields.title} required error={errors.title}>
-        <input
-          className={inputClass}
-          value={draft.title}
-          onChange={(e) => onField('title', e.target.value)}
-        />
-      </Field>
-      <Field label={projectsText.fields.headline} required error={errors['headline.en']}>
-        <I18nTextInput
-          value={draft.headline}
-          onChange={(v) => onField('headline', v)}
-          required
-          enId="project-headline-en"
-          viId="project-headline-vi"
-        />
-      </Field>
-      <I18nOptionalField
-        label={projectsText.fields.role}
-        value={draft.role}
-        onChange={(v) => onField('role', v)}
-        error={errors['role.en']}
-        enId="project-role-en"
-        viId="project-role-vi"
-      />
-      <I18nOptionalField
-        label={projectsText.fields.summary}
-        value={draft.summary}
-        onChange={(v) => onField('summary', v)}
-        multiline
-        enId="project-summary-en"
-        viId="project-summary-vi"
-      />
-      <I18nOptionalField
-        label={projectsText.fields.outcome}
-        value={draft.outcome}
-        onChange={(v) => onField('outcome', v)}
-        multiline
-        enId="project-outcome-en"
-        viId="project-outcome-vi"
-      />
-      <I18nOptionalField
-        label={projectsText.fields.teamNote}
-        value={draft.team_note}
-        onChange={(v) => onField('team_note', v)}
-        multiline
-        enId="project-team-note-en"
-        viId="project-team-note-vi"
-      />
-      <Field label={projectsText.fields.category} required error={errors.category_id}>
-        <select
-          className={inputClass}
-          value={draft.category_id}
-          onChange={(e) => onField('category_id', e.target.value)}
-        >
-          <option value="">—</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label.en}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label={projectsText.fields.engine} required error={errors.engine}>
-        <input className={inputClass} value={draft.engine} onChange={(e) => onField('engine', e.target.value)} />
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={projectsText.fields.startedOn} required error={errors.started_on}>
-          <MonthInput
-            value={dateColumnToMonth(draft.started_on)}
-            onChange={(month) => onField('started_on', monthToDateColumn(month) ?? '')}
+      <ProjectFormEditorTabs active={editorTab} marked={markedTabs} onSelect={setEditorTab} />
+      {mediaSaveError ? <p className="text-sm text-red-400">{mediaSaveError}</p> : null}
+      {editorTab === 'basics' ? (
+        <div id="project-editor-panel-basics" role="tabpanel" aria-labelledby="project-editor-tab-basics">
+          <ProjectFormBasicsPanel
+            draft={draft}
+            categories={categories}
+            errors={errors}
+            metricsText={metricsText}
+            metricsError={metricsError}
+            saving={saving || saveBlockedByPublish}
+            onField={onField}
+            onMetricsText={onMetricsText}
+            onDiscard={onDiscard}
+            onDelete={onDelete}
           />
-        </Field>
-        <Field label={projectsText.fields.endedOn}>
-          <MonthInput
-            allowPresent
-            value={dateColumnToMonth(draft.ended_on)}
-            onChange={(month) => onField('ended_on', monthToDateColumn(month))}
+        </div>
+      ) : null}
+      {editorTab === 'card' ? (
+        <div id="project-editor-panel-card" role="tabpanel" aria-labelledby="project-editor-tab-card">
+          <ProjectFormCardPanel
+            draft={draft}
+            errors={errors}
+            publishedDisabled={publishedToggleDisabled}
+            publishHint={publishHint}
+            publishAside={publishAside}
+            onField={onField}
+            onPublishedChange={onPublishedChange}
+            projectId={draft.id}
+            media={media}
+            onMediaState={onMediaState}
+            mediaDisabled={mediaDisabled}
           />
-        </Field>
-      </div>
-      <Field label={projectsText.fields.teamSize}>
-        <input
-          type="number"
-          className={inputClass}
-          value={draft.team_size ?? ''}
-          onChange={(e) => onField('team_size', e.target.value ? Number(e.target.value) : null)}
-        />
-      </Field>
-      <Field label={projectsText.fields.tech}>
-        <TextArrayInput values={draft.tech} onChange={(v) => onField('tech', v)} addLabel={projectsText.addTech} />
-      </Field>
-      <LinksFields draft={draft} onField={onField} />
-      <ToggleField
-        label={projectsText.fields.featured}
-        checked={draft.featured}
-        onChange={(v) => onField('featured', v)}
-      />
-      <ToggleField
-        label={projectsText.fields.published}
-        checked={draft.published}
-        onChange={(v) => onField('published', v)}
-      />
-      <Field label={projectsText.fields.highlights}>
-        <ProjectHighlightsInput
-          values={draft.highlights}
-          onChange={(v) => onField('highlights', v)}
-        />
-      </Field>
-      <Field label={projectsText.fields.metrics} error={metricsError ?? errors.metrics}>
-        <textarea
-          className={`${inputClass} min-h-32 font-mono text-xs`}
-          value={metricsText}
-          onChange={(e) => onMetricsText(e.target.value)}
-        />
-      </Field>
-      <FormActions saving={saving} onDiscard={onDiscard} onDelete={onDelete} />
+        </div>
+      ) : null}
+      {editorTab === 'page' ? (
+        <div id="project-editor-panel-page" role="tabpanel" aria-labelledby="project-editor-tab-page">
+          <ProjectFormPagePanel
+            projectId={draft.id}
+            sections={sections}
+            blocks={blocks}
+            media={media}
+            onMediaState={onMediaState}
+            onPageDraft={onPageDraft}
+            onBlockMediaState={onBlockMediaState}
+            onBlockMediaClear={onBlockMediaClear}
+            mediaDisabled={mediaDisabled}
+            pageLoading={pageRowsLoading}
+          />
+        </div>
+      ) : null}
     </form>
   );
 }

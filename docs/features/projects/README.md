@@ -43,6 +43,10 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Default pre-render is Showcase; layout and filter links work without JavaScript (full navigation).
 - Styles: `src/styles/works.css` (imported from the projects index page).
 
+## Admin (Page tab)
+
+- Sections and every block kind are editable in `/admin` (`src/admin/sections/**`); **media**, **gallery** and **embed** blocks use the shared media field (`src/admin/media/**`).
+
 ## Known gaps
 
 - Next-project flight is not in the project page enhancer yet.
