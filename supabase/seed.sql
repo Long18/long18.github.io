@@ -177,39 +177,6 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
   NULL,
   2
 );
-INSERT INTO public.project_media (
-  id,
-  project_id,
-  slot,
-  block_id,
-  kind,
-  path,
-  url,
-  poster_path,
-  playback,
-  alt,
-  caption,
-  width,
-  height,
-  speed,
-  sort
-) VALUES (
-  'pm1000001-0000-4000-8000-000000000001',
-  'p1000001-0000-4000-8000-000000000001',
-  'hero',
-  NULL,
-  'image',
-  'media/p1000001-0000-4000-8000-000000000001/hero/hero.webp',
-  NULL,
-  NULL,
-  NULL,
-  '{"en": "Heroic Defense key art", "vi": "Ảnh chính Heroic Defense"}'::jsonb,
-  '{"en": "", "vi": ""}'::jsonb,
-  1920,
-  1080,
-  'still',
-  1
-);
 
 INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
   'ps1000002-0000-4000-8000-000000000002',
@@ -230,5 +197,425 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
   NULL,
   1
 );
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000004-cover', 'p1000004-0000-4000-8000-000000000004', 'cover', NULL, 'image', '/assets/images/game/cryptoquest.png', NULL, NULL, NULL,
+  '{"en": "Turn-based RPG exploration and battles in Crypto Quest.", "vi": "RPG theo lượt: khám phá và chiến đấu trong Crypto Quest."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1024, 896, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000004-hero', 'p1000004-0000-4000-8000-000000000004', 'hero', NULL, 'image', '/assets/images/game/cryptoquest.png', NULL, NULL, NULL,
+  '{"en": "Turn-based RPG exploration and battles in Crypto Quest.", "vi": "RPG theo lượt: khám phá và chiến đấu trong Crypto Quest."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1024, 896, 'still', 1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps10000004-gameplay', 'p1000004-0000-4000-8000-000000000004', 'gameplay', '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb, 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000004-gameplay-media', 'ps10000004-gameplay', 'media', NULL, NULL, '[]'::jsonb, NULL, NULL, NULL, 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000004-vid', 'p1000004-0000-4000-8000-000000000004', 'block', 'pb10000004-gameplay-media', 'video', '/assets/videos/CryptoQuest.mp4', NULL, '/assets/images/game/cryptoquest.png', 'loop',
+  '{"en": "Turn-based RPG exploration and battles in Crypto Quest.", "vi": "RPG theo lượt: khám phá và chiến đấu trong Crypto Quest."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1280, 720, 'auto', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000005-cover', 'p1000005-0000-4000-8000-000000000005', 'cover', NULL, 'image', '/assets/images/game/boombang.png', NULL, NULL, NULL,
+  '{"en": "Casual Kantan Game match on the Fire Fire Fire grid.", "vi": "Gameplay casual trên lưới Fire Fire Fire cho Kantan Game."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  815, 412, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000005-hero', 'p1000005-0000-4000-8000-000000000005', 'hero', NULL, 'image', '/assets/images/game/boombang.png', NULL, NULL, NULL,
+  '{"en": "Casual Kantan Game match on the Fire Fire Fire grid.", "vi": "Gameplay casual trên lưới Fire Fire Fire cho Kantan Game."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  815, 412, 'still', 1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps10000005-gameplay', 'p1000005-0000-4000-8000-000000000005', 'gameplay', '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb, 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000005-gameplay-gal', 'ps10000005-gameplay', 'gallery', NULL, NULL, '[]'::jsonb, NULL, 'row', NULL, 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000005-ex1', 'p1000005-0000-4000-8000-000000000005', 'block', 'pb10000005-gameplay-gal', 'image', '/assets/images/game/menu_boombang.png', NULL, NULL, NULL,
+  '{"en": "Menu screen from the legacy Kantan Game build.", "vi": "Màn hình menu bản Kantan Game cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  815, 409, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000006-cover', 'p1000006-0000-4000-8000-000000000006', 'cover', NULL, 'image', '/assets/images/game/BatteryManRun.png', NULL, NULL, NULL,
+  '{"en": "Runner gameplay with ad reward flows in The Brave.", "vi": "Gameplay runner và thưởng quảng cáo trong The Brave."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1920, 1080, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000006-hero', 'p1000006-0000-4000-8000-000000000006', 'hero', NULL, 'image', '/assets/images/game/BatteryManRun.png', NULL, NULL, NULL,
+  '{"en": "Runner gameplay with ad reward flows in The Brave.", "vi": "Gameplay runner và thưởng quảng cáo trong The Brave."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1920, 1080, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000008-cover', 'p1000008-0000-4000-8000-000000000008', 'cover', NULL, 'image', '/assets/images/game/mugenhorror.jpeg', NULL, NULL, NULL,
+  '{"en": "Explore haunted spaces, solve puzzles, then fight the ghost.", "vi": "Khám phá chỗ ma ám, giải đố, rồi đánh con ma."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1200, 680, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000008-hero', 'p1000008-0000-4000-8000-000000000008', 'hero', NULL, 'image', '/assets/images/game/mugenhorror.jpeg', NULL, NULL, NULL,
+  '{"en": "Explore haunted spaces, solve puzzles, then fight the ghost.", "vi": "Khám phá chỗ ma ám, giải đố, rồi đánh con ma."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1200, 680, 'still', 1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps10000008-gameplay', 'p1000008-0000-4000-8000-000000000008', 'gameplay', '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb, 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000008-gameplay-media', 'ps10000008-gameplay', 'media', NULL, NULL, '[]'::jsonb, NULL, NULL, NULL, 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000008-vid', 'p1000008-0000-4000-8000-000000000008', 'block', 'pb10000008-gameplay-media', 'video', '/assets/videos/mugenhorror.mp4', NULL, '/assets/images/game/mugenhorror.jpeg', 'loop',
+  '{"en": "Explore haunted spaces, solve puzzles, then fight the ghost.", "vi": "Khám phá chỗ ma ám, giải đố, rồi đánh con ma."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  720, 1280, 'auto', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000009-cover', 'p1000009-0000-4000-8000-000000000009', 'cover', NULL, 'image', '/assets/videos/machingbaccarat.jpg', NULL, NULL, NULL,
+  '{"en": "Live baccarat matching for streamers and viewers.", "vi": "Baccarat live cho streamer và người xem chơi chung."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1280, 720, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000009-hero', 'p1000009-0000-4000-8000-000000000009', 'hero', NULL, 'image', '/assets/videos/machingbaccarat.jpg', NULL, NULL, NULL,
+  '{"en": "Live baccarat matching for streamers and viewers.", "vi": "Baccarat live cho streamer và người xem chơi chung."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1280, 720, 'still', 1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps10000009-gameplay', 'p1000009-0000-4000-8000-000000000009', 'gameplay', '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb, 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000009-gameplay-media', 'ps10000009-gameplay', 'media', NULL, NULL, '[]'::jsonb, NULL, NULL, NULL, 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000009-vid', 'p1000009-0000-4000-8000-000000000009', 'block', 'pb10000009-gameplay-media', 'video', '/assets/videos/machingbaccarat.mp4', NULL, '/assets/videos/machingbaccarat.jpg', 'loop',
+  '{"en": "Live baccarat matching for streamers and viewers.", "vi": "Baccarat live cho streamer và người xem chơi chung."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1920, 1080, 'auto', 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000009-gameplay-gal', 'ps10000009-gameplay', 'gallery', NULL, NULL, '[]'::jsonb, NULL, 'row', NULL, 2
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000009-ex1', 'p1000009-0000-4000-8000-000000000009', 'block', 'pb10000009-gameplay-gal', 'image', '/assets/images/game/play.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  990, 560, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000010-cover', 'p1000010-0000-4000-8000-000000000010', 'cover', NULL, 'image', '/assets/videos/pinoracing.jpg', NULL, NULL, NULL,
+  '{"en": "WebGL ice-cream carton racing for the Morinaga Pino campaign.", "vi": "Đua WebGL trên thùng kem chiến dịch Pino Morinaga."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1200, 675, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000010-hero', 'p1000010-0000-4000-8000-000000000010', 'hero', NULL, 'image', '/assets/videos/pinoracing.jpg', NULL, NULL, NULL,
+  '{"en": "WebGL ice-cream carton racing for the Morinaga Pino campaign.", "vi": "Đua WebGL trên thùng kem chiến dịch Pino Morinaga."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1200, 675, 'still', 1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps10000010-gameplay', 'p1000010-0000-4000-8000-000000000010', 'gameplay', '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb, 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000010-gameplay-media', 'ps10000010-gameplay', 'media', NULL, NULL, '[]'::jsonb, NULL, NULL, NULL, 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000010-vid', 'p1000010-0000-4000-8000-000000000010', 'block', 'pb10000010-gameplay-media', 'video', '/assets/videos/pinoracing.mp4', NULL, '/assets/videos/pinoracing.jpg', 'loop',
+  '{"en": "WebGL ice-cream carton racing for the Morinaga Pino campaign.", "vi": "Đua WebGL trên thùng kem chiến dịch Pino Morinaga."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1280, 720, 'auto', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000011-cover', 'p1000011-0000-4000-8000-000000000011', 'cover', NULL, 'image', '/assets/images/game/animal_huting.png', NULL, NULL, NULL,
+  '{"en": "Team fishing hunt mini-game built with classmates.", "vi": "Mini-game bắn cá làm chung với bạn học."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1919, 950, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000011-hero', 'p1000011-0000-4000-8000-000000000011', 'hero', NULL, 'image', '/assets/images/game/animal_huting.png', NULL, NULL, NULL,
+  '{"en": "Team fishing hunt mini-game built with classmates.", "vi": "Mini-game bắn cá làm chung với bạn học."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1919, 950, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000012-cover', 'p1000012-0000-4000-8000-000000000012', 'cover', NULL, 'image', '/assets/images/game/ToiletTapTap.png', NULL, NULL, NULL,
+  '{"en": "Fly through toilet-paper rolls without hitting obstacles.", "vi": "Bay qua cuộn giấy vệ sinh, tránh chướng ngại."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  365, 599, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000012-hero', 'p1000012-0000-4000-8000-000000000012', 'hero', NULL, 'image', '/assets/images/game/ToiletTapTap.png', NULL, NULL, NULL,
+  '{"en": "Fly through toilet-paper rolls without hitting obstacles.", "vi": "Bay qua cuộn giấy vệ sinh, tránh chướng ngại."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  365, 599, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000013-cover', 'p1000013-0000-4000-8000-000000000013', 'cover', NULL, 'image', '/assets/images/game/DoggyMovement.png', NULL, NULL, NULL,
+  '{"en": "Character movement study with a dog avatar.", "vi": "Bài tập di chuyển nhân vật chó."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  960, 600, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000013-hero', 'p1000013-0000-4000-8000-000000000013', 'hero', NULL, 'image', '/assets/images/game/DoggyMovement.png', NULL, NULL, NULL,
+  '{"en": "Character movement study with a dog avatar.", "vi": "Bài tập di chuyển nhân vật chó."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  960, 600, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000014-cover', 'p1000014-0000-4000-8000-000000000014', 'cover', NULL, 'image', '/assets/images/game/Homewithgrandma.png', NULL, NULL, NULL,
+  '{"en": "Staying home with grandma during the COVID-19 lockdown.", "vi": "Ở nhà cùng bà trong mùa COVID."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  992, 557, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000014-hero', 'p1000014-0000-4000-8000-000000000014', 'hero', NULL, 'image', '/assets/images/game/Homewithgrandma.png', NULL, NULL, NULL,
+  '{"en": "Staying home with grandma during the COVID-19 lockdown.", "vi": "Ở nhà cùng bà trong mùa COVID."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  992, 557, 'still', 1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps10000014-gameplay', 'p1000014-0000-4000-8000-000000000014', 'gameplay', '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb, 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000014-gameplay-gal', 'ps10000014-gameplay', 'gallery', NULL, NULL, '[]'::jsonb, NULL, 'row', NULL, 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000014-ex1', 'p1000014-0000-4000-8000-000000000014', 'block', 'pb10000014-gameplay-gal', 'image', '/assets/images/game/HWG.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  504, 245, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000014-ex2', 'p1000014-0000-4000-8000-000000000014', 'block', 'pb10000014-gameplay-gal', 'image', '/assets/images/game/BG_HWG.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  992, 557, 'still', 2
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000015-cover', 'p1000015-0000-4000-8000-000000000015', 'cover', NULL, 'image', '/assets/images/application/ffats/logo.png', NULL, NULL, NULL,
+  '{"en": "Android food delivery roles for clients, restaurants, and shippers.", "vi": "App giao đồ ăn cho khách, quán và shipper."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1200, 1200, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000015-hero', 'p1000015-0000-4000-8000-000000000015', 'hero', NULL, 'image', '/assets/images/application/ffats/logo.png', NULL, NULL, NULL,
+  '{"en": "Android food delivery roles for clients, restaurants, and shippers.", "vi": "App giao đồ ăn cho khách, quán và shipper."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1200, 1200, 'still', 1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps10000015-gameplay', 'p1000015-0000-4000-8000-000000000015', 'gameplay', '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb, 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000015-gameplay-gal', 'ps10000015-gameplay', 'gallery', NULL, NULL, '[]'::jsonb, NULL, 'row', NULL, 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000015-ex1', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/client.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  355, 733, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000015-ex2', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/server.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  371, 682, 'still', 2
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000015-ex3', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/shipper.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  328, 605, 'still', 3
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000015-ex4', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/home.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  720, 1560, 'still', 4
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000015-ex5', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/map.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  720, 1560, 'still', 5
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000016-cover', 'p1000016-0000-4000-8000-000000000016', 'cover', NULL, 'image', '/assets/images/application/icon_application.png', NULL, NULL, NULL,
+  '{"en": "Group workout scheduling screens by muscle group.", "vi": "Màn hình lên lịch tập nhóm theo nhóm cơ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1200, 1200, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000016-hero', 'p1000016-0000-4000-8000-000000000016', 'hero', NULL, 'image', '/assets/images/application/icon_application.png', NULL, NULL, NULL,
+  '{"en": "Group workout scheduling screens by muscle group.", "vi": "Màn hình lên lịch tập nhóm theo nhóm cơ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  1200, 1200, 'still', 1
+);
+
+INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
+  'ps10000016-gameplay', 'p1000016-0000-4000-8000-000000000016', 'gameplay', '{"en": "Gameplay", "vi": "Gameplay"}'::jsonb, 1
+);
+
+INSERT INTO public.project_block (id, section_id, kind, heading, body, items, width, arrangement, motion, sort) VALUES (
+  'pb10000016-gameplay-gal', 'ps10000016-gameplay', 'gallery', NULL, NULL, '[]'::jsonb, NULL, 'row', NULL, 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000016-ex1', 'p1000016-0000-4000-8000-000000000016', 'block', 'pb10000016-gameplay-gal', 'image', '/assets/images/application/fn_home.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  185, 328, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000016-ex2', 'p1000016-0000-4000-8000-000000000016', 'block', 'pb10000016-gameplay-gal', 'image', '/assets/images/application/fn_recent.png', NULL, NULL, NULL,
+  '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
+  '{"en": "", "vi": ""}'::jsonb,
+  185, 328, 'still', 2
+);
+
 
 COMMIT;

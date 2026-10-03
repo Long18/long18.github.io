@@ -14,6 +14,9 @@ Every file under `public/assets/` that ships with v4 is listed here with its lic
 | Generated placeholder art: Stage 1 sky and three hill layers, Stage 2 backdrop and three game-screen panes, Stage 3 tunnel, cloud atlas, town map | `public/art/*.jpg`, `public/art/*.png` | Made for Port with an AI image tool on 2026-11-22 from written descriptions in the token palette (Port `prototypes/shared/art/README.md`) | The owner's; nothing comes from the reference site | Stage scenes until v4's own art (D24) |
 | Owner's mark (favicon) | `public/favicon.ico`, `public/assets/logo.ico`, `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/apple-touch-icon.png` | Owner's own mark | Favicon, PWA manifest icons, apple-touch-icon, Open Graph image source, HUD dock mark, admin top bar mark |
 | Rune interface icons | npm package `runeicons-react@0.1.1` (Apache 2.0) | Apache License 2.0 — [runeicons-react](https://www.npmjs.com/package/runeicons-react) | HUD and panel controls via named imports (D26); tree-shaken per icon |
+| Legacy project game stills and posters | `public/assets/images/game/*` | Owner's own work (earlier portfolio) | Project page media (covers, heroes, galleries) |
+| Legacy project screen recordings | `public/assets/videos/*.mp4`, `public/assets/videos/*.jpg` | Owner's own work (earlier portfolio) | Project page media (looping gameplay clips with poster frames) |
+| Legacy Android app screenshots | `public/assets/images/application/ffats/*.png`, `public/assets/images/application/fn_home.png`, `public/assets/images/application/fn_recent.png`, `public/assets/images/application/icon_application.png` | Owner's own work (earlier portfolio) | Project page media for FFATS and Fitness Scheduler |
 
 ## Known gaps
 
