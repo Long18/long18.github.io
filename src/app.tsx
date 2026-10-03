@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { STAGES } from './content/stages';
 import { createEngine, type EngineIntent } from './engine/core/engine/engine';
-import {
-  resolveInitialQuality,
-  type QualitySignals,
-} from './engine/core/quality/quality-manager';
+import { resolveInitialQuality } from './engine/core/quality/quality-manager';
 import { startFrameLoop } from './engine/frame-loop';
 import { attachInput } from './engine/input/attach-input';
 import {
@@ -25,21 +22,9 @@ import { useDocumentLocale } from './panels/use-document-locale';
 import { attachAudio } from './engine/audio/attach-audio';
 import { redirectToPlainMode } from './plain/mode/redirect-to-plain';
 import { attachExperienceTracking } from './analytics/track-experience';
+import { attachVisitSession } from './session/attach-visit-session';
 import { createEngineStore, type EngineStore } from './store/engine-store';
-
-function readQualitySignals(): QualitySignals {
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    connection?: { saveData?: boolean };
-  };
-  return {
-    deviceMemoryGb: nav.deviceMemory,
-    hardwareConcurrency: nav.hardwareConcurrency,
-    prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)')
-      .matches,
-    saveData: nav.connection?.saveData,
-  };
-}
+import { readQualitySignals } from './read-quality-signals';
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -144,6 +129,11 @@ export function App() {
         gateShown: () => engine.getSnapshot().gate?.shown ?? false,
       });
       const audio = attachAudio({ engine, unlockTarget: canvas });
+      const detachVisit = attachVisitSession({
+        engine,
+        stageIds: STAGES.map((s) => s.id),
+        storage: sessionStorage,
+      });
       const loop = startFrameLoop({
         step: (dt) => {
           engine.step(dt);
@@ -160,6 +150,7 @@ export function App() {
       loopStop = loop.stop;
 
       teardown = () => {
+        detachVisit();
         detachTracking();
         loop.stop();
         audio.detach();

@@ -40,6 +40,10 @@ Loading groups, weighted progress, tweened counter, wait cap, and upload queue p
 - Tween time constant: **0.22 s** (frame-rate-independent exponential ease toward target)
 - Default entry weight: **1**; default group: **critical**
 
+## Returning visitors
+
+The last reached stage (past the opening gate) and whether sound is muted are stored in `sessionStorage` for the tab session (`src/session/visit-memory.ts`, key `portfolio.visit`). On a reload, `attachVisitSession` in `src/app.tsx` restores mute through `setSound`, waits until loading finishes, then calls the existing `jumpTo` intent so the opening gate is skipped and the timeline lands on that stage. Plain mode and `?experience` / `?plain` on the home path are unchanged; a first visit with empty storage still goes through the loader and gate.
+
 ## Rules
 
 - Do not dispose a shared cached texture after a single stage teardown: consequence is a second stage still bound to the same GPU resource uses an already-disposed `Texture` and renders black or throws in WebGL.
@@ -52,4 +56,5 @@ Scene directors must call `createStageAssetBinder(…).dispose()` from their own
 
 - Group weights are uniform (1); no per-milestone tuning yet
 - Atlas tiling and hidden warm-up render are not implemented
-- Offline / cache behaviour not designed
+- Offline / cache behaviour not designed (session resume is in-tab only)
+- Stage model/texture files are checked in CI via `tests/engine/assets/configured-public-assets.test.ts` (paths from `listConfiguredPublicAssetRelPaths()`)
