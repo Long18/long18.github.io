@@ -7,6 +7,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 
 import { App } from './app';
 import { chooseMode, nextStoredChoice } from './plain/mode/choose-mode';
+import { enhancePlainPage } from './plain/enhance-plain-page';
 import { readStoredMode, writeStoredMode } from './plain/mode/mode-storage';
 
 const AdminApp = lazy(() => import('./admin/admin-app'));
@@ -75,6 +76,7 @@ if (root) {
 
   if (!mountExperience) {
     document.getElementById('fp-backdrop')?.remove();
+    enhancePlainPage(document);
   }
 
   if (mountExperience) {

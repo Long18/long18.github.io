@@ -22,6 +22,8 @@ import { HudStageAlternative } from './a11y/hud-stage-alternative';
 import { useNarrowViewport } from '../panels/explore/use-narrow-viewport';
 import { ContactDialog } from '../panels/contact/contact-dialog';
 import { ConsentHost } from '../panels/consent/consent-host';
+import { HudLevelPill } from './visitor/hud-level-pill';
+import { HudXpToast } from './visitor/hud-xp-toast';
 
 const FINE_POINTER_QUERY = '(pointer: fine)';
 
@@ -130,7 +132,8 @@ export function HudRoot({ store }: HudRootProps) {
         <div className="flex-1 md:hidden">
           <HudTimeline store={store} locale={locale} />
         </div>
-        <div className="pointer-events-auto hidden md:block">
+        <div className="pointer-events-auto hidden items-center gap-2 md:flex">
+          <HudLevelPill locale={locale} />
           <HudLanguage locale={locale} onChange={onLocaleChange} />
         </div>
       </div>
@@ -180,6 +183,7 @@ export function HudRoot({ store }: HudRootProps) {
       <HudStageAnnouncer store={store} locale={locale} />
       <HudPlainOffer locale={locale} />
       <ConsentHost locale={locale} tone={tone} liftTargetRef={hudRef} />
+      <HudXpToast locale={locale} />
     </div>
   );
 }

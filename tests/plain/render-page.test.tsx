@@ -22,6 +22,8 @@ describe('render-page', () => {
       'projects',
       'contact',
       'versions',
+      'sign-in',
+      'me',
     ] as const;
 
     for (const locale of locales) {

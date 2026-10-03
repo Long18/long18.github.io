@@ -5,6 +5,7 @@ import type { Locale } from '../i18n';
 import { t } from '../i18n';
 import { ConsentHost } from '../panels/consent/consent-host';
 import { requestConsentOpen } from '../panels/consent/consent-open';
+import { PlainVisitorHeaderPill } from '../hud/visitor/hud-level-pill';
 import {
   navLabelKey,
   plainNavRouteIds,
@@ -48,9 +49,12 @@ export function PlainLayout({
               {profile.display_name}
             </a>
           </p>
-          <a href={otherLangHref} className={linkClass} hrefLang={otherLocale}>
-            {t(locale, otherLangKey)}
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <PlainVisitorHeaderPill locale={locale} />
+            <a href={otherLangHref} className={linkClass} hrefLang={otherLocale}>
+              {t(locale, otherLangKey)}
+            </a>
+          </div>
         </div>
         <nav aria-label={t(locale, 'plain.nav.aria')} className="mt-4">
           <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">

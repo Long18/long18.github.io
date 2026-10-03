@@ -28,10 +28,18 @@ Zod row schemas in `src/content/schema/progression-*.ts` for build-time or live 
 - pgTAP: `supabase/tests/progression.test.sql` (RLS, cap, uniqueness, delete).
 - Unit: `tests/content/progression-schema.test.ts`.
 
+## 5. Visitor client (plain)
+
+- `src/visitor/load-visitor-client.ts` lazy-loads `@supabase/supabase-js` so the main entry chunk stays free of the admin graph (`scripts/check-admin-split.mjs`).
+- `createVisitorClient` handles magic-link and OAuth sign-in (OAuth buttons only when `VITE_VISITOR_AUTH_GOOGLE` / `VITE_VISITOR_AUTH_GITHUB` are set), sign-out, `delete_my_account` RPC, profile/rules/awards reads, and dispatches `portfolio:visitor` for the HUD pill bead.
+- `awardXp` in `src/visitor/award.ts` calls `award_xp(rule, subject)`; production awards still run on the service role from `track-client-event` (authenticated clients cannot execute that RPC today).
+- Plain routes `/sign-in/` and `/me/` (`/vi/…`) pre-render shells in `src/plain/visitor/*-page.tsx` and hydrate through `enhanceVisitorPages`. `/me/` is `noindex` via `plainRouteRobots`.
+
 ## Known gaps
 
-- Google and GitHub auth providers are owner setup steps; not configured in this bead.
-- Linking anonymous events to the account on sign-in lives in analytics (`track-client-event`).
-- Profile page, HUD pill, Game Design admin, and client award toasts are not built here.
+- Google and GitHub auth providers are owner setup steps; enable with `VITE_VISITOR_AUTH_*` after Auth is configured remotely.
+- Linking anonymous analytics events on sign-in has no SQL RPC in `20261123130000_progression.sql`; analytics owns merge via `track-client-event`.
+- HUD pill, Game Design admin, and live award toasts are separate beads (`u6b.9.3`).
+- Visitor `visitor_profile` rows are created on the server when XP is first awarded; until then the profile page shows auth metadata with level 1 and 0 XP.
 - Whether XP earned before a rule change should be recalculated is undecided (Port progression §Known gaps).
 - Privacy and account-deletion confirmation copy are not written.

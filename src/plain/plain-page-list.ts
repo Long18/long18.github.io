@@ -15,6 +15,8 @@ const STATIC_ROUTE_IDS: PlainRouteId[] = [
   'projects',
   'contact',
   'versions',
+  'sign-in',
+  'me',
 ];
 
 const LOCALES: Locale[] = ['en', 'vi'];

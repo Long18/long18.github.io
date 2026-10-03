@@ -13,6 +13,9 @@ import { pageJsonLd } from './seo/json-ld';
 import type { OpenGraphMeta } from './seo/open-graph';
 import { pageOpenGraph } from './seo/open-graph';
 import { VersionsPage } from './versions-page';
+import { MePage } from './visitor/me-page';
+import { SignInPage } from './visitor/sign-in-page';
+import { plainRouteRobots } from './routes';
 
 function publishedProject(
   snapshot: ContentSnapshot,
@@ -41,6 +44,10 @@ function pageTitle(page: PlainPage, snapshot: ContentSnapshot): string {
       return `${t(page.locale, 'plain.contact.h1')} — ${name}`;
     case 'versions':
       return `${t(page.locale, 'plain.versions.h1')} — ${name}`;
+    case 'sign-in':
+      return `${t(page.locale, 'visitor.signIn.h1')} — ${name}`;
+    case 'me':
+      return `${t(page.locale, 'visitor.me.h1')} — ${name}`;
     default:
       return name;
   }
@@ -66,6 +73,10 @@ function pageDescription(page: PlainPage, snapshot: ContentSnapshot): string {
       return profile.email;
     case 'versions':
       return t(page.locale, 'plain.versions.intro');
+    case 'sign-in':
+      return t(page.locale, 'visitor.signIn.intro');
+    case 'me':
+      return t(page.locale, 'visitor.me.signedOut.intro');
     default:
       return profile.statement;
   }
@@ -84,6 +95,10 @@ function renderBody(page: PlainPage, snapshot: ContentSnapshot): string {
       return renderToString(createElement(ContactPage, props));
     case 'versions':
       return renderToString(createElement(VersionsPage, props));
+    case 'sign-in':
+      return renderToString(createElement(SignInPage, props));
+    case 'me':
+      return renderToString(createElement(MePage, props));
     case 'project': {
       if (page.slug === undefined) {
         throw new Error('Project page requires slug');
@@ -101,6 +116,7 @@ export type RenderedPage = {
   html: string;
   title: string;
   description: string;
+  robots?: string;
   jsonLd: Record<string, unknown>[];
   openGraph: OpenGraphMeta;
 };
@@ -108,10 +124,12 @@ export type RenderedPage = {
 export function renderPage(page: PlainPage, snapshot: ContentSnapshot): RenderedPage {
   const title = pageTitle(page, snapshot);
   const description = pageDescription(page, snapshot);
+  const robots = plainRouteRobots(page.routeId);
   return {
     html: renderBody(page, snapshot),
     title,
     description,
+    robots,
     jsonLd: pageJsonLd(page, snapshot),
     openGraph: pageOpenGraph(
       page,

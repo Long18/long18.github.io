@@ -6,7 +6,9 @@ export type PlainRouteId =
   | 'projects'
   | 'project'
   | 'contact'
-  | 'versions';
+  | 'versions'
+  | 'sign-in'
+  | 'me';
 
 export type PlainRoute = {
   id: PlainRouteId;
@@ -46,7 +48,13 @@ export const plainRoutes: readonly PlainRoute[] = [
   { id: 'project', path: (locale, slug) => projectPath(locale, slug) },
   { id: 'contact', path: (locale) => localePath(locale, '/contact') },
   { id: 'versions', path: (locale) => localePath(locale, '/versions') },
+  { id: 'sign-in', path: (locale) => localePath(locale, '/sign-in') },
+  { id: 'me', path: (locale) => localePath(locale, '/me') },
 ] as const;
+
+export function plainRouteRobots(id: PlainRouteId): string | undefined {
+  return id === 'me' ? 'noindex' : undefined;
+}
 
 export const plainNavRouteIds: readonly PlainRouteId[] = [
   'home',

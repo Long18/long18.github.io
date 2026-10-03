@@ -42,6 +42,7 @@ function applyTemplate(
     jsonLd,
     openGraph,
     themeColor,
+    robots,
   },
 ) {
   let out = template.replace(/<html lang="[^"]*">/, `<html lang="${lang}">`);
@@ -51,6 +52,7 @@ function applyTemplate(
   out = out.replace(/\s*<link rel="alternate" hreflang="[^"]*"[^>]*>/g, '');
   out = out.replace(/\s*<meta property="og:[^"]*"[^>]*>/g, '');
   out = out.replace(/\s*<meta name="theme-color"[^>]*>/g, '');
+  out = out.replace(/\s*<meta name="robots"[^>]*>/g, '');
   out = out.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
 
   const jsonLdScripts = jsonLd
@@ -62,6 +64,7 @@ function applyTemplate(
 
   const headBlock = [
     `<meta name="description" content="${escapeHtml(description)}" />`,
+    robots ? `<meta name="robots" content="${escapeHtml(robots)}" />` : '',
     `<meta name="theme-color" content="${escapeHtml(themeColor)}" />`,
     `<meta property="og:title" content="${escapeHtml(openGraph.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(openGraph.description)}" />`,
@@ -126,7 +129,7 @@ async function main() {
 
     for (const page of pages) {
       const snapshot = loadSnapshot(page.locale);
-      const { html, title, description, jsonLd, openGraph } = renderPage(
+      const { html, title, description, robots, jsonLd, openGraph } = renderPage(
         page,
         snapshot,
       );
@@ -148,6 +151,7 @@ async function main() {
         jsonLd,
         openGraph,
         themeColor: PLAIN_THEME_COLOR,
+        robots,
       });
 
       const outPath = distFileForPath(page.path);
