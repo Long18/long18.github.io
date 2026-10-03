@@ -1,8 +1,5 @@
 import type { EngineIntent } from '../core/engine/snapshot';
-
-const WHEEL_CLAMP = 500;
-const ARROW_DELTA_VH = 0.1;
-const PAGE_DELTA_VH = 1;
+import { keyDeltaVh, touchDeltaVh, wheelDeltaVh } from './scroll-input-constants';
 
 export type AttachInputOptions = {
   viewportHeight: () => number;
@@ -28,15 +25,6 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return false;
 }
 
-function clampWheelDelta(deltaY: number, viewportHeight: number): number {
-  const clamped = Math.min(Math.max(deltaY, -WHEEL_CLAMP), WHEEL_CLAMP);
-  return clamped / viewportHeight;
-}
-
-function touchDragVh(deltaPx: number, viewportHeight: number): number {
-  return deltaPx / viewportHeight;
-}
-
 export function attachInput(
   target: HTMLElement | Window,
   send: (intent: EngineIntent) => void,
@@ -44,11 +32,12 @@ export function attachInput(
 ): { detach: () => void } {
   let touchY: number | null = null;
   let holdKeyDown = false;
+  void opts.viewportHeight;
 
   const onWheel: EventListener = (event) => {
     const wheel = event as WheelEvent;
     wheel.preventDefault();
-    send({ type: 'scrollBy', delta: clampWheelDelta(wheel.deltaY, opts.viewportHeight()) });
+    send({ type: 'scrollBy', delta: wheelDeltaVh(wheel.deltaY) });
   };
 
   const onTouchStart: EventListener = (event) => {
@@ -60,22 +49,12 @@ export function attachInput(
     const touch = event as TouchEvent;
     const y = touch.touches[0]?.clientY;
     if (y === undefined || touchY === null) return;
-    send({ type: 'scrollBy', delta: touchDragVh(touchY - y, opts.viewportHeight()) });
+    send({ type: 'scrollBy', delta: touchDeltaVh(touchY - y) });
     touchY = y;
   };
 
   const onTouchEnd: EventListener = () => {
     touchY = null;
-  };
-
-  const scrollFromKey = (key: string, shiftKey: boolean): number | null => {
-    if (key === 'ArrowDown') return ARROW_DELTA_VH;
-    if (key === 'ArrowUp') return -ARROW_DELTA_VH;
-    if (key === 'PageDown') return PAGE_DELTA_VH;
-    if (key === 'PageUp') return -PAGE_DELTA_VH;
-    if (key === ' ' && shiftKey) return -PAGE_DELTA_VH;
-    if (key === ' ' && !shiftKey) return PAGE_DELTA_VH;
-    return null;
   };
 
   const isHoldKey = (key: string) => key === ' ' || key === 'Enter';
@@ -95,7 +74,7 @@ export function attachInput(
       return;
     }
 
-    const delta = scrollFromKey(key.key, key.shiftKey);
+    const delta = keyDeltaVh(key.key, key.shiftKey);
     if (delta === null) return;
     key.preventDefault();
     send({ type: 'scrollBy', delta });

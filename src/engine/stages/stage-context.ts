@@ -10,6 +10,9 @@ export type StageAssets = {
 };
 
 /** Palette as hex strings, read once from the design tokens (D27). */
+/** Updated by the scene director each frame; stages read only. */
+export type SubjectFrameDistance = { value: number };
+
 export type StagePalette = {
   ink: string;
   inkRaised: string;
@@ -33,5 +36,6 @@ export type StageContext = {
   narrow: boolean;
   palette: StagePalette;
   tracker: DisposalTracker;
+  subjectFrameDistance: SubjectFrameDistance;
   assets?: StageAssets;
 };

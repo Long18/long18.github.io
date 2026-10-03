@@ -1,29 +1,25 @@
-import type { PerspectiveCamera } from 'three';
+import { Vector3, type PerspectiveCamera } from 'three';
 
 import { applyCamera } from '../camera/apply-camera';
-import {
-  DEFAULT_CAP_FOV,
-  DEFAULT_DESIGN_ASPECT,
-  DEFAULT_DESIGN_FOV,
-} from '../camera/camera-config';
-import { sampleCameraPath, type CameraPath, type CameraSample } from '../camera/camera-path';
+import { DEFAULT_CAP_FOV, DEFAULT_DESIGN_FOV } from '../camera/camera-config';
+import { sampleCameraPath, type CameraSample } from '../camera/camera-path';
 import { fovFor } from '../camera/framing';
 import { createRig, type Rig } from '../camera/rig';
-import { viewFor } from '../stages/stage-registry';
-import type { StageCamera } from '../stages/stage-view';
+import { frozenCameraPath, lerpCameraSample } from './scene-director-camera-blend';
 import { SCENE_DIRECTOR_TIMINGS } from './scene-director-config';
+import type { SubjectFrameDistance } from '../stages/stage-context';
+import {
+  publishSubjectFrameDistance,
+  resolveStageCamera,
+  stageFramesSubject,
+  subjectRadiusForStage,
+} from './scene-director-frame-subject';
+import { tickSubjectFrame } from './scene-director-subject-frame';
+import { createSubjectFrameReader, type SubjectFrameReader } from './subject-frame-read';
 
+const aimForDistance = new Vector3();
 const RIG_TIME_CONSTANT = 0.12;
 const RIG_MAX_OFFSET = 0.18;
-
-const DEFAULT_FRAMED_CAMERA: StageCamera = {
-  path: [
-    { t: 0, position: [0, 0, 5], target: [0, 0, 0] },
-    { t: 1, position: [0, 0, 4.4], target: [0, 0, 0] },
-  ],
-  designAspect: DEFAULT_DESIGN_ASPECT,
-  designFov: DEFAULT_DESIGN_FOV,
-};
 
 export type DirectorCameraState = {
   rig: Rig;
@@ -33,6 +29,13 @@ export type DirectorCameraState = {
   lastStageId: string | null;
   lastLocalProgress: number;
   detachPointer: (() => void) | null;
+  subjectFrame: SubjectFrameReader;
+  viewportWidth: number;
+  viewportHeight: number;
+  subjectFrameReady: boolean;
+  subjectSlotSync: boolean;
+  subjectRadii: Map<string, number>;
+  subjectFrameDistanceByStage: Map<string, SubjectFrameDistance>;
 };
 
 export function createDirectorCameraState(reducedMotion: boolean): DirectorCameraState {
@@ -48,47 +51,37 @@ export function createDirectorCameraState(reducedMotion: boolean): DirectorCamer
     lastStageId: null,
     lastLocalProgress: 0,
     detachPointer: null,
+    subjectFrame: createSubjectFrameReader(),
+    viewportWidth: 1,
+    viewportHeight: 1,
+    subjectFrameReady: false,
+    subjectSlotSync: false,
+    subjectRadii: new Map(),
+    subjectFrameDistanceByStage: new Map(),
   };
 }
 
-function stageCamera(stageId: string | null): StageCamera {
-  if (!stageId) return DEFAULT_FRAMED_CAMERA;
-  const view = viewFor(stageId);
-  return view?.camera ?? DEFAULT_FRAMED_CAMERA;
+export function resizeDirectorCameraViewport(
+  state: DirectorCameraState,
+  width: number,
+  height: number,
+): void {
+  state.viewportWidth = width > 0 ? width : 1;
+  state.viewportHeight = height > 0 ? height : 1;
+  state.subjectFrameReady = state.subjectFrame.remeasure(true);
+}
+
+export function notifyDirectorStageChanged(state: DirectorCameraState): void {
+  state.subjectSlotSync = true;
 }
 
 function sampleStage(stageId: string | null, t: number): CameraSample {
-  return sampleCameraPath(stageCamera(stageId).path, t);
+  return sampleCameraPath(resolveStageCamera(stageId).path, t);
 }
 
 function stageFov(stageId: string | null, aspect: number): number {
-  const { designAspect, designFov } = stageCamera(stageId);
-  return fovFor({
-    designAspect,
-    designFov,
-    aspect,
-    capFov: DEFAULT_CAP_FOV,
-  });
-}
-
-function lerpSample(a: CameraSample, b: CameraSample, t: number): CameraSample {
-  const u = t < 0 ? 0 : t > 1 ? 1 : t;
-  return {
-    position: [
-      a.position[0] + (b.position[0] - a.position[0]) * u,
-      a.position[1] + (b.position[1] - a.position[1]) * u,
-      a.position[2] + (b.position[2] - a.position[2]) * u,
-    ],
-    target: [
-      a.target[0] + (b.target[0] - a.target[0]) * u,
-      a.target[1] + (b.target[1] - a.target[1]) * u,
-      a.target[2] + (b.target[2] - a.target[2]) * u,
-    ],
-  };
-}
-
-function frozenPath(sample: CameraSample): CameraPath {
-  return [{ t: 0, position: [...sample.position], target: [...sample.target] }];
+  const { designAspect, designFov } = resolveStageCamera(stageId);
+  return fovFor({ designAspect, designFov, aspect, capFov: DEFAULT_CAP_FOV });
 }
 
 export function tickDirectorCamera(
@@ -116,14 +109,27 @@ export function tickDirectorCamera(
       state.framingFrom = null;
       state.framingElapsed = Number.POSITIVE_INFINITY;
     }
+    if (state.lastStageId !== null) {
+      notifyDirectorStageChanged(state);
+    }
     state.lastStageId = stageId;
+    state.subjectSlotSync = true;
+  }
+
+  if (!state.subjectFrameReady || state.subjectSlotSync) {
+    const snap = !state.subjectFrameReady || state.subjectSlotSync;
+    const measured = state.subjectFrame.remeasure(snap, stageId);
+    if (measured) {
+      state.subjectFrameReady = true;
+      state.subjectSlotSync = false;
+    }
   }
 
   const targetSample = sampleStage(stageId, localProgress);
   const targetFov = stageFov(stageId, aspect);
   const rigOffset = state.rig.step(dt, localProgress);
 
-  let path = stageCamera(stageId).path;
+  let path = resolveStageCamera(stageId).path;
   let scrubT = localProgress;
   let fov = targetFov;
 
@@ -132,8 +138,8 @@ export function tickDirectorCamera(
     state.framingElapsed += dt;
     const blendT =
       reducedMotion || easeSec <= 0 ? 1 : Math.min(1, state.framingElapsed / easeSec);
-    const blended = lerpSample(state.framingFrom, targetSample, blendT);
-    path = frozenPath(blended);
+    const blended = lerpCameraSample(state.framingFrom, targetSample, blendT);
+    path = frozenCameraPath(blended);
     scrubT = 0;
     fov = state.framingFromFov + (targetFov - state.framingFromFov) * blendT;
     if (blendT >= 1) state.framingFrom = null;
@@ -147,6 +153,34 @@ export function tickDirectorCamera(
     zoom: holdZoom,
     fov,
   });
+
+  const useSubjectFrame =
+    stageFramesSubject(stageId) &&
+    state.subjectFrameReady &&
+    state.subjectFrame.goal.size > 0;
+
+  const pathTarget = sampleCameraPath(path, scrubT).target;
+  aimForDistance.set(...pathTarget);
+  let frameDistance = camera.position.distanceTo(aimForDistance);
+
+  if (useSubjectFrame) {
+    frameDistance = tickSubjectFrame(camera, state.subjectFrame, {
+      viewportWidth: state.viewportWidth,
+      viewportHeight: state.viewportHeight,
+      dt,
+      reducedMotion,
+      target: pathTarget,
+      subjectRadius: subjectRadiusForStage(state, stageId),
+    });
+  } else {
+    camera.clearViewOffset();
+  }
+
+  publishSubjectFrameDistance(
+    stageId,
+    frameDistance,
+    state.subjectFrameDistanceByStage,
+  );
 
   state.lastLocalProgress = localProgress;
 }

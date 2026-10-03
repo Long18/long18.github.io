@@ -7,7 +7,13 @@ export type StageCamera = {
   path: CameraPath;
   designAspect: number;
   designFov: number;
+  /** When false, the director keeps the path camera and clears view offset (map, tunnel flight). */
+  frameSubject?: boolean;
+  /** Overrides auto-measure from the stage root after build (Port-normalised radius 1). */
+  subjectRadius?: number;
 };
+
+export type SubjectMeasure = Object3D | readonly Object3D[];
 
 export type StageViewLook = number | GradeLook;
 
@@ -31,4 +37,6 @@ export type StageView<Ctx> = {
   /** Objects the visitor can hover, drag and poke. */
   pickables?: () => Object3D[];
   poke?: (id: string) => void;
+  /** Assembly Port would pass to `fit()`; measured once after build, not per frame. */
+  subject?: () => SubjectMeasure;
 };

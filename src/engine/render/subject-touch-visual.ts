@@ -24,10 +24,17 @@ export function restSubjectYaw(object: Object3D): number {
 
 export function applyHoverLift(object: Object3D | null, hover: boolean): void {
   if (!object) return;
-  const rest = restLift(object);
-  const lift = hover ? SUBJECT_TOUCH_CONFIG.hoverLiftScale : 1;
+  let rest = restLift(object);
+  if (!Number.isFinite(rest.scale)) {
+    delete object.userData.touchLiftRest;
+    rest = restLift(object);
+  }
+  if (!Number.isFinite(rest.scale)) return;
   const y = hover ? SUBJECT_TOUCH_CONFIG.hoverLiftY : 0;
-  object.scale.setScalar(rest.scale * lift);
+  const lift = hover ? SUBJECT_TOUCH_CONFIG.hoverLiftScale : 1;
+  const nextScale = rest.scale * lift;
+  if (!Number.isFinite(nextScale)) return;
+  object.scale.setScalar(nextScale);
   object.position.y = rest.y + y;
 }
 

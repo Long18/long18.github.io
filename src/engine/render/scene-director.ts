@@ -12,7 +12,11 @@ import { attachPointer } from '../input/attach-pointer';
 import { installSceneEnvironment, type SceneEnvironment } from './materials/scene-environment';
 import { readPalette } from './read-palette';
 import { createBackdropCrossfade } from './scene-director-backdrop';
-import { createDirectorCameraState } from './scene-director-camera';
+import {
+  createDirectorCameraState,
+  resizeDirectorCameraViewport,
+} from './scene-director-camera';
+import { registerAllDirectorSubjectRadii } from './scene-director-subject-radius';
 import { type StageHoldState } from './scene-director-frame';
 import { createPassChain, type PassChain } from './passes/pass-chain';
 import { tickSceneDirectorFrame } from './scene-director-render';
@@ -85,6 +89,8 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
       roots.set(id, root);
 
       const tracker = createDisposalTracker();
+      const subjectFrameDistance = { value: 5 };
+      cameraState.subjectFrameDistanceByStage.set(id, subjectFrameDistance);
       const ctx = {
         root,
         camera,
@@ -93,6 +99,7 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
         narrow,
         palette,
         tracker,
+        subjectFrameDistance,
         assets: stageAssets(id, loading, tracker.signal),
       };
 
@@ -108,8 +115,12 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
     if (typeof host.renderer.getPixelRatio === 'function') {
       passChain = createPassChain(host.renderer, scene);
       const { clientWidth: w, clientHeight: h } = host.renderer.domElement;
-      if (w > 0 && h > 0) passChain.resize(w, h);
+      if (w > 0 && h > 0) {
+        resizeDirectorCameraViewport(cameraState, w, h);
+        passChain.resize(w, h);
+      }
       mountStageFrontScenes(passChain.frontScene, stageIds, stageViews, scene);
+      registerAllDirectorSubjectRadii(cameraState, stageIds, roots, passChain.frontScene, stageViews);
     }
   };
 
@@ -152,9 +163,11 @@ export function createSceneDirector(options: SceneDirectorOptions): SceneDirecto
   };
 
   const resizePasses = (): void => {
-    if (!passChain) return;
     const { clientWidth: w, clientHeight: h } = host.renderer.domElement;
-    if (w > 0 && h > 0) passChain.resize(w, h);
+    if (w > 0 && h > 0) {
+      resizeDirectorCameraViewport(cameraState, w, h);
+      passChain?.resize(w, h);
+    }
   };
 
   const dispose = (): void => {

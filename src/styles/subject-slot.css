@@ -1,0 +1,52 @@
+/* Subject outline: matches Port `layers/10-scene/scene.css` `.scene__subject`. */
+.subject-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vh, 60vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px dashed transparent;
+  border-radius: 50%;
+  display: grid;
+  place-items: start center;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.subject-slot[data-anchor='right'] {
+  left: 68%;
+}
+
+.subject-slot[data-anchor='left'] {
+  left: 32%;
+}
+
+.subject-slot[data-anchor='low'] {
+  top: 64%;
+}
+
+.subject-slot[data-anchor='full'] {
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+  translate: none;
+  border-radius: 0;
+}
+
+.subject-slot[data-size='ring'] {
+  width: min(20vh, 11rem);
+  padding: 0;
+  place-items: center;
+}
+
+@media (max-width: 767px) {
+  .subject-slot[data-anchor='low'] {
+    top: 70%;
+  }
+
+  .subject-slot[data-anchor='right'],
+  .subject-slot[data-anchor='left'] {
+    left: 50%;
+  }
+}

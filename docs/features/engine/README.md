@@ -15,6 +15,7 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 | Quality stepper | `src/engine/core/quality/quality-stepper.ts` |
 | Loading state | `src/engine/core/loading/loading-state.ts` |
 | Engine facade | `src/engine/core/engine/engine.ts`, `snapshot.ts`, `jump.ts` |
+| Input (wheel / touch / keys) | `src/engine/input/attach-input.ts`, `scroll-input-constants.ts` — Port rates: `VH_PER_WHEEL` 0.048, `VH_PER_TOUCH_PX` 0.11, `VH_PER_KEY` (arrows ±8, page ±35), wheel clamp ±500 px |
 | Frame loop | `src/engine/frame-loop.ts` |
 | Empty stage segments | `src/engine/stages/empty-stage.ts` |
 | Stage content | `src/content/stages.ts` |
@@ -36,6 +37,7 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 - Do not hardcode `createQualityStepper({ initial: 'high' })` in `createEngine`: the renderer host already starts at `resolveInitialQuality`; a mismatched core tier forces an extra `setTier` on the first frame.
 - Do not skip hold segment hooks when `hold.completed` without delivering `p = 1` once: stage tweens never reach their end pose otherwise.
 - Do not leave `gateHolding` set across hand-over when the key never released: the next gate snapshot keeps `holding` true until intent clears it.
+- Do not divide wheel or touch deltas by viewport height before `scrollBy`: Port moves target in viewport-height units with fixed multipliers; dividing by `innerHeight` makes scrolling feel stuck on tall viewports.
 
 ## Known gaps
 

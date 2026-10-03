@@ -11,7 +11,7 @@ Three.js renderer, composer passes, materials and shaders.
 | `createRendererHost` (`renderer-host.ts`) | Built — WebGLRenderer, tier pixel-ratio caps, resize, context loss/restored, render scale |
 | `pixelRatioFor` (`pixel-ratio.ts`) | Built — pure min(device, tier cap) × scale |
 | Tier caps (`render-config.ts`) | Built — high 2, medium 1.75, low 1.5 |
-| Scene director (`scene-director.ts`) | Built — one scene and camera, prebuilds stage views, pointer → active view, `mountFront` on pass chain, subject swap scales, ink/paper backdrop crossfade |
+| Scene director (`scene-director.ts`) | Built — one scene and camera, prebuilds stage views, pointer → active view, `mountFront` on pass chain, subject swap scales, ink/paper backdrop crossfade, DOM slot framing via `setViewOffset` + size-based distance (`subject-frame-read.ts`) |
 | `readPalette` / `scene-director-config` | Built — token palette once per build; swap timings from stages spec §6 |
 | Pass chain (`passes/pass-chain.ts`) | Built — 4× MSAA HalfFloat; scene → DoF (off on low) → frost (gate) → front → bloom → tone map → grade → cover |
 | Grade pass (`passes/grade-pass.ts`, `shaders/grade.glsl.ts`) | Built — exposure, contrast, saturation, tint, ripple, rays, grain, vignette, paper; `GradeLook` eases 0.25 s (0.05 s on hold) |
