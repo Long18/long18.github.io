@@ -1,3 +1,8 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment -- read meshopt GLB from public/ */
+// @ts-nocheck
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { Group } from 'three';
 
@@ -10,6 +15,22 @@ import {
 describe('model loader', () => {
   beforeEach(() => {
     resetModelLoaderCacheForTests();
+  });
+
+  it('parses meshopt-compressed hand glb from disk', async () => {
+    if (typeof globalThis.self === 'undefined') {
+      Object.defineProperty(globalThis, 'self', { value: globalThis });
+    }
+    const loading = createLoadingState();
+    const file = readFileSync(join(process.cwd(), 'public/models/godot-xr-hand.glb'));
+    const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+    const scene = await loadModel(
+      'hand',
+      { loading, group: 'critical' },
+      { loadBuffer: async () => buffer },
+    );
+    expect(scene).toBeDefined();
+    expect(scene.children.length).toBeGreaterThan(0);
   });
 
   it('fetches once per URL and returns distinct clones', async () => {

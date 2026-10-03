@@ -11,14 +11,25 @@ import { createClayMaterial } from '../../../render/materials/clay-material';
 import { createKnitMaterial } from '../../../render/materials/knit-material';
 import type { StageContext } from '../../stage-context';
 import type { PlayerConfig } from '../player-config';
+import {
+  playerHandAlongOffset,
+  playerHandGroupScale,
+  playerHandWorldLength,
+  PRIMITIVE_PLAYER_HAND_REACH,
+  PRIMITIVE_PLAYER_HAND_WRIST_TIP,
+} from '../player-hand-placement';
+import { PLAYER_SLEEVE_LENGTH_SHARE } from './hand-sleeve-mesh';
 
 export type HandsPoseParams = {
   closeness: number;
   meetX: number;
   meetY: number;
   unit: number;
+  viewW: number;
   bobL: number;
   bobR: number;
+  bobLiftL: number;
+  bobLiftR: number;
   curl: number;
 };
 
@@ -46,17 +57,22 @@ function makeHand(
     finger.rotation.x = 0.15;
     fingers.add(finger);
   }
+  const sleeveLen = PRIMITIVE_PLAYER_HAND_WRIST_TIP * PLAYER_SLEEVE_LENGTH_SHARE;
+  const wristRadius = PRIMITIVE_PLAYER_HAND_WRIST_TIP * 0.32;
+  const cuffX = -PRIMITIVE_PLAYER_HAND_WRIST_TIP * 0.24 * side;
   const sleeve = new Mesh(
-    tracker.track(new CylinderGeometry(0.16, 0.22, 1.4, 48)),
+    tracker.track(
+      new CylinderGeometry(wristRadius * 1.3, wristRadius * 1.7, sleeveLen, 48),
+    ),
     knit,
   );
-  sleeve.position.set(-0.55 * side, 0, 0);
+  sleeve.position.set(cuffX - (sleeveLen / 2) * side, 0, 0);
   sleeve.rotation.z = (Math.PI / 2) * side;
   const cuff = new Mesh(
-    tracker.track(new TorusGeometry(0.17, 0.04, 12, 32)),
+    tracker.track(new TorusGeometry(wristRadius * 1.32, wristRadius * 0.32, 12, 32)),
     knit,
   );
-  cuff.position.set(-0.55 * side, 0.35, 0);
+  cuff.position.set(cuffX, 0, 0);
   cuff.rotation.x = Math.PI / 2;
   const hand = new Group();
   hand.userData.pickId = side < 0 ? 'hand-left' : 'hand-right';
@@ -85,25 +101,39 @@ export function buildHandsSubject(ctx: StageContext, config: PlayerConfig): Hand
   return {
     group,
     pokeWave() {},
-    pose({ closeness, meetX, meetY, unit, bobL, bobR, curl }) {
-      const len = config.hands.handLenShare * unit;
-      const lerpTip = (gap: number) =>
-        gap + (config.hands.tipEnd - gap) * closeness;
-      const place = (hand: Group, side: -1 | 1, gap: number, angleDeg: number, bob: number) => {
+    pose({ closeness, meetX, meetY, unit, viewW, bobL, bobR, bobLiftL, bobLiftR, curl }) {
+      const worldLen = playerHandWorldLength(config.hands.handLenShare, unit);
+      const scale = playerHandGroupScale(worldLen, PRIMITIVE_PLAYER_HAND_WRIST_TIP);
+      const wristReach = PRIMITIVE_PLAYER_HAND_REACH;
+      const place = (
+        hand: Group,
+        side: -1 | 1,
+        gap: number,
+        angleDeg: number,
+        bob: number,
+        bobLift: number,
+      ) => {
         const angle = side < 0 ? deg(angleDeg) : Math.PI - deg(angleDeg);
-        const tip = lerpTip(gap) * unit;
+        const along = playerHandAlongOffset(
+          viewW,
+          gap,
+          config.hands.tipEnd,
+          closeness,
+          wristReach,
+          worldLen,
+        );
         hand.position.set(
-          meetX + Math.cos(angle) * -(tip + len * 0.5) + bob,
-          meetY + Math.sin(angle) * -(tip + len * 0.5) * 0.2,
+          meetX + Math.cos(angle) * -along + bob,
+          meetY + Math.sin(angle) * -along + bobLift,
           0,
         );
         hand.rotation.z = angle - Math.PI / 2;
-        hand.scale.set(side < 0 ? len : -len, len, len);
+        hand.scale.set(side < 0 ? scale : -scale, scale, scale);
         const fingers = hand.children[2] as Group | undefined;
         if (fingers) fingers.rotation.x = curl * 0.4;
       };
-      place(left, -1, config.hands.tipGap[0], config.hands.anglesDeg[0], bobL);
-      place(right, 1, config.hands.tipGap[1], config.hands.anglesDeg[1], bobR);
+      place(left, -1, config.hands.tipGap[0], config.hands.anglesDeg[0], bobL, bobLiftL);
+      place(right, 1, config.hands.tipGap[1], config.hands.anglesDeg[1], bobR, bobLiftR);
     },
   };
 }

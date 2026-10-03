@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  Bone,
   BoxGeometry,
   Group,
   InstancedMesh,
@@ -29,13 +30,42 @@ const palette: StagePalette = {
   signal: '#7eb8ff',
 };
 
+const FAKE_HAND_BONES = [
+  'Wrist_R',
+  'Index_Tip_R',
+  'Index_Metacarpal_R',
+  'Little_Metacarpal_R',
+  'Index_Proximal_R',
+  'Index_Intermediate_R',
+  'Index_Distal_R',
+  'Middle_Proximal_R',
+  'Middle_Intermediate_R',
+  'Middle_Distal_R',
+  'Middle_Tip_R',
+  'Ring_Proximal_R',
+  'Ring_Intermediate_R',
+  'Ring_Distal_R',
+  'Little_Proximal_R',
+  'Little_Intermediate_R',
+  'Little_Distal_R',
+  'Thumb_Metacarpal_R',
+  'Thumb_Proximal_R',
+  'Thumb_Distal_R',
+  'Thumb_Tip_R',
+] as const;
+
 function fakeHandModel(): Group {
-  const group = new Group();
-  group.userData.fromAssets = true;
-  group.add(
+  const model = new Group();
+  for (const name of FAKE_HAND_BONES) {
+    const bone = new Bone();
+    bone.name = name;
+    if (name === 'Index_Tip_R') bone.position.set(0, 0.14, 0);
+    model.add(bone);
+  }
+  model.add(
     new Mesh(new BoxGeometry(0.2, 0.2, 0.2), new MeshStandardMaterial()),
   );
-  return group;
+  return model;
 }
 
 function fakeAssets(
@@ -66,6 +96,7 @@ function fakeContext(
     narrow: false,
     palette,
     tracker,
+    subjectFrameDistance: { value: 5 },
     ...(assets ? { assets } : {}),
   };
   return { ctx, tracker };
@@ -104,6 +135,15 @@ describe('createPressStartView', () => {
     await view.build(ctx, ctx.tracker.signal);
     expect(ctx.root.children.length).toBeGreaterThan(0);
     expect(parent.children).toEqual([ctx.root]);
+  });
+
+  it('applies viewport hand scale when build finishes', async () => {
+    const { ctx } = fakeContext('high');
+    const view = createPressStartView();
+    await view.build(ctx, ctx.tracker.signal);
+    const hand = ctx.root.children[2] as Group;
+    expect(hand.userData.pickId).toBe('hand');
+    expect(hand.scale.x).toBeGreaterThan(1);
   });
 
   it('enter plus scrub(1) reaches a stable end pose', async () => {
@@ -253,6 +293,7 @@ describe('createPressStartView', () => {
     const front = new Scene();
     view.mountFront(front);
     expect(front.children.length).toBe(1);
+    expect(front.children[0]!.userData.stageId).toBe('press-start');
     expect(ctx.root.children.length).toBe(2);
   });
 });

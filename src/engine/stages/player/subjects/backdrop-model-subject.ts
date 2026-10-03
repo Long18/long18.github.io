@@ -4,6 +4,7 @@ import {
   MeshBasicMaterial,
   PerspectiveCamera,
   PlaneGeometry,
+  Quaternion,
   Vector3,
   type Texture,
 } from 'three';
@@ -26,7 +27,7 @@ const LAYER_SPECS: LayerSpec[] = [
   { id: 's1-foreground', depth: 4, anchor: 'bottom', height: 0.2, parallax: 0.07 },
 ];
 
-function viewRectAt(camera: PerspectiveCamera, distance: number) {
+export function viewRectAt(camera: PerspectiveCamera, distance: number) {
   const corner = new Vector3();
   corner.set(-1, -1, 0.5).applyMatrix4(camera.projectionMatrixInverse);
   corner.multiplyScalar(distance / -corner.z);
@@ -35,6 +36,27 @@ function viewRectAt(camera: PerspectiveCamera, distance: number) {
   corner.set(1, 1, 0.5).applyMatrix4(camera.projectionMatrixInverse);
   corner.multiplyScalar(distance / -corner.z);
   return { x0, y0, x1: corner.x, y1: corner.y };
+}
+
+export type BackdropLayerSizeInput = {
+  viewW: number;
+  viewH: number;
+  aspect: number;
+  anchor: 'cover' | 'bottom';
+  height: number;
+  parallax: number;
+};
+
+/** Port `portVfx.backdropStack` plane sizing (aspect in, plane size out). */
+export function backdropLayerPlaneSize(input: BackdropLayerSizeInput): { pw: number; ph: number } {
+  const { viewW, viewH, aspect, anchor, height, parallax } = input;
+  const room = 1 + 2 * parallax;
+  if (anchor === 'bottom') {
+    const ph = Math.max(height * viewH, (viewW * room) / aspect);
+    return { pw: ph * aspect, ph };
+  }
+  const fit = Math.max((viewW * room) / aspect, viewH * room);
+  return { pw: fit * aspect, ph: fit };
 }
 
 export async function buildBackdropModelSubject(ctx: StageContext): Promise<BackdropSubject> {
@@ -68,11 +90,15 @@ export async function buildBackdropModelSubject(ctx: StageContext): Promise<Back
   }
 
   const centre = new Vector3();
+  const groupQuat = new Quaternion();
+  const groupScale = new Vector3();
 
   return {
     group,
     pose({ parallaxX, parallaxY, scrollLift, breathY }) {
       camera.updateMatrixWorld();
+      camera.matrixWorld.decompose(group.position, groupQuat, groupScale);
+      group.quaternion.copy(groupQuat);
       const rigX = Math.max(-1, Math.min(1, parallaxX));
       const rigY = Math.max(-1, Math.min(1, parallaxY + scrollLift * 0.5 + breathY * 0.2));
       const originZ = camera.getWorldPosition(centre).length();
@@ -82,17 +108,14 @@ export async function buildBackdropModelSubject(ctx: StageContext): Promise<Back
         const r = viewRectAt(camera, distance);
         const w = r.x1 - r.x0;
         const h = r.y1 - r.y0;
-        const room = 1 + 2 * spec.parallax;
-        let pw: number;
-        let ph: number;
-        if (spec.anchor === 'bottom') {
-          ph = Math.max(spec.height * h, (w * room) / aspect);
-          pw = ph * aspect;
-        } else {
-          const fit = Math.max((w * room) / aspect, h * room);
-          ph = fit;
-          pw = fit * aspect;
-        }
+        const { pw, ph } = backdropLayerPlaneSize({
+          viewW: w,
+          viewH: h,
+          aspect,
+          anchor: spec.anchor,
+          height: spec.height,
+          parallax: spec.parallax,
+        });
         const shiftX = -rigX * spec.parallax * w;
         const shiftY = rigY * spec.parallax * h;
         const cy =

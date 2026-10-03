@@ -51,3 +51,12 @@ export function assetTextureUrl(id: AssetTextureId): string {
 export function isAssetModelId(id: AssetId): id is AssetModelId {
   return id in MODEL_PATH;
 }
+
+/** Relative paths under `public/` for every model and texture id in loader config. */
+export function listConfiguredPublicAssetRelPaths(): readonly string[] {
+  return [...Object.values(MODEL_PATH), ...Object.values(TEXTURE_PATH)];
+}
+
+export const ASSET_MODEL_IDS = Object.keys(MODEL_PATH) as AssetModelId[];
+
+export const ASSET_TEXTURE_IDS = Object.keys(TEXTURE_PATH) as AssetTextureId[];

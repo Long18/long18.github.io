@@ -2,6 +2,7 @@ import { Vector3, type Scene } from 'three';
 
 import type { StageContext } from '../stage-context';
 import type { StageView } from '../stage-view';
+import { handVisibleHeight } from './hand-placement';
 import { easeToward, fingertipWorldFromNdc } from './hand-pointer';
 import {
   getPressStartConfig,
@@ -18,7 +19,7 @@ import {
 import { buildHandModelSubject } from './subjects/hand-model-subject';
 import { buildHandSubject, type HandSubject } from './subjects/hand-subject';
 
-const VIEW_DISTANCE = 6;
+const fingertipGoal = new Vector3();
 
 export type PressStartStageView = StageView<StageContext> & {
   pickables: () => import('three').Object3D[];
@@ -42,8 +43,14 @@ export function createPressStartView(): PressStartStageView {
   let pointerNy = 0;
   let pointerSeen = false;
   let lookAmount = 0;
+  let handRiseT = 0;
   const fingertipCurrent = new Vector3();
   let fingertipPlaced = false;
+
+  const visibleHeight = (): number => {
+    if (!ctx) return 4;
+    return handVisibleHeight(ctx.subjectFrameDistance.value, ctx.camera.fov);
+  };
 
   const repose = (): void => {
     if (!hand || !backdrop || !particles) return;
@@ -57,10 +64,15 @@ export function createPressStartView(): PressStartStageView {
       0,
       pokeGlow,
       follow,
+      visibleHeight(),
+      handRiseT,
     );
   };
 
   return {
+    subject() {
+      return hand.group;
+    },
     pickables() {
       return hand ? [hand.group] : [];
     },
@@ -102,10 +114,24 @@ export function createPressStartView(): PressStartStageView {
       particles = buildFrostParticlesSubject(context, cfg.particles.count);
       context.root.add(backdrop.group, particles.group, hand.group);
       registerPressStartHand(hand.group);
+      handRiseT = context.reducedMotion ? 1 : 0;
+      applyPressStartScrub(
+        context.reducedMotion ? 0.35 : 0,
+        cfg,
+        hand,
+        backdrop,
+        particles,
+        0,
+        0,
+        undefined,
+        handVisibleHeight(context.subjectFrameDistance.value, context.camera.fov),
+        handRiseT,
+      );
     },
     enter() {
       scrubT = 0;
       fingertipPlaced = false;
+      handRiseT = ctx?.reducedMotion ? 1 : 0;
       repose();
     },
     scrub(t) {
@@ -121,18 +147,25 @@ export function createPressStartView(): PressStartStageView {
         ambient += dt;
       }
       const sway = ctx.reducedMotion ? 0 : Math.sin(ambient * 1.2) * 0.5;
+      const viewDistance = ctx.subjectFrameDistance.value;
+      const vis = handVisibleHeight(viewDistance, ctx.camera.fov);
       let follow: Vector3 | undefined;
       if (!ctx.reducedMotion) {
-        const goal = fingertipWorldFromNdc(
+        handRiseT = Math.min(handRiseT + dt / cfg.hand.riseS, 1);
+      }
+
+      if (!ctx.reducedMotion) {
+        fingertipWorldFromNdc(
           ctx.camera,
-          VIEW_DISTANCE,
+          viewDistance,
           pointerNx,
           pointerNy,
           pointerSeen,
+          fingertipGoal,
         );
         easeToward(
           fingertipCurrent,
-          goal,
+          fingertipGoal,
           cfg.hand.easePerFrame,
           dt,
           !fingertipPlaced,
@@ -149,6 +182,8 @@ export function createPressStartView(): PressStartStageView {
         sway,
         pokeGlow,
         follow,
+        vis,
+        handRiseT,
       );
     },
     teardown() {

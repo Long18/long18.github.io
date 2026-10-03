@@ -27,6 +27,7 @@ describe('buildPlayerCoinRingSubject', () => {
       narrow: false,
       palette,
       tracker: createDisposalTracker(),
+      subjectFrameDistance: { value: 5 },
     };
     const ring = buildPlayerCoinRingSubject(ctx, getPlayerConfig('high'));
     ring.pose({ progress: 0.12, meetX: 0, meetY: 0, unit: 6, orbitAngle: 0 });

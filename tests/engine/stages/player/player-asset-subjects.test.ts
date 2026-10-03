@@ -40,6 +40,7 @@ function makeContext(assets?: StageAssets): StageContext {
     narrow: false,
     palette,
     tracker,
+    subjectFrameDistance: { value: 5 },
     assets,
   };
 }

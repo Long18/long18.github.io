@@ -18,13 +18,39 @@ function smoothstep(t: number): number {
   return x * x * (3 - 2 * x);
 }
 
-export function layoutUnit(camera: PerspectiveCamera): number {
+export type PlayerLayoutFrame = {
+  z: number;
+  w: number;
+  h: number;
+  unit: number;
+  wide: number;
+};
+
+function viewFrustumScale(camera: PerspectiveCamera): { w: number; h: number } {
+  const view = camera.view;
+  if (!view?.enabled || !view.fullWidth || !view.fullHeight) {
+    return { w: 1, h: 1 };
+  }
+  return { w: view.width / view.fullWidth, h: view.height / view.fullHeight };
+}
+
+export function layoutFrame(camera: PerspectiveCamera): PlayerLayoutFrame {
   const tan = Math.tan((camera.fov * Math.PI) / 360);
+  const { w: wScale, h: hScale } = viewFrustumScale(camera);
   const z = Math.max(7.2, 4.8 / (2 * camera.aspect * tan));
-  const h = 2 * z * tan;
-  const w = h * camera.aspect;
-  const wide = smoothstep((camera.aspect - 0.7) / 0.6);
-  return w * (1 + 0.8 * (1 - wide));
+  const hFull = 2 * z * tan;
+  const wFull = hFull * camera.aspect;
+  const h = hFull * hScale;
+  const w = wFull * wScale;
+  const aspect = w / Math.max(h, 1e-6);
+  const wide = smoothstep((aspect - 0.7) / 0.6);
+  const unit = w * (1 + 0.8 * (1 - wide));
+  return { z, w, h, unit, wide };
+}
+
+/** Hand and coin scale reference (Port `frame.unit`). */
+export function layoutUnit(camera: PerspectiveCamera): number {
+  return layoutFrame(camera).unit;
 }
 
 export type PlayerSubjects = {
@@ -70,10 +96,10 @@ export function posePlayerStage(input: PlayerPoseInput): GradeLook {
   const rays = beatWindow(progress, beats.godRays.from, beats.godRays.to);
   const paperRise = beatWindow(progress, beats.paperRise.from, beats.paperRise.to);
 
-  const unit = layoutUnit(ctx.camera);
-  const wide = smoothstep((ctx.camera.aspect - 0.7) / 0.6);
-  const meetX = config.hands.meet[0] * unit * wide;
-  const meetY = config.hands.meet[1] * unit * (1 + 0.02 * (1 - wide));
+  const frame = layoutFrame(ctx.camera);
+  const { w, h, unit, wide } = frame;
+  const meetX = config.hands.meet[0] * w * wide;
+  const meetY = (config.hands.meet[1] + 0.02 * (1 - wide)) * h;
 
   const face = beatWindow(progress, beats.playerFaceViewer.from, beats.playerFaceViewer.to);
   const turnY =
@@ -82,8 +108,10 @@ export function posePlayerStage(input: PlayerPoseInput): GradeLook {
       : smoothstep((progress - 0.9) / 0.1) * 0.9;
 
   const curl = 0.14 + 0.2 * handEase;
-  const bobL = ctx.reducedMotion ? 0 : Math.sin(time * 0.9) * 0.012 * unit;
-  const bobR = ctx.reducedMotion ? 0 : Math.sin(time * 0.9 + 2.4) * 0.012 * unit;
+  const bobL = ctx.reducedMotion ? 0 : Math.sin(time * 0.9) * 0.012 * w;
+  const bobR = ctx.reducedMotion ? 0 : Math.sin(time * 0.9 + 2.4) * 0.012 * w;
+  const bobLiftL = ctx.reducedMotion ? 0 : Math.cos(time * 0.7) * 0.008 * w;
+  const bobLiftR = ctx.reducedMotion ? 0 : Math.cos(time * 0.7 + 1) * 0.008 * w;
 
   subjects.backdrop.pose({
     parallaxX: 0,
@@ -93,7 +121,18 @@ export function posePlayerStage(input: PlayerPoseInput): GradeLook {
   });
 
   subjects.hands.setTime?.(time);
-  subjects.hands.pose({ closeness: handEase, meetX, meetY, unit, bobL, bobR, curl });
+  subjects.hands.pose({
+    closeness: handEase,
+    meetX,
+    meetY,
+    unit,
+    viewW: w,
+    bobL,
+    bobR,
+    bobLiftL,
+    bobLiftR,
+    curl,
+  });
 
   const hopY =
     cheerT > 0 ? 0.12 * unit * Math.sin(Math.min(cheerT, 1) * Math.PI) : 0;

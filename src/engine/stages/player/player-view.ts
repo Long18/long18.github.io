@@ -16,7 +16,6 @@ import { buildPlayerCoinRingSubject } from './subjects/player-coin-ring-subject'
 import { buildSparksSubject } from './subjects/sparks-subject';
 
 const SCRUB_SMOOTH = 0.15;
-
 export type PlayerStageView = StageView<StageContext> & {
   readonly look: GradeLook;
   pickables: () => import('three').Object3D[];
@@ -73,6 +72,9 @@ export function createPlayerView(): StageView<StageContext> {
     camera: playerCamera,
     get look() {
       return gradeLook;
+    },
+    subject() {
+      return [hands.current, knight.current, coins.current].flatMap((s) => (s ? [s.group] : []));
     },
     pickables() {
       const items = knight.current ? [knight.current.group] : [];

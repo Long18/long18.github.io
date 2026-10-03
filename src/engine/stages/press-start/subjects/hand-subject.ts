@@ -20,25 +20,33 @@ export type HandPoseParams = {
 
 export type HandSubject = {
   group: Group;
-  pose: (params: HandPoseParams) => void;
+  wristToTipLength: number;
+  pose: (params: HandViewportPose) => void;
 };
 
-const REST_Y = -2.2;
-const CENTRE_Y = 0.15;
+/** Wrist to index tip for the primitive stand-in hand. */
+export const PRIMITIVE_HAND_WRIST_TIP = 0.63;
+
+export type HandViewportPose = HandPoseParams & {
+  visibleHeight: number;
+  dropViewportShare: number;
+  wristToTipLength: number;
+};
 
 export function poseHandGroup(
   group: Group,
   spark: Object3D,
-  { rise, drop, glow, idleSway, follow }: HandPoseParams,
+  { rise, drop, glow, idleSway, follow, visibleHeight, dropViewportShare, wristToTipLength }: HandViewportPose,
 ): void {
   const riseEased = 1 - (1 - rise) ** 2;
-  const riseY = REST_Y + (CENTRE_Y - REST_Y) * riseEased - drop ** 2 * 1.4;
+  const sinkY = ((1 - riseEased) + drop ** 2) * dropViewportShare * visibleHeight;
   if (follow) {
-    const sink = (1 - riseEased) * 1.4 + drop ** 2 * 1.4;
-    group.position.set(follow.x + idleSway * 0.02, follow.y - sink, follow.z);
+    group.position.set(follow.x + idleSway * 0.02, follow.y - sinkY, follow.z);
   } else {
-    group.position.set(idleSway * 0.02, riseY, 0);
+    group.position.set(idleSway * 0.02, -sinkY, 0);
   }
+  const scale = (visibleHeight * 0.5) / Math.max(wristToTipLength, 1e-6);
+  group.scale.setScalar(scale);
   const s = 1 + glow * 1.5;
   spark.scale.set(s, s, s);
 }
@@ -85,10 +93,10 @@ export function buildHandSubject(ctx: StageContext): HandSubject {
   group.name = 'hand';
   group.userData.pickId = 'hand';
   group.add(hand);
-  group.position.y = REST_Y;
 
   return {
     group,
+    wristToTipLength: PRIMITIVE_HAND_WRIST_TIP,
     pose(params) {
       poseHandGroup(group, spark, params);
     },

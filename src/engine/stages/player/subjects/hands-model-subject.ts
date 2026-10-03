@@ -13,8 +13,13 @@ import { createKnitMaterial } from '../../../render/materials/knit-material';
 import type { StageContext } from '../../stage-context';
 import type { PlayerConfig } from '../player-config';
 import type { HandsSubject } from './hands-subject';
-import { buildHandCurlRig } from './hand-curl-rig';
-import { attachKnitSleeve } from './hand-sleeve-mesh';
+import { buildHandCurlRig, pivotHandAtMiddleKnuckle } from './hand-curl-rig';
+import {
+  playerHandAlongOffset,
+  playerHandGroupScale,
+  playerHandWorldLength,
+} from '../player-hand-placement';
+import { attachKnitSleeve, PLAYER_SLEEVE_LENGTH_SHARE } from './hand-sleeve-mesh';
 import { trackSceneDisposables } from '../../track-scene-disposables';
 
 type BuiltHand = {
@@ -45,7 +50,7 @@ function buildModelHand(
   const model = cloneModelScene(master);
   trackSceneDisposables(ctx, model);
   applySkin(model, skin);
-  const rig = buildHandCurlRig(model);
+  const rig = buildHandCurlRig(model, 'player');
 
   const wristBone = model.getObjectByName('Wrist_R');
   const wrist = new Vector3();
@@ -58,15 +63,17 @@ function buildModelHand(
       indexTip.getWorldPosition(tip);
       along.copy(tip).sub(wrist).normalize();
     }
-    const handSize = rig?.handLength ?? 0.12;
-    attachKnitSleeve(model, knit, ctx.tracker, wrist, along, handSize);
+    const handSize = rig?.layoutScaleLength ?? rig?.handLength ?? 0.12;
+    attachKnitSleeve(model, knit, ctx.tracker, wrist, along, handSize, PLAYER_SLEEVE_LENGTH_SHARE);
   }
 
+  const orient = pivotHandAtMiddleKnuckle(model);
   const roller = new Group();
   roller.rotation.y = rollY;
-  roller.add(model);
+  roller.add(orient);
 
   const hand = new Group();
+  hand.userData.pickId = rollY > 0 ? 'hand-left' : 'hand-right';
   hand.add(roller);
 
   const reach = rig?.wristReach ?? 0.5;
@@ -106,32 +113,52 @@ export async function buildHandsModelSubject(
   return {
     group,
     pokeWave() {},
-    pose({ closeness, meetX, meetY, unit, bobL, bobR, curl: curlAmt }) {
+    pose({
+      closeness,
+      meetX,
+      meetY,
+      unit,
+      viewW,
+      bobL,
+      bobR,
+      bobLiftL,
+      bobLiftR,
+      curl: curlAmt,
+    }) {
       curl = curlAmt;
-      const len = config.hands.handLenShare * unit;
-      const lerpTip = (gap: number) => gap + (config.hands.tipEnd - gap) * closeness;
+      const worldLen = playerHandWorldLength(config.hands.handLenShare, unit);
       const place = (
         built: BuiltHand,
         side: -1 | 1,
         gap: number,
         angleDeg: number,
         bob: number,
+        bobLift: number,
         phase: number,
       ) => {
         const angle = side < 0 ? deg(angleDeg) : Math.PI - deg(angleDeg);
-        const tip = lerpTip(gap) * unit;
-        const scale = len / Math.max(built.rig?.handLength ?? 0.12, 0.001);
+        const along = playerHandAlongOffset(
+          viewW,
+          gap,
+          config.hands.tipEnd,
+          closeness,
+          built.reach,
+          worldLen,
+        );
+        const nativeLen =
+          built.rig?.layoutScaleLength ?? built.rig?.handLength ?? 0.12;
+        const scale = playerHandGroupScale(worldLen, nativeLen);
         built.group.position.set(
-          meetX + Math.cos(angle) * -(tip + len * built.reach) + bob,
-          meetY + Math.sin(angle) * -(tip + len * built.reach) * 0.2,
+          meetX + Math.cos(angle) * -along + bob,
+          meetY + Math.sin(angle) * -along + bobLift,
           0,
         );
         built.group.rotation.z = angle - Math.PI / 2;
         built.group.scale.set(side < 0 ? scale : -scale, scale, scale);
         built.rig?.pose(curl, time + phase);
       };
-      place(left, -1, config.hands.tipGap[0], config.hands.anglesDeg[0], bobL, 0);
-      place(right, 1, config.hands.tipGap[1], config.hands.anglesDeg[1], bobR, 1.3);
+      place(left, -1, config.hands.tipGap[0], config.hands.anglesDeg[0], bobL, bobLiftL, 0);
+      place(right, 1, config.hands.tipGap[1], config.hands.anglesDeg[1], bobR, bobLiftR, 1.3);
     },
     setTime(t: number) {
       time = t;

@@ -96,4 +96,6 @@ export const playerCamera: StageCamera = {
   path: playerCameraPath,
   designAspect: DEFAULT_DESIGN_ASPECT,
   designFov: DEFAULT_DESIGN_FOV,
+  /** Port `player.js` `view(cam)` fills the canvas; no DOM subject-slot crop. */
+  frameSubject: false,
 };

@@ -11,6 +11,13 @@ import {
 import type { DisposalTracker } from '../../disposal-tracker';
 import { skinnedMeshes } from './hand-curl-rig';
 
+export const GATE_SLEEVE_LENGTH_SHARE = 4;
+export const PLAYER_SLEEVE_LENGTH_SHARE = 6;
+
+export function sleeveLengthForHand(handSize: number, lengthShare: number): number {
+  return handSize * lengthShare;
+}
+
 export function attachKnitSleeve(
   model: Object3D,
   knit: MeshStandardMaterial,
@@ -18,6 +25,7 @@ export function attachKnitSleeve(
   wrist: Vector3,
   along: Vector3,
   handSize: number,
+  lengthShare = PLAYER_SLEEVE_LENGTH_SHARE,
 ): void {
   const samples: Array<[number, Vector3]> = [];
   const vertex = new Vector3();
@@ -35,7 +43,7 @@ export function attachKnitSleeve(
     rim.reduce((sum, [d, point]) => sum + point.clone().sub(wrist).addScaledVector(along, -d).length(), 0) /
     Math.max(rim.length, 1);
   const cuffAt = wrist.clone().addScaledVector(along, cut + handSize * 0.12);
-  const sleeveLength = handSize * 6;
+  const sleeveLength = sleeveLengthForHand(handSize, lengthShare);
   const orientY = new Vector3(0, 1, 0);
   const quat = new Quaternion().setFromUnitVectors(orientY, along.clone().normalize());
 

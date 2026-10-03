@@ -1,5 +1,7 @@
 import {
   Bone,
+  Group,
+  Matrix4,
   Object3D,
   Quaternion,
   SkinnedMesh,
@@ -8,6 +10,11 @@ import {
 
 const FINGERS = { Index: 0.45, Middle: 1, Ring: 1.05, Little: 1.1, Thumb: 0.8 } as const;
 const AXES = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)];
+
+export const GATE_INDEX_ANGLES = [0.08, 0.06] as const;
+export const CURL_JOINT_ANGLES = [1.45, 1.6, 0.9] as const;
+
+export type HandCurlPreset = 'gate' | 'player';
 
 type Joint = {
   joint: Bone;
@@ -21,7 +28,10 @@ type Joint = {
 export type HandCurlRig = {
   pose: (curl: number, time: number) => void;
   wristReach: number;
+  /** Wrist–index tip after preset bends (curl tests). */
   handLength: number;
+  /** Wrist–index tip before bends; Port `size` for scale and sleeve. */
+  layoutScaleLength: number;
 };
 
 function tipPos(bone: (name: string) => Bone | undefined, name: string): Vector3 {
@@ -32,7 +42,28 @@ function tipPos(bone: (name: string) => Bone | undefined, name: string): Vector3
   return out;
 }
 
-export function buildHandCurlRig(model: Object3D): HandCurlRig | null {
+export function pivotHandAtMiddleKnuckle(model: Object3D): Group {
+  model.updateMatrixWorld(true);
+  const bone = (name: string) => model.getObjectByName(`${name}_R`) as Bone | undefined;
+  const along = tipPos(bone, 'Index_Tip').sub(tipPos(bone, 'Wrist')).normalize();
+  const across = tipPos(bone, 'Index_Metacarpal').sub(tipPos(bone, 'Little_Metacarpal')).normalize();
+  const back = new Vector3().crossVectors(across, along).normalize();
+  const side = new Vector3().crossVectors(along, back);
+  const basis = new Matrix4().makeBasis(side, along, back).transpose();
+
+  const orient = new Group();
+  orient.quaternion.setFromRotationMatrix(basis);
+  orient.add(model);
+  orient.updateMatrixWorld(true);
+  const knuckle = tipPos(bone, 'Middle_Proximal');
+  model.position.sub(orient.worldToLocal(knuckle.clone()));
+  return orient;
+}
+
+export function buildHandCurlRig(
+  model: Object3D,
+  preset: HandCurlPreset = 'player',
+): HandCurlRig | null {
   const bone = (name: string) => model.getObjectByName(`${name}_R`) as Bone | undefined;
   if (!bone('Wrist')) return null;
 
@@ -41,12 +72,22 @@ export function buildHandCurlRig(model: Object3D): HandCurlRig | null {
   const across = tipPos(bone, 'Index_Metacarpal').sub(tipPos(bone, 'Little_Metacarpal')).normalize();
   const back = new Vector3().crossVectors(across, along).normalize();
   const palm = back.clone().negate();
-  const handLength = tipPos(bone, 'Index_Tip').distanceTo(tipPos(bone, 'Wrist'));
+  const layoutScaleLength = tipPos(bone, 'Index_Tip').distanceTo(tipPos(bone, 'Wrist'));
+  const knuckle = tipPos(bone, 'Middle_Proximal');
+  const middleTip = tipPos(bone, 'Middle_Tip');
+  const wristReach =
+    middleTip.clone().sub(knuckle).dot(along) / Math.max(layoutScaleLength, 0.001);
 
   const joints: Joint[] = [];
   const spin = new Quaternion();
 
-  const bend = (finger: string, names: string[], angles: number[], toward: Vector3) => {
+  const bend = (
+    finger: string,
+    names: string[],
+    angles: number[],
+    toward: Vector3,
+    weights?: Partial<Record<string, number>>,
+  ) => {
     names.forEach((name, i) => {
       const joint = bone(`${finger}_${name}`);
       if (!joint) return;
@@ -64,37 +105,51 @@ export function buildHandCurlRig(model: Object3D): HandCurlRig | null {
       const angle = Math.sign(best.gain) * angles[i];
       joint.rotateOnAxis(best.axis, angle);
       model.updateMatrixWorld(true);
+      const weight = weights?.[finger] ?? FINGERS[finger as keyof typeof FINGERS] ?? 1;
       joints.push({
         joint,
         rest,
         axis: best.axis.clone(),
         angle,
-        weight: FINGERS[finger as keyof typeof FINGERS] ?? 1,
+        weight,
         phase: joints.length * 0.9,
       });
     });
   };
 
+  if (preset === 'gate') {
+    for (const finger of ['Middle', 'Ring', 'Little']) {
+      bend(finger, ['Proximal', 'Intermediate', 'Distal'], [...CURL_JOINT_ANGLES], palm);
+    }
+    bend('Index', ['Proximal', 'Intermediate'], [...GATE_INDEX_ANGLES], palm);
+    const toMiddle = tipPos(bone, 'Middle_Intermediate').sub(tipPos(bone, 'Thumb_Tip')).normalize();
+    bend('Thumb', ['Metacarpal', 'Proximal', 'Distal'], [0.3, 0.45, 0.5], toMiddle);
+    const handLength = tipPos(bone, 'Index_Tip').distanceTo(tipPos(bone, 'Wrist'));
+    const baked = joints.map(({ joint }) => joint.quaternion.clone());
+    return {
+      wristReach,
+      handLength,
+      layoutScaleLength,
+      pose(_curl, time) {
+        joints.forEach(({ joint, axis, phase }, i) => {
+          const wiggle = Math.sin(time * 2.1 + phase) * 0.03;
+          joint.quaternion.copy(baked[i]).multiply(spin.setFromAxisAngle(axis, wiggle));
+        });
+      },
+    };
+  }
+
   for (const finger of ['Index', 'Middle', 'Ring', 'Little']) {
-    bend(finger, ['Proximal', 'Intermediate', 'Distal'], [1.45, 1.6, 0.9], palm);
+    bend(finger, ['Proximal', 'Intermediate', 'Distal'], [...CURL_JOINT_ANGLES], palm);
   }
   const toMiddle = tipPos(bone, 'Middle_Intermediate').sub(tipPos(bone, 'Thumb_Tip')).normalize();
   bend('Thumb', ['Metacarpal', 'Proximal', 'Distal'], [0.3, 0.45, 0.5], toMiddle);
-
-  let reach = 0.5;
-  const middleKnuckle = bone('Middle_Proximal');
-  const middleTip = bone('Middle_Tip');
-  if (middleKnuckle && middleTip) {
-    const knuckle = new Vector3();
-    const tip = new Vector3();
-    middleKnuckle.getWorldPosition(knuckle);
-    middleTip.getWorldPosition(tip);
-    reach = tip.sub(knuckle).dot(along) / Math.max(handLength, 0.001);
-  }
+  const handLength = tipPos(bone, 'Index_Tip').distanceTo(tipPos(bone, 'Wrist'));
 
   return {
-    wristReach: reach,
+    wristReach,
     handLength,
+    layoutScaleLength,
     pose(curl, time) {
       for (const { joint, rest, axis, angle, weight, phase } of joints) {
         const amount = Math.max(
