@@ -6,10 +6,12 @@ export function resolveHintI18nKey(
   hint: EngineHint,
   gateShown: boolean,
   webglContextLost = false,
+  stageId = '',
 ): I18nKey | null {
   if (webglContextLost) return 'hud.hint.restoring';
   if (gateShown) return null;
   if (phase === 'loading') return 'hud.hint.loading';
+  if (hint === 'scroll' && stageId === 'explore') return 'hud.hint.pickProject';
   if (hint === 'scroll') return 'hud.hint.scroll';
   if (hint === 'hold') return 'hud.hint.hold';
   return null;
@@ -20,6 +22,10 @@ export function hintVisible(
   hint: EngineHint,
   gateShown: boolean,
   webglContextLost = false,
+  stageId = '',
 ): boolean {
-  return resolveHintI18nKey(phase, hint, gateShown, webglContextLost) !== null;
+  return (
+    resolveHintI18nKey(phase, hint, gateShown, webglContextLost, stageId) !==
+    null
+  );
 }

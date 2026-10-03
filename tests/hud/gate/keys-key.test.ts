@@ -6,7 +6,9 @@ describe('keys-key', () => {
   it('maps scroll, hold, and menu states', () => {
     expect(resolveKeysI18nKey('gate', false, false)).toBe('hud.keys.hold');
     expect(resolveKeysI18nKey('running', true, false)).toBe('hud.keys.holdMenu');
-    expect(resolveKeysI18nKey('running', false, false)).toBe('hud.keys.scrollMenu');
+    expect(resolveKeysI18nKey('running', false, false)).toBe(
+      'hud.keys.scrollMenu',
+    );
     expect(resolveKeysI18nKey('running', false, true)).toBe(
       'hud.keys.scrollHoldMenu',
     );

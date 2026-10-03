@@ -10,3 +10,11 @@ describe('hint-key webgl context', () => {
     expect(hintVisible('running', 'scroll', false, true)).toBe(true);
   });
 });
+
+describe('hint-key explore', () => {
+  it('uses pick project on the explore stage', () => {
+    expect(
+      resolveHintI18nKey('running', 'scroll', false, false, 'explore'),
+    ).toBe('hud.hint.pickProject');
+  });
+});

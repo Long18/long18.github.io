@@ -35,18 +35,26 @@ describe('HudRuler', () => {
   it('renders stage nav with aria label and jump buttons', () => {
     const engine = engineAtStage('player');
     const html = renderToString(
-      <HudRuler store={createEngineStore(engine)} locale="en" />,
+      <HudRuler
+        store={createEngineStore(engine)}
+        locale="en"
+        menuOpen={false}
+      />,
     );
     expect(html).toContain('aria-label="Stages"');
     expect(html).toContain('LV 01');
-    expect(html).toContain('LV 05');
     expect(html).toContain('type="button"');
+    expect((html.match(/ruler-track__major--solo/g) ?? []).length).toBe(1);
   });
 
   it('marks the current stage with aria-current', () => {
     const engine = engineAtStage('shipped');
     const html = renderToString(
-      <HudRuler store={createEngineStore(engine)} locale="en" />,
+      <HudRuler
+        store={createEngineStore(engine)}
+        locale="en"
+        menuOpen={false}
+      />,
     );
     expect(html).toContain('aria-current="step"');
     expect(html).toContain('aria-label="LV 02"');
@@ -56,7 +64,11 @@ describe('HudRuler', () => {
     const engine = engineAtStage('player');
     engine.dispatch({ type: 'jumpTo', stageId: 'stack' });
     const html = renderToString(
-      <HudRuler store={createEngineStore(engine)} locale="vi" />,
+      <HudRuler
+        store={createEngineStore(engine)}
+        locale="vi"
+        menuOpen={false}
+      />,
     );
     expect(html).toContain('Đang nhảy tới LV');
   });

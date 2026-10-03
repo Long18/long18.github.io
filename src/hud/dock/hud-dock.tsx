@@ -55,7 +55,7 @@ export function HudDock({
   }, [menuOpen, onMenuOpenChange]);
 
   return (
-    <div className="flex w-[var(--dock-width)] max-w-full flex-col gap-2 rounded-2xl border border-[var(--hud-border)] bg-[var(--hud-surface)] p-2 text-[var(--hud-fg)] shadow-[var(--hud-shadow)]">
+    <div className="hud-dock flex max-w-full flex-col border border-[var(--hud-border)] bg-[var(--hud-surface)] text-[var(--hud-fg)] shadow-[var(--hud-shadow)] backdrop-blur-[var(--hud-blur)]">
       <HudMenu
         locale={locale}
         listId={listId}
@@ -64,27 +64,21 @@ export function HudDock({
         narrow={narrow}
         onLocaleChange={onLocaleChange}
       />
-      <div className="flex items-center gap-2">
+      <div className="hud-dock__row">
         <button
           type="button"
-          className="inline-flex min-h-[var(--hud-control)] min-w-[var(--hud-control)] items-center justify-center overflow-hidden rounded-full border border-[var(--hud-border)]"
+          className="hud-dock__mark inline-flex min-h-[var(--hud-control)] min-w-[var(--hud-control)] items-center justify-center"
           aria-label={t(locale, 'hud.dock.mark.aria')}
           onClick={() =>
             store.dispatch({ type: 'jumpTo', stageId: firstJumpStageId() })
           }
         >
-          <img
-            src="/favicon.ico"
-            alt=""
-            width={28}
-            height={28}
-            className="h-[calc(var(--hud-control)-6px)] w-[calc(var(--hud-control)-6px)] object-cover"
-          />
+          L
         </button>
         <button
           ref={contactTriggerRef}
           type="button"
-          className="inline-flex min-h-[var(--hud-control)] flex-1 items-center justify-center rounded-full bg-[var(--color-accent)] px-4 font-[family-name:var(--font-ui)] text-[var(--color-on-accent)]"
+          className="hud-dock__cta inline-flex min-h-[var(--hud-control)] items-center justify-center px-4 font-[family-name:var(--font-ui)]"
           onClick={onContactOpen}
         >
           {t(locale, 'hud.dock.cta')}
@@ -92,7 +86,7 @@ export function HudDock({
         <button
           ref={menuButtonRef}
           type="button"
-          className="inline-flex min-h-[var(--hud-control)] min-w-[var(--hud-control)] items-center justify-center rounded-full border border-[var(--hud-border)]"
+          className="hud-dock__menu-button inline-flex min-h-[var(--hud-control)] min-w-[var(--hud-control)] items-center justify-center rounded-full border border-[var(--hud-border)]"
           aria-label={t(locale, 'hud.dock.menu.aria')}
           aria-expanded={menuButtonAriaExpanded(menuOpen)}
           aria-controls={listId}

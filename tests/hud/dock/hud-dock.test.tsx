@@ -62,7 +62,9 @@ describe('HudDock', () => {
     );
 
     expect(html).toContain(`aria-label="${t('en', 'hud.dock.mark.aria')}"`);
-    expect(html).toContain('src="/favicon.ico"');
+    expect(html).toContain('hud-dock__mark');
+    expect(html).toContain('hud-dock__cta');
+    expect(html).toContain('>L<');
     expect(html).toContain(t('en', 'hud.dock.cta'));
     expect(html).toContain(`href="${routePath('about', 'en')}"`);
     expect(html).toContain(`aria-label="${t('en', 'hud.dock.menu.aria')}"`);

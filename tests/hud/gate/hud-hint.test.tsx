@@ -67,7 +67,27 @@ describe('HudHint', () => {
       <HudHint store={createEngineStore(engine)} locale="en" />,
     );
     expect(html).toContain('Scroll');
+    expect(html).toContain('hud-hint');
+    expect(html).toContain('hud-hint__dot');
     expect(html).toContain('role="status"');
+  });
+
+  it('shows pick a project on the explore stage', () => {
+    const engine = createEngine({
+      segments: [
+        noopSegment({ id: 'explore', kind: 'stage', length: 100, tone: 'light' }),
+      ],
+      narrow: false,
+      reducedMotion: false,
+      loading: readyLoading(),
+    });
+    for (let i = 0; i < 120; i += 1) {
+      engine.step(1 / 60);
+    }
+    const html = renderToString(
+      <HudHint store={createEngineStore(engine)} locale="en" />,
+    );
+    expect(html).toContain('Pick a project');
   });
 
   it('shows loading during the load phase', () => {

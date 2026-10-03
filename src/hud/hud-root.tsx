@@ -8,13 +8,13 @@ import { readStoredLocale, replaceUrlForLocale } from '../i18n/locale-storage';
 import type { EngineStore } from '../store/engine-store';
 import { useSnapshot } from '../store/use-snapshot';
 import { HudDock } from './dock/hud-dock';
-import { HudLanguage } from './dock/hud-language';
 import { HudSound } from './dock/hud-sound';
 import { HudGate } from './gate/hud-gate';
 import { HudHint } from './gate/hud-hint';
 import { keysLineVisible, resolveKeysI18nKey } from './gate/keys-key';
 import { HudLoader } from './gate/hud-loader';
 import { HudRuler } from './ruler/hud-ruler';
+import { HudLanguageWithTip } from './tips/hud-language-with-tip';
 import { HudTimeline } from './ruler/hud-timeline';
 import { HudPlainOffer } from './a11y/hud-plain-offer';
 import { HudStageAnnouncer } from './a11y/hud-stage-announcer';
@@ -73,6 +73,8 @@ export function HudRoot({ store }: HudRootProps) {
   const tone = useSnapshot(store, (snapshot) => snapshot.sceneTone);
   const [locale, setLocale] = useState<Locale>(resolveClientLocale);
   const [menuOpen, setMenuOpen] = useState(false);
+  const browserLanguage =
+    typeof navigator !== 'undefined' ? navigator.language : 'en';
   const [contactOpen, setContactOpen] = useState(false);
   const narrow = useNarrowViewport();
   const finePointer = useFinePointer();
@@ -122,25 +124,31 @@ export function HudRoot({ store }: HudRootProps) {
       data-gate={gateShown ? 'shown' : 'hidden'}
       data-tone={tone}
     >
-      <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-4 md:inset-x-5 md:top-5">
+      <div className="absolute inset-x-4 top-4 z-[calc(var(--z-content)+1)] flex items-start justify-between gap-4 md:inset-x-5 md:top-5">
         <div className="pointer-events-auto">
           <HudSound store={store} locale={locale} />
         </div>
         <div className="hidden md:block">
-          <HudRuler store={store} locale={locale} />
+          <HudRuler store={store} locale={locale} menuOpen={menuOpen} />
         </div>
         <div className="flex-1 md:hidden">
           <HudTimeline store={store} locale={locale} />
         </div>
         <div className="pointer-events-auto hidden items-center gap-2 md:flex">
           <HudLevelPill locale={locale} />
-          <HudLanguage locale={locale} onChange={onLocaleChange} />
+          <HudLanguageWithTip
+            store={store}
+            locale={locale}
+            menuOpen={menuOpen}
+            browserLanguage={browserLanguage}
+            onLocaleChange={onLocaleChange}
+          />
         </div>
       </div>
       <HudGate store={store} locale={locale} />
       <div className="absolute inset-x-4 bottom-[120px] flex flex-col items-center gap-2 md:bottom-[100px]">
         {showKeys ? (
-          <p className="pointer-events-none m-0 whitespace-nowrap text-center font-[family-name:var(--font-label)] text-[length:var(--text-caption)] text-[var(--hud-fg-muted)]">
+          <p className="hud-keys pointer-events-none m-0 whitespace-nowrap text-center font-[family-name:var(--font-label)] text-[length:var(--text-caption)] text-[var(--hud-fg-muted)]">
             {t(locale, keysKey)}
           </p>
         ) : null}
