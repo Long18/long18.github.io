@@ -6,7 +6,7 @@ Four open beads block closing epics **M3** (`63z`) and **M5** (`ahu`). **`63z.1`
 
 **`63z.3` progress:** Actions `VITE_SUPABASE_*` set via `gh` (2026-11-23). Still: `GITHUB_DISPATCH_TOKEN` on Supabase `publish`; **push `main`** so `.github/workflows/pages.yml` exists on GitHub (`repository_dispatch` type `publish`). Then admin **Publish site** smoke → close **`63z.3`** + epic **`63z`**.
 
-Remote seed smoke: `pnpm db:check-remote-seed` expects **32** projects (not 26); `pnpm content:snapshot` with remote env logs `source=supabase`.
+Remote seed smoke: `pnpm db:check-remote-seed` expects **32** projects (not 26); `pnpm content:snapshot` with remote env logs `source=supabase`. After push: `pnpm m3:post-push-check`.
 
 ## Close order (M3)
 
