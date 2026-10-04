@@ -14,6 +14,18 @@ Status: Planned
 - Models compressed; textures in efficient formats where supported.
 - Admin code never enters the public bundle.
 
+### Automated policy in `pnpm verify` (bead `long18_github_io-ahu.6`)
+
+These unit tests enforce low-tier cost cuts in CI; they do **not** replace the device pass in §3.
+
+| Area | Test file | Asserts |
+|---|---|---|
+| Post stack | `tests/engine/render/pass-chain.test.ts` | DoF omitted on `low` |
+| Pixel ratio | `tests/engine/render/pixel-ratio.test.ts` | Cap 1.5 on `low` |
+| Particles | `tests/engine/render/vfx/create-particles.test.ts` | Fewer instances on `low` |
+| Stage views | `tests/engine/stages/*/...-view.test.ts` | Fewer panes, frost, clouds, embers, ripples on `low` |
+| Stage config | `tests/engine/stages/stage-config.test.ts` | Deep-merge `low` overrides |
+
 ## 3. Device pass checklist (bead `long18_github_io-ahu.4`)
 
 Run on a mid-range phone with quality forced to **low** (`?quality=low` or the HUD stepper):

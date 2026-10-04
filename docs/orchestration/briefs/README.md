@@ -48,6 +48,10 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-63z.18.md](long18_github_io-63z.18.md) | Typecheck all admin code, fold duplicates into kit |
 | [long18_github_io-63z.10.md](long18_github_io-63z.10.md) | publish Edge Function |
 | [long18_github_io-63z.16.md](long18_github_io-63z.16.md) | Admin overview and Publish site |
+| [long18_github_io-63z.1.md](long18_github_io-63z.1.md) | Owner: Supabase ref, Auth redirect, owner row |
+| [long18_github_io-63z.2.md](long18_github_io-63z.2.md) | Owner: approve RLS migrations before remote push |
+| [long18_github_io-63z.3.md](long18_github_io-63z.3.md) | Owner: GitHub dispatch token and Actions snapshot secrets |
+| [long18_github_io-ahu.4.md](long18_github_io-ahu.4.md) | Owner: device performance pass at quality low |
 | [long18_github_io-1cz.3.md](long18_github_io-1cz.3.md) | Plain shell, home, contact, versions |
 | [long18_github_io-1cz.2.md](long18_github_io-1cz.2.md) | Self-hosted fonts |
 | [long18_github_io-2dr.md](long18_github_io-2dr.md) | HUD tone |

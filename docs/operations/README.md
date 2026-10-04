@@ -9,6 +9,7 @@ Status: Planned
 | [performance.md](performance.md) | Targets and practices |
 | [seo.md](seo.md) | Crawlers and shared links |
 | [fidelity.md](fidelity.md) | Port versus v4 screenshot pairs (`scripts/fidelity-shots.mjs`) |
+| [m3-owner-runbook.md](m3-owner-runbook.md) | Owner steps to close M3 beads `63z.1`–`63z.3` |
 
 `pnpm verify` also runs repository gates under `scripts/`, including `check-i18n.mjs` for HUD and content snapshot i18n parity after `check-docs`.
 
