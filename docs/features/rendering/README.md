@@ -26,7 +26,8 @@ Three.js renderer, composer passes, materials and shaders.
 | Contact shadow blob (`materials/contact-shadow.ts`) | Built — on every tier |
 | Scene environment (`materials/scene-environment.ts`, director) | Built — RoomEnvironment PMREM + key light; blob not tied to tier |
 | Real shadow map | Built — 2048 px on high tier only |
-| Subject shaders (glass, VFX) | Not built |
+| Stage 2 pane glass (`shipped/subjects/pane-glass-*.ts`) | Built — bevel, rim, channel split, solid fallback |
+| Other subject VFX shaders | Not built — shatter cells stay pass-chain approximations |
 
 `App` builds stage segments with `viewFor`, prebuilds registered views in the scene director, and renders each frame through the director host.
 
