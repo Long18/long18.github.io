@@ -10,6 +10,8 @@ Status: Draft
 
 [m3-owner-runbook.md](../../operations/m3-owner-runbook.md) §3 and §4.
 
+0. Agent check (no secrets): `VITE_SUPABASE_URL=https://puoxwtvjchihwjgnstpg.supabase.co pnpm m3:publish-preflight` — all CORS rows `ok`.
+
 1. Create fine-grained PAT for `repository_dispatch` on `long18.github.io`.
 2. Set `GITHUB_DISPATCH_TOKEN` on hosted `publish` function.
 3. Set Actions secrets `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.

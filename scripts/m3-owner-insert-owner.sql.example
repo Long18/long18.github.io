@@ -1,0 +1,3 @@
+-- Owner-only (remote SQL editor or MCP execute_sql after first Auth sign-in).
+-- Replace the UUID with Dashboard → Authentication → Users → your user id.
+insert into private.owner (user_id) values ('00000000-0000-4000-8000-000000000000');

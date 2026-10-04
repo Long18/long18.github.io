@@ -6,7 +6,7 @@ Closes beads `long18_github_io-63z.1`–`63z.3` and the M3 epic when every step 
 
 Project ref (received 2026-11-22): `puoxwtvjchihwjgnstpg` — URL `https://puoxwtvjchihwjgnstpg.supabase.co`.
 
-Remote state (2026-11-23): personal project MCP shows **no migrations and no tables** until you push.
+Remote state (2026-11-23): **seven** migration records (adds `portfolio_seed_fixture` stub only — ignore for data); schema matches the table below; Edge Function **`publish` v1** (`verify_jwt` true). **Portfolio `seed.sql` loaded** via MCP `execute_sql` (`pnpm db:split-seed-remote` → `batch-00.sql` … `batch-08.sql` in one transaction; optional `pnpm db:seed-payloads` for JSON payloads). Counts: 1 profile, 32 projects, 32 skills, 39 `site_text`.
 
 ## 0. Guard — right Supabase account
 
@@ -21,12 +21,31 @@ Exit `0` only when `puoxwtvjchihwjgnstpg` appears. Agents do not run `link` / `d
 
 ## 1. Bead `63z.1` — owner email and Auth redirect
 
+**Local vs remote Auth:** `.env.local` for day-to-day dev usually points at the **local** stack (`http://127.0.0.1:55321`). Magic links from `pnpm dev` then land in **Mailpit** (`http://127.0.0.1:55324`) and create users in **local** `auth.users` only — remote `puoxwtvjchihwjgnstpg` stays at **0** until you use one of the paths below.
+
+| Path | When to use |
+|---|---|
+| **A — Dashboard Add user** (fastest) | Remote SQL / `private.owner` only — no dev env change |
+| **B — Remote dev sign-in** | One `pnpm dev` with remote `VITE_SUPABASE_*` (see below) |
+| **C — Production admin** | After Actions `VITE_SUPABASE_*` are set — `https://long18.github.io/admin` |
+
+Remote one-shot dev (path B; anon key from Dashboard → API):
+
+```bash
+VITE_SUPABASE_URL=https://puoxwtvjchihwjgnstpg.supabase.co \
+VITE_SUPABASE_ANON_KEY='<anon or publishable key>' \
+pnpm dev --host 127.0.0.1 --port 5173
+```
+
+Then `/admin` emails go through Supabase Auth on the **personal** project. Shortcut: copy `.env.admin-remote.local.example` → `.env.admin-remote.local` (anon key), then `pnpm dev:admin-remote` → http://127.0.0.1:5174/admin (port **5174** avoids mixing with local-stack dev on 5173).
+
 1. In the Supabase dashboard → **Authentication → URL configuration**, add redirect URL `https://long18.github.io/admin` (and `http://localhost:5173/admin` for local dev if you use it).
-2. Sign in once on production or local stack. Copy the Auth user UUID.
+2. Sign in once on the **remote** project (paths A–C). Copy the Auth user UUID from [Users](https://supabase.com/dashboard/project/puoxwtvjchihwjgnstpg/auth/users).
 3. After migration apply (step 2 below), run on the **remote** database:
 
 ```sql
 insert into private.owner (user_id) values ('<your-auth-user-uuid>');
+-- Template: `scripts/m3-owner-insert-owner.sql.example`
 ```
 
 4. Tell the orchestrator the sign-in email (for bead notes only; not committed). Close `63z.1`.
@@ -48,15 +67,19 @@ That runs `db:check-remote-ref`, `pnpm db:test`, and asks for `yes` before `supa
 | Order | File | Role |
 |---|---|---|
 | 1 | `20261122144443_content.sql` | M3 tables, RLS, `private.owner` |
-| 2 | `20261123120000_project_sections.sql` | Project sections/blocks/media |
-| 3 | `20261123130000_progression.sql` | Progression (local draft tables) |
-| 4 | `20261123140000_tracking.sql` | Analytics tracking (local draft) |
+| 2 | `content_rls_policies` (repair migration) | RLS policies + media bucket if step 1 was truncated in SQL editor |
+| 3 | `20261123120000_project_sections.sql` | Project sections/blocks/media |
+| 4 | `20261123130000_progression.sql` | Progression (local draft tables) |
+| 5 | `20261123140000_tracking.sql` | Analytics tracking (local draft) |
+| 6 | `private_owner_rls` (repair migration) | Deny client access to `private.owner` |
 
-4. Load seed data: `supabase db push` applies migrations + seed; via dashboard, run `supabase/seed.sql` after schema (large — prefer CLI push).
-5. Deploy Edge Functions: `supabase functions deploy publish` (or Dashboard). Remote currently has **no** functions until you deploy.
-6. Close `63z.2` when remote migrations list matches the four files above.
+4. Load seed data: `supabase db push` applies migrations + seed; or `pnpm db:split-seed-remote` → run `supabase/.seed-batches/batch-*.sql` in order via MCP `execute_sql` or Dashboard SQL (~76 KiB total). After load, with Actions anon key in env: `pnpm db:check-remote-seed` (expects 1 profile, 32 projects, 32 skills, 39 `site_text`).
+5. Deploy Edge Functions: `supabase functions deploy publish` (or Dashboard). **Already deployed** 2026-11-23 if you used MCP; redeploy after code changes.
+6. Close `63z.2` when remote schema matches the list above and seed is loaded (or you accept empty admin until seed).
 
 ## 3. Bead `63z.3` — GitHub dispatch token on `publish`
+
+0. Preflight (no PAT yet): `VITE_SUPABASE_URL=https://puoxwtvjchihwjgnstpg.supabase.co pnpm m3:publish-preflight` — expects three CORS rows `ok`.
 
 1. Create a fine-grained GitHub PAT limited to this repository with **Contents** read and **Metadata** read, and permission to trigger `repository_dispatch` (or classic PAT with `repo` scope if you accept broader scope).
 2. Supabase dashboard → Edge Functions → `publish` → secrets: set `GITHUB_DISPATCH_TOKEN` to that token.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Owner-only helper: verifies account + local RLS, then runs `supabase db push`.
 // Agents must not run this (docs/operations/local-supabase.md).
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';

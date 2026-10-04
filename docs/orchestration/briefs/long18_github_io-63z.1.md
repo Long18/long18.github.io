@@ -17,6 +17,12 @@ Follow [m3-owner-runbook.md](../../operations/m3-owner-runbook.md) §1 only.
 
 Project ref is already recorded: `puoxwtvjchihwjgnstpg`.
 
+## Evidence (2026-11-23)
+
+- Remote schema is live; `private.owner` has **0** rows until you run the insert (step 3).
+- SQL template: `scripts/m3-owner-insert-owner.sql.example`.
+- **Gotcha:** `.env.local` → local Supabase. Magic link from default `pnpm dev` does **not** create remote users (Mailpit only). Use Dashboard **Add user** or remote `VITE_*` dev (runbook §1).
+
 ## Known gaps
 
-- Owner row insert requires `63z.2` migration on remote first; you may close this bead only after the row exists.
+- Sign-in email is bead notes only; never commit it.

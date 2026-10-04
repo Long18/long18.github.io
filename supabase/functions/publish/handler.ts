@@ -1,6 +1,8 @@
 const ALLOWED_ORIGINS = new Set([
   'https://long18.github.io',
   'http://localhost:5173',
+  'http://127.0.0.1:5174',
+  'http://localhost:5174',
 ]);
 
 export type PublishDeps = {

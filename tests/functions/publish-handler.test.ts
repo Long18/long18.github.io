@@ -37,6 +37,17 @@ describe('handlePublish', () => {
     );
   });
 
+  it('OPTIONS allows admin-remote dev origin on port 5174', async () => {
+    const res = await handlePublish(
+      req('OPTIONS', { origin: 'http://127.0.0.1:5174' }),
+      deps(),
+    );
+    expect(res.status).toBe(204);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe(
+      'http://127.0.0.1:5174',
+    );
+  });
+
   it('non-POST returns 405', async () => {
     const res = await handlePublish(req('GET'), deps());
     expect(res.status).toBe(405);
