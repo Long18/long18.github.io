@@ -105,6 +105,10 @@ dist/
 coverage/
 src/content/snapshot/generated/
 
+# Local ffmpeg experiments (canonical: Storage v4 + public/assets/videos/CryptoQuest.mp4 for dev)
+public/assets/videos/CryptoQuest.compressed.mp4
+public/assets/videos/CryptoQuest.v4.mp4
+
 # Local agent overlays
 CLAUDE.local.md
 .claude/settings.local.json

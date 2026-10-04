@@ -201,6 +201,62 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
+  'pm10000001-cover', 'p1000001-0000-4000-8000-000000000001', 'cover', NULL, 'image', '/assets/v4/heroic-defense/cover.png', NULL, NULL, NULL,
+  '{"en": "Heroic Defense cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000001-hero', 'p1000001-0000-4000-8000-000000000001', 'hero', NULL, 'image', '/assets/v4/heroic-defense/cover.png', NULL, NULL, NULL,
+  '{"en": "Heroic Defense cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000002-cover', 'p1000002-0000-4000-8000-000000000002', 'cover', NULL, 'image', '/assets/v4/ice-breaking-battle/cover.png', NULL, NULL, NULL,
+  '{"en": "Ice Breaking Battle cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000002-hero', 'p1000002-0000-4000-8000-000000000002', 'hero', NULL, 'image', '/assets/v4/ice-breaking-battle/cover.png', NULL, NULL, NULL,
+  '{"en": "Ice Breaking Battle cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000003-cover', 'p1000003-0000-4000-8000-000000000003', 'cover', NULL, 'image', '/assets/v4/metame-amusement-park/cover.png', NULL, NULL, NULL,
+  '{"en": "Metame Amusement Park cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000003-hero', 'p1000003-0000-4000-8000-000000000003', 'hero', NULL, 'image', '/assets/v4/metame-amusement-park/cover.png', NULL, NULL, NULL,
+  '{"en": "Metame Amusement Park cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000007-cover', 'p1000007-0000-4000-8000-000000000007', 'cover', NULL, 'image', '/assets/v4/betakuma/cover.png', NULL, NULL, NULL,
+  '{"en": "Betakuma cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
+  'pm10000007-hero', 'p1000007-0000-4000-8000-000000000007', 'hero', NULL, 'image', '/assets/v4/betakuma/cover.png', NULL, NULL, NULL,
+  '{"en": "Betakuma cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
+);
+
+INSERT INTO public.project_media (
+  id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
+) VALUES (
   'pm10000004-cover', 'p1000004-0000-4000-8000-000000000004', 'cover', NULL, 'image', '/assets/images/game/cryptoquest.png', NULL, NULL, NULL,
   '{"en": "Turn-based RPG exploration and battles in Crypto Quest.", "vi": "RPG theo lượt: khám phá và chiến đấu trong Crypto Quest."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
