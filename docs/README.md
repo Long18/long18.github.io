@@ -1,6 +1,6 @@
 # Portfolio v4: documentation
 
-Status: Draft (pnpm/Vite placeholder scaffold and `pnpm verify` exist; engine and features are not built)
+Status: Draft (Vite app, engine core, staged three.js scenes, HUD, plain pages, and `pnpm verify` exist; remote data and polish remain)
 
 This folder holds what is planned and what is verified for portfolio v4. Documents describe the current state, not session history.
 
@@ -22,15 +22,16 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 
 | Area | Exists | Does not exist |
 |---|---|---|
-| Engine and HUD (M2) | Pure core: scroll, timeline, gates, covers, quality stepper, loading, engine facade with payload intents; Zustand store; wheel/touch/keyboard input; empty stages from `src/content/stages.ts`; React HUD (gate, hint, loader, ruler, timeline, dock, sound, language); EN/VI interface strings | HUD tone flip on light scenes; camera rig applied to a camera; plain mode |
+| Engine and HUD (M2) | Pure core: scroll, timeline, gates, covers, quality stepper, loading, engine facade with payload intents; Zustand store; wheel/touch/keyboard input; stage segments from content; React HUD (gate, hint, loader, ruler, timeline, dock, sound, language, keys line, gate idle tip); EN/VI via `t()`; light-scene HUD tokens (`.hud[data-tone='light']`); camera rig via `applyCamera`; plain routes under `src/plain/**` | Device-tuned performance; subject glass/VFX shaders (M5) |
+| Stages and fidelity (M4) | All six stage views, visual framing pass, in-frame tests, Port fidelity scripts documented under `docs/operations/fidelity.md` | Uncommitted framing tree on disk until bead `581` commits land |
 | Agent governance | `CLAUDE.md`, `DESIGN.md`, beads, commit and beads skills, docs check scripts, `pnpm verify` | Full feature gates in CI |
 | Foundation designs | Architecture, project structure, toolchain list, testing rules, governance, pnpm lock, v4 `src/` tree placeholders, `no-restricted-imports` on `src/engine/core/**`, `tests/architecture.test.ts` | Engine packages; architecture lint in CI |
 | Feature plans | Index of planned features | Built features; schemas applied |
 | Design system | Contract, token names, `src/styles/tokens.css` as a Tailwind `@theme` | Motion inventory filled |
-| Host | GitHub Pages; `verify.yml` on every pull request and push, `pages.yml` deploys on push to `main` and on `publish` dispatch | Content snapshot script |
+| Host | GitHub Pages; `verify.yml` on every pull request and push, `pages.yml` deploys on push to `main` and on `publish` dispatch; `scripts/build-content-snapshot.mjs` | Snapshot wired in CI against production Supabase |
 | Data (M3) | zod schemas, migration 0001 with RLS (pgTAP 24), seed from the old portfolio, build-time snapshot, `publish` Edge Function, lazy `/admin` (sign-in, owner guard, About, Projects, Story, Overview) — all verified on the local stack | Migration applied to the personal project; owner row; Actions secrets; function secret; project editor (sections, blocks, media) |
 | Legacy tree | Next.js site (v3) archived as a static export at `public/archive/v3/`; source removed; `pages.yml` deploys on push | Delete kill-switch `public/sw.js` after old installs expire |
-| Vite scaffold | `index.html`, `src/app.tsx` (clear canvas, engine, store, input, frame loop, HUD), `src/styles/base.css` (Tailwind + tokens), v4 folder tree, `pnpm verify` includes build | Stage drawing (three), audio, content from Supabase |
+| Vite scaffold | `index.html`, `src/app.tsx` (canvas, engine, store, input, frame loop, HUD, audio attach), `src/styles/base.css` (Tailwind + tokens), v4 folder tree, stage views under `src/engine/stages/**`, build-time `loadSnapshot`, `pnpm verify` includes build | — |
 
 ## 3. Source of truth
 
@@ -47,6 +48,6 @@ When sources disagree: passing tests, then the public types of `src/engine/core`
 
 ## Known gaps
 
-- Feature documents are stubs; fill them as each milestone starts.
+- Several feature READMEs are in progress; others stay stubs until their milestone opens.
 - No diagrams yet.
-- Token CSS and fonts are not in the repository yet.
+- Motion inventory in the design folder is not filled.

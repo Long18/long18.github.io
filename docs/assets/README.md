@@ -1,6 +1,6 @@
 # Assets
 
-Status: Planned
+Status: In progress
 
 | File | Contents |
 |---|---|
@@ -9,4 +9,5 @@ Status: Planned
 
 ## Known gaps
 
-- No v4 runtime assets in the repository yet.
+- Stand-in models and art come from Port (D24); v4-owned art is still to be made.
+- Rebuild scripts are documented in pipeline.md but not vendored into this repo yet.

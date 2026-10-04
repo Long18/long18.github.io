@@ -1,6 +1,6 @@
 # Asset manifest
 
-Status: Planned
+Status: In progress (stage loader ids audited against Port 2026-11-22; binaries present under `public/art` and `public/models`)
 
 Every file under `public/assets/` that ships with v4 is listed here with its licence and use. An asset without a row must not ship.
 
@@ -18,7 +18,15 @@ Every file under `public/assets/` that ships with v4 is listed here with its lic
 | Legacy project screen recordings | `public/assets/videos/*.mp4`, `public/assets/videos/*.jpg` | Owner's own work (earlier portfolio) | Project page media (looping gameplay clips with poster frames) |
 | Legacy Android app screenshots | `public/assets/images/application/ffats/*.png`, `public/assets/images/application/fn_home.png`, `public/assets/images/application/fn_recent.png`, `public/assets/images/application/icon_application.png` | Owner's own work (earlier portfolio) | Project page media for FFATS and Fitness Scheduler |
 
+## Not shipped (Port only)
+
+| Asset | Port file | Licence | Notes |
+|---|---|---|---|
+| KayKit Skeleton Minion | `prototypes/shared/models/kaykit-skeleton-minion.glb.js` | CC0 1.0 (KayKit) | No v4 stage or loader id references it; intentionally omitted from `public/models/`. |
+
 ## Known gaps
 
 - The models and art are stand-ins carried over from Port (D24); v4's own subjects and art are still to be made or sourced.
+- Port delivers models as base64 `.glb.js` scripts; v4 serves meshopt-compressed `.glb` files at the same logical names (different on-disk format, same sources).
 - `public/icons/icon-512.png` is upscaled from the 256px favicon source.
+- `tests/engine/assets/configured-public-assets.test.ts` guards every path in `asset-urls.ts`; seeded legacy paths are covered separately by `tests/content/project-media-seed.test.ts`.

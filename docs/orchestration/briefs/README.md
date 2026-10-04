@@ -146,12 +146,19 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-u6b.10.3.md](long18_github_io-u6b.10.3.md) | i18n parity check in verify |
 | [long18_github_io-u6b.7.4.md](long18_github_io-u6b.7.4.md) | Admin sections and text block forms |
 | [long18_github_io-u6b.7.5.md](long18_github_io-u6b.7.5.md) | Admin media, gallery and embed block forms |
+| [long18_github_io-kab.19.11.md](long18_github_io-kab.19.11.md) | Stage 0 hand shards: placement and near plane |
+| [long18_github_io-kab.19.15.md](long18_github_io-kab.19.15.md) | Stage 3 forge tile at the Stack beat |
+| [long18_github_io-kab.19.16.md](long18_github_io-kab.19.16.md) | Stage 4 town below the clouds and the year label |
+| [long18_github_io-kab.19.10.md](long18_github_io-kab.19.10.md) | Explore filter bar top-right |
+| [long18_github_io-kab.19.12.md](long18_github_io-kab.19.12.md) | in-frame press-start scrub times vs Port rise/drop |
+| [long18_github_io-kab.19.14.md](long18_github_io-kab.19.14.md) | Stage 2 backdropStack cover without invented inset |
 | [long18_github_io-kab.19.5.md](long18_github_io-kab.19.5.md) | Stage 0 clay hand instead of the primitive |
 | [long18_github_io-kab.19.6.md](long18_github_io-kab.19.6.md) | Stage 1 full-bleed dawn and clay hands |
 | [long18_github_io-kab.19.7.md](long18_github_io-kab.19.7.md) | Stage 2 pane size and spread |
 | [long18_github_io-kab.19.8.md](long18_github_io-kab.19.8.md) | Stage 3 island props and textured chips |
 | [long18_github_io-kab.19.9.md](long18_github_io-kab.19.9.md) | Stage 5 map colours, pins and chips |
 | [long18_github_io-u6b.28.md](long18_github_io-u6b.28.md) | HUD ruler, dock and scroll pill fidelity |
+| [long18_github_io-581.2.md](long18_github_io-581.2.md) | Handoff commit slice: camera framing |
 | [long18_github_io-kab.19.7.md](long18_github_io-kab.19.7.md) | Stage 2 pane size and spread |
 | [long18_github_io-kab.19.8.md](long18_github_io-kab.19.8.md) | Stage 3 island props and textured chips |
 | [long18_github_io-kab.19.9.md](long18_github_io-kab.19.9.md) | Stage 5 map colours, pins and chips |

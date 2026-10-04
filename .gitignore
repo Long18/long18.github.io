@@ -125,3 +125,6 @@ CLAUDE.local.md
 # Playwright output
 test-results/
 playwright-report/
+
+# Local fidelity captures (scripts/fidelity-shots.mjs)
+evidence/
