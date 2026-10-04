@@ -17,7 +17,10 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db"
+    "db:test": "supabase test db",
+    "db:check-remote-ref": "node scripts/check-supabase-remote-ref.mjs",
+    "db:push-remote": "node scripts/m3-remote-push.mjs",
+    "db:plan-remote": "node scripts/m3-print-migration-plan.mjs"
   },
   "dependencies": {
     "@refinedev/core": "5.0.12",
