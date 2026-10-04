@@ -72,43 +72,58 @@ function attachFixture(gateShown: boolean) {
 }
 
 describe('attachInput', () => {
-  it('clamps wheel delta to ±500 px and converts to viewport heights', () => {
+  it('clamps wheel delta to ±500 px and scales by Port VH_PER_WHEEL', () => {
     const { target, send } = attachFixture(false);
     const huge = wheelEvent(2000);
     target.dispatch('wheel', huge);
     expect(huge.defaultPrevented).toBe(true);
-    expect(send).toHaveBeenCalledWith({ type: 'scrollBy', delta: 0.5 });
+    expect(send).toHaveBeenCalledWith({ type: 'scrollBy', delta: 500 * 0.048 });
 
     send.mockClear();
     target.dispatch('wheel', wheelEvent(-900));
-    expect(send).toHaveBeenCalledWith({ type: 'scrollBy', delta: -0.5 });
+    expect(send).toHaveBeenCalledWith({ type: 'scrollBy', delta: -500 * 0.048 });
 
     send.mockClear();
     target.dispatch('wheel', wheelEvent(120));
-    expect(send).toHaveBeenCalledWith({ type: 'scrollBy', delta: 0.12 });
+    expect(send).toHaveBeenCalledWith({ type: 'scrollBy', delta: 120 * 0.048 });
   });
 
-  it('maps arrow and page keys to scroll deltas', () => {
+  it('maps touch drag through VH_PER_TOUCH_PX', () => {
+    const { target, send } = attachFixture(false);
+    const touchStart = new Event('touchstart', { bubbles: true }) as TouchEvent;
+    Object.defineProperty(touchStart, 'touches', { value: [{ clientY: 200 }] });
+    const touchMove = new Event('touchmove', { bubbles: true }) as TouchEvent;
+    Object.defineProperty(touchMove, 'touches', { value: [{ clientY: 150 }] });
+    target.dispatch('touchstart', touchStart);
+    target.dispatch('touchmove', touchMove);
+    expect(send).toHaveBeenCalledWith({ type: 'scrollBy', delta: 50 * 0.11 });
+  });
+
+  it('maps arrow and page keys to Port VH_PER_KEY', () => {
     const { target, send } = attachFixture(false);
     target.dispatch('keydown', keyEvent('keydown', 'ArrowDown'));
-    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: 0.1 });
+    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: 8 });
     target.dispatch('keydown', keyEvent('keydown', 'ArrowUp'));
-    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: -0.1 });
+    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: -8 });
     target.dispatch('keydown', keyEvent('keydown', 'PageDown'));
-    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: 1 });
+    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: 35 });
     target.dispatch('keydown', keyEvent('keydown', 'PageUp'));
-    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: -1 });
+    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: -35 });
     target.dispatch('keydown', keyEvent('keydown', ' '));
-    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: 1 });
+    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: 35 });
     target.dispatch('keydown', keyEvent('keydown', ' ', { shiftKey: true }));
-    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: -1 });
+    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: -35 });
+    target.dispatch('keydown', keyEvent('keydown', 'Home'));
+    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: -1e4 });
+    target.dispatch('keydown', keyEvent('keydown', 'End'));
+    expect(send).toHaveBeenLastCalledWith({ type: 'scrollBy', delta: 1e4 });
   });
 
   it('starts and ends hold only when the gate is shown', () => {
     const off = attachFixture(false);
     off.target.dispatch('keydown', keyEvent('keydown', ' '));
     expect(off.send).not.toHaveBeenCalledWith({ type: 'holdStart' });
-    expect(off.send).toHaveBeenCalledWith({ type: 'scrollBy', delta: 1 });
+    expect(off.send).toHaveBeenCalledWith({ type: 'scrollBy', delta: 35 });
 
     const on = attachFixture(true);
     on.send.mockClear();
