@@ -31,6 +31,7 @@ Briefs: [63z.1](../orchestration/briefs/long18_github_io-63z.1.md), [63z.2](../o
 ## Agent scripts (remote smoke)
 
 ```bash
+pnpm m3:ci-build-smoke  # pages.yml build job locally (snapshot + build)
 pnpm m3:local-pipeline  # fixture snapshot → generated JSON with project sections
 export VITE_SUPABASE_URL=https://puoxwtvjchihwjgnstpg.supabase.co
 export VITE_SUPABASE_ANON_KEY=<dashboard anon key>

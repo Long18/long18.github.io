@@ -29,7 +29,8 @@
     "m3:publish-preflight": "node scripts/m3-publish-preflight.mjs",
     "m3:post-push-check": "node scripts/m3-post-push-check.mjs",
     "m3:local-pipeline": "node scripts/m3-local-pipeline.mjs",
-    "m3:pre-push-check": "node scripts/m3-pre-push-check.mjs"
+    "m3:pre-push-check": "node scripts/m3-pre-push-check.mjs",
+    "m3:ci-build-smoke": "node scripts/m3-ci-build-smoke.mjs"
   },
   "dependencies": {
     "@refinedev/core": "5.0.12",

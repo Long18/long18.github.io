@@ -4,15 +4,18 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { CategoryRow, ProjectMediaSlot, ProjectRow } from '../../content/schema';
 import { projectRowSchema } from '../../content/schema';
 import type { PageRowsDraft } from '../sections/page-rows-save';
-import { runProjectFormSavePage } from '../sections/project-form-save-page';
 import type { SlotMediaState } from './project-form-media-slot';
-import { ConfirmDialog } from '../kit/confirm-dialog';
 import { useZodForm } from '../kit/use-zod-form';
 
 import { useProjectPageRows } from './project-form-page-rows';
 import { ProjectFormView } from './project-form-view';
 import { useProjectFormBlockMediaHandlers } from './project-form-block-media-handlers';
 import { publishCheckFailures, publishChecksPass } from './publish-checks';
+import {
+  ProjectFormConfirmDialog,
+  type ProjectFormConfirmKind,
+} from './project-form-confirm-dialog';
+import { useProjectFormSave } from './project-form-save-hook';
 import { projectsText } from './projects-text';
 
 type ProjectFormProps = {
@@ -21,10 +24,8 @@ type ProjectFormProps = {
   onDeleted: () => void;
 };
 
-type ConfirmKind = 'unpublish' | 'delete' | null;
-
 export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormProps) {
-  const { draft, errors, setField, discard, formLoading } = useZodForm<ProjectRow>({
+  const { draft, saved, errors, setField, discard, formLoading } = useZodForm<ProjectRow>({
     resource: 'project',
     id: projectId,
     schema: projectRowSchema,
@@ -46,7 +47,7 @@ export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormPro
   const [metricsText, setMetricsText] = useState('');
   const [metricsError, setMetricsError] = useState<string | null>(null);
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
-  const [confirm, setConfirm] = useState<ConfirmKind>(null);
+  const [confirm, setConfirm] = useState<ProjectFormConfirmKind | null>(null);
 
   const publishInput = useMemo(() => {
     if (!draft) return null;
@@ -92,53 +93,41 @@ export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormPro
     [pageRows.blocks, pageRows.sections],
   );
 
-  const onSave = useCallback(async () => {
-    if (!draft) return;
-    setSaveErrors({});
-    setMediaSaveError(null);
-    setPageSaveError(null);
-    setMetricsError(null);
-    const result = await runProjectFormSavePage({
-      draft,
-      metricsText,
-      publishInput,
-      mediaSlots: mediaSlotsRef.current,
-      blockMediaByBlockId: blockMediaRef.current,
-      pageDraft: pageDraftRef.current,
-      savedPageRows,
-      savedMedia: pageRows.media,
-      mutate: {
-        create: (args) => createRow(args),
-        update: (args) => updateRowMutate(args),
-        deleteOne: (args) => deleteRowMutate(args),
-        projectUpdate: async (values) => {
-          await updateRowMutate({ resource: 'project', id: draft.id, values });
-        },
-        projectMediaCreate: async (values) => {
-          await createRow({ resource: 'project_media', values });
-        },
-        projectMediaUpdate: async (values) => {
-          await updateRowMutate({ resource: 'project_media', id: values.id, values });
-        },
-      },
-    });
-    if (!result.ok) {
-      if (result.metricsError) setMetricsError(result.metricsError);
-      if (result.fieldErrors) setSaveErrors(result.fieldErrors);
-      if (result.mediaError) setMediaSaveError(result.mediaError);
-      if (result.pageError) setPageSaveError(result.pageError);
-    }
-  }, [blockMediaRef, createRow, deleteRowMutate, draft, metricsText, pageRows.media, publishInput, savedPageRows, updateRowMutate]);
+  const { runSave, onSave } = useProjectFormSave({
+    draft,
+    savedSlug: saved?.slug,
+    metricsText,
+    publishInput,
+    mediaSlotsRef,
+    blockMediaRef,
+    pageDraftRef,
+    savedPageRows,
+    savedMedia: pageRows.media,
+    createRow,
+    updateRowMutate,
+    deleteRowMutate,
+    setSaveErrors,
+    setMediaSaveError,
+    setPageSaveError,
+    setMetricsError,
+    setConfirm,
+  });
 
   const onDelete = () => {
     if (!draft) return;
     setConfirm(draft.published ? 'unpublish' : 'delete');
   };
 
-  const onConfirmDelete = () => {
+  const onConfirmDialog = () => {
     if (!draft) return;
+    if (confirm === 'slug') {
+      setConfirm(null);
+      void runSave();
+      return;
+    }
     if (confirm === 'unpublish') {
       updateRow({ resource: 'project', id: draft.id, values: { published: false } });
+      setConfirm(null);
       return;
     }
     deleteRow({ resource: 'project', id: draft.id }, { onSuccess: () => onDeleted() });
@@ -177,11 +166,9 @@ export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormPro
         onDiscard={discard}
         onDelete={onDelete}
       />
-      <ConfirmDialog
-        open={confirm !== null}
-        title={confirm === 'unpublish' ? projectsText.confirmUnpublishTitle : projectsText.confirmDeleteTitle}
-        message={confirm === 'unpublish' ? projectsText.confirmUnpublishBody : projectsText.confirmDeleteBody}
-        onConfirm={onConfirmDelete}
+      <ProjectFormConfirmDialog
+        kind={confirm}
+        onConfirm={onConfirmDialog}
         onCancel={() => setConfirm(null)}
       />
     </>

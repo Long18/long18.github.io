@@ -30,6 +30,9 @@ export const projectsText = {
   confirmUnpublishTitle: 'Unpublish first',
   confirmUnpublishBody:
     'Published records are unpublished before delete. Continue?',
+  confirmSlugTitle: 'Change project URL?',
+  confirmSlugBody:
+    'This project is published. Changing the slug breaks existing links to /projects/…. Continue?',
   categoryHasProjects: 'Remove or move projects before deleting this category.',
   metricsInvalid: 'Metrics JSON is invalid.',
   pageSaveError: 'Could not save page sections or blocks.',
