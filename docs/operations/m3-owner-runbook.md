@@ -77,6 +77,8 @@ That runs `db:check-remote-ref`, `pnpm db:test`, and asks for `yes` before `supa
 5. Deploy Edge Functions: `supabase functions deploy publish` (or Dashboard). **Already deployed** 2026-11-23 if you used MCP; redeploy after code changes.
 6. Close `63z.2` when remote schema matches the list above and seed is loaded (or you accept empty admin until seed).
 
+Before pushing, run `pnpm m3:pre-push-check` (local `pages.yml`, no legacy `deploy.yml`, publish→snapshot contract, commits ahead). After push, `pnpm m3:post-push-check`.
+
 ## 3. Bead `63z.3` — GitHub dispatch token on `publish`
 
 0. Preflight (no PAT yet): `VITE_SUPABASE_URL=https://puoxwtvjchihwjgnstpg.supabase.co pnpm m3:publish-preflight` — expects three CORS rows `ok`.

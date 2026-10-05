@@ -47,11 +47,11 @@ Approved stage UI copy lives in `site_text` with keys `stage.<stage-id>.<field>`
 
 ## Known gaps
 
-- Migration `20261123120000_project_sections.sql` is **not applied remotely**; owner approval required (D28).
-- Migration `20261122144443_content.sql` is local only; not applied to the remote Supabase project until owner review in bead `long18_github_io-63z.2`.
-- `supabase/seed.sql` is English-first; Vietnamese exists only where `project-catalog.md` already had it (studio, early, web, and Amanotes summaries). Profile, experience, education, category labels for Game/Tool, Stage-2 titles (Heroic Defense, Ice Breaking Battle, Melody Connect), and most project roles/outcomes still need VI in the admin.
-- Skills pruned from legacy `skills.ts`: dropped HTML5, PHP, Lua, Trello, Microsoft Office, dotPeek (32 rows remain; seven featured: C#, Modern C/C++, Unity, Unreal, OOP, SOLID, TDD).
-- Projects seeded: 16 from `portfolio-data.json`, plus Melody Connect, seven Amanotes games, AmaKara, and FairPay (26 published). No `Tool` category projects yet; v1-only entries not included (owner decision per migration §1). Heroic Defense and Ice Breaking Battle now have starter sections/blocks; other projects still have no `project_section` rows.
+- **M3 close (owner):** push `main` so `pages.yml` is on GitHub, then admin **Publish site** → verify snapshot on Pages. Runbook: [m3-owner-runbook.md](../../operations/m3-owner-runbook.md), beads `63z.3` + epic `63z`.
+- Remote personal project `puoxwtvjchihwjgnstpg`: schema + portfolio seed loaded (2026-11-23); `pnpm db:check-remote-seed` / `pnpm content:snapshot` need `VITE_SUPABASE_*` (see [remaining-beads.md](../../operations/remaining-beads.md)).
+- `supabase/seed.sql` is English-first; Vietnamese exists only where `project-catalog.md` already had it. Profile, experience, education, category labels, stage titles, and most project roles/outcomes still need VI in the admin.
+- Skills pruned from legacy `skills.ts`: 32 rows; seven featured (C#, Modern C/C++, Unity, Unreal, OOP, SOLID, TDD).
+- Published projects on remote: **32** (fixture may still list 26 for offline builds). Project page sections/blocks are edited in admin; many projects still have no `project_section` rows until filled in.
 - Download fallbacks use parsed integers (200000 / 50000) with `as_of` 2025-01 for Heroic Defense and Ice Breaking Battle; heroic Android source is `com.hd.heroic.defense`. Mugen Horror dates are 2023-06 through 2023-11 (migration §3).
 - How store figures like `250K+` sum and round is not specified in schema.
 - Profile `links` rows use `label` and `url` per the admin form; exact keys are not frozen in migrations yet.

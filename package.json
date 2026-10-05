@@ -14,7 +14,7 @@
     "test:unit": "vitest run",
     "test:a11y": "playwright test",
     "content:snapshot": "node scripts/build-content-snapshot.mjs",
-    "verify": "pnpm run typecheck && pnpm run lint && node scripts/check-file-length.mjs && pnpm run test:unit && pnpm run build && node scripts/check-admin-split.mjs && node scripts/check-prerender.mjs && node scripts/check-archive.mjs && node scripts/check-docs.mjs && node scripts/check-i18n.mjs",
+    "verify": "pnpm run typecheck && pnpm run lint && node scripts/check-file-length.mjs && pnpm run test:unit && node scripts/check-pages-workflow.mjs && pnpm run build && node scripts/check-admin-split.mjs && node scripts/check-prerender.mjs && node scripts/check-archive.mjs && node scripts/check-docs.mjs && node scripts/check-i18n.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
@@ -27,7 +27,9 @@
     "db:seed-payloads": "node scripts/m3-write-seed-payloads.mjs",
     "db:check-remote-seed": "node scripts/m3-check-remote-seed.mjs",
     "m3:publish-preflight": "node scripts/m3-publish-preflight.mjs",
-    "m3:post-push-check": "node scripts/m3-post-push-check.mjs"
+    "m3:post-push-check": "node scripts/m3-post-push-check.mjs",
+    "m3:local-pipeline": "node scripts/m3-local-pipeline.mjs",
+    "m3:pre-push-check": "node scripts/m3-pre-push-check.mjs"
   },
   "dependencies": {
     "@refinedev/core": "5.0.12",
