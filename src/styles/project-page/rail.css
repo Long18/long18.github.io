@@ -1,0 +1,174 @@
+/* ---------- rail, next, bottom ---------- */
+.plain .rail {
+  position: fixed;
+  top: 50%;
+  left: var(--space-5);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(-50%);
+}
+
+/* The link is a tall hit area; the dash is drawn inside it. */
+.plain .rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: var(--space-8);
+  min-height: var(--space-8);
+  color: var(--hud-fg);
+  text-decoration: none;
+}
+
+.plain .rail a::before {
+  content: '';
+  flex: none;
+  width: var(--space-5);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hud-line);
+  transition: width var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out);
+}
+
+.plain .rail a:hover::before,
+.plain .rail a:focus-visible::before,
+.plain .rail a[aria-current='true']::before {
+  width: var(--space-8);
+  background: var(--color-accent);
+}
+
+.plain .rail a:focus-visible {
+  outline: none;
+}
+
+/* Titles stay hidden until the rail is pointed at or tabbed into, then all show as a contents list. */
+.plain .rail__label {
+  /* Floats beside the dash so the hidden titles never widen the hit area over the content. */
+  position: absolute;
+  left: calc(100% + var(--space-2));
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--color-ink-raised);
+  font-size: var(--text-body-sm);
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  translate: calc(-1 * var(--space-2)) 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out), translate var(--duration-base) var(--ease-out);
+}
+
+.plain .rail__label .label {
+  color: var(--color-accent);
+}
+
+.plain .rail:hover .rail__label,
+.plain .rail:focus-within .rail__label {
+  opacity: 1;
+  translate: none;
+  pointer-events: auto;
+}
+
+.plain .rail a:focus-visible .rail__label {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.plain .rail a[aria-current='true'] .rail__label {
+  color: var(--color-accent);
+}
+
+.plain .next {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 24rem);
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+  padding: var(--space-10) 0;
+  border-top: 1px solid var(--hud-line);
+  text-decoration: none;
+}
+
+.plain .next__name {
+  display: block;
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  line-height: 0.95;
+  transition: color var(--duration-base) var(--ease-out);
+}
+
+.plain .next:hover .next__name {
+  color: var(--color-accent);
+}
+
+.plain .next .frame {
+  aspect-ratio: 16 / 9;
+}
+
+.plain .bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* Between phone and wide desktop the content gutter is too thin for the rail; widen it. */
+@media (min-width: 48.0625rem) and (max-width: 86rem) {
+  .plain.project {
+    padding-inline: var(--space-12);
+  }
+
+  .plain .rail {
+    left: var(--space-3);
+  }
+}
+
+@media (max-width: 64rem) {
+  .plain .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .plain:is(.works, .project) {
+    padding-inline: var(--space-4);
+  }
+
+  .plain .intro,
+  .plain .next {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  .plain .gallery--row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plain .gallery--columns {
+    grid-template-columns: 1fr;
+  }
+
+  .plain .gallery--collage {
+    display: block;
+  }
+
+  /* Staggered, not stacked: an overlap would hide the caption above it. */
+  .plain .gallery--collage .figure + .figure {
+    position: relative;
+    width: 86%;
+    margin: var(--space-5) 0 0 auto;
+  }
+
+  .plain .gallery--collage .figure:nth-child(3) {
+    margin-inline: 0 auto;
+  }
+
+  .plain .rail {
+    display: none;
+  }
+}

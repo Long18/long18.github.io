@@ -1,6 +1,6 @@
 # Projects
 
-Status: In progress (Explore map with list switch in Stage 5)
+Status: In progress (plain Works index and project page follow the Port prototypes: toolbar, three layouts, facts, numbered sections, collage, row and columns galleries)
 
 Works index layouts and per-project pages with media viewer.
 
@@ -16,7 +16,7 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 | Plain index and project pages | `src/plain/projects-index-page.tsx`, `src/plain/project-page.tsx`, `src/plain/project/**` |
 | Shared helpers | `src/plain/project-links.tsx`, `src/plain/project-years.ts` |
 | Project page styles | `src/styles/project-page.css`, `src/styles/project-page/**` |
-| Project page enhancer | `src/plain/project/enhance/enhance-project-page.ts` |
+| Works styles | `src/styles/works.css`, `src/styles/works-layouts.css`, `src/styles/works-deck.css` |
 
 ## 3. Explore (Stage 5)
 
@@ -30,18 +30,20 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Path: `src/plain/project-page.tsx` composes parts under `src/plain/project/`.
 - Back links restore works index query (`?layout=&cat=`) via `works-query.ts`.
 - Facts panel: fixed label order from i18n; optional fields use Coming soon; non-applicable rows omitted.
-- Blocks: `text`, `cards`, `stats`, `quote`, `embed`, `media`, and `gallery` (collage, row, columns, carousel) render real media with figure numbers, posters, and no-script-safe markup.
-- Section chips and the edge rail are plain `#` anchors (no JS required).
+- Blocks: `text`, `cards`, `stats`, and `quote` render their copy. `media` and `gallery` render images and video. An embed shows a poster until Play. Galleries use the Port collage, row and columns. There is no sideways carousel.
+- The edge rail (`ProjectRail`) has one dash per section and marks the one in view; at the bottom of the page it marks the last section, above the first it marks none (`railCurrentAt`). Pointing at it or tabbing into it shows every section's number and title beside the dashes. Each dash is a 32 × 32 px target; the hidden titles are positioned outside it so they never cover content. Between 769 px and 86rem the page gutter widens to 3rem so the rail sits clear of the content; on phones the rail is hidden. A figure opens a media viewer. Loop clips play near the screen and can be paused.
 - No sections: one **The story** section with Coming soon.
-- Styles: `src/styles/project-page.css` (imports `src/styles/project-page/**`).
-- Client enhancer: `enhanceProjectPage(root)` in `src/plain/project/enhance/enhance-project-page.ts` (drift, arrival, movers, carousel, embed, viewer, rail), run on plain pages by `src/plain/enhance-plain-page.ts`.
+- Styles: `src/styles/project-page.css` imports `src/styles/project-page/**`.
+- Arrival motion fades sections in as they enter. The next-project cover flies into the hero, then the next project replaces the page in place.
 
 ## Plain Works index
 
 - Path: `src/plain/projects-index-page.tsx` with layouts under `src/plain/works/`.
 - Toolbar: category chips with counts, layout switch (Showcase, Grid, Deck) via query params (`?layout=grid&cat=web&deck=1`).
-- Default pre-render is Showcase; layout and filter links work without JavaScript (full navigation).
-- Styles: `src/styles/works.css` (imported from the projects index page).
+- Default pre-render is Showcase. In the app, filters and layouts switch in place and update the query. Each control is still a link.
+- Deck is one stack. Prev, Next, arrow keys, and a swipe step the top card. Flip turns it over. A category change returns to the first card.
+- Grid: the picture opens a quick-look sheet with the project's facts and link. Escape, the close button, and the backdrop dismiss it.
+- Styles: `src/styles/works.css` imports the layout sheets.
 
 ## Admin (Page tab)
 
@@ -49,8 +51,12 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 
 ## Known gaps
 
-- Next-project flight is not in the project page enhancer yet.
-- Plain index does not hydrate client-side layout switching (query links reload or full navigation); a small enhancer in the app shell is not wired yet.
+- The pre-built `/projects/` page ignores `?cat=` and `?layout=` until JavaScript runs.
+- A gallery is a sequence of moments, as on the Port project pages. Two or three images are a collage, four a row, five or six columns. A longer run cycles collage, one wide drifting image, row, columns, one wide drifting image, and ends on whatever fits the rest. A stored `carousel` arrangement is laid out the same way, and the admin no longer offers it. `auto` speed follows that arrangement. A landscape picture (hero, gallery or lone figure) gets a frame of its own shape, held between 4:3 and 21:9, so it is not cropped (`figureShape` in `src/plain/project/media-steps.ts`). Only a landscape picture bleeds to both screen edges. A lone tall screenshot stands centred at its own shape, at most 72% of the screen high. In a gallery a tall screenshot keeps the gallery frame, as in Port. On phones the collage is staggered without overlap so no caption is covered. Do not let `.frame`'s `max-width: 100%` reach `.bleed`: the bleed then stops at the right gutter.
+- Opening the next project locks the page (`lockInput` in `src/plain/project/next-flight.ts`: `inert` body, no scroll) from the click until the new hero has loaded, or six seconds at most. Do not unlock on the veil fade: a click there lands on a page that is still loading.
+- Project-page button labels still live in `src/plain/project/client-labels.ts`.
+- Grid tilt and hover video preview are not built. Works labels for the sheet and deck still live outside `src/i18n/messages.ts`.
+- Works labels live in `src/plain/works/works-labels.ts` and still need to move to `src/i18n/messages.ts`.
 - Map camera still follows the stage path; pan/zoom nudge map groups rather than replacing director camera (full Port map camera is a follow-up).
 - “Open the project” hero flight from the map card is not built.
 - Share action on the quick-look card (Web Share API) is not implemented.

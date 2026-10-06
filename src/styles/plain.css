@@ -15,6 +15,12 @@ body:has(.plain) {
   color: var(--color-ink);
 }
 
+/* The full-bleed bar uses dvw. Clip any leftover so the page itself never slides sideways. */
+html:has(.plain:is(.works, .project)),
+body:has(.plain:is(.works, .project)) {
+  overflow-x: clip;
+}
+
 .plain h1 {
   font-family: var(--font-display);
   font-size: var(--text-title);

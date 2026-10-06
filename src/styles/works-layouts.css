@@ -1,0 +1,193 @@
+/* Plain Works index layouts (Showcase, Grid, Deck). Shared pills, frames and cards are in project-page.css. */
+
+.plain .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.plain .group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+}
+
+.plain .group .pill {
+  border: 1px solid transparent;
+}
+
+.plain .group .pill:not([aria-current='page']) {
+  background: transparent;
+}
+
+.plain .group .pill:not([aria-current='page']):hover {
+  background: var(--hud-surface-hover);
+}
+
+.plain .pill__count {
+  font-family: var(--font-label);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  opacity: 0.7;
+}
+
+.plain .count {
+  margin: var(--space-6) 0 0;
+  color: var(--hud-fg-muted);
+}
+
+/* Showcase */
+.plain .showcase {
+  display: grid;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+.plain .show__head h2 {
+  margin: 0;
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  line-height: 1.05;
+}
+
+.plain .show__tags {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  color: var(--hud-fg-muted);
+}
+
+.plain .show__body {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.plain .show__media {
+  aspect-ratio: 4 / 3;
+}
+
+.plain .show__cap {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  padding: var(--space-4) var(--space-5);
+  background: linear-gradient(transparent, oklch(0 0 0 / 0.7));
+  pointer-events: none;
+}
+
+.plain .show__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+}
+
+.plain .show__text p {
+  margin: 0;
+}
+
+.plain .show__text .pill {
+  align-self: flex-start;
+}
+
+.plain .show__result {
+  margin-top: var(--space-2);
+}
+
+.plain .show__result b {
+  color: var(--color-accent);
+}
+
+.plain .show__cards {
+  margin-top: var(--space-4);
+}
+
+/* Grid: equal rows, footer pinned to the bottom. */
+.plain .grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--space-5);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plain .grid > li {
+  display: flex;
+}
+
+.plain .card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--duration-base) var(--ease-out);
+}
+
+.plain .card:hover {
+  border-color: var(--color-accent-strong);
+}
+
+.plain .card .frame {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+}
+
+.plain .card__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-1) 0;
+}
+
+.plain .card__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-lead);
+  line-height: 1.1;
+}
+
+.plain .card .card__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plain .card__sub {
+  display: -webkit-box;
+  min-height: calc(2 * 1.55em);
+  margin: var(--space-2) 0 0;
+  padding: 0 var(--space-1);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: var(--text-body-sm);
+  color: var(--hud-fg-muted);
+}
+
+.plain .card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-3) var(--space-1) var(--space-1);
+}

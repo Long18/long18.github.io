@@ -16,5 +16,5 @@ export function PlainScreen({ pathname }: { pathname: string }) {
     };
   }, []);
   if (!page) return null;
-  return <PlainDocument page={page} snapshot={loadSnapshot(page.locale)} />;
+  return <PlainDocument page={page} snapshot={loadSnapshot(page.locale)} search={window.location.search} />;
 }

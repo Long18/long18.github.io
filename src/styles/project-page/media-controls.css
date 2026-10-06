@@ -1,0 +1,62 @@
+/* Viewer opener, Play and Pause, and the embed poster. */
+.plain .open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.plain .open:focus-visible {
+  outline-offset: -4px;
+}
+
+/* At least 44 px, like every HUD control. */
+.plain .playpause {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--hud-control);
+  height: var(--hud-control);
+  border-radius: var(--radius-pill);
+  color: inherit;
+}
+
+.plain .frame[data-kind='embed'] {
+  aspect-ratio: 16 / 9;
+}
+
+.plain .frame > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.plain .embed__play {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  border: 0;
+  background: oklch(0 0 0 / 0.35);
+  color: inherit;
+  cursor: pointer;
+}
+
+.plain .embed__play span:first-child {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}

@@ -1,0 +1,128 @@
+/* Media viewer: a modal dialog over the whole page. */
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: oklch(0.12 0.008 107 / 0.96);
+  color: var(--hud-fg);
+}
+
+.viewer::backdrop {
+  background: oklch(0 0 0 / 0.6);
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+
+.viewer__top,
+.viewer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.viewer__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 calc(var(--space-12) + var(--space-8));
+}
+
+.viewer__stage > img,
+.viewer__stage > video {
+  /* The grid item must be allowed to shrink, or a tall picture is clipped. */
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  max-width: min(100%, 80rem);
+  max-height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.viewer__stage.is-zoomed > img,
+.viewer__stage.is-zoomed > video {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+.viewer__film {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.viewer__film button {
+  flex: 0 0 auto;
+  width: 4.75rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  opacity: 0.55;
+}
+
+.viewer__film button[aria-current='true'] {
+  border-color: var(--color-accent);
+  opacity: 1;
+}
+
+.viewer__film img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.viewer__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.viewer__nav--prev {
+  left: var(--space-5);
+}
+
+.viewer__nav--next {
+  right: var(--space-5);
+}
+
+.viewer__caption {
+  color: var(--hud-fg-muted);
+}
+
+@media (max-width: 48rem) {
+  .viewer__stage {
+    padding: 0 var(--space-4);
+  }
+
+  .viewer__nav {
+    top: auto;
+    bottom: var(--space-12);
+    translate: none;
+  }
+}

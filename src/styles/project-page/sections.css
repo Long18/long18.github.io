@@ -1,0 +1,145 @@
+/* ---------- sections and blocks ---------- */
+.plain .section {
+  margin: var(--space-12) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hud-line);
+  scroll-margin-top: var(--space-12);
+}
+
+.plain .section > h2 {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-title);
+  line-height: 1.1;
+}
+
+.plain .section h2 .label {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--color-accent);
+}
+
+.plain .prose {
+  max-width: var(--plain-measure);
+}
+
+.plain .prose p {
+  margin: 0 0 var(--space-4);
+}
+
+.plain .block + .block {
+  margin-top: var(--space-8);
+}
+
+.plain .block__heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+}
+
+.plain .narrow {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+/* A drifting still moves inside a fixed full-bleed frame (galleries.md §3). */
+.plain .bleed {
+  aspect-ratio: 21 / 9;
+  /* .frame caps width at 100%; a bleed must reach both edges. */
+  max-width: none;
+  margin-inline: calc(50% - 50dvw);
+  border-radius: 0;
+  border-inline: 0;
+}
+
+.plain .bleed > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  transform-origin: center;
+  /* Just enough room for the drift; the frame already matches the picture. */
+  scale: 1.08;
+}
+
+/* A lone tall screenshot stands centred at its own shape instead of a thin full-bleed strip. */
+.plain .figure.is-tall {
+  /* --ratio is width / height; the picture is never taller than 72% of the screen. */
+  width: min(100%, 24rem, calc(72svh * var(--ratio, 0.5625)));
+  margin-inline: auto;
+}
+
+.plain .cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: card;
+}
+
+.plain .cards li {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-ink-raised);
+  font-size: var(--text-body-sm);
+  color: var(--hud-fg-muted);
+}
+
+.plain .cards li::before {
+  content: counter(card, decimal-leading-zero);
+  counter-increment: card;
+  display: block;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-label);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  color: var(--color-accent);
+}
+
+.plain .cards strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-body);
+  font-weight: 800;
+  color: var(--hud-fg);
+}
+
+.plain .stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+}
+
+.plain .stat__value {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 7vw, 5rem);
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+.plain .stat__label {
+  font-size: var(--text-body-sm);
+  color: var(--hud-fg-muted);
+}
+
+.plain .quote {
+  margin: 0;
+  padding-left: var(--space-6);
+  border-left: 3px solid var(--color-accent);
+}
+
+.plain .quote blockquote {
+  margin: 0;
+  max-width: var(--plain-measure);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+.plain .quote figcaption {
+  margin-top: var(--space-3);
+  color: var(--hud-fg-muted);
+}

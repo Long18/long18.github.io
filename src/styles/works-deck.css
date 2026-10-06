@@ -1,0 +1,199 @@
+/* Deck: one card on top, three peeking behind; the top card flips (Port works.js). */
+.plain .deck {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-10);
+}
+
+.plain .deck__stack {
+  position: relative;
+  width: min(26rem, 82vw);
+  aspect-ratio: 3 / 4;
+  perspective: 1400px;
+  touch-action: pan-y;
+}
+
+.plain .deck__card {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--duration-arrive) var(--ease-out), opacity var(--duration-slow) var(--ease-out);
+  transform-style: preserve-3d;
+}
+
+.plain .deck__card[data-depth='1'] {
+  transform: translateY(-14px) scale(0.95) rotate(-3deg);
+}
+
+.plain .deck__card[data-depth='2'] {
+  transform: translateY(-26px) scale(0.9) rotate(3deg);
+}
+
+.plain .deck__card[data-depth='3'] {
+  transform: translateY(-36px) scale(0.85) rotate(-2deg);
+}
+
+.plain .deck__card[data-depth='hidden'] {
+  opacity: 0;
+  transform: translateY(-40px) scale(0.8);
+}
+
+.plain .deck__inner {
+  position: relative;
+  height: 100%;
+  transition: transform var(--duration-arrive) var(--ease-out);
+  transform-style: preserve-3d;
+}
+
+.plain .deck__card.is-flipped .deck__inner {
+  transform: rotateY(180deg);
+}
+
+.plain .deck__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  backface-visibility: hidden;
+  background: var(--color-ink-raised);
+  border: 1px solid var(--hud-border);
+  box-shadow: 0 24px 60px oklch(0 0 0 / 0.5);
+}
+
+.plain .deck__face--front .frame {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+}
+
+.plain .deck__front-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: var(--space-4) var(--space-5);
+}
+
+.plain .deck__front-meta .card__name {
+  font-size: var(--text-title);
+}
+
+.plain .deck__face--back {
+  gap: var(--space-3);
+  padding: var(--space-6);
+  overflow-y: auto;
+  transform: rotateY(180deg);
+}
+
+.plain .deck__face--back h3,
+.sheet__body h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-title);
+}
+
+.plain .deck__face--back p,
+.plain .deck__face--back ul {
+  margin: 0;
+  color: var(--hud-fg-muted);
+}
+
+.plain .deck__face--back ul {
+  padding-left: 1.1em;
+}
+
+.plain .deck__face--back .pill--solid {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.plain .deck__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.plain .deck__position {
+  min-width: 5rem;
+  text-align: center;
+}
+
+/* Grid quick look: the whole still opens the sheet. */
+.plain .card__look {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.sheet {
+  width: min(52rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  color: var(--hud-fg);
+  background: var(--color-ink-raised);
+  border: 1px solid var(--hud-border);
+}
+
+.sheet::backdrop {
+  background: oklch(0 0 0 / 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.sheet .frame {
+  aspect-ratio: 16 / 9;
+}
+
+.sheet__body {
+  padding: var(--space-5) var(--space-4) var(--space-3);
+}
+
+.sheet__body h2 {
+  margin: var(--space-2) 0;
+}
+
+.sheet__role {
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.sheet__close {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plain .deck__card,
+  .plain .deck__inner {
+    transition: none;
+  }
+}
+
+@media (max-width: 64rem) {
+  .plain .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .plain .show__body,
+  .plain .grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Labels leave the screen but stay for assistive technology. */
+  .plain .group .pill:not([aria-current='page']) .pill__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

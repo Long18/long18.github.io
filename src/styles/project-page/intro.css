@@ -1,0 +1,133 @@
+/* ---------- media ---------- */
+.plain .frame {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--color-ink-raised);
+  border: 1px solid var(--hud-border);
+}
+
+.plain .frame > img,
+.plain .frame > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plain .frame--hero {
+  aspect-ratio: 16 / 9;
+  margin-top: var(--space-8);
+}
+
+.plain .poster-soon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(-45deg, var(--color-ink-raised) 0 14px, oklch(0.23 0.012 107) 14px 28px);
+  color: var(--hud-fg-muted);
+}
+
+.plain .frame__embed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.plain .badge {
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-3);
+  z-index: 2;
+  padding: 0.3em 0.7em;
+  border-radius: var(--radius-pill);
+}
+
+.plain .figure {
+  margin: 0;
+}
+
+.plain .caption {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--text-body-sm);
+  color: var(--hud-fg-muted);
+}
+
+.project__figures {
+  counter-reset: figure;
+}
+
+.project__figures .figure {
+  counter-increment: figure;
+}
+
+.project__figures .caption::before {
+  content: var(--figure-label) counter(figure, decimal-leading-zero);
+  flex-shrink: 0;
+  font-family: var(--font-label);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-accent);
+}
+
+/* ---------- intro and facts ---------- */
+.plain .intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--space-10);
+  margin-top: var(--space-10);
+}
+
+.plain .lead {
+  margin: 0;
+  max-width: var(--plain-measure);
+  font-size: var(--text-lead);
+  line-height: 1.5;
+}
+
+.plain .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.plain .facts {
+  margin: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+}
+
+.plain .facts div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--hud-border);
+}
+
+.plain .facts div:last-child {
+  border-bottom: 0;
+}
+
+.plain .facts dt {
+  padding-top: 0.25em;
+  font-family: var(--font-label);
+  font-weight: 800;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--hud-fg-muted);
+}
+
+.plain .facts dd {
+  margin: 0;
+}
