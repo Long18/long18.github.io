@@ -1,6 +1,6 @@
 # Admin
 
-Status: In progress (lazy `/admin` shell with Refine, sign-in, owner gate, shared form kit, Projects / About / Story sections, overview with counts, Coming soon report, and Publish site)
+Status: Draft (schemas, snapshot script, and the lazy paper admin are back; Insights and Game Design pages are read-only)
 
 Refine admin at `/admin` for every content resource and publish. Spec §1–§2: [Port admin README](https://github.com/long18/Port/blob/main/docs/features/admin/README.md).
 

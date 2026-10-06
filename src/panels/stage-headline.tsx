@@ -1,29 +1,22 @@
-import type { TriggeredPhase } from './triggered-visibility';
+import type { StageView } from './stage-view-model';
 
-export type StageHeadlineProps = {
-  headline: string;
-  subtitle?: string;
-  phase: TriggeredPhase;
-  reducedMotion: boolean;
-};
-
-export function StageHeadline({
-  headline,
-  subtitle,
-  phase,
-  reducedMotion,
-}: StageHeadlineProps) {
-  const visible = phase === 'in';
+function HeadlineText({ text }: { text: string }) {
+  const match = text.match(/^(.*?)(\bgames?\b)(.*)$/i);
+  if (!match) return text;
   return (
-    <div
-      className="stage-headline pointer-events-auto"
-      data-visible={visible ? 'true' : 'false'}
-      data-reduced={reducedMotion ? 'true' : 'false'}
-    >
-      <p className="stage-headline__title">{headline}</p>
-      {subtitle ? (
-        <p className="stage-headline__subtitle">{subtitle}</p>
-      ) : null}
-    </div>
+    <>
+      {match[1]}
+      <em>{match[2]}</em>
+      {match[3]}
+    </>
+  );
+}
+
+export function StageHeadline({ view }: { view: StageView }) {
+  return (
+    <h1 className="scene__headline" data-anchor="top-left">
+      <HeadlineText text={view.headline} />
+      {view.subtitle ? <small>{view.subtitle}</small> : null}
+    </h1>
   );
 }

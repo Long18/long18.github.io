@@ -1,0 +1,173 @@
+/*
+ * Layer 20: HUD.
+ * Fixed controls drawn over the scene. Everything is positioned from the
+ * viewport edges with tokens; nothing depends on the scene's content.
+ * States are data attributes on .hud: data-state = loading | gate | running | menu.
+ */
+.hud {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- top row ---------- */
+.hud__top-left,
+.hud__top-right {
+  position: absolute;
+  top: var(--hud-inset-y);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.hud__top-left {
+  left: var(--hud-inset-x);
+}
+.hud__top-right {
+  right: var(--hud-inset-x);
+}
+
+.hud-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hud-control);
+  height: var(--hud-control);
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--hud-control);
+  padding: 0 var(--space-4);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hud-pill__muted {
+  color: var(--hud-fg-muted);
+}
+
+/* Audio toggle: the wave flattens when sound is off. */
+.hud-audio__wave {
+  transform-origin: center;
+  transform-box: view-box;
+  transform: scaleY(0.08);
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+.hud-audio[aria-pressed='true'] .hud-audio__wave {
+  transform: scaleY(1);
+}
+
+/* ---------- progress ruler (wide viewports) ---------- */
+.ruler {
+  position: absolute;
+  top: var(--hud-inset-y);
+  left: 50%;
+  width: var(--ruler-width);
+  height: 3.75rem;
+  translate: -50% 0;
+  pointer-events: auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8% 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8% 92%, transparent 100%);
+}
+.ruler__track {
+  position: absolute;
+  top: 0;
+  left: 50%; /* the indicator is the origin; --ruler-progress slides the track under it */
+  height: 100%;
+  width: calc(var(--ruler-ticks, 120) * var(--ruler-tick-gap));
+  translate: calc(var(--ruler-progress, 0) * -100%) 0;
+  /* minor ticks: one 1px line every tick gap, 9px tall */
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--hud-line) 0 1px,
+    transparent 1px var(--ruler-tick-gap)
+  );
+  background-size: 100% 9px;
+  background-repeat: no-repeat;
+  transition: opacity var(--duration-base);
+}
+.ruler__major {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  translate: -50% 0;
+  color: var(--hud-line-strong);
+  white-space: nowrap;
+}
+.ruler__major::before {
+  content: '';
+  width: 1px;
+  height: 18px;
+  background: var(--hud-line-strong);
+}
+.ruler__indicator {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 18px;
+  translate: -50% 0;
+  background: var(--hud-fg);
+  transition: opacity var(--duration-base);
+}
+
+/* Hover or focus swaps the ruler for a row of jump buttons. */
+.ruler__nav {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  gap: 26px;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base);
+}
+.ruler:is(:hover, :focus-within, [data-nav='open']) {
+  -webkit-mask-image: none;
+  mask-image: none;
+  width: auto;
+  min-width: var(--ruler-width);
+}
+.ruler:is(:hover, :focus-within, [data-nav='open']) :is(.ruler__track, .ruler__indicator) {
+  opacity: 0;
+}
+.ruler:is(:hover, :focus-within, [data-nav='open']) .ruler__nav {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ruler__jump {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-label);
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--hud-fg-muted);
+  transition: color var(--duration-base);
+}
+.ruler__jump::after {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: var(--hud-line-strong);
+  transition:
+    width var(--duration-base),
+    background var(--duration-base);
+}
+.ruler__jump:is(:hover, [aria-current='step']) {
+  color: var(--hud-fg);
+}
+.ruler__jump:is(:hover, [aria-current='step'])::after {
+  width: 40px;
+  background: var(--hud-fg);
+}
+.ruler__jump[aria-current='step']::after {
+  height: 2px;
+}
+

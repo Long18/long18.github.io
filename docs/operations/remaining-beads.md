@@ -2,6 +2,8 @@
 
 Status: Draft
 
+The greenfield shell is on `greenfield/reset`. Do not resume parity epic `a9d`. Stage subjects are `long18_github_io-kd8.9`. Do not push until the owner asks. Inventory: [greenfield-salvage.md](greenfield-salvage.md).
+
 **M6 dev plain routes** (`0lm`) closed 2026-11-23 — `pnpm dev` SSRs `/projects/<slug>/` like prerender. **Loader boot** (`fpw.9`) closed same day.
 
 **M3 code** (schema, admin, project editor sections/blocks/media, snapshot, `publish`) is merged locally; **Parity** (`a9d`) is behind M3 until publish smoke passes. Open beads: **M3** (`63z.3` owner push), **M5** (`ahu`), **M7** (`kyj`), fidelity **`age`**. Remote admin: `pnpm dev:admin-remote` (5174).

@@ -1,6 +1,6 @@
 # Content
 
-Status: In progress
+Status: Draft (schemas and the fixture snapshot are back; plain pages return at M6)
 
 Zod schemas, Supabase tables, build-time locale snapshots, and content migration.
 

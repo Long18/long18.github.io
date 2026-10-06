@@ -2,6 +2,27 @@
 
 Status: Draft
 
+# GREENFIELD MODE (active)
+
+The owner ordered a full rebuild of `src/` in long18.github.io. Treat the current HUD, panels, and stages as an invalid reference.
+
+## Binding
+
+- Visual SSOT: Port `prototypes/screens/` + `prototypes/layers/20-hud` + `docs/features/hud/README.md`.
+- Architecture SSOT: Port `docs/foundation/architecture.md` + Archify links in Port `docs/operations/greenfield-rebuild.md`.
+- Policy: GitHub Pages (not Vercel); Supabase data-only; build-time snapshot (D30 in Port, D11 and D12 here).
+- Workers: one bead, at most 15 files, fidelity proof in NOTES, no invented UI.
+- Salvage inventory: [greenfield-salvage.md](../operations/greenfield-salvage.md). Active epic: `long18_github_io-kd8`.
+
+## First wave (do not skip)
+
+1. Inventory salvage table (done: `long18_github_io-kd8.1`).
+2. Decision recorded (done: `long18_github_io-kd8.2`, D32). Host was already D12.
+3. Wipe `src/` to the M1 skeleton, then an empty core, then the HUD shell on a snapshot fixture (`kd8.3`–`kd8.5`).
+4. The owner accepted the HUD compare (`kd8.6`). This branch has the paper admin, stage copy, and plain pages. Stage subjects remain `kd8.9`.
+
+Continue with the worker contract and milestone order below. Where they disagree with this block, this block wins.
+
 Discuss in Vietnamese, code and work in English.
 
 You are the **brain / orchestrator** for building portfolio v4. You plan, split work, dispatch Cursor CLI agents, review their reports, and keep cost low. You do **not** implement large diffs yourself unless a task is too small to dispatch.
@@ -42,7 +63,7 @@ ASK: <one question or none>
 1. Research workspace **Port** (read-only reference for design, prototypes, research, decisions):
    - Path: `/Users/long18/Desktop/Projects/Port`
 2. This repository = the **real** build (code lives here).
-3. When sources disagree: passing tests → public types of `engine/core` + `content` → `docs/` in this repo → Port prototypes → Port research.
+3. When sources disagree on UI: Port `prototypes/screens/`, `prototypes/layers/20-hud`, and `docs/features/hud/README.md` win over this repo's HUD, panels, and tests (D32). Engine rules still come from `docs/foundation/architecture.md`. Passing tests win only after they describe that UI.
 4. Never copy reference-site assets/code/copy into tracked folders (Port W2).
 
 **Before first dispatch**, read (or have a worker extract summaries of):

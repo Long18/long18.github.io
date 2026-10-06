@@ -5,7 +5,13 @@ export const adminText = {
     projects: 'Projects',
     about: 'About',
     story: 'Story',
+    insights: 'Insights',
+    gameDesign: 'Game Design',
   },
+  insightsBody:
+    'Traffic, journeys, and tracking health. This section reads visits. It does not edit portfolio content.',
+  gameDesignBody:
+    'XP rules, levels, and players. Editing those tables is the progression screen; nothing here is saved yet.',
   backToSite: '← Site',
   sectionsMenu: 'Sections',
   density: 'Density',

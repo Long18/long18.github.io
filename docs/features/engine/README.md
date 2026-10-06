@@ -1,6 +1,6 @@
 # Engine
 
-Status: In progress (core loop wired in the shell app)
+Status: Draft (empty scroll and snapshot on the greenfield branch; no stage art)
 
 Virtual scroll, timeline, segments, gates, quality, loading state, and the store snapshot. Pure core with no Three.js or React imports.
 

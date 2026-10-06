@@ -1,0 +1,43 @@
+export type Phase = 'loading' | 'gate' | 'running' | 'jumping';
+export type SceneTone = 'dark' | 'light';
+export type QualityTier = 'low' | 'medium' | 'high';
+export type HintKind = 'scroll' | 'hold';
+
+export type GateSnapshot = {
+  shown: boolean;
+  holdProgress: number;
+  holding: boolean;
+  cover: string | null;
+};
+
+export type HandoverSnapshot = {
+  cover: string;
+  t: number;
+  swapped: boolean;
+};
+
+/** Read-only facts the interface may render. The core is the only writer. */
+export type ExperienceSnapshot = {
+  phase: Phase;
+  loadProgress: number;
+  stageId: string;
+  stageIndex: number;
+  totalProgress: number;
+  localProgress: number;
+  gate: GateSnapshot | null;
+  handover: HandoverSnapshot | null;
+  hint: HintKind | null;
+  tier: QualityTier;
+  soundOn: boolean;
+  sceneTone: SceneTone;
+};
+
+export type Intent =
+  | { type: 'scrollBy'; delta: number }
+  | { type: 'holdStart' }
+  | { type: 'holdEnd' }
+  | { type: 'next' }
+  | { type: 'jumpTo'; stageId: string }
+  | { type: 'setSound'; on: boolean }
+  | { type: 'pause' }
+  | { type: 'resume' };

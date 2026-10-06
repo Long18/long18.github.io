@@ -1,0 +1,142 @@
+/* ---------- segmented timeline (narrow viewports) ---------- */
+.timeline {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: auto;
+}
+.timeline__bars {
+  display: flex;
+  flex: auto;
+  gap: 3px;
+}
+.timeline__bar {
+  flex: 1 1 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hud-line);
+  overflow: hidden;
+}
+.timeline__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--hud-fg);
+  transform-origin: left;
+  transform: scaleX(var(--fill, 0));
+}
+.timeline__count {
+  width: 7ch;
+  text-align: right;
+  font-family: var(--font-label);
+  font-size: var(--text-caption);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--hud-fg);
+}
+
+/* ---------- opening draw demo (stage 0 only) ---------- */
+.draw-demo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(20vh, 11rem);
+  height: min(20vh, 11rem);
+  translate: -50% -50%;
+  display: none;
+  pointer-events: none;
+}
+.hud[data-state='gate'] .draw-demo {
+  display: block;
+}
+.draw-demo__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--hud-fg) 45%, transparent);
+  transition:
+    border-color var(--duration-base),
+    scale var(--duration-base) var(--ease-out);
+}
+/* The stroke is at 90% of the winding: the ring answers. */
+.hud[data-near='true'] .draw-demo__ring {
+  border: 2px solid var(--color-accent);
+  scale: 1.06;
+}
+
+/* ---------- a tip beside the control it explains ---------- */
+.control-tip {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + min(10vh, 5.5rem) + var(--space-6));
+  translate: 0 -50%;
+  max-width: 16rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  animation: tip-in var(--duration-slow) var(--ease-out);
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    translate: -8px -50%;
+  }
+}
+
+/* ---------- keys that work now, where a keyboard is likely ---------- */
+.hud-keys {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--hud-inset-y) + var(--dock-height) + var(--space-2));
+  translate: -50% 0;
+  margin: 0;
+  color: var(--hud-fg-muted);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hud[data-state='gate'] .hud-keys {
+  bottom: var(--space-8);
+}
+.hud:is([data-state='loading'], [data-state='menu']) .hud-keys {
+  display: none;
+}
+.draw-demo__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.35rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: rotate(0deg) translateY(calc(min(10vh, 5.5rem) * -1));
+  animation: draw-demo-sweep 2s var(--ease-in-out) infinite;
+}
+.hud[data-state='gate'][data-drawing='true'] .draw-demo__handle {
+  animation: none;
+  opacity: 0;
+}
+@keyframes draw-demo-sweep {
+  to {
+    transform: rotate(360deg) translateY(calc(min(10vh, 5.5rem) * -1));
+  }
+}
+.draw-demo__trail {
+  position: absolute;
+  inset: -12%;
+  overflow: visible;
+  pointer-events: none;
+}
+.draw-demo__path {
+  stroke: var(--hud-fg);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+

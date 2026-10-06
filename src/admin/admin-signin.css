@@ -1,0 +1,54 @@
+.signin {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: var(--space-6);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.signin .card {
+  width: min(100%, 24rem);
+  padding: var(--space-8);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.signin h1 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: 1.1;
+}
+
+.signin p {
+  margin: 0 0 var(--space-6);
+  color: var(--color-ink-muted);
+}
+
+.signin .input {
+  width: 100%;
+  margin-top: var(--space-2);
+  min-height: var(--hud-control);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+}
+
+.signin .btn-primary {
+  width: 100%;
+  margin-top: var(--space-4);
+  min-height: var(--hud-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.signin__error {
+  margin-top: var(--space-2);
+  color: var(--color-signal);
+}

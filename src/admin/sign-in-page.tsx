@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { adminText } from './admin-text';
+import './admin-signin.css';
 
 type SignInPageViewProps = {
   email: string;
@@ -21,48 +22,44 @@ export function SignInPageView({
 }: SignInPageViewProps) {
   if (sent) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center px-4">
-        <h1 className="text-2xl font-semibold text-white">
-          {adminText.signInCheckEmailTitle}
-        </h1>
-        <p className="mt-3 text-sm text-zinc-400">{adminText.signInCheckEmailBody}</p>
+      <div className="signin" data-sent="">
+        <main className="card">
+          <h1>{adminText.signInCheckEmailTitle}</h1>
+          <p>{adminText.signInCheckEmailBody}</p>
+        </main>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center px-4">
-      <h1 className="text-2xl font-semibold text-white">{adminText.signInTitle}</h1>
-      <p className="mt-3 text-sm text-zinc-400">{adminText.signInIntro}</p>
-      <form className="mt-8 space-y-4" onSubmit={onSubmit}>
-        <div>
-          <label htmlFor="admin-email" className="block text-sm text-zinc-300">
-            {adminText.signInEmailLabel}
-          </label>
-          <input
-            id="admin-email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => onEmailChange(event.target.value)}
-            className="mt-1 w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"
-            placeholder={adminText.signInEmailPlaceholder}
-          />
-          {errorMessage ? (
-            <p className="mt-2 text-sm text-red-400" role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
-        </div>
-        <button
-          type="submit"
-          disabled={isPending}
-          className="w-full rounded bg-amber-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-amber-400 disabled:opacity-60"
-        >
-          {adminText.signInSubmit}
-        </button>
-      </form>
+    <div className="signin">
+      <main className="card">
+        <form className="signin__form" onSubmit={onSubmit}>
+          <h1>{adminText.signInTitle}</h1>
+          <p>{adminText.signInIntro}</p>
+          <div className="field">
+            <label htmlFor="admin-email">{adminText.signInEmailLabel}</label>
+            <input
+              id="admin-email"
+              className="input"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => onEmailChange(event.target.value)}
+              placeholder={adminText.signInEmailPlaceholder}
+            />
+            {errorMessage ? (
+              <p className="signin__error" role="alert">
+                {errorMessage}
+              </p>
+            ) : null}
+          </div>
+          <button className="btn-primary" type="submit" disabled={isPending}>
+            {adminText.signInSubmit}
+          </button>
+        </form>
+      </main>
     </div>
   );
 }

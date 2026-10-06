@@ -1,54 +1,40 @@
-import type { ContentSnapshot } from '../content/snapshot/build-snapshot';
-import type { Locale } from '../i18n';
-import { routePath, type PlainRouteId } from './routes';
+import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
+
+export type PlainRouteId = 'about' | 'projects' | 'project' | 'versions';
 
 export type PlainPage = {
-  routeId: PlainRouteId;
-  locale: Locale;
   path: string;
+  locale: 'en' | 'vi';
+  routeId: PlainRouteId;
   slug?: string;
 };
 
-const STATIC_ROUTE_IDS: PlainRouteId[] = [
-  'home',
-  'about',
-  'projects',
-  'contact',
-  'versions',
-  'sign-in',
-  'me',
-];
-
-const LOCALES: Locale[] = ['en', 'vi'];
-
-export function listPages(snapshotEn: ContentSnapshot): PlainPage[] {
-  const slugs = snapshotEn.projects
-    .filter((project) => project.published)
-    .map((project) => project.slug);
+export function listPages(snapshot: ContentSnapshot): PlainPage[] {
+  const published = snapshot.projects.filter((project) => project.published);
   const pages: PlainPage[] = [];
-
-  for (const locale of LOCALES) {
-    for (const routeId of STATIC_ROUTE_IDS) {
+  for (const locale of ['en', 'vi'] as const) {
+    const prefix = locale === 'vi' ? '/vi' : '';
+    pages.push({ path: `${prefix}/about/`, locale, routeId: 'about' });
+    pages.push({ path: `${prefix}/projects/`, locale, routeId: 'projects' });
+    for (const project of published) {
       pages.push({
-        routeId,
+        path: `${prefix}/projects/${project.slug}/`,
         locale,
-        path: routePath(routeId, locale),
-      });
-    }
-    for (const slug of slugs) {
-      pages.push({
         routeId: 'project',
-        locale,
-        path: routePath('project', locale, slug),
-        slug,
+        slug: project.slug,
       });
     }
+    pages.push({ path: `${prefix}/versions/`, locale, routeId: 'versions' });
   }
-
   return pages;
 }
 
 export function alternatePath(page: PlainPage): string {
-  const otherLocale: Locale = page.locale === 'en' ? 'vi' : 'en';
-  return routePath(page.routeId, otherLocale, page.slug);
+  if (page.locale === 'en') return `/vi${page.path}`;
+  return page.path.replace(/^\/vi/, '') || '/';
+}
+
+export function matchPlainPage(pathname: string, snapshot: ContentSnapshot): PlainPage | null {
+  const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  return listPages(snapshot).find((page) => page.path === path) ?? null;
 }

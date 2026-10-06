@@ -1,6 +1,6 @@
 # Fallback mode
 
-Status: In progress
+Status: Draft (plain about, projects, project, and versions pages prerender in both locales)
 
 Plain accessible HTML for no-WebGL, reduced motion, crawlers, and opt-in.
 
@@ -8,15 +8,10 @@ Plain accessible HTML for no-WebGL, reduced motion, crawlers, and opt-in.
 
 | Piece | State |
 |---|---|
-| D22 route map (`src/plain/routes.ts`) | Built |
-| Plain pages (`src/plain/*`) | Built |
-| Pre-render script (D22) (`scripts/prerender.mjs`, `src/plain/plain-page-render.ts`) | Built |
-| Home mode selection (`src/plain/mode/`, `src/main.tsx`) | Built — no WebGL or reduced motion wins over a stored experience choice |
-| Prerender verify (`scripts/check-prerender.mjs`) | Built |
-| Experience plain offer (`src/hud/a11y/hud-plain-offer.tsx`) | Built |
-| Stage → plain mapping on stages (`src/content/stages.ts` `plainRoute`) | Built |
-| Canvas text alternative (`src/hud/a11y/hud-stage-alternative.tsx`) | Built |
-| `@axe-core/playwright` over pre-rendered HTML (D23, `tests/e2e/plain-a11y.spec.ts`) | Built |
+| Page list (`src/plain/plain-page-list.ts`) | Built — about, projects, project, versions, English and Vietnamese |
+| Render (`src/plain/plain-document.tsx`, `src/plain/plain-page-render.ts`) | Built |
+| Prerender (`scripts/prerender.mjs`, `scripts/check-prerender.mjs`) | Built |
+| Dev route (`src/app/site-route.tsx`) | Built — those paths render the plain page; `/` stays the experience |
 
 ## 1. Scope
 

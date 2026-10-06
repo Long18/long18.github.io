@@ -1,6 +1,6 @@
 # Rendering
 
-Status: In progress
+Status: Planned (renderer removed in the greenfield reset; the M1 canvas is a clear placeholder)
 
 Three.js renderer, composer passes, materials and shaders.
 

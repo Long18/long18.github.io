@@ -1,33 +1,29 @@
 import { describe, expect, it } from 'vitest';
 
-import { beatActive, beatWindow } from '../../../src/engine/stages/beat-window';
+import {
+  beatActive,
+  beatWindow,
+  shippedCardIndex,
+  steppedIndex,
+} from '../../../src/engine/stages/beat-window';
 
-describe('beatWindow', () => {
-  it('maps progress across the window', () => {
-    expect(beatWindow(0.25, 0, 1)).toBe(0.25);
-    expect(beatWindow(0.5, 0.25, 0.75)).toBe(0.5);
+describe('beat windows', () => {
+  it('ramps across a window and clamps outside it', () => {
+    expect(beatWindow(0.25, 0.2, 0.4)).toBeCloseTo(0.25);
+    expect(beatWindow(0, 0.2, 0.4)).toBe(0);
+    expect(beatWindow(1, 0.2, 0.4)).toBe(1);
   });
 
-  it('clamps below and above the window', () => {
-    expect(beatWindow(0, 0.2, 0.8)).toBe(0);
-    expect(beatWindow(1, 0.2, 0.8)).toBe(1);
+  it('treats the end as exclusive', () => {
+    expect(beatActive(0.38, 0.15, 0.38)).toBe(false);
+    expect(beatActive(0.2, 0.15, 0.38)).toBe(true);
   });
 
-  it('treats a zero-length window as complete at the end', () => {
-    expect(beatWindow(0.5, 0.3, 0.3)).toBe(1);
-    expect(beatWindow(0.2, 0.3, 0.3)).toBe(0);
-  });
-});
-
-describe('beatActive', () => {
-  it('is true inside the inclusive range', () => {
-    expect(beatActive(0.2, 0.1, 0.9)).toBe(true);
-    expect(beatActive(0.1, 0.1, 0.9)).toBe(true);
-    expect(beatActive(0.9, 0.1, 0.9)).toBe(true);
-  });
-
-  it('is false outside the range', () => {
-    expect(beatActive(0.05, 0.1, 0.9)).toBe(false);
-    expect(beatActive(0.95, 0.1, 0.9)).toBe(false);
+  it('picks the shipped card and the timeline step from local progress', () => {
+    expect(shippedCardIndex(0)).toBe(0);
+    expect(shippedCardIndex(0.5)).toBe(1);
+    expect(shippedCardIndex(0.9)).toBe(2);
+    expect(steppedIndex(0.1, 4)).toBe(0);
+    expect(steppedIndex(0.9, 4)).toBe(3);
   });
 });

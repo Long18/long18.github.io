@@ -1,1 +1,0 @@
-export function listPlainPagePaths(): string[];

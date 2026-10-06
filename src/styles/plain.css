@@ -1,0 +1,31 @@
+.plain {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  font-family: var(--font-ui);
+}
+
+html:has(.plain),
+body:has(.plain) {
+  overflow: auto;
+  height: auto;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.plain h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+}
+
+.plain__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.plain a {
+  color: inherit;
+}

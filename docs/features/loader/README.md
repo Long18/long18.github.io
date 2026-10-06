@@ -1,6 +1,6 @@
 # Loader
 
-Status: In progress (core groups, progress tween, wait cap, model/texture loaders, upload queue)
+Status: Draft (first-paint counter in `index.html`; asset groups return after M2)
 
 Boot sequence, progress counter, and asset loading before the gate.
 
@@ -11,6 +11,7 @@ Boot sequence, progress counter, and asset loading before the gate.
 | Backdrop gradient and static `00` counter in `index.html` (inline CSS, `svh` counter) | Built |
 | Pre-rendered plain pages strip the counter (`scripts/prerender.mjs`) | Built |
 | React `HudLoader` hides the static counter and draws the live value | Built |
+| `experience-boot` in `critical` until `createSceneRuntime` finishes (`src/app-experience-mount.ts`) | Built |
 
 ## 1. Scope
 
@@ -42,7 +43,7 @@ Loading groups, weighted progress, tweened counter, wait cap, and upload queue p
 
 ## Returning visitors
 
-The last reached stage (past the opening gate) and whether sound is muted are stored in `sessionStorage` for the tab session (`src/session/visit-memory.ts`, key `portfolio.visit`). On a reload, `attachVisitSession` in `src/app.tsx` restores mute through `setSound`, waits until loading finishes, then calls the existing `jumpTo` intent so the opening gate is skipped and the timeline lands on that stage. Plain mode and `?experience` / `?plain` on the home path are unchanged; a first visit with empty storage still goes through the loader and gate.
+The last reached stage (past the opening gate) and whether sound is muted are stored in `sessionStorage` for the tab session (`src/session/visit-memory.ts`, key `portfolio.visit`). On a reload, `attachVisitSession` in `src/app-experience-mount.ts` restores mute through `setSound`, waits until loading finishes, then calls the existing `jumpTo` intent so the opening gate is skipped and the timeline lands on that stage. Plain mode and `?experience` / `?plain` on the home path are unchanged; a first visit with empty storage still goes through the loader and gate.
 
 ## Rules
 

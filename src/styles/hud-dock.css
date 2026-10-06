@@ -1,0 +1,183 @@
+
+/* ---------- dock: primary action and menu ---------- */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: var(--hud-inset-y);
+  width: min(var(--dock-width), calc(100vw - 2 * var(--hud-inset-x)));
+  translate: -50% 0;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: calc(var(--dock-height) / 2);
+  transition:
+    opacity var(--duration-theme),
+    border-radius var(--duration-slow) var(--ease-out);
+}
+.dock__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-1);
+}
+.dock__round {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.dock__mark {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.375rem;
+}
+.dock__menu-button {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.dock__cta {
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: 500;
+  text-align: center;
+}
+[data-hud-theme='light'] .dock__cta {
+  background: var(--color-ink);
+}
+.dock__menu {
+  display: none;
+  margin: 0;
+  padding: var(--space-3) 0 var(--space-2);
+  list-style: none;
+  text-align: center;
+}
+.dock__menu a {
+  display: block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: 1.15;
+  text-decoration: none;
+}
+.dock__menu a:hover {
+  background: var(--hud-border);
+}
+.dock__menu a[aria-disabled='true'] {
+  color: var(--hud-fg-muted);
+  pointer-events: none;
+}
+.dock__soon {
+  font-family: var(--font-label);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.hud[data-state='menu'] .dock {
+  border-radius: var(--radius-lg);
+}
+.hud[data-state='menu'] .dock__menu {
+  display: block;
+}
+.hud[data-state='loading'] :is(.dock, .ruler, .hud__top-left, .hud__top-right),
+.hud[data-state='gate'] :is(.dock, .ruler, .hud__top-right) {
+  opacity: 0;
+  visibility: hidden; /* also removes them from the tab order */
+  pointer-events: none;
+}
+
+/* ---------- loader text ---------- */
+.loader {
+  position: absolute;
+  left: 2.0833vw;
+  bottom: 3.7037svh;
+  display: none;
+  align-items: flex-end;
+  gap: var(--space-3);
+  font-family: var(--font-label);
+  font-weight: 700;
+  line-height: 1;
+}
+.hud[data-state='loading'] .loader {
+  display: flex;
+}
+.loader__count {
+  font-size: var(--text-counter);
+  font-variant-numeric: tabular-nums;
+}
+.loader__unit {
+  padding-bottom: 0.55rem;
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  letter-spacing: var(--tracking-label);
+  color: var(--hud-fg-muted);
+}
+
+/* ---------- narrow viewports ---------- */
+@media (max-width: 768px) {
+  .ruler {
+    display: none;
+  }
+  .hud__top-right {
+    left: calc(var(--hud-inset-x) + var(--hud-control) + var(--space-5));
+    height: var(--hud-control);
+  }
+  .hud__top-right .hud-pill {
+    display: none; /* language moves into the dock menu */
+  }
+  .timeline {
+    display: flex;
+    width: 100%;
+  }
+  .hint {
+    bottom: 7.5rem;
+  }
+  .gate__label {
+    font-size: 1rem;
+  }
+  .loader {
+    left: 4.1667vw;
+  }
+  .loader__count {
+    font-size: var(--text-counter-narrow);
+  }
+  /* No room beside the ring: the tip sits above it. */
+  .control-tip {
+    top: calc(50% - min(10vh, 5.5rem) - var(--space-4));
+    left: 50%;
+    translate: -50% -100%;
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--hud-inset-x));
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint__dot,
+  .control-tip {
+    animation: none;
+  }
+  .draw-demo__ring {
+    transition: none;
+  }
+  .gate__button {
+    transition: none;
+  }
+}
+
+/* Drawing the opening circle drags across the page; nothing on it should get selected. */
+body:has(.hud[data-state='gate']) {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Once the opening circle is accepted the gate's controls leave with the frost. */
+.hud[data-accepted='true'] :is(.draw-demo, .gate, .hint, .control-tip, .hud-keys) {
+  visibility: hidden;
+  pointer-events: none;
+}

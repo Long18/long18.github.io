@@ -1,0 +1,153 @@
+/* ---------- gate: press and hold to continue ---------- */
+.gate {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--gate-size);
+  height: var(--gate-size);
+  translate: -50% -50%;
+  display: none;
+}
+.hud[data-state='gate'] .gate {
+  /* Hold sits under the draw ring as the keyboard / alternate route. */
+  top: calc(50% + min(20vh, 11rem) * 0.5 + 3.25rem);
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.hud[data-state='gate'] .gate,
+.hud[data-gate='shown'] .gate {
+  display: block;
+}
+.hud[data-state='gate'] .gate__label {
+  left: calc(100% + 14px);
+  font-size: 0.75rem;
+}
+.gate__button {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--hud-line-strong);
+  background: radial-gradient(circle, transparent 0 26%, var(--hud-fg) 50%, transparent 78%);
+  transition: scale var(--duration-base);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The hit area is larger than the visible ring. */
+.gate__button::after {
+  content: '';
+  position: absolute;
+  inset: -30px;
+  border-radius: 50%;
+}
+.gate__button:hover {
+  scale: 1.08;
+}
+.gate__button:active,
+.gate[data-nudge='true'] .gate__ring {
+  animation: gate-nudge var(--duration-slow) var(--ease-out) 2;
+}
+@keyframes gate-nudge {
+  50% { transform: scale(1.06); }
+}
+.gate[data-holding='true'] .gate__button {
+  scale: 0.95;
+}
+.gate__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 124%;
+  height: 124%;
+  translate: -50% -50%;
+  rotate: -90deg;
+  overflow: visible;
+  pointer-events: none;
+}
+.gate__ring circle {
+  fill: none;
+  stroke: var(--hud-fg);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 289.03; /* 2π × 46 */
+  stroke-dashoffset: calc(289.03 * (1 - var(--hold, 0)));
+}
+.gate__label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 22px);
+  translate: 0 -50%;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+  white-space: pre-line;
+  width: max-content;
+  color: var(--hud-fg);
+  pointer-events: none;
+}
+
+/* ---------- hint: one line above the dock ---------- */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 6.5rem;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 2.5rem;
+  padding: 0 var(--space-6);
+  font-family: var(--font-label);
+  font-size: var(--text-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity var(--duration-theme);
+}
+.hint__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: hint-bob 1.6s var(--ease-in-out) infinite;
+}
+@keyframes hint-bob {
+  50% {
+    translate: 0 4px;
+  }
+}
+.hud:is([data-state='loading'], [data-state='menu']) .hint,
+.hud[data-gate='shown'] .hint {
+  opacity: 0;
+  visibility: hidden;
+}
+/* The idle cue (shared/stage-scroll.js), as on the reference: gone as soon as the scene moves,
+   back after 3 s still, fading in over 0.6 s after 0.3 s. A pinned status ("Loading") always shows. */
+.hud[data-hint='hidden'] .hint {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-fast), visibility 0s var(--duration-fast);
+}
+.hud:is([data-hint='idle'], [data-hint='pinned']) .hint {
+  transition: opacity var(--duration-theme) var(--ease-out) 300ms;
+}
+.hud[data-hint='pinned'] .hint__dot {
+  animation: hint-pulse 1s var(--ease-in-out) infinite;
+}
+@keyframes hint-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+/* While the gate is the only thing on screen, the hint sits under the draw ring. */
+.hud[data-state='gate'] .hint {
+  bottom: auto;
+  top: calc(50% + min(10vh, 5.5rem) + 5.75rem); /* below the hold button */
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

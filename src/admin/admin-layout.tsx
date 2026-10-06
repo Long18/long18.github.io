@@ -1,20 +1,27 @@
+import { useEffect } from 'react';
 import { Outlet } from 'react-router';
-
-import { cn } from '../lib/utils';
 
 import { AdminTopBar } from './admin-top-bar';
 import { useAdminDensity } from './hooks/use-admin-density';
+import { useScrolled } from './hooks/use-scrolled';
+import './admin-shell.css';
 
 export function AdminLayout() {
   const { density } = useAdminDensity();
+  const scrolled = useScrolled(10);
+
+  useEffect(() => {
+    const backdrop = document.getElementById('fp-backdrop');
+    if (backdrop) backdrop.hidden = true;
+    return () => {
+      if (backdrop) backdrop.hidden = false;
+    };
+  }, []);
 
   return (
-    <div
-      className={cn('admin-root min-h-screen bg-background text-foreground')}
-      data-admin-density={density}
-    >
+    <div className="admin-root" data-admin-density={density} data-scrolled={scrolled ? '' : undefined}>
       <AdminTopBar />
-      <main className="mx-auto w-full max-w-[105rem] px-4 pb-12 pt-[calc(3.5rem+1.5rem)] md:px-6 md:pt-[calc(4rem+1.5rem)]">
+      <main className="adm-main">
         <Outlet />
       </main>
     </div>

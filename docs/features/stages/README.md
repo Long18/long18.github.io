@@ -1,8 +1,8 @@
 # Stages
 
-Status: In progress
+Status: Draft (stage copy and a flat canvas stand-in follow the timeline; Port subjects are not ported)
 
-Opening gate and stages Player, Shipped, Stack, Timeline, Explore. Each stage is one timeline segment with scene hooks, beat windows, tiered configuration and explicit teardown.
+This branch shows snapshot copy in `src/panels/stage-layer.tsx` and paints a flat stand-in in `src/engine/render/paint-stage.ts`. Beat windows are `src/engine/stages/beat-window.ts`. The stage view, disposal tracker, and per-stage subjects described below are the previous tree. They are not in this branch.
 
 ## 1. Stage view contract
 
@@ -73,7 +73,7 @@ Text uses triggered windows (not scrubbed): CSS arrival uses `--duration-arrive`
 
 ### Player (stage 1)
 
-Painted layers use `buildBackdropModelSubject` (`backdrop-model-subject.ts`): each frame the backdrop group follows the active camera (Port `portVfx.backdropStack`), and `backdropLayerPlaneSize` sizes sky with `anchor: 'cover'` and hill strips with `anchor: 'bottom'`. Clay hands use `buildHandsModelSubject` with the `player` curl preset, middle-knuckle pivot, and a six× wrist-to-tip knit sleeve; meet and tip distances come from `layoutFrame` (`player-view-pose.ts`), with group scale `handLenShare × unit / wristTip` via `player-hand-placement.ts`, matching Port `player.js`. Like Port `view(cam)`, player sets `frameSubject: false` on its camera so the painted backdrop and hands use the full canvas (no DOM subject-slot crop); `layoutFrame` scales `w`/`h`/`unit` when a view offset is active so placement stays in the visible frustum.
+Painted layers use `buildBackdropModelSubject` (`backdrop-model-subject.ts`): each frame the backdrop group follows the active camera (Port `portVfx.backdropStack`), and `backdropLayerPlaneSize` sizes sky with `anchor: 'cover'` and hill strips with `anchor: 'bottom'`. Clay hands use `buildHandsModelSubject` with the `player` curl preset, middle-knuckle pivot, and a six× wrist-to-tip knit sleeve; meet and tip distances come from `layoutFrame` (`player-view-pose.ts`), with group scale `handLenShare × unit / wristTip` via `player-hand-placement.ts`, matching Port `player.js`. Like Port `view(cam)`, player sets `frameSubject: false` on its camera so the painted backdrop and hands use the full canvas (no DOM subject-slot crop). `ensureFullCanvas` (`src/engine/camera/ensure-full-canvas.ts`) drops leftover gate `setViewOffset` before backdrop `viewRectAt`; `player-view` exposes `syncCamera` so pose runs again after `tickDirectorCamera` (timeline scrub still runs before the director).
 
 ### Shipped (stage 2)
 

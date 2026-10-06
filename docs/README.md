@@ -1,6 +1,6 @@
 # Portfolio v4: documentation
 
-Status: Draft (Vite app, engine core, staged three.js scenes, HUD, plain pages, and `pnpm verify` exist; remote data and polish remain)
+Status: Draft (greenfield rebuild of `src/` is on `greenfield/reset`; the HUD shell follows Port `20-hud` and is waiting on a 1440 px and 500 px compare)
 
 This folder holds what is planned and what is verified for portfolio v4. Documents describe the current state, not session history.
 
@@ -14,7 +14,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | [features/](features/README.md) | One folder per feature |
 | [design/](design/README.md) | Design contract, tokens, rules, motion |
 | [assets/](assets/README.md) | Pipeline and manifest |
-| [operations/](operations/README.md) | Deployment, performance, search |
+| [operations/](operations/README.md) | Deployment, performance, search, greenfield salvage |
 | [learning/](learning/README.md) | Lessons in Vietnamese |
 | [orchestration/](orchestration/README.md) | Orchestrator brief, worker briefs, METRICS reports |
 
@@ -22,16 +22,16 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 
 | Area | Exists | Does not exist |
 |---|---|---|
-| Engine and HUD (M2) | Pure core: scroll, timeline, gates, covers, quality stepper, loading, engine facade with payload intents; Zustand store; wheel/touch/keyboard input; stage segments from content; React HUD (gate, hint, loader, ruler, timeline, dock, sound, language, keys line, gate idle tip); EN/VI via `t()`; light-scene HUD tokens (`.hud[data-tone='light']`); camera rig via `applyCamera`; plain routes under `src/plain/**` | Device-tuned performance; subject glass/VFX shaders (M5) |
-| Stages and fidelity (M4) | All six stage views, visual framing pass, in-frame tests, Port fidelity scripts documented under `docs/operations/fidelity.md` | Uncommitted framing tree on disk until bead `581` commits land |
+| Engine and HUD (M2) | Empty core (scroll, snapshot, Node tests), clear canvas, loader counter, HUD shell from Port `20-hud` on the story snapshot. Epic `long18_github_io-kd8` | Owner compare at 1440 px and 500 px against `prototypes/screens/story.html` (`kd8.6`). No stage art |
+| Stages and fidelity (M4) | Fidelity notes under `docs/operations/fidelity.md`. Stage source was removed in the reset | Stage views, until M2 fidelity passes |
 | Agent governance | `CLAUDE.md`, `DESIGN.md`, beads, commit and beads skills, docs check scripts, `pnpm verify` | Full feature gates in CI |
 | Foundation designs | Architecture, project structure, toolchain list, testing rules, governance, pnpm lock, v4 `src/` tree placeholders, `no-restricted-imports` on `src/engine/core/**`, `tests/architecture.test.ts` | Engine packages; architecture lint in CI |
 | Feature plans | Index of planned features | Built features; schemas applied |
 | Design system | Contract, token names, `src/styles/tokens.css` as a Tailwind `@theme` | Motion inventory filled |
 | Host | GitHub Pages; `verify.yml` on every pull request and push, `pages.yml` deploys on push to `main` and on `publish` dispatch; `scripts/build-content-snapshot.mjs` | Snapshot wired in CI against production Supabase |
-| Data (M3) | zod schemas, migrations + RLS, build-time snapshot, `publish` Edge Function, lazy `/admin` (About, Projects with **sections/blocks/media** Page tab, Story, Overview, publish checks, media bucket); remote seed (32 projects); `pnpm m3:publish-preflight` green; `pages.yml` in repo | **Push `main`** (~140 commits) so GitHub replaces legacy `deploy.yml` with v4 **Deploy Pages** (`pnpm m3:post-push-check`); owner **Publish site** smoke (202 + Actions run → live change) — see [remaining-beads.md](operations/remaining-beads.md) |
+| Data (M3) | Content schemas and the build-time snapshot are back. `/admin` is lazy, on paper, with the top bar (Overview, Projects, About, Story, Insights, Game Design). Publish and the resource editors are the restored M3 admin | Insights charts and the Game Design editors still read as placeholders. Plain pages return at M6 |
 | Legacy tree | Next.js site (v3) archived as a static export at `public/archive/v3/`; source removed; `pages.yml` deploys on push | Delete kill-switch `public/sw.js` after old installs expire |
-| Vite scaffold | `index.html`, `src/app.tsx` (canvas, engine, store, input, frame loop, HUD, audio attach), `src/styles/base.css` (Tailwind + tokens), v4 folder tree, stage views under `src/engine/stages/**`, build-time `loadSnapshot`, `pnpm verify` includes build | — |
+| Vite scaffold | `index.html` first-paint backdrop and counter, experience at `/`, plain pages prerendered, `pnpm verify` (`check-i18n` still waits) | Port stage subjects, post effects, and the live cutover |
 
 ## 3. Source of truth
 

@@ -1,6 +1,6 @@
 # HUD
 
-Status: In progress (root shell, gate, hint, loader, dock menu, contact dialog, a11y overlays)
+Status: Draft (greenfield shell from Port layer 20; owner accepted the 1440 compare on 2026-11-23)
 
 Sound, language, ruler, timeline, gate hint, dock and menus over the experience.
 

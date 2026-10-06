@@ -1,0 +1,20 @@
+import { useEffect } from 'react';
+
+import { loadSnapshot } from '../content/snapshot/load-snapshot';
+import { PlainDocument } from './plain-document';
+import { matchPlainPage } from './plain-page-list';
+import '../styles/plain.css';
+
+export function PlainScreen({ pathname }: { pathname: string }) {
+  const page = matchPlainPage(pathname, loadSnapshot('en'));
+  useEffect(() => {
+    const backdrop = document.getElementById('fp-backdrop');
+    if (backdrop) backdrop.hidden = true;
+    document.documentElement.dataset.scene = 'light';
+    return () => {
+      if (backdrop) backdrop.hidden = false;
+    };
+  }, []);
+  if (!page) return null;
+  return <PlainDocument page={page} snapshot={loadSnapshot(page.locale)} />;
+}

@@ -1,0 +1,9 @@
+html[data-scene='light'] #fp-backdrop__gradient {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(
+    ellipse 120vw 130vh at 50% 125%,
+    oklch(0.908 0.109 94 / 0.7) 0%,
+    oklch(0.94 0.04 92) 34%,
+    var(--color-paper) 72%
+  );
+}

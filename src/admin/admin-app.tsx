@@ -1,5 +1,6 @@
 import './admin-shadcn.css';
 
+import { useEffect } from 'react';
 import { Authenticated, Refine } from '@refinedev/core';
 import routerProvider from '@refinedev/react-router';
 import { dataProvider } from '@refinedev/supabase';
@@ -15,6 +16,7 @@ import {
   adminResources,
 } from './admin-resources';
 import { NotOwnerPage } from './not-owner-page';
+import { GameDesignPage, InsightsPage } from './admin-read-page';
 import { OverviewPage } from './overview-page';
 import { ResourceListPage } from './resource-list-page';
 import { SignInPage } from './sign-in-page';
@@ -26,6 +28,14 @@ import { supabaseClient } from './supabase-client';
 const queryClient = new QueryClient();
 
 export default function AdminApp() {
+  useEffect(() => {
+    const backdrop = document.getElementById('fp-backdrop');
+    if (backdrop) backdrop.hidden = true;
+    return () => {
+      if (backdrop) backdrop.hidden = false;
+    };
+  }, []);
+
   if (!supabaseClient) {
     return <AdminNotConfigured />;
   }
@@ -65,6 +75,8 @@ export default function AdminApp() {
             <Route path="projects" element={<ProjectsSection />} />
             <Route path="about" element={<AboutSection />} />
             <Route path="story" element={<StorySection />} />
+            <Route path="insights" element={<InsightsPage />} />
+            <Route path="game-design" element={<GameDesignPage />} />
             {ADMIN_RESOURCE_NAMES.map((name) => (
               <Route
                 key={name}

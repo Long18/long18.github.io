@@ -1,6 +1,8 @@
 # Analytics
 
-Status: In progress (consent and client pipeline in parallel beads)
+Status: Removed with the greenfield reset. Migrations stay. Client modules under `src/analytics/` are not in this branch. When they return, paths must avoid ad-filter keywords (D31).
+
+The sections below describe that previous tree.
 
 Consented journey tracking through the Supabase Edge Function `track-client-event` and owner-only Postgres tables (D55).
 
