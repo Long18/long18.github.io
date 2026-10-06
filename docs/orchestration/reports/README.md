@@ -128,6 +128,7 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-u6b.8.2.txt](long18_github_io-u6b.8.2.txt) | METRICS — tracking client; clean-worktree pass |
 | [long18_github_io-u6b.8.3.txt](long18_github_io-u6b.8.3.txt) | METRICS — tracking backend (local); clean-worktree pass |
 | [long18_github_io-u6b.9.1.txt](long18_github_io-u6b.9.1.txt) | METRICS — progression backend (local); clean-worktree pass |
+| [long18_github_io-26j.md](long18_github_io-26j.md) | METRICS — production section split checked; duplicate Screens titles renamed |
 
 ## Known gaps
 

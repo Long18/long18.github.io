@@ -167,6 +167,7 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-kab.19.8.md](long18_github_io-kab.19.8.md) | Stage 3 island props and textured chips |
 | [long18_github_io-kab.19.9.md](long18_github_io-kab.19.9.md) | Stage 5 map colours, pins and chips |
 | [long18_github_io-u6b.28.md](long18_github_io-u6b.28.md) | HUD ruler, dock and scroll pill fidelity |
+| [long18_github_io-26j.md](long18_github_io-26j.md) | Split production project pages into several sections |
 
 ## Known gaps
 

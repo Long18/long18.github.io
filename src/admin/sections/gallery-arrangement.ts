@@ -4,13 +4,14 @@ import { projectBlockArrangementSchema } from '../../content/schema/project-bloc
 
 export type GalleryArrangement = z.infer<typeof projectBlockArrangementSchema>;
 
-const ALL: GalleryArrangement[] = ['collage', 'row', 'columns', 'carousel'];
+// The public page never shows a sideways strip, so `carousel` is not offered.
+const ALL: GalleryArrangement[] = ['collage', 'row', 'columns'];
 
 const RANGES: Record<GalleryArrangement, { min: number; max: number }> = {
   collage: { min: 2, max: 3 },
   row: { min: 3, max: 4 },
   columns: { min: 4, max: 6 },
-  carousel: { min: 5, max: Number.POSITIVE_INFINITY },
+  carousel: { min: Number.POSITIVE_INFINITY, max: 0 },
 };
 
 export function galleryArrangementsForCount(count: number): {
@@ -21,12 +22,13 @@ export function galleryArrangementsForCount(count: number): {
     return { offered: [], preselected: 'collage' };
   }
   const offered = ALL.filter((a) => count >= RANGES[a].min && count <= RANGES[a].max);
-  let preselected: GalleryArrangement = 'carousel';
+  // More than six images: the page splits them into collage, row and columns.
+  let preselected: GalleryArrangement = 'columns';
   if (count === 2) preselected = 'collage';
   else if (count === 3) preselected = 'collage';
   else if (count === 4) preselected = 'row';
   else if (count <= 6) preselected = 'columns';
-  return { offered: offered.length > 0 ? offered : ['carousel'], preselected };
+  return { offered, preselected };
 }
 
 export function arrangementFitsCount(arrangement: GalleryArrangement, count: number): boolean {
