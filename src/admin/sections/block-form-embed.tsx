@@ -23,7 +23,7 @@ export function BlockFormEmbed({
   const errors = embedBlockFieldErrors(saved ?? null);
 
   return (
-    <div className="space-y-3">
+    <div>
       <BlockFormBlockMedia
         projectId={projectId}
         blockId={block.id}
@@ -33,7 +33,7 @@ export function BlockFormEmbed({
         disabled={disabled}
       />
       {errors.length > 0 ? (
-        <p className="text-xs text-amber-400">{projectsText.sections.blockErrors.embedFields}</p>
+        <p className="note note--bad">{projectsText.sections.blockErrors.embedFields}</p>
       ) : null}
     </div>
   );

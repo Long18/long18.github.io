@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { X } from 'runeicons-react';
 
 import type {
   ProjectBlockKind,
@@ -7,8 +8,8 @@ import type {
   ProjectSectionRow,
 } from '../../content/schema';
 import type { SlotMediaState } from '../projects/project-form-media-slot';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
+import { Field } from '../projects/project-form-field';
+import { I18nTextInput } from '../projects/project-form-i18n-input';
 import { projectsText } from '../projects/projects-text';
 import { BlockKindMenu } from './block-kind-menu';
 import { newBlockRow } from './page-row-defaults';
@@ -30,9 +31,6 @@ type SectionEditorProps = {
   onBlockMediaClear?: (blockId: string) => void;
   mediaDisabled?: boolean;
 };
-
-const inputClass =
-  'w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100';
 
 export function SectionEditor({
   projectId,
@@ -93,42 +91,41 @@ export function SectionEditor({
   };
 
   return (
-    <section className="space-y-4 rounded border border-zinc-800 bg-zinc-950/50 p-4">
-      <div className="flex flex-wrap items-start gap-3">
-        <span className="text-sm text-zinc-500">{String(index + 1).padStart(2, '0')}</span>
-        <div className="ml-auto flex items-center gap-2">
-          <MoveButtons
-            onUp={() => moveSection('up')}
-            onDown={() => moveSection('down')}
-            upDisabled={index === 0}
-            downDisabled={index === total - 1}
-          />
-          <button
-            type="button"
-            className="rounded border border-zinc-700 px-2 py-0.5 text-xs"
-            onClick={removeSection}
-          >
-            {projectsText.sections.removeSection}
-          </button>
-        </div>
+    <section className="section">
+      <div className="section__head">
+        <span className="section__num">{String(index + 1).padStart(2, '0')}</span>
+        <span className="section__title">{section.title.en || projectsText.sections.sectionTitle}</span>
+        <span className="section__anchor">{projectsText.sections.anchorHint(section.slug)}</span>
+        <MoveButtons
+          onUp={() => moveSection('up')}
+          onDown={() => moveSection('down')}
+          upDisabled={index === 0}
+          downDisabled={index === total - 1}
+        />
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={projectsText.sections.removeSection}
+          onClick={removeSection}
+        >
+          <X size={16} />
+        </button>
       </div>
+      <div className="section__body">
       <Field label={projectsText.sections.sectionTitle} required>
         <I18nTextInput value={section.title} onChange={onTitleChange} required />
       </Field>
       <Field label={projectsText.sections.sectionAnchor} required>
         <input
-          className={inputClass}
+          className="input"
           value={section.slug}
           onChange={(e) => {
             setSlugEdited(true);
             patchSection({ slug: normalizeSectionSlug(e.target.value) });
           }}
         />
-        <p className="mt-1 text-xs text-zinc-500">
-          {projectsText.sections.anchorHint(section.slug)}
-        </p>
       </Field>
-      <div className="space-y-2">
+      <div className="section__body" style={{ padding: 0 }}>
         {blocks.map((block, blockIndex) => (
           <SectionBlockItem
             key={block.id}
@@ -167,6 +164,7 @@ export function SectionEditor({
         ))}
       </div>
       <BlockKindMenu onAdd={addBlock} />
+      </div>
     </section>
   );
 }

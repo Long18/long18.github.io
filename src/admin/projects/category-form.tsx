@@ -17,7 +17,7 @@ type CategoryFormProps = {
   onDeleted: () => void;
 };
 
-type ConfirmKind = 'unpublish' | 'delete' | 'blocked' | null;
+type ConfirmKind = 'unpublish' | 'delete' | null;
 
 export function CategoryForm({ categoryId, projects, onDeleted }: CategoryFormProps) {
   const { draft, errors, setField, discard, formLoading } = useZodForm<CategoryRow>({
@@ -31,6 +31,11 @@ export function CategoryForm({ categoryId, projects, onDeleted }: CategoryFormPr
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
 
+  const publishedCount = draft
+    ? projectCountByCategory(projects, draft.id, true)
+    : 0;
+  const totalCount = draft ? projectCountByCategory(projects, draft.id, false) : 0;
+
   const onSave = useCallback(() => {
     if (!draft) return;
     const valid = categoryRowSchema.safeParse(draft);
@@ -43,29 +48,23 @@ export function CategoryForm({ categoryId, projects, onDeleted }: CategoryFormPr
   }, [draft, updateRow]);
 
   const onDelete = () => {
-    if (!draft) return;
-    const count = projectCountByCategory(projects, draft.id, false);
-    if (count > 0) {
-      setConfirm('blocked');
-      return;
-    }
+    if (!draft || totalCount > 0) return;
     setConfirm(draft.published ? 'unpublish' : 'delete');
   };
 
   const onConfirm = () => {
-    if (!draft) return;
-    if (confirm === 'blocked') return;
+    if (!draft || confirm === null) return;
     if (confirm === 'unpublish') {
       updateRow({ resource: 'category', id: draft.id, values: { published: false } });
+      setConfirm(null);
       return;
     }
-    if (confirm === 'delete') {
-      deleteRow({ resource: 'category', id: draft.id }, { onSuccess: () => onDeleted() });
-    }
+    deleteRow({ resource: 'category', id: draft.id }, { onSuccess: () => onDeleted() });
+    setConfirm(null);
   };
 
   if (!draft) {
-    return <p className="text-sm text-zinc-400">{projectsText.loading}</p>;
+    return <p className="muted">{projectsText.loading}</p>;
   }
 
   return (
@@ -74,6 +73,8 @@ export function CategoryForm({ categoryId, projects, onDeleted }: CategoryFormPr
         draft={draft}
         errors={{ ...errors, ...saveErrors }}
         saving={formLoading || updatePending}
+        publishedProjectCount={publishedCount}
+        totalProjectCount={totalCount}
         onField={setField}
         onSave={onSave}
         onDiscard={discard}
@@ -82,18 +83,10 @@ export function CategoryForm({ categoryId, projects, onDeleted }: CategoryFormPr
       <ConfirmDialog
         open={confirm !== null}
         title={
-          confirm === 'blocked'
-            ? projectsText.delete
-            : confirm === 'unpublish'
-              ? projectsText.confirmUnpublishTitle
-              : projectsText.confirmDeleteTitle
+          confirm === 'unpublish' ? projectsText.confirmUnpublishTitle : projectsText.confirmDeleteTitle
         }
         message={
-          confirm === 'blocked'
-            ? projectsText.categoryHasProjects
-            : confirm === 'unpublish'
-              ? projectsText.confirmUnpublishBody
-              : projectsText.confirmDeleteBody
+          confirm === 'unpublish' ? projectsText.confirmUnpublishBody : projectsText.confirmDeleteBody
         }
         onConfirm={onConfirm}
         onCancel={() => setConfirm(null)}

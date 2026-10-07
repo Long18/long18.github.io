@@ -1,0 +1,28 @@
+/* Port header.adm-top inside main (page titles and intros). */
+
+.admin-root .adm-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.admin-root .adm-top h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.admin-root .adm-top p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-ink-muted);
+}
+
+.admin-root .adm-text-btn {
+  font-weight: 700;
+  color: var(--color-ink-muted);
+}

@@ -1,5 +1,5 @@
 import type { ProjectMediaRow } from '../../content/schema';
-import { Field } from '../kit/field';
+import { Field } from '../projects/project-form-field';
 import type { MediaFieldPending } from './media-pending-file';
 import type { MediaFieldValidation } from './media-field-validation';
 import { mediaText } from './media-text';
@@ -29,9 +29,9 @@ export function MediaFieldVideoSection({
     <>
       {row.kind === 'video' ? (
         <Field label={mediaText.playback}>
-          <div className="flex flex-wrap gap-3 text-sm">
+          <div className="adm-actions">
             {(['loop', 'controls'] as ProjectMediaPlayback[]).map((mode) => (
-              <label key={mode} className="flex items-center gap-2">
+              <label key={mode} className="switch">
                 <input
                   type="radio"
                   name={`playback-${row.id}`}
@@ -49,7 +49,7 @@ export function MediaFieldVideoSection({
           <input
             type="file"
             accept="image/*"
-            className="text-sm text-zinc-300"
+            className="input"
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (!f) return;
@@ -64,9 +64,9 @@ export function MediaFieldVideoSection({
             }}
           />
           {validation.poster === 'error' ? (
-            <p className="text-sm text-red-400">{mediaText.posterRequired}</p>
+            <p className="field__error">{mediaText.posterRequired}</p>
           ) : null}
-          {posterMsg ? <p className="text-sm text-red-400">{posterMsg}</p> : null}
+          {posterMsg ? <p className="field__error">{posterMsg}</p> : null}
         </Field>
       ) : null}
     </>

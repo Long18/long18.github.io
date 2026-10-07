@@ -9,11 +9,13 @@ import type {
   ProjectSectionRow,
 } from '../../content/schema';
 import type { PageRowsDraft } from '../sections/page-rows-save';
+import type { useProjectPreviewDraftState } from './editor/preview/use-project-preview-draft-state';
 import type { SlotMediaState } from './project-form-media-slot';
 
+import { ProjectEditorPreview } from './editor/project-editor-preview';
 import type { PublishCheckFailure } from './publish-checks';
 import { ProjectFormEditorTabs, type ProjectEditorTab } from './project-form-editor-tabs';
-import { ProjectFormPublishFailures } from './project-form-publish-failures';
+import { EditorHeaderActions, EditorTitle } from './project-form-view-parts';
 import {
   ProjectFormBasicsPanel,
   ProjectFormCardPanel,
@@ -28,6 +30,9 @@ export type ProjectFormViewProps = {
   metricsText: string;
   metricsError: string | null;
   saving: boolean;
+  dirty: boolean;
+  backHref: string;
+  metaLine?: string;
   publishFailures: PublishCheckFailure[];
   saveBlockedByPublish: boolean;
   publishedToggleDisabled: boolean;
@@ -35,8 +40,6 @@ export type ProjectFormViewProps = {
   onMetricsText: (value: string) => void;
   onPublishedChange: (value: boolean) => void;
   onSave: () => void;
-  onDiscard: () => void;
-  onDelete: () => void;
   media: ProjectMediaRow[];
   sections: ProjectSectionRow[];
   blocks: ProjectBlockRow[];
@@ -47,6 +50,7 @@ export type ProjectFormViewProps = {
   onBlockMediaClear?: (blockId: string) => void;
   mediaDisabled?: boolean;
   mediaSaveError?: string | null;
+  previewDraft?: ReturnType<typeof useProjectPreviewDraftState>;
 };
 
 function tabMarks(failures: PublishCheckFailure[]): Partial<Record<ProjectEditorTab, boolean>> {
@@ -64,6 +68,9 @@ export function ProjectFormView({
   metricsText,
   metricsError,
   saving,
+  dirty,
+  backHref,
+  metaLine,
   publishFailures,
   saveBlockedByPublish,
   publishedToggleDisabled,
@@ -71,8 +78,6 @@ export function ProjectFormView({
   onMetricsText,
   onPublishedChange,
   onSave,
-  onDiscard,
-  onDelete,
   media,
   sections,
   blocks,
@@ -83,18 +88,15 @@ export function ProjectFormView({
   onBlockMediaClear,
   mediaDisabled,
   mediaSaveError,
+  previewDraft,
 }: ProjectFormViewProps) {
-  const [editorTab, setEditorTab] = useState<ProjectEditorTab>('basics');
+  const [editorTab, setEditorTab] = useState<ProjectEditorTab>('page');
   const markedTabs = useMemo(() => tabMarks(publishFailures), [publishFailures]);
 
   const focusTab = (tab: ProjectEditorTab) => {
     setEditorTab(tab);
     document.getElementById(`project-editor-tab-${tab}`)?.focus();
   };
-
-  const publishAside = publishFailures.length > 0 ? (
-    <ProjectFormPublishFailures failures={publishFailures} onFocusTab={focusTab} />
-  ) : null;
 
   const publishHint = publishedToggleDisabled
     ? projectsText.publishChecks.publishBlockedOn
@@ -104,63 +106,90 @@ export function ProjectFormView({
 
   return (
     <form
-      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSave();
       }}
     >
-      <ProjectFormEditorTabs active={editorTab} marked={markedTabs} onSelect={setEditorTab} />
-      {mediaSaveError ? <p className="text-sm text-red-400">{mediaSaveError}</p> : null}
-      {editorTab === 'basics' ? (
-        <div id="project-editor-panel-basics" role="tabpanel" aria-labelledby="project-editor-tab-basics">
-          <ProjectFormBasicsPanel
+      <header className="adm-top">
+        <EditorTitle draft={draft} media={media} backHref={backHref} metaLine={metaLine} />
+        <EditorHeaderActions
+          draft={draft}
+          dirty={dirty}
+          saving={saving}
+          saveDisabled={saveBlockedByPublish}
+          publishedToggleDisabled={publishedToggleDisabled}
+          publishHint={publishHint}
+          onPublishedChange={onPublishedChange}
+        />
+      </header>
+      {mediaSaveError ? (
+        <p className="note note--bad" role="alert">
+          {mediaSaveError}
+        </p>
+      ) : null}
+      <div className="editor">
+        <div>
+          <ProjectFormEditorTabs active={editorTab} marked={markedTabs} onSelect={setEditorTab} />
+          {editorTab === 'basics' ? (
+            <div id="project-editor-panel-basics" role="tabpanel" aria-labelledby="project-editor-tab-basics">
+              <ProjectFormBasicsPanel
+                draft={draft}
+                categories={categories}
+                errors={errors}
+                metricsText={metricsText}
+                metricsError={metricsError}
+                saving={saving || saveBlockedByPublish}
+                onField={onField}
+                onMetricsText={onMetricsText}
+              />
+            </div>
+          ) : null}
+          {editorTab === 'card' ? (
+            <div id="project-editor-panel-card" role="tabpanel" aria-labelledby="project-editor-tab-card">
+              <ProjectFormCardPanel
+                draft={draft}
+                errors={errors}
+                onField={onField}
+                projectId={draft.id}
+                media={media}
+                onMediaState={onMediaState}
+                mediaDisabled={mediaDisabled}
+              />
+            </div>
+          ) : null}
+          {editorTab === 'page' ? (
+            <div id="project-editor-panel-page" role="tabpanel" aria-labelledby="project-editor-tab-page">
+              <ProjectFormPagePanel
+                projectId={draft.id}
+                sections={sections}
+                blocks={blocks}
+                media={media}
+                onMediaState={onMediaState}
+                onPageDraft={onPageDraft}
+                onBlockMediaState={onBlockMediaState}
+                onBlockMediaClear={onBlockMediaClear}
+                mediaDisabled={mediaDisabled}
+                pageLoading={pageRowsLoading}
+              />
+            </div>
+          ) : null}
+        </div>
+        <aside className="editor__preview">
+          <ProjectEditorPreview
+            failures={publishFailures}
+            onFocusTab={focusTab}
             draft={draft}
             categories={categories}
-            errors={errors}
-            metricsText={metricsText}
-            metricsError={metricsError}
-            saving={saving || saveBlockedByPublish}
-            onField={onField}
-            onMetricsText={onMetricsText}
-            onDiscard={onDiscard}
-            onDelete={onDelete}
-          />
-        </div>
-      ) : null}
-      {editorTab === 'card' ? (
-        <div id="project-editor-panel-card" role="tabpanel" aria-labelledby="project-editor-tab-card">
-          <ProjectFormCardPanel
-            draft={draft}
-            errors={errors}
-            publishedDisabled={publishedToggleDisabled}
-            publishHint={publishHint}
-            publishAside={publishAside}
-            onField={onField}
-            onPublishedChange={onPublishedChange}
-            projectId={draft.id}
-            media={media}
-            onMediaState={onMediaState}
-            mediaDisabled={mediaDisabled}
-          />
-        </div>
-      ) : null}
-      {editorTab === 'page' ? (
-        <div id="project-editor-panel-page" role="tabpanel" aria-labelledby="project-editor-tab-page">
-          <ProjectFormPagePanel
-            projectId={draft.id}
             sections={sections}
             blocks={blocks}
-            media={media}
-            onMediaState={onMediaState}
-            onPageDraft={onPageDraft}
-            onBlockMediaState={onBlockMediaState}
-            onBlockMediaClear={onBlockMediaClear}
-            mediaDisabled={mediaDisabled}
-            pageLoading={pageRowsLoading}
+            savedMedia={media}
+            pageDraft={previewDraft?.pageDraft ?? null}
+            mediaSlots={previewDraft?.mediaSlots}
+            blockMedia={previewDraft?.blockMedia}
           />
-        </div>
-      ) : null}
+        </aside>
+      </div>
     </form>
   );
 }

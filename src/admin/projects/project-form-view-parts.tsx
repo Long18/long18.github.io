@@ -1,11 +1,14 @@
-import type { ProjectRow } from '../../content/schema';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
+import { Link } from 'react-router';
 
+import type { ProjectMediaRow, ProjectRow } from '../../content/schema';
+
+import { PublishSiteButton } from './publish-site-button';
+import { Field } from './project-form-field';
+import { I18nTextInput } from './project-form-i18n-input';
+import { coverByProject } from './project-columns';
 import { projectsText } from './projects-text';
 
-export const inputClass =
-  'w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-amber-500 focus:outline-none';
+export const inputClass = 'input';
 
 export function I18nOptionalField({
   label,
@@ -42,7 +45,7 @@ export function LinksFields({
     onField('links', { ...draft.links, [key]: raw.trim() ? raw.trim() : null });
   };
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="row">
       {(
         [
           ['linksStore', 'store'],
@@ -53,7 +56,7 @@ export function LinksFields({
       ).map(([labelKey, linkKey]) => (
         <Field key={linkKey} label={projectsText.fields[labelKey]}>
           <input
-            className={inputClass}
+            className="input"
             value={draft.links[linkKey] ?? ''}
             onChange={(e) => setLink(linkKey, e.target.value)}
           />
@@ -77,7 +80,7 @@ export function ToggleField({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-zinc-200">
+    <label className="switch">
       <input
         type="checkbox"
         checked={checked}
@@ -90,30 +93,63 @@ export function ToggleField({
   );
 }
 
-export function FormActions({
+export function EditorHeaderActions({
+  draft,
+  dirty,
   saving,
-  onDiscard,
-  onDelete,
+  saveDisabled,
+  publishedToggleDisabled,
+  publishHint,
+  onPublishedChange,
 }: {
+  draft: ProjectRow;
+  dirty: boolean;
   saving: boolean;
-  onDiscard: () => void;
-  onDelete: () => void;
+  saveDisabled: boolean;
+  publishedToggleDisabled: boolean;
+  publishHint: string | null;
+  onPublishedChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2 pt-2">
-      <button
-        type="submit"
-        disabled={saving}
-        className="rounded bg-amber-500 px-3 py-1.5 text-sm font-medium text-zinc-950 disabled:opacity-50"
-      >
+    <div className="adm-actions">
+      <ToggleField
+        label={projectsText.fields.published}
+        checked={draft.published}
+        disabled={publishedToggleDisabled}
+        title={publishHint ?? undefined}
+        onChange={onPublishedChange}
+      />
+      <button type="submit" disabled={saving || saveDisabled || !dirty} className="btn">
         {projectsText.save}
       </button>
-      <button type="button" onClick={onDiscard} className="rounded border border-zinc-700 px-3 py-1.5 text-sm">
-        {projectsText.discard}
-      </button>
-      <button type="button" onClick={onDelete} className="rounded border border-red-800 px-3 py-1.5 text-sm text-red-300">
-        {projectsText.delete}
-      </button>
+      <PublishSiteButton />
+    </div>
+  );
+}
+
+export function EditorTitle({
+  draft,
+  media,
+  backHref,
+  metaLine,
+}: {
+  draft: ProjectRow;
+  media: ProjectMediaRow[];
+  backHref: string;
+  metaLine?: string;
+}) {
+  const coverMap = coverByProject(media);
+  const cover = coverMap.get(draft.id);
+  return (
+    <div className="editor-title">
+      {cover ? <img className="editor-title__cover" src={cover} alt="" /> : null}
+      <div>
+        <Link className="adm-crumb" to={backHref}>
+          {projectsText.crumbProjects}
+        </Link>
+        <h1>{draft.title || projectsText.newProject}</h1>
+        {metaLine ? <p>{metaLine}</p> : null}
+      </div>
     </div>
   );
 }

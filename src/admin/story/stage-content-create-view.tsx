@@ -1,7 +1,7 @@
 import type { StageContentRow } from '../../content/schema';
 import type { StageContent } from '../../content/stages';
-import { Field } from '../kit/field';
 import type { RefOption } from './stage-content-row-view';
+import { StoryModal } from './story-modal';
 import { STAGE_REF_TABLES, type StageRefTable } from './story-helpers';
 import { storyText } from './story-text';
 
@@ -29,74 +29,85 @@ export function StageContentCreateView({
   onCancel,
 }: StageContentCreateViewProps) {
   if (!open) return null;
+  const t = storyText.stageContent;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog">
-      <div className="w-full max-w-lg rounded-lg border border-zinc-700 bg-zinc-900 p-5">
-        <h2 className="text-lg font-medium text-white">{storyText.stageContent.createTitle}</h2>
-        <div className="mt-4 space-y-4">
-          <Field label="Stage">
-            <select
-              value={draft.stage_id}
-              onChange={(e) => onDraftChange({ ...draft, stage_id: e.target.value })}
-              className="w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-            >
-              {stages.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title.en}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={storyText.stageContent.slot} error={errors.slot}>
-            <input
-              type="text"
-              value={draft.slot}
-              onChange={(e) => onDraftChange({ ...draft, slot: e.target.value })}
-              className="w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-            />
-          </Field>
-          <Field label={storyText.stageContent.refTable} error={errors.ref_table}>
-            <select
-              value={draft.ref_table}
-              onChange={(e) => onRefTableChange(e.target.value as StageRefTable)}
-              className="w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-            >
-              {STAGE_REF_TABLES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={storyText.stageContent.refRecord} error={errors.ref_id}>
-            <select
-              value={draft.ref_id}
-              onChange={(e) => onDraftChange({ ...draft, ref_id: e.target.value })}
-              className="w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-            >
-              <option value="">{storyText.stageContent.pickRecord}</option>
-              {refOptions.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className="rounded border border-zinc-700 px-3 py-1.5 text-sm">
-            {storyText.actions.cancel}
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="rounded bg-amber-500 px-3 py-1.5 text-sm font-medium text-zinc-950"
-          >
-            {storyText.actions.save}
-          </button>
-        </div>
+    <StoryModal titleId="stage-content-create-title" title={t.createTitle}>
+      <div className="field">
+        <label className="field__label" htmlFor="stage-new-stage">
+          {t.stage}
+        </label>
+        <select
+          id="stage-new-stage"
+          className="select"
+          value={draft.stage_id}
+          onChange={(e) => onDraftChange({ ...draft, stage_id: e.target.value })}
+        >
+          {stages.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.title.en}
+            </option>
+          ))}
+        </select>
       </div>
-    </div>
+      <div className="field">
+        <label className="field__label" htmlFor="stage-new-slot">
+          {t.slot}
+        </label>
+        <input
+          id="stage-new-slot"
+          className="input"
+          type="text"
+          value={draft.slot}
+          onChange={(e) => onDraftChange({ ...draft, slot: e.target.value })}
+        />
+        {errors.slot ? <span className="field__error">{errors.slot}</span> : null}
+      </div>
+      <div className="field">
+        <label className="field__label" htmlFor="stage-new-table">
+          {t.refTable}
+        </label>
+        <select
+          id="stage-new-table"
+          className="select"
+          value={draft.ref_table}
+          onChange={(e) => onRefTableChange(e.target.value as StageRefTable)}
+        >
+          {STAGE_REF_TABLES.map((table) => (
+            <option key={table} value={table}>
+              {table}
+            </option>
+          ))}
+        </select>
+        {errors.ref_table ? <span className="field__error">{errors.ref_table}</span> : null}
+      </div>
+      <div className="field">
+        <label className="field__label" htmlFor="stage-new-record">
+          {t.refRecord}
+        </label>
+        <select
+          id="stage-new-record"
+          className="select"
+          value={draft.ref_id}
+          onChange={(e) => onDraftChange({ ...draft, ref_id: e.target.value })}
+        >
+          <option value="">{t.pickRecord}</option>
+          {refOptions.map((opt) => (
+            <option key={opt.id} value={opt.id}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        {errors.ref_id ? <span className="field__error">{errors.ref_id}</span> : null}
+      </div>
+      <div className="adm-actions">
+        <button className="btn btn--primary" type="button" onClick={onSave}>
+          {storyText.actions.save}
+        </button>
+        <button className="btn" type="button" onClick={onCancel}>
+          {storyText.actions.cancel}
+        </button>
+      </div>
+    </StoryModal>
   );
 }

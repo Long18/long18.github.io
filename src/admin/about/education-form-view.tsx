@@ -1,13 +1,12 @@
-import type { EducationRow } from '../../content/schema';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
-import { MonthInput } from '../kit/month-input';
-import { dateColumnToMonth, monthToDateColumn } from '../kit/month-value';
-import { RecordFormToolbar } from '../kit/record-dialog';
-import { aboutText } from './about-text';
+import { useId } from 'react';
 
-const inputClass =
-  'w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100';
+import type { EducationRow } from '../../content/schema';
+
+import { AboutBiField } from './about-bi-field';
+import { AboutDateRange } from './about-date-range';
+import { AboutField } from './about-field';
+import { AboutFormActions } from './about-form-actions';
+import { aboutText } from './about-text';
 
 type EducationFormViewProps = {
   draft: EducationRow;
@@ -30,50 +29,45 @@ export function EducationFormView({
   onDiscard,
   onDelete,
 }: EducationFormViewProps) {
+  const uid = useId();
+
   return (
-    <div className="space-y-4">
-      <Field label={aboutText.school} required error={errors.school}>
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave();
+      }}
+    >
+      <AboutField label={aboutText.school} htmlFor={`${uid}-school`} error={errors.school}>
         <input
-          className={inputClass}
+          className="input"
+          id={`${uid}-school`}
           value={draft.school}
           onChange={(e) => onField('school', e.target.value)}
         />
-      </Field>
-      <Field label={aboutText.degree} required error={errors.degree}>
-        <I18nTextInput
-          value={draft.degree}
-          required
-          onChange={(v) => onField('degree', v)}
-        />
-      </Field>
-      <Field label={aboutText.startedOn} required error={errors.started_on}>
-        <MonthInput
-          value={dateColumnToMonth(draft.started_on)}
-          onChange={(m) => onField('started_on', monthToDateColumn(m) ?? '')}
-        />
-      </Field>
-      <Field label={aboutText.endedOn} error={errors.ended_on}>
-        <MonthInput
-          value={dateColumnToMonth(draft.ended_on)}
-          allowPresent
-          onChange={(m) =>
-            onField('ended_on', m.trim() ? monthToDateColumn(m) : null)
-          }
-        />
-      </Field>
-      <Field label={aboutText.note} error={errors.note}>
-        <I18nTextInput
-          value={draft.note ?? { en: '' }}
-          onChange={(v) => onField('note', v)}
-          multiline
-        />
-      </Field>
-      <RecordFormToolbar
-        onSave={onSave}
-        onDiscard={onDiscard}
-        onDelete={showDelete ? onDelete : undefined}
-        busy={busy}
+      </AboutField>
+      <AboutBiField
+        label={aboutText.degree}
+        value={draft.degree}
+        error={errors.degree}
+        onChange={(v) => onField('degree', v)}
       />
-    </div>
+      <AboutDateRange
+        startedOn={draft.started_on}
+        endedOn={draft.ended_on}
+        errors={errors}
+        onField={onField}
+      />
+      <AboutBiField
+        label={aboutText.fieldOfStudy}
+        value={draft.note ?? { en: '' }}
+        hint={aboutText.hints.fieldOfStudy}
+        error={errors.note}
+        onChange={(v) => onField('note', v)}
+      />
+      <p className="note">{aboutText.hints.educationYears}</p>
+      <AboutFormActions busy={busy} onDiscard={onDiscard} onDelete={showDelete ? onDelete : undefined} />
+    </form>
   );
 }

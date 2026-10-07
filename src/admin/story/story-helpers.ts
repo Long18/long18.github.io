@@ -83,6 +83,42 @@ export function nextSortForStage(rows: StageContentRow[], stageId: string): numb
   return Math.max(...stageRows.map((r) => r.sort)) + 1;
 }
 
+const SITE_TEXT_STAGE_IDS = [
+  'press-start',
+  'player',
+  'shipped',
+  'stack',
+  'timeline',
+  'explore',
+] as const;
+
+export function siteTextStageBadge(key: string): string | null {
+  const match = /^stage\.([^.]+)\./.exec(key);
+  if (!match) return null;
+  const index = SITE_TEXT_STAGE_IDS.indexOf(match[1] as (typeof SITE_TEXT_STAGE_IDS)[number]);
+  if (index < 0) return null;
+  return `Stage ${index}`;
+}
+
+export function accentMarkCount(text: string): number {
+  return (text.match(/\*[^*]+\*/g) ?? []).length;
+}
+
+export function formatTimelineYears(startedOn: string, endedOn: string | null, present: string): string {
+  const startYear = startedOn.slice(0, 4);
+  if (!endedOn) return `${startYear} – ${present}`;
+  const endYear = endedOn.slice(0, 4);
+  return `${startYear} – ${endYear}`;
+}
+
+export function timelineFromLabel(refTable: string): string {
+  if (refTable === 'education') return 'Education';
+  if (refTable === 'experience') return 'Experience';
+  return refTable;
+}
+
+export const STAGE4_REF_TABLES = ['experience', 'education'] as const;
+
 export function refRecordLabel(
   refTable: string,
   record: Record<string, unknown> | undefined,

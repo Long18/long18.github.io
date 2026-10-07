@@ -1,5 +1,5 @@
 import type { ProjectBlockRow, ProjectMediaRow } from '../../content/schema';
-import { Field } from '../kit/field';
+import { Field } from '../projects/project-form-field';
 import type { SlotMediaState } from '../projects/project-form-media-slot';
 import { projectsText } from '../projects/projects-text';
 import { BlockFormBlockMedia } from './block-form-block-media';
@@ -13,9 +13,6 @@ type BlockFormMediaProps = {
   disabled?: boolean;
 };
 
-const selectClass =
-  'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm text-zinc-100';
-
 export function BlockFormMedia({
   projectId,
   block,
@@ -26,33 +23,50 @@ export function BlockFormMedia({
 }: BlockFormMediaProps) {
   const width = block.width ?? 'full';
   const motion = block.motion ?? 'drift';
+  const fields = projectsText.sections.blockFields;
 
   return (
-    <div className="space-y-3">
-      <Field label={projectsText.sections.blockFields.mediaWidth}>
-        <select
-          className={selectClass}
-          value={width}
-          onChange={(e) =>
-            onChange({ ...block, width: e.target.value as typeof width })
-          }
-        >
-          <option value="full">{projectsText.sections.blockFields.widthFull}</option>
-          <option value="narrow">{projectsText.sections.blockFields.widthNarrow}</option>
-        </select>
-      </Field>
-      <Field label={projectsText.sections.blockFields.mediaMotion}>
-        <select
-          className={selectClass}
-          value={motion}
-          onChange={(e) =>
-            onChange({ ...block, motion: e.target.value as typeof motion })
-          }
-        >
-          <option value="drift">{projectsText.sections.blockFields.motionDrift}</option>
-          <option value="none">{projectsText.sections.blockFields.motionNone}</option>
-        </select>
-      </Field>
+    <div>
+      <div className="row">
+        <Field label={fields.mediaWidth}>
+          <div className="seg">
+            {(
+              [
+                ['full', fields.widthFull],
+                ['narrow', fields.widthNarrow],
+              ] as const
+            ).map(([value, text]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={width === value}
+                onClick={() => onChange({ ...block, width: value })}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field label={fields.mediaMotion}>
+          <div className="seg">
+            {(
+              [
+                ['drift', fields.motionDrift],
+                ['none', fields.motionNone],
+              ] as const
+            ).map(([value, text]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={motion === value}
+                onClick={() => onChange({ ...block, motion: value })}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        </Field>
+      </div>
       <BlockFormBlockMedia
         projectId={projectId}
         blockId={block.id}

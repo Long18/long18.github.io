@@ -1,83 +1,134 @@
+import { Link } from 'react-router';
+
 import type { StageContent } from '../../content/stages';
 import type { StageContentRow } from '../../content/schema';
-import type { RefOption } from './stage-content-row-view';
-import { StageContentRowView } from './stage-content-row-view';
-import { encodeStageContentId } from './story-helpers';
+import { StageContentRowView, type RefOption } from './stage-content-row-view';
+import { StagePreview } from './stage-preview';
+import { STAGE_SOURCES } from './stage-sources';
+import { encodeStageContentId, STAGE4_REF_TABLES, type StageRefTable } from './story-helpers';
+import { StoryToolbar } from './story-toolbar';
 import { storyText } from './story-text';
+import type { StagePreviewBundle } from './use-stage-ref-options';
 
 type StageContentPanelViewProps = {
   stages: StageContent[];
   rowsByStage: Map<string, StageContentRow[]>;
-  draftRows: Record<string, StageContentRow>;
-  rowErrors: Record<string, Record<string, string>>;
   refOptionsByTable: Record<string, RefOption[]>;
-  onFieldChange: (rowId: string, field: keyof StageContentRow, value: string | number) => void;
-  onRefTableChange: (rowId: string, table: string) => void;
-  onMove: (stageId: string, rowId: string, direction: 'up' | 'down') => void;
-  onSaveRow: (rowId: string) => void;
+  preview: StagePreviewBundle;
   onDeleteRow: (rowId: string) => void;
-  onAdd: (stageId: string) => void;
+  onAdd: (stageId: string, ref: { table: StageRefTable; id: string }) => void;
 };
 
 export function StageContentPanelView({
   stages,
   rowsByStage,
-  draftRows,
-  rowErrors,
   refOptionsByTable,
-  onFieldChange,
-  onRefTableChange,
-  onMove,
-  onSaveRow,
+  preview,
   onDeleteRow,
   onAdd,
 }: StageContentPanelViewProps) {
+  const t = storyText.stageContent;
+  const addOptions = STAGE4_REF_TABLES.flatMap((table) =>
+    (refOptionsByTable[table] ?? []).map((o) => ({
+      table,
+      id: o.id,
+      text: `${table === 'experience' ? 'Experience' : 'Education'} · ${o.label}`,
+    })),
+  );
+
   return (
-    <div className="space-y-8">
-      {stages.map((stage) => {
-        const saved = rowsByStage.get(stage.id) ?? [];
-        const merged = saved.map((r) => draftRows[encodeStageContentId(r)] ?? r);
-        return (
-          <section key={stage.id} className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-medium text-zinc-100">{stage.title.en}</h2>
-              <button
-                type="button"
-                onClick={() => onAdd(stage.id)}
-                className="rounded border border-zinc-700 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-900"
-              >
-                {storyText.stageContent.addRow}
-              </button>
-            </div>
-            {merged.length === 0 ? (
-              <p className="text-sm text-zinc-500">{storyText.stageContent.emptyStage}</p>
-            ) : (
-              <div className="space-y-2">
-                {merged.map((row, index) => {
-                  const rowId = encodeStageContentId(row);
-                  const options = refOptionsByTable[row.ref_table] ?? [];
-                  return (
-                    <StageContentRowView
-                      key={rowId}
-                      row={row}
-                      rowId={rowId}
-                      refOptions={options}
-                      errors={rowErrors[rowId] ?? {}}
-                      onFieldChange={(field, value) => onFieldChange(rowId, field, value)}
-                      onRefTableChange={(table) => onRefTableChange(rowId, table)}
-                      onMove={(d) => onMove(stage.id, rowId, d)}
-                      onSave={() => onSaveRow(rowId)}
-                      onDelete={() => onDeleteRow(rowId)}
-                      canMoveUp={index > 0}
-                      canMoveDown={index < merged.length - 1}
-                    />
-                  );
-                })}
+    <>
+      <StoryToolbar
+        intro={
+          <>
+            {t.introBefore}
+            <Link to="/admin/story?tab=site-text">{t.introSiteTextLink}</Link>
+            {t.introAfter}
+          </>
+        }
+      />
+      <ol className="stages">
+        {stages.map((stage, index) => {
+          const source = STAGE_SOURCES[stage.id];
+          const rows = rowsByStage.get(stage.id) ?? [];
+          const chosen = source?.chosen === true;
+          const listId = 'stage4-records';
+          return (
+            <li key={stage.id} className="card stage">
+              <div className="stage__head">
+                <span className="stage__num">{index}</span>
+                <h2>{stage.title.en}</h2>
+                {source ? (
+                  <span className={chosen ? 'badge badge--live' : 'badge'}>{source.badge}</span>
+                ) : null}
+                {source?.edits.map((edit) => (
+                  <Link
+                    key={edit.to}
+                    className="btn btn--sm"
+                    to={edit.to}
+                    aria-label={`${edit.label} ${stage.title.en}`}
+                  >
+                    {edit.label}
+                  </Link>
+                ))}
               </div>
-            )}
-          </section>
-        );
-      })}
-    </div>
+              {chosen ? (
+                <div className="stage__body stage__body--flush">
+                  <table className="table cards">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th>{t.entry}</th>
+                        <th>{t.from}</th>
+                        <th>{t.years}</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((row) => {
+                        const rowId = encodeStageContentId(row);
+                        const refOptions = refOptionsByTable[row.ref_table] ?? [];
+                        return (
+                          <StageContentRowView
+                            key={rowId}
+                            row={row}
+                            refOptions={refOptions}
+                            onDelete={() => onDeleteRow(rowId)}
+                          />
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                  <div className="stage__add">
+                    <input
+                      className="input"
+                      type="search"
+                      list={listId}
+                      placeholder={t.addPlaceholder}
+                      aria-label={t.addAria()}
+                      onChange={(e) => {
+                        const hit = addOptions.find((o) => o.text === e.target.value);
+                        if (!hit) return;
+                        e.target.value = '';
+                        onAdd(stage.id, { table: hit.table, id: hit.id });
+                      }}
+                    />
+                    <datalist id={listId}>
+                      {addOptions.map((o) => (
+                        <option key={`${o.table}:${o.id}`} value={o.text} />
+                      ))}
+                    </datalist>
+                  </div>
+                </div>
+              ) : (
+                <div className="stage__body">
+                  <StagePreview stageId={stage.id} preview={preview} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }

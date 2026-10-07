@@ -3,104 +3,93 @@ import type { TableColumn } from '../kit/resource-table';
 import { ResourceTable } from '../kit/resource-table';
 
 import { SKILL_GROUPS, type SkillGroupFilter } from './skill-group-filter';
+import { SkillIconGlyph } from './skill-icon-glyph';
 import { aboutText } from './about-text';
 import { rowsBySort } from './about-sort';
 
-const columns: TableColumn<SkillRow>[] = [
-  {
-    id: 'icon',
-    label: aboutText.icon,
-    getValue: (row) => row.icon ?? row.mark ?? '—',
-    sortable: false,
-  },
-  { id: 'name', label: aboutText.name, getValue: (row) => row.name },
-  { id: 'group', label: aboutText.group, getValue: (row) => row.group },
-  {
-    id: 'featured',
-    label: aboutText.featured,
-    getValue: (row) => (row.featured ? 'Yes' : '—'),
-    sortable: false,
-  },
-  {
-    id: 'sort',
-    label: aboutText.sort,
-    getValue: (row) => String(row.sort),
-  },
-];
-
 type SkillsListViewProps = {
   rows: SkillRow[];
+  title: string;
+  selectedId: string | null;
   groupFilter: SkillGroupFilter;
   onGroupFilter: (group: SkillGroupFilter) => void;
   onSelect: (id: string) => void;
-  onNew: () => void;
+  onMoveRow: (id: string, delta: -1 | 1) => void;
+  onDragTo: (ids: string[]) => void;
+  narrowedByFilter: boolean;
 };
 
 export function SkillsListView({
   rows,
+  title,
+  selectedId,
   groupFilter,
   onGroupFilter,
   onSelect,
-  onNew,
+  onMoveRow,
+  onDragTo,
+  narrowedByFilter,
 }: SkillsListViewProps) {
   const ordered = rowsBySort(rows);
 
+  const columns: TableColumn<SkillRow>[] = [
+    {
+      id: 'icon',
+      label: aboutText.icon,
+      sortable: false,
+      getValue: () => '',
+      render: (row) => <SkillIconGlyph name={row.name} icon={row.icon} mark={row.mark} />,
+    },
+    {
+      id: 'name',
+      label: aboutText.name,
+      getValue: (row) => row.name,
+      render: (row) => <b>{row.name}</b>,
+    },
+    { id: 'group', label: aboutText.group, getValue: (row) => aboutText.groups[row.group] },
+    {
+      id: 'featured',
+      label: aboutText.onStage3,
+      sortable: false,
+      getValue: () => '',
+      render: (row) => {
+        if (row.group === 'principle' || row.group === 'soft') {
+          return <span className="muted">{aboutText.never}</span>;
+        }
+        return row.featured ? '★' : <span className="muted">—</span>;
+      },
+    },
+  ];
+
+  const filters: Array<{ id: SkillGroupFilter; label: string }> = [
+    { id: 'all', label: aboutText.groupAll },
+    ...SKILL_GROUPS.map((group) => ({ id: group, label: aboutText.groups[group] })),
+  ];
+
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          <FilterChip
-            active={groupFilter === 'all'}
-            label={aboutText.groupAll}
-            onClick={() => onGroupFilter('all')}
-          />
-          {SKILL_GROUPS.map((group) => (
-            <FilterChip
-              key={group}
-              active={groupFilter === group}
-              label={group}
-              onClick={() => onGroupFilter(group)}
-            />
+    <ResourceTable
+      rows={ordered}
+      columns={columns}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      title={title}
+      searchPlaceholder={aboutText.searchSkills}
+      narrowedByFilter={narrowedByFilter}
+      dragReorder={{ onMoveRow, onDragTo }}
+      toolbar={
+        <div className="seg" role="group" aria-label={aboutText.group}>
+          {filters.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={groupFilter === f.id}
+              onClick={() => onGroupFilter(f.id)}
+            >
+              {f.label}
+            </button>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={onNew}
-          className="rounded border border-zinc-600 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-900"
-        >
-          {aboutText.newRecord}
-        </button>
-      </div>
-      <ResourceTable
-        rows={ordered}
-        columns={columns}
-        onSelect={onSelect}
-        searchPlaceholder={aboutText.searchSkills}
-      />
-    </div>
-  );
-}
-
-function FilterChip({
-  label,
-  active,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={
-        active
-          ? 'rounded-full bg-amber-500/20 px-3 py-1 text-xs text-amber-200'
-          : 'rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-400 hover:border-zinc-500'
       }
-    >
-      {label}
-    </button>
+    />
   );
 }

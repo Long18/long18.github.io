@@ -1,16 +1,14 @@
+import { useId } from 'react';
+
 import type { ExperienceRow } from '../../content/schema';
-import { Field } from '../kit/field';
-import { I18nTextArrayInput } from '../kit/i18n-text-array-input';
-import { I18nTextInput } from '../kit/i18n-text-input';
-import { MonthInput } from '../kit/month-input';
-import { dateColumnToMonth, monthToDateColumn } from '../kit/month-value';
-import { TextArrayInput } from '../kit/text-array-input';
 
-import { RecordFormToolbar } from '../kit/record-dialog';
+import { AboutBiField } from './about-bi-field';
+import { AboutBiPair } from './about-bi-pair';
+import { AboutDateRange } from './about-date-range';
+import { AboutField } from './about-field';
+import { AboutFormActions } from './about-form-actions';
+import { AboutListInput } from './about-list-input';
 import { aboutText } from './about-text';
-
-const inputClass =
-  'w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100';
 
 type ExperienceFormViewProps = {
   draft: ExperienceRow;
@@ -33,64 +31,72 @@ export function ExperienceFormView({
   onDiscard,
   onDelete,
 }: ExperienceFormViewProps) {
+  const uid = useId();
+
   return (
-    <div className="space-y-4">
-      <Field label={aboutText.company} required error={errors.company}>
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave();
+      }}
+    >
+      <AboutField label={aboutText.company} htmlFor={`${uid}-company`} error={errors.company}>
         <input
-          className={inputClass}
+          className="input"
+          id={`${uid}-company`}
           value={draft.company}
           onChange={(e) => onField('company', e.target.value)}
         />
-      </Field>
-      <Field label={aboutText.role} required error={errors.role}>
-        <I18nTextInput
-          value={draft.role}
-          required
-          onChange={(v) => onField('role', v)}
-        />
-      </Field>
-      <Field label={aboutText.startedOn} required error={errors.started_on}>
-        <MonthInput
-          value={dateColumnToMonth(draft.started_on)}
-          onChange={(m) => onField('started_on', monthToDateColumn(m) ?? '')}
-        />
-      </Field>
-      <Field label={aboutText.endedOn} error={errors.ended_on}>
-        <MonthInput
-          value={dateColumnToMonth(draft.ended_on)}
-          allowPresent
-          onChange={(m) =>
-            onField('ended_on', m.trim() ? monthToDateColumn(m) : null)
-          }
-        />
-      </Field>
-      <Field label={aboutText.summary} error={errors.summary}>
-        <I18nTextInput
-          value={draft.summary ?? { en: '' }}
-          onChange={(v) => onField('summary', v)}
-          multiline
-        />
-      </Field>
-      <Field label={aboutText.highlights}>
-        <I18nTextArrayInput
-          values={draft.highlights}
-          addLabel={aboutText.addHighlight}
-          onChange={(v) => onField('highlights', v)}
-        />
-      </Field>
-      <Field label={aboutText.tech}>
-        <TextArrayInput
-          values={draft.tech}
-          addLabel={aboutText.addTech}
-          onChange={(v) => onField('tech', v)}
-        />
-      </Field>
-      <RecordFormToolbar
-        onSave={onSave}
-        onDiscard={onDiscard}
-        onDelete={showDelete ? onDelete : undefined}
-        busy={busy}
+      </AboutField>
+      <AboutBiField
+        label={aboutText.role}
+        value={draft.role}
+        error={errors.role}
+        onChange={(v) => onField('role', v)}
       />
-    </div>
+      <AboutDateRange
+        startedOn={draft.started_on}
+        endedOn={draft.ended_on}
+        errors={errors}
+        onField={onField}
+      />
+      <AboutBiField
+        multiline
+        label={aboutText.summary}
+        value={draft.summary ?? { en: '' }}
+        hint={aboutText.hints.summary}
+        error={errors.summary}
+        onChange={(v) => onField('summary', v)}
+      />
+      <AboutField label={aboutText.highlights} hint={aboutText.hints.highlights}>
+        <AboutListInput
+          values={draft.highlights}
+          onChange={(v) => onField('highlights', v)}
+          empty={{ en: '' }}
+          addLabel={aboutText.addHighlight}
+          renderItem={(value, set) => (
+            <AboutBiPair label={aboutText.highlights} value={value} onChange={set} />
+          )}
+        />
+      </AboutField>
+      <AboutField label={aboutText.tech} hint={aboutText.hints.tech}>
+        <AboutListInput
+          values={draft.tech}
+          onChange={(v) => onField('tech', v)}
+          empty=""
+          addLabel={aboutText.addTech}
+          renderItem={(value, set) => (
+            <input
+              className="input"
+              aria-label={aboutText.tech}
+              value={value}
+              onChange={(e) => set(e.target.value)}
+            />
+          )}
+        />
+      </AboutField>
+      <AboutFormActions busy={busy} onDiscard={onDiscard} onDelete={showDelete ? onDelete : undefined} />
+    </form>
   );
 }

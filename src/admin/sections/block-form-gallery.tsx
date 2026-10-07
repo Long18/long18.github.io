@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { ProjectBlockRow, ProjectMediaRow } from '../../content/schema';
 import { blockMediaRows, defaultBlockMediaRow } from '../media/block-media-row';
 import type { MediaFieldPending } from '../media/media-pending-file';
-import { Field } from '../kit/field';
+import { Field } from '../projects/project-form-field';
 import type { SlotMediaState } from '../projects/project-form-media-slot';
 import { projectsText } from '../projects/projects-text';
 import {
@@ -102,11 +102,11 @@ export function BlockFormGallery({
 
   if (count === 1) {
     return (
-      <div className="space-y-2">
-        <p className="text-sm text-zinc-400">{projectsText.sections.gallerySingleItem}</p>
+      <div className="field">
+        <p className="field__hint">{projectsText.sections.gallerySingleItem}</p>
         <button
           type="button"
-          className="rounded border border-zinc-700 px-2 py-1 text-xs"
+          className="btn btn--sm"
           onClick={onConvertToMedia}
         >
           {projectsText.sections.galleryConvertToMedia}
@@ -116,28 +116,24 @@ export function BlockFormGallery({
   }
 
   return (
-    <div className="space-y-3">
-      {switchNote ? <p className="text-xs text-amber-300">{switchNote}</p> : null}
+    <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+      {switchNote ? <p className="note">{switchNote}</p> : null}
       <Field label={projectsText.sections.blockFields.galleryArrangement}>
-        <select
-          className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm text-zinc-100"
-          value={arrangement}
-          onChange={(e) =>
-            onChange({
-              ...block,
-              arrangement: e.target.value as NonNullable<ProjectBlockRow['arrangement']>,
-            })
-          }
-        >
+        <div className="seg">
           {offered.map((a) => (
-            <option key={a} value={a}>
+            <button
+              key={a}
+              type="button"
+              aria-pressed={arrangement === a}
+              onClick={() => onChange({ ...block, arrangement: a })}
+            >
               {projectsText.sections.galleryArrangements[a]}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
       </Field>
       <Field label={projectsText.sections.blockFields.galleryMotion}>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="switch">
           <input
             type="checkbox"
             checked={motion === 'drift'}
@@ -168,7 +164,8 @@ export function BlockFormGallery({
       ))}
       <button
         type="button"
-        className="rounded border border-zinc-700 px-2 py-1 text-xs"
+        className="btn btn--sm"
+        style={{ justifySelf: 'start' }}
         onClick={() =>
           patchCount([
             ...items,
@@ -184,7 +181,7 @@ export function BlockFormGallery({
         {projectsText.sections.addGalleryItem}
       </button>
       {errors.length > 0 ? (
-        <p className="text-xs text-amber-400">{projectsText.sections.blockErrors.galleryFields}</p>
+        <p className="note note--bad">{projectsText.sections.blockErrors.galleryFields}</p>
       ) : null}
     </div>
   );

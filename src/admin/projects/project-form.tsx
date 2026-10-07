@@ -1,8 +1,7 @@
 import { useCreate, useDelete, useUpdate } from '@refinedev/core';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import type { CategoryRow, ProjectMediaSlot, ProjectRow } from '../../content/schema';
-import { projectRowSchema } from '../../content/schema';
+import { projectRowSchema, type CategoryRow, type ProjectMediaSlot, type ProjectRow } from '../../content/schema';
 import type { PageRowsDraft } from '../sections/page-rows-save';
 import type { SlotMediaState } from './project-form-media-slot';
 import { useZodForm } from '../kit/use-zod-form';
@@ -15,17 +14,22 @@ import {
   ProjectFormConfirmDialog,
   type ProjectFormConfirmKind,
 } from './project-form-confirm-dialog';
+import { clearPendingMediaRefs, projectRowDirty } from './project-form-editing';
+import { useProjectMetricsBind } from './project-form-metrics-bind';
 import { useProjectFormSave } from './project-form-save-hook';
+import { useProjectPreviewDraftState } from './editor/preview/use-project-preview-draft-state';
 import { projectsText } from './projects-text';
 
 type ProjectFormProps = {
   projectId: string;
   categories: CategoryRow[];
+  backHref: string;
+  metaLine?: string;
   onDeleted: () => void;
 };
 
-export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormProps) {
-  const { draft, saved, errors, setField, discard, formLoading } = useZodForm<ProjectRow>({
+export function ProjectForm({ projectId, categories, backHref, metaLine, onDeleted }: ProjectFormProps) {
+  const { draft, saved, errors, setField, formLoading } = useZodForm<ProjectRow>({
     resource: 'project',
     id: projectId,
     schema: projectRowSchema,
@@ -40,12 +44,18 @@ export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormPro
   const mediaSlotsRef = useRef<Partial<Record<ProjectMediaSlot, SlotMediaState>>>({});
   const { blockMediaRef, onBlockMediaState, onBlockMediaClear } =
     useProjectFormBlockMediaHandlers();
+  const [pendingDirty, setPendingDirty] = useState(false);
   const pageDraftRef = useRef<PageRowsDraft | null>(null);
+  const markDirty = useCallback(() => setPendingDirty(true), []);
+  const previewDraft = useProjectPreviewDraftState(
+    pageDraftRef,
+    mediaSlotsRef,
+    { onBlockMediaState, onBlockMediaClear },
+    markDirty,
+  );
   const [mediaSaveError, setMediaSaveError] = useState<string | null>(null);
   const [pageSaveError, setPageSaveError] = useState<string | null>(null);
-  const [metricsBindId, setMetricsBindId] = useState('');
-  const [metricsText, setMetricsText] = useState('');
-  const [metricsError, setMetricsError] = useState<string | null>(null);
+  const { metricsText, setMetricsText, metricsError, setMetricsError } = useProjectMetricsBind(draft);
   const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<ProjectFormConfirmKind | null>(null);
 
@@ -63,37 +73,37 @@ export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormPro
     () => (publishInput ? publishCheckFailures(publishInput) : []),
     [publishInput],
   );
-  const publishReady = publishFailures.length === 0;
-
-  if (draft && draft.id !== metricsBindId) {
-    setMetricsBindId(draft.id);
-    setMetricsText(JSON.stringify(draft.metrics, null, 2));
-    setMetricsError(null);
-  }
+  const setFieldDirty = useCallback(
+    (path: string, value: unknown) => {
+      setField(path, value);
+      setPendingDirty(true);
+    },
+    [setField],
+  );
 
   const onPublishedChange = useCallback(
     (next: boolean) => {
       if (!draft) return;
       if (next && publishInput && !publishChecksPass(publishInput)) return;
-      setField('published', next);
+      setFieldDirty('published', next);
     },
-    [draft, publishInput, setField],
+    [draft, publishInput, setFieldDirty],
   );
 
-  const onMediaState = useCallback((slot: ProjectMediaSlot, state: SlotMediaState) => {
-    mediaSlotsRef.current[slot] = state;
-  }, []);
-
-  const onPageDraft = useCallback((next: PageRowsDraft) => {
-    pageDraftRef.current = next;
-  }, []);
+  const dirty = pendingDirty || projectRowDirty(saved, draft);
 
   const savedPageRows = useMemo(
     () => ({ sections: pageRows.sections, blocks: pageRows.blocks }),
     [pageRows.blocks, pageRows.sections],
   );
 
-  const { runSave, onSave } = useProjectFormSave({
+  const clearUnsavedExtras = useCallback(() => {
+    clearPendingMediaRefs({ mediaSlotsRef, pageDraftRef, blockMediaRef });
+    previewDraft.resetPreviewDraft();
+    setPendingDirty(false);
+  }, [blockMediaRef, previewDraft]);
+
+  const { runSave, onSave: saveFromHook } = useProjectFormSave({
     draft,
     savedSlug: saved?.slug,
     metricsText,
@@ -113,16 +123,16 @@ export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormPro
     setConfirm,
   });
 
-  const onDelete = () => {
-    if (!draft) return;
-    setConfirm(draft.published ? 'unpublish' : 'delete');
+  const onSave = async () => {
+    await saveFromHook();
+    clearUnsavedExtras();
   };
 
   const onConfirmDialog = () => {
     if (!draft) return;
     if (confirm === 'slug') {
       setConfirm(null);
-      void runSave();
+      void runSave().then(() => clearUnsavedExtras());
       return;
     }
     if (confirm === 'unpublish') {
@@ -134,9 +144,8 @@ export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormPro
   };
 
   if (!draft) {
-    return <p className="text-sm text-zinc-400">{projectsText.loading}</p>;
+    return <p className="muted">{projectsText.loading}</p>;
   }
-
   return (
     <>
       <ProjectFormView
@@ -146,25 +155,30 @@ export function ProjectForm({ projectId, categories, onDeleted }: ProjectFormPro
         metricsText={metricsText}
         metricsError={metricsError}
         saving={formLoading || updatePending}
+        dirty={dirty}
+        backHref={backHref}
+        metaLine={metaLine}
         publishFailures={publishFailures}
-        saveBlockedByPublish={draft.published && !publishReady}
-        publishedToggleDisabled={!draft.published && !publishReady}
+        saveBlockedByPublish={draft.published && publishFailures.length > 0}
+        publishedToggleDisabled={!draft.published && publishFailures.length > 0}
         media={pageRows.media}
         sections={pageRows.sections}
         blocks={pageRows.blocks}
         pageRowsLoading={pageRows.loading}
-        onMediaState={onMediaState}
-        onPageDraft={onPageDraft}
-        onBlockMediaState={onBlockMediaState}
-        onBlockMediaClear={onBlockMediaClear}
+        onMediaState={previewDraft.onMediaState}
+        onPageDraft={previewDraft.onPageDraft}
+        onBlockMediaState={previewDraft.onBlockMediaDirty}
+        onBlockMediaClear={previewDraft.onBlockMediaClearDirty}
         mediaDisabled={formLoading || updatePending}
-        onField={setField}
+        previewDraft={previewDraft}
+        onField={setFieldDirty}
         mediaSaveError={mediaSaveError ?? pageSaveError}
-        onMetricsText={setMetricsText}
+        onMetricsText={(value) => {
+          setMetricsText(value);
+          setPendingDirty(true);
+        }}
         onPublishedChange={onPublishedChange}
         onSave={onSave}
-        onDiscard={discard}
-        onDelete={onDelete}
       />
       <ProjectFormConfirmDialog
         kind={confirm}

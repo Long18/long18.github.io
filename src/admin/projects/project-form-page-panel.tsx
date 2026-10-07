@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import type { ProjectBlockRow, ProjectMediaRow, ProjectMediaSlot, ProjectSectionRow } from '../../content/schema';
 import { SectionsEditor } from '../sections/sections-editor';
@@ -34,23 +34,36 @@ export function ProjectFormPagePanel({
   pageLoading,
 }: ProjectFormPagePanelProps) {
   const { draft, setDraft } = useProjectPageDraft(sections, blocks);
+  const savedDraft = useMemo(() => ({ sections, blocks }), [sections, blocks]);
 
   useEffect(() => {
+    if (JSON.stringify(draft) === JSON.stringify(savedDraft)) return;
     onPageDraft?.(draft);
-  }, [draft, onPageDraft]);
+  }, [draft, onPageDraft, savedDraft]);
 
   return (
-    <div className="space-y-6">
-      <ProjectFormMediaSlot
-        projectId={projectId}
-        slot="hero"
-        media={media}
-        label={projectMediaLabels.hero}
-        onStateChange={onMediaState}
-        disabled={mediaDisabled}
-      />
+    <div>
+      <section className="card" style={{ marginBottom: 'var(--space-3)' }}>
+        <div className="card__head">
+          <h2>{projectsText.fields.heroCardTitle}</h2>
+          <span className="muted" style={{ fontSize: 'var(--text-caption)' }}>
+            {projectsText.fields.heroCardNote}
+          </span>
+        </div>
+        <div className="card__body">
+          <ProjectFormMediaSlot
+            projectId={projectId}
+            slot="hero"
+            media={media}
+            label={projectMediaLabels.hero}
+            onStateChange={onMediaState}
+            disabled={mediaDisabled}
+            compact
+          />
+        </div>
+      </section>
       {pageLoading ? (
-        <p className="text-sm text-zinc-500">{projectsText.loading}</p>
+        <p className="muted">{projectsText.loading}</p>
       ) : (
         <SectionsEditor
           projectId={projectId}

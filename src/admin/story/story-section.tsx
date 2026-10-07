@@ -20,9 +20,9 @@ export function StorySection() {
   };
 
   return (
-    <div className="space-y-6">
+    <>
       <StoryTabsView activeTab={tab} onTab={onTab} />
       {tab === 'site-text' ? <SiteTextTab /> : <StageContentTab />}
-    </div>
+    </>
   );
 }

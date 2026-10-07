@@ -5,7 +5,7 @@ import { MediaField } from '../media/media-field';
 import { blockMediaRows, defaultBlockMediaRow } from '../media/block-media-row';
 import type { MediaFieldPending } from '../media/media-pending-file';
 import type { SlotMediaState } from '../projects/project-form-media-slot';
-import { Field } from '../kit/field';
+import { Field } from '../projects/project-form-field';
 
 type BlockFormBlockMediaProps = {
   projectId: string;

@@ -1,0 +1,16 @@
+export const healthText = {
+  eventsByHour: 'Events by hour · last 24 h',
+  topEvents: 'Top events',
+  silentTitle: 'Silent · allowlisted, never fired in 24 h',
+  chartAria: 'Events per hour',
+  loading: 'Loading tracking health…',
+  error: 'Could not load tracking health.',
+  eventsWord: 'events',
+  namesSent: (sent: number, total: number) => `${sent} of ${total} names sent by browsers`,
+  refused: 'refused',
+  rateLimited: 'batches rate-limited',
+  vsPrior: 'vs the 24 h before',
+  missingMetric: '—',
+  emptyRank: 'No events in the last 24 hours.',
+  emptySilent: 'Every allowlisted event fired at least once.',
+};

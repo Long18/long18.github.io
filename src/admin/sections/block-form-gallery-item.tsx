@@ -1,8 +1,10 @@
 import type { ProjectMediaRow } from '../../content/schema';
+import { X } from 'runeicons-react';
+
 import { MediaField } from '../media/media-field';
 import type { MediaFieldPending } from '../media/media-pending-file';
 import { adminText } from '../admin-text';
-import { Field } from '../kit/field';
+import { Field } from '../projects/project-form-field';
 import { projectsText } from '../projects/projects-text';
 import { MoveButtons } from './move-buttons';
 import { NAMED_GALLERY_SPEEDS } from './block-form-validation';
@@ -37,12 +39,10 @@ export function BlockFormGalleryItem({
   onSpeedChange,
 }: BlockFormGalleryItemProps) {
   return (
-    <div className="space-y-2 rounded border border-zinc-800 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-zinc-400">
-          {projectsText.sections.blockFields.galleryItem(index + 1)}
-        </span>
-        <div className="flex items-center gap-2">
+    <div className="card">
+      <div className="card__head">
+        <span className="field__hint">{projectsText.sections.blockFields.galleryItem(index + 1)}</span>
+        <div className="adm-actions">
           <MoveButtons
             onUp={() => onMove(-1)}
             onDown={() => onMove(1)}
@@ -51,15 +51,16 @@ export function BlockFormGalleryItem({
           />
           <button
             type="button"
-            className="rounded border border-zinc-700 px-2 py-0.5 text-xs"
+            className="icon-btn"
             aria-label={adminText.kit.removeRow}
             disabled={total <= 2}
             onClick={onRemove}
           >
-            ✕
+            <X size={16} />
           </button>
         </div>
       </div>
+      <div className="card__body">
       <MediaField
         row={item.row}
         pending={item.pending}
@@ -69,7 +70,7 @@ export function BlockFormGalleryItem({
       />
       <Field label={projectsText.sections.blockFields.gallerySpeed}>
         <select
-          className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm text-zinc-100"
+          className="select"
           value={item.row.speed}
           onChange={(e) => onSpeedChange(e.target.value as ProjectMediaRow['speed'])}
         >
@@ -81,6 +82,7 @@ export function BlockFormGalleryItem({
           ))}
         </select>
       </Field>
+      </div>
     </div>
   );
 }

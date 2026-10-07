@@ -1,5 +1,7 @@
 import { useSearchParams } from 'react-router';
 
+import '../admin-about.css';
+
 import { AboutSectionHeaderView } from './about-section-header-view';
 import { type AboutTab, parseAboutTab } from './about-tab';
 import { EducationTab } from './education-tab';

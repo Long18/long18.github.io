@@ -16,11 +16,14 @@ import {
   adminResources,
 } from './admin-resources';
 import { NotOwnerPage } from './not-owner-page';
-import { GameDesignPage, InsightsPage } from './admin-read-page';
+import { GameDesignSection } from './game-design/game-design-section';
+import { InsightsSection } from './insights/insights-section';
 import { OverviewPage } from './overview-page';
 import { ResourceListPage } from './resource-list-page';
 import { SignInPage } from './sign-in-page';
 import { AboutSection } from './about/about-section';
+import { ProjectCreatePage } from './projects/editor/project-create-page';
+import { ProjectEditorPage } from './projects/editor/project-editor-page';
 import { ProjectsSection } from './projects/projects-section';
 import { StorySection } from './story/story-section';
 import { supabaseClient } from './supabase-client';
@@ -72,11 +75,13 @@ export default function AdminApp() {
             }
           >
             <Route index element={<OverviewPage />} />
+            <Route path="projects/new" element={<ProjectCreatePage />} />
+            <Route path="projects/:id" element={<ProjectEditorPage />} />
             <Route path="projects" element={<ProjectsSection />} />
             <Route path="about" element={<AboutSection />} />
             <Route path="story" element={<StorySection />} />
-            <Route path="insights" element={<InsightsPage />} />
-            <Route path="game-design" element={<GameDesignPage />} />
+            <Route path="insights" element={<InsightsSection />} />
+            <Route path="game-design" element={<GameDesignSection />} />
             {ADMIN_RESOURCE_NAMES.map((name) => (
               <Route
                 key={name}

@@ -1,0 +1,133 @@
+.admin-root .adm-subhead h2 {
+  font-weight: 800;
+}
+
+.admin-root .trends__body {
+  flex: 1;
+  display: flex;
+  min-height: 15rem;
+  padding: var(--space-3) var(--space-4);
+}
+
+.admin-root .trends__body > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-root .chart {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 12rem;
+}
+
+.admin-root .chart__grid {
+  stroke: var(--color-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.admin-root .chart__area {
+  fill: var(--color-wash);
+}
+
+.admin-root .chart__line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+.admin-root .chart__bar {
+  fill: var(--color-accent);
+}
+
+.admin-root .rank {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-root .rank li {
+  display: grid;
+  grid-template-columns: 12rem 1fr 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-body-sm);
+}
+
+.admin-root .rank li span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-root .rank__bar {
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--color-accent) var(--w),
+    var(--color-paper-sunk) var(--w)
+  );
+}
+
+.admin-root .rank b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .trend {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  font-weight: 800;
+}
+
+.admin-root .trend--up {
+  background: var(--color-wash);
+  color: var(--color-ink);
+}
+
+.admin-root .trend--down {
+  background: var(--color-paper-sunk);
+  color: var(--color-signal);
+}
+
+.admin-root .activity__list td {
+  padding: 0;
+}
+
+.admin-root a.who:hover,
+.admin-root .who:hover {
+  background: var(--color-paper-sunk);
+}
+
+.admin-root .activity .pager {
+  margin-top: auto;
+  justify-content: flex-end;
+}
+
+.admin-root .activity .pager[data-compact] {
+  justify-content: flex-end;
+}
+
+@media (max-width: 48rem) {
+  .admin-root .metrics > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .admin-root .rank li {
+    grid-template-columns: 1fr 2.5rem;
+  }
+
+  .admin-root .rank__bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

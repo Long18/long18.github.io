@@ -17,6 +17,7 @@ export function SectionTabsView({ activeTab, onTabChange }: SectionTabsViewProps
   return (
     <SectionRouteTabs
       title={projectsText.sectionTitle}
+      intro={projectsText.sectionIntro}
       activeTab={activeTab}
       tabs={tabs}
       onTabChange={(id) => onTabChange(id as ProjectsTabId)}

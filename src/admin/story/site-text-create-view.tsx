@@ -1,6 +1,6 @@
 import type { I18nOptionalText } from '../../content/schema';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
+import { adminText } from '../admin-text';
+import { StoryModal } from './story-modal';
 import { storyText } from './story-text';
 
 type SiteTextCreateViewProps = {
@@ -27,65 +27,58 @@ export function SiteTextCreateView({
   onCancel,
 }: SiteTextCreateViewProps) {
   if (!open) return null;
+  const t = storyText.siteText;
+  const valueError = valueErrors['value.en'] ?? valueErrors.value;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="site-text-create-title"
-    >
-      <div className="w-full max-w-lg rounded-lg border border-zinc-700 bg-zinc-900 p-5">
-        <h2 id="site-text-create-title" className="text-lg font-medium text-white">
-          {storyText.siteText.createTitle}
-        </h2>
-        <div className="mt-4 space-y-4">
-          <Field
-            label={storyText.siteText.key}
-            required
-            error={keyError}
-            htmlFor="site-text-new-key"
-          >
-            <input
-              id="site-text-new-key"
-              type="text"
-              value={keyValue}
-              onChange={(e) => onKeyChange(e.target.value)}
-              placeholder={storyText.siteText.keyPlaceholder}
-              className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 font-mono"
-            />
-          </Field>
-          <Field
-            label={storyText.siteText.value}
-            required
-            error={valueErrors['value.en'] ?? valueErrors.value}
-          >
-            <I18nTextInput
-              value={value}
-              onChange={onValueChange}
-              required
-              enId="site-text-new-en"
-              viId="site-text-new-vi"
-            />
-          </Field>
-        </div>
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded border border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-800"
-          >
-            {storyText.actions.cancel}
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="rounded bg-amber-500 px-3 py-1.5 text-sm font-medium text-zinc-950 hover:bg-amber-400"
-          >
-            {storyText.actions.save}
-          </button>
-        </div>
+    <StoryModal titleId="site-text-create-title" title={t.createTitle}>
+      <div className="field">
+        <label className="field__label" htmlFor="site-text-new-key">
+          {t.key}
+        </label>
+        <input
+          id="site-text-new-key"
+          className="input"
+          type="text"
+          value={keyValue}
+          onChange={(e) => onKeyChange(e.target.value)}
+          placeholder={t.keyPlaceholder}
+        />
+        {keyError ? <span className="field__error">{keyError}</span> : null}
       </div>
-    </div>
+      <div className="field">
+        <span className="field__label">{t.value}</span>
+        <div className="bi">
+          <div className="bi__side" data-lang="EN">
+            <textarea
+              id="site-text-new-en"
+              className="textarea"
+              required
+              aria-label={adminText.kit.i18nEnglish}
+              value={value.en}
+              onChange={(e) => onValueChange({ ...value, en: e.target.value })}
+            />
+          </div>
+          <div className="bi__side" data-lang="VI">
+            <textarea
+              id="site-text-new-vi"
+              className="textarea"
+              aria-label={adminText.kit.i18nVietnamese}
+              value={value.vi ?? ''}
+              onChange={(e) => onValueChange({ ...value, vi: e.target.value || undefined })}
+            />
+          </div>
+        </div>
+        {valueError ? <span className="field__error">{valueError}</span> : null}
+      </div>
+      <div className="adm-actions">
+        <button className="btn btn--primary" type="button" onClick={onSave}>
+          {storyText.actions.save}
+        </button>
+        <button className="btn" type="button" onClick={onCancel}>
+          {storyText.actions.cancel}
+        </button>
+      </div>
+    </StoryModal>
   );
 }

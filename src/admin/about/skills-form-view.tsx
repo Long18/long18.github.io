@@ -1,12 +1,12 @@
-import type { SkillGroup, SkillRow } from '../../content/schema';
-import { Field } from '../kit/field';
+import { useCallback, useId, useState } from 'react';
 
-import { RecordFormToolbar } from '../kit/record-dialog';
+import type { SkillGroup, SkillRow } from '../../content/schema';
+
+import { AboutField } from './about-field';
+import { AboutFormActions } from './about-form-actions';
+import { SkillIconPreviewField } from './skill-icon-preview-field';
 import { SKILL_GROUPS } from './skill-group-filter';
 import { aboutText } from './about-text';
-
-const inputClass =
-  'w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100';
 
 type SkillsFormViewProps = {
   draft: SkillRow;
@@ -29,74 +29,68 @@ export function SkillsFormView({
   onDiscard,
   onDelete,
 }: SkillsFormViewProps) {
+  const uid = useId();
+  const [iconBlocked, setIconBlocked] = useState(false);
+  const onIconInvalid = useCallback((blocked: boolean) => setIconBlocked(blocked), []);
+
   return (
-    <div className="space-y-4">
-      <Field label={aboutText.name} required error={errors.name}>
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (iconBlocked) return;
+        onSave();
+      }}
+    >
+      <AboutField label={aboutText.name} htmlFor={`${uid}-name`} hint={aboutText.hints.skillName} error={errors.name}>
         <input
-          className={inputClass}
+          className="input"
+          id={`${uid}-name`}
+          name="name"
           value={draft.name}
           onChange={(e) => onField('name', e.target.value)}
         />
-      </Field>
-      <Field label={aboutText.group} required error={errors.group}>
+      </AboutField>
+      <AboutField label={aboutText.group} htmlFor={`${uid}-group`} error={errors.group}>
         <select
-          className={inputClass}
+          className="select"
+          id={`${uid}-group`}
+          name="group"
           value={draft.group}
           onChange={(e) => onField('group', e.target.value as SkillGroup)}
         >
           {SKILL_GROUPS.map((g) => (
             <option key={g} value={g}>
-              {g}
+              {aboutText.groups[g]}
             </option>
           ))}
         </select>
-      </Field>
-      <Field label={aboutText.icon} error={errors.icon}>
+      </AboutField>
+      <SkillIconPreviewField draft={draft} error={errors.icon} onField={onField} onIconInvalid={onIconInvalid} />
+      <AboutField label={aboutText.mark} htmlFor={`${uid}-mark`} hint={aboutText.hints.skillMark} error={errors.mark}>
         <input
-          className={inputClass}
-          value={draft.icon ?? ''}
-          onChange={(e) => onField('icon', e.target.value || null)}
-        />
-      </Field>
-      <Field label={aboutText.mark} error={errors.mark}>
-        <input
-          className={inputClass}
+          className="input"
+          id={`${uid}-mark`}
+          name="mark"
           maxLength={3}
+          placeholder="C#"
           value={draft.mark ?? ''}
           onChange={(e) => onField('mark', e.target.value || null)}
         />
-      </Field>
-      <Field label={aboutText.iconPath} error={errors.icon_path}>
+      </AboutField>
+      <AboutField label={aboutText.uploadIcon} htmlFor={`${uid}-icon-file`} hint={aboutText.hints.skillUpload}>
+        <input className="input" type="file" id={`${uid}-icon-file`} name="icon_file" accept="image/svg+xml" disabled />
+      </AboutField>
+      <label className="switch" style={{ marginBottom: 'var(--space-2)' }}>
         <input
-          className={inputClass}
-          value={draft.icon_path ?? ''}
-          onChange={(e) => onField('icon_path', e.target.value || null)}
+          type="checkbox"
+          checked={draft.featured}
+          onChange={(e) => onField('featured', e.target.checked)}
         />
-      </Field>
-      <Field label={aboutText.featured}>
-        <label className="flex items-center gap-2 text-sm text-zinc-300">
-          <input
-            type="checkbox"
-            checked={draft.featured}
-            onChange={(e) => onField('featured', e.target.checked)}
-          />
-          {aboutText.featured}
-        </label>
-      </Field>
-      <Field label={aboutText.sort} required error={errors.sort}>
-        <input
-          type="number"
-          className={inputClass}
-          value={draft.sort}
-          onChange={(e) => onField('sort', Number.parseInt(e.target.value, 10) || 0)}
-        />
-      </Field>
-      <RecordFormToolbar
-        onSave={onSave}
-        onDiscard={onDiscard}
-        onDelete={showDelete ? onDelete : undefined}
-        busy={busy}
-      />
-    </div>
+        {aboutText.featuredOnStage3}
+      </label>
+      <p className="field__hint">{aboutText.hints.skillFeatured}</p>
+      <AboutFormActions busy={busy} onDiscard={onDiscard} onDelete={showDelete ? onDelete : undefined} />
+    </form>
   );
 }

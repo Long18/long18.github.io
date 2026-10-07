@@ -47,6 +47,8 @@ export function CategoryCreateForm({ nextSort, onCreated }: CategoryCreateFormPr
       draft={draft}
       errors={errors}
       saving={isPending}
+      publishedProjectCount={0}
+      totalProjectCount={0}
       onField={setField}
       onSave={onSave}
       onDiscard={() => setDraft(newCategoryDraft(nextSort))}

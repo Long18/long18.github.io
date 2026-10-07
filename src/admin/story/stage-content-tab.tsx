@@ -4,21 +4,13 @@ import { useCallback, useMemo, useState } from 'react';
 import { stageContentRowSchema, type StageContentRow } from '../../content/schema';
 import { STAGES } from '../../content/stages';
 import { ConfirmDialog } from '../kit/confirm-dialog';
-import { zodErrorsByPath } from '../kit/zod-form-errors';
 import { supabaseClient } from '../supabase-client';
-import {
-  deleteStageContentRow,
-  saveStageContentRow,
-  updateStageContentSorts,
-} from './stage-content-api';
-import { StageContentCreateView } from './stage-content-create-view';
+import { deleteStageContentRow } from './stage-content-api';
 import { StageContentPanelView } from './stage-content-panel-view';
 import {
   decodeStageContentId,
-  encodeStageContentId,
   groupStageContentRows,
   nextSortForStage,
-  swapNeighborSort,
   type StageRefTable,
 } from './story-helpers';
 import { storyText } from './story-text';
@@ -32,13 +24,8 @@ export function StageContentTab() {
   const savedRows = useMemo(() => query.data?.data ?? [], [query.data?.data]);
   const rowsByStage = useMemo(() => groupStageContentRows(savedRows), [savedRows]);
 
-  const refOptionsByTable = useStageRefOptions();
+  const { refOptionsByTable, preview } = useStageRefOptions();
 
-  const [draftRows, setDraftRows] = useState<Record<string, StageContentRow>>({});
-  const [rowErrors, setRowErrors] = useState<Record<string, Record<string, string>>>({});
-  const [createOpen, setCreateOpen] = useState(false);
-  const [createDraft, setCreateDraft] = useState<StageContentRow | null>(null);
-  const [createErrors, setCreateErrors] = useState<Record<string, string>>({});
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const invalidate = useInvalidate();
@@ -46,47 +33,23 @@ export function StageContentTab() {
 
   const refresh = useCallback(() => {
     void invalidate({ resource: 'stage_content', invalidates: ['list'] });
-    setDraftRows({});
   }, [invalidate]);
 
-  const savedById = useMemo(() => {
-    const map = new Map<string, StageContentRow>();
-    for (const row of savedRows) {
-      map.set(encodeStageContentId(row), row);
-    }
-    return map;
-  }, [savedRows]);
-
-  const patchRow = (rowId: string, patch: Partial<StageContentRow>) => {
-    const base = draftRows[rowId] ?? savedById.get(rowId);
-    if (!base) return;
-    setDraftRows((prev) => ({ ...prev, [rowId]: { ...base, ...patch } }));
-  };
-
-  const onSaveRow = async (rowId: string) => {
-    const previous = savedById.get(rowId) ?? null;
-    const next = draftRows[rowId] ?? previous;
-    if (!next || !supabaseClient) return;
-    const parsed = stageContentRowSchema.safeParse(next);
-    if (!parsed.success) {
-      setRowErrors((prev) => ({ ...prev, [rowId]: zodErrorsByPath(parsed.error) }));
-      return;
-    }
-    setRowErrors((prev) => {
-      const copy = { ...prev };
-      delete copy[rowId];
-      return copy;
-    });
-    await saveStageContentRow(supabaseClient, previous, parsed.data);
-    refresh();
-  };
-
-  const onMove = async (stageId: string, rowId: string, direction: 'up' | 'down') => {
-    const stageRows = (rowsByStage.get(stageId) ?? []).map((r) => draftRows[encodeStageContentId(r)] ?? r);
-    const swapped = swapNeighborSort(stageRows, rowId, direction);
-    if (!swapped || !supabaseClient) return;
-    await updateStageContentSorts(supabaseClient, swapped);
-    refresh();
+  const onAdd = (stageId: string, ref: { table: StageRefTable; id: string }) => {
+    const duplicate = savedRows.some(
+      (r) => r.stage_id === stageId && r.ref_table === ref.table && r.ref_id === ref.id,
+    );
+    if (duplicate) return;
+    const draft: StageContentRow = {
+      stage_id: stageId,
+      slot: 'entries',
+      ref_table: ref.table,
+      ref_id: ref.id,
+      sort: nextSortForStage(savedRows, stageId),
+    };
+    const parsed = stageContentRowSchema.safeParse(draft);
+    if (!parsed.success) return;
+    createRow({ resource: 'stage_content', values: parsed.data }, { onSuccess: refresh });
   };
 
   return (
@@ -94,59 +57,11 @@ export function StageContentTab() {
       <StageContentPanelView
         stages={STAGES}
         rowsByStage={rowsByStage}
-        draftRows={draftRows}
-        rowErrors={rowErrors}
         refOptionsByTable={refOptionsByTable}
-        onFieldChange={(rowId, field, value) => patchRow(rowId, { [field]: value })}
-        onRefTableChange={(rowId, table) => patchRow(rowId, { ref_table: table, ref_id: '' })}
-        onMove={onMove}
-        onSaveRow={(rowId) => void onSaveRow(rowId)}
+        preview={preview}
         onDeleteRow={setPendingDeleteId}
-        onAdd={(stageId) => {
-          setCreateDraft({
-            stage_id: stageId,
-            slot: '',
-            ref_table: 'project',
-            ref_id: '',
-            sort: nextSortForStage(savedRows, stageId),
-          });
-          setCreateErrors({});
-          setCreateOpen(true);
-        }}
+        onAdd={onAdd}
       />
-      {createDraft ? (
-        <StageContentCreateView
-          open={createOpen}
-          stages={STAGES}
-          draft={createDraft}
-          refOptions={refOptionsByTable[createDraft.ref_table] ?? []}
-          errors={createErrors}
-          onDraftChange={setCreateDraft}
-          onRefTableChange={(table: StageRefTable) =>
-            setCreateDraft((d) => (d ? { ...d, ref_table: table, ref_id: '' } : d))
-          }
-          onSave={() => {
-            if (!createDraft) return;
-            const parsed = stageContentRowSchema.safeParse(createDraft);
-            if (!parsed.success) {
-              setCreateErrors(zodErrorsByPath(parsed.error));
-              return;
-            }
-            createRow(
-              { resource: 'stage_content', values: parsed.data },
-              { onSuccess: () => {
-                setCreateOpen(false);
-                setCreateDraft(null);
-                refresh();
-              }},
-            );
-          }}
-          onCancel={() => {
-            setCreateOpen(false);
-            setCreateDraft(null);
-          }}
-        />
-      ) : null}
       <ConfirmDialog
         open={pendingDeleteId !== null}
         title={storyText.stageContent.deleteTitle}

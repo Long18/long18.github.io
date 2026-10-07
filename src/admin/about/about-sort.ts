@@ -23,6 +23,11 @@ export function adjacentSortSwap<T extends SortableRow>(
   ];
 }
 
+/** Assign sort 0…n−1 after a drag-reorder gesture. */
+export function sortOrderPatches(orderedIds: string[]): Array<{ id: string; sort: number }> {
+  return orderedIds.map((id, sort) => ({ id, sort }));
+}
+
 export function nextSortValue(rows: SortableRow[]): number {
   if (rows.length === 0) return 0;
   return Math.max(...rows.map((r) => r.sort)) + 1;

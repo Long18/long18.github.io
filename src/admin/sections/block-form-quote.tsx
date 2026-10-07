@@ -1,6 +1,6 @@
 import type { ProjectBlockRow } from '../../content/schema';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
+import { Field } from '../projects/project-form-field';
+import { I18nTextInput } from '../projects/project-form-i18n-input';
 import { projectsText } from '../projects/projects-text';
 import { isOneSentence } from './block-limits';
 
@@ -15,7 +15,7 @@ export function BlockFormQuote({ block, onChange }: BlockFormQuoteProps) {
     en.trim() && !isOneSentence(en) ? projectsText.sections.blockErrors.quoteSentence : null;
 
   return (
-    <div className="space-y-3">
+    <div>
       <Field
         label={projectsText.sections.blockFields.quoteBody}
         error={sentenceError ?? undefined}

@@ -1,0 +1,170 @@
+/* Story: site text accent readout and stage content cards (from Port admin.css). */
+.admin-root .accent-readout {
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: var(--hud-fg);
+  font-family: var(--font-display);
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.admin-root .accent-readout .accent-preview {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.admin-root .accent-readout .accent-preview + .accent-preview {
+  margin-top: var(--space-2);
+  color: var(--hud-fg-muted);
+}
+
+.admin-root .accent-preview mark {
+  background: none;
+  color: var(--color-accent);
+}
+
+.admin-root .accent-preview:empty::before {
+  content: 'Empty: the English line is shown.';
+  font-family: var(--font-ui);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+
+.admin-root .stages {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-root .stage {
+  display: grid;
+  overflow: hidden;
+}
+
+.admin-root .stage__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-root .stage__head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 800;
+}
+
+.admin-root .stage__num {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--hud-fg);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.admin-root .stage__body {
+  padding: var(--space-4);
+}
+
+.admin-root .stage__body--flush {
+  padding: 0;
+}
+
+.admin-root .stage__line {
+  margin: 0;
+}
+
+.admin-root .stage__add {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.admin-root .stage__add .input {
+  max-width: 24rem;
+}
+
+.admin-root .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-root .chips li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.admin-root .picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-root .picks > li {
+  display: flex;
+}
+
+.admin-root .pick {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: inherit;
+}
+
+.admin-root .pick:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-paper-sunk);
+}
+
+.admin-root .pick img {
+  grid-row: 1 / -1;
+  align-self: center;
+  width: 5rem;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--color-ink);
+}
+
+.admin-root .pick__order {
+  font-size: var(--text-caption);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.admin-root .grip {
+  cursor: grab;
+  opacity: 0.4;
+  user-select: none;
+}

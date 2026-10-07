@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import { adminText } from './admin-text';
+import { isLocalSupabaseUrl } from './local-supabase-url';
+import { supabaseClient } from './supabase-client';
 import './admin-signin.css';
 
 type SignInPageViewProps = {
@@ -10,7 +13,10 @@ type SignInPageViewProps = {
   isPending: boolean;
   onEmailChange: (value: string) => void;
   onSubmit: (event: React.FormEvent) => void;
+  onLocalSignIn?: () => void;
 };
+
+const showLocalSignIn = isLocalSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
 
 export function SignInPageView({
   email,
@@ -19,6 +25,7 @@ export function SignInPageView({
   isPending,
   onEmailChange,
   onSubmit,
+  onLocalSignIn,
 }: SignInPageViewProps) {
   if (sent) {
     return (
@@ -55,9 +62,19 @@ export function SignInPageView({
               </p>
             ) : null}
           </div>
-          <button className="btn-primary" type="submit" disabled={isPending}>
+          <button className="btn btn--primary" type="submit" disabled={isPending}>
             {adminText.signInSubmit}
           </button>
+          {onLocalSignIn ? (
+            <button
+              className="btn signin__local"
+              type="button"
+              disabled={isPending}
+              onClick={onLocalSignIn}
+            >
+              {adminText.signInLocal}
+            </button>
+          ) : null}
         </form>
       </main>
     </div>
@@ -75,6 +92,7 @@ export function SignInPage({ sendLink }: SignInPageProps) {
   const [sent, setSent] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -91,6 +109,33 @@ export function SignInPage({ sendLink }: SignInPageProps) {
       .finally(() => setIsPending(false));
   };
 
+  // Dev-only: the Vite plugin mints a session without mail; the owner check still runs in the guard.
+  const onLocalSignIn = () => {
+    setErrorMessage(null);
+    setIsPending(true);
+    fetch('/__local-owner-session', { method: 'POST' })
+      .then(async (response) => {
+        const body = (await response.json()) as {
+          access_token?: string;
+          refresh_token?: string;
+          error?: string;
+        };
+        if (!response.ok || !body.access_token || !body.refresh_token || !supabaseClient) {
+          throw new Error(body.error ?? adminText.signInLocalError);
+        }
+        const { error } = await supabaseClient.auth.setSession({
+          access_token: body.access_token,
+          refresh_token: body.refresh_token,
+        });
+        if (error) throw error;
+        void navigate('/admin');
+      })
+      .catch((error: unknown) => {
+        setErrorMessage(error instanceof Error ? error.message : adminText.signInLocalError);
+      })
+      .finally(() => setIsPending(false));
+  };
+
   return (
     <SignInPageView
       email={email}
@@ -99,6 +144,7 @@ export function SignInPage({ sendLink }: SignInPageProps) {
       isPending={isPending}
       onEmailChange={setEmail}
       onSubmit={onSubmit}
+      onLocalSignIn={showLocalSignIn ? onLocalSignIn : undefined}
     />
   );
 }

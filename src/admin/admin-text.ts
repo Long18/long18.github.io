@@ -13,10 +13,11 @@ export const adminText = {
   gameDesignBody:
     'XP rules, levels, and players. Editing those tables is the progression screen; nothing here is saved yet.',
   backToSite: '← Site',
-  sectionsMenu: 'Sections',
-  density: 'Density',
+  openAdminMenu: 'Open the admin menu',
+  signedInAsOwner: 'Signed in as the owner',
   densityComfortable: 'Comfortable',
   densityCompact: 'Compact',
+  densityAria: (mode: 'comfortable' | 'compact') => `Density: ${mode}`,
   notConfiguredTitle: 'Supabase is not configured',
   notConfiguredBody:
     'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to use the admin.',
@@ -25,6 +26,9 @@ export const adminText = {
   overview: {
     loading: 'Loading overview…',
     loadError: 'Could not load overview data.',
+    viewSite: 'View the site',
+    contentHeading: 'Content',
+    allProjects: 'All projects',
     counts: {
       projects: 'Projects',
       categories: 'Categories',
@@ -60,6 +64,8 @@ export const adminText = {
   signInCheckEmailBody:
     "If this address is the owner's, a sign-in link is on its way.",
   signInErrorGeneric: 'Could not send the sign-in link.',
+  signInLocal: 'Sign in on this machine',
+  signInLocalError: 'Could not sign in on this machine.',
   notOwnerTitle: 'This account cannot use the admin',
   notOwnerBody: 'Sign out and use the owner’s address to continue.',
   signOut: 'Sign out',

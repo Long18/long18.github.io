@@ -2,8 +2,8 @@ import { useCallback, useMemo, useState } from 'react';
 
 import type { ProjectMediaRow } from '../../content/schema';
 
-import { I18nTextInput } from '../kit/i18n-text-input';
-import { Field } from '../kit/field';
+import { I18nTextInput } from '../projects/project-form-i18n-input';
+import { Field } from '../projects/project-form-field';
 
 import { MediaFieldDropzone } from './media-field-dropzone';
 import { mediaFieldValidation } from './media-field-validation';
@@ -13,6 +13,7 @@ import { mediaSizeCheck as sizeCheck, posterSizeCheck as posterCheck } from './m
 import { readImageDimensions, readVideoDimensions } from './media-read-dimensions';
 import type { MediaFieldPending } from './media-pending-file';
 import { isAllowedEmbedUrl } from './embed-hosts';
+import { MediaFieldCompact } from './media-field-compact';
 import { MediaFieldVideoSection } from './media-field-video-section';
 
 export type MediaFieldProps = {
@@ -22,6 +23,7 @@ export type MediaFieldProps = {
   onPendingChange: (pending: MediaFieldPending) => void;
   disabled?: boolean;
   embedOnly?: boolean;
+  layout?: 'default' | 'compact';
 };
 
 export function MediaField({
@@ -31,6 +33,7 @@ export function MediaField({
   onPendingChange,
   disabled,
   embedOnly,
+  layout = 'default',
 }: MediaFieldProps) {
   const [fileBytes, setFileBytes] = useState<number | undefined>();
   const [posterBytes, setPosterBytes] = useState<number | undefined>();
@@ -106,8 +109,25 @@ export function MediaField({
       ? mediaText.posterTooLarge
       : null;
 
+  if (layout === 'compact') {
+    return (
+      <MediaFieldCompact
+        row={row}
+        pending={pending}
+        validation={validation}
+        fileBytes={fileBytes}
+        disabled={disabled}
+        onRowChange={onRowChange}
+        onPendingChange={onPendingChange}
+        onFiles={onFiles}
+        onPasteUrl={onPasteUrl}
+      />
+    );
+  }
+
   return (
-    <div className="space-y-4 rounded border border-zinc-800 p-4">
+    <div className="card">
+      <div className="card__body" style={{ display: 'grid', gap: 'var(--space-3)' }}>
       <MediaFieldDropzone
         onFiles={onFiles}
         onPasteUrl={onPasteUrl}
@@ -115,17 +135,13 @@ export function MediaField({
         filesEnabled={!embedOnly}
       />
       {(row.path || row.url) && (
-        <p className="text-xs text-zinc-500">
-          {row.kind === 'embed' ? row.url : row.path}
-        </p>
+        <p className="field__hint">{row.kind === 'embed' ? row.url : row.path}</p>
       )}
       {validation.embedHost === 'error' ? (
-        <p className="text-sm text-red-400">{mediaText.embedHostInvalid}</p>
+        <p className="note note--bad">{mediaText.embedHostInvalid}</p>
       ) : null}
       {sizeMsg && row.kind !== 'embed' ? (
-        <p
-          className={`text-sm ${sizeCheck(row.kind, fileBytes ?? 0).level === 'error' ? 'text-red-400' : 'text-amber-300'}`}
-        >
+        <p className={`note${sizeCheck(row.kind, fileBytes ?? 0).level === 'error' ? ' note--bad' : ''}`}>
           {sizeMsg}
         </p>
       ) : null}
@@ -153,7 +169,8 @@ export function MediaField({
       </Field>
       <button
         type="button"
-        className="text-sm text-red-400 underline"
+        className="btn btn--sm btn--danger"
+        style={{ justifySelf: 'start' }}
         disabled={disabled}
         onClick={() => {
           onPendingChange({ cleared: true });
@@ -167,6 +184,7 @@ export function MediaField({
       >
         {mediaText.remove}
       </button>
+      </div>
     </div>
   );
 }

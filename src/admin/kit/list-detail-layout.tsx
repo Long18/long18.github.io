@@ -1,70 +1,39 @@
 import type { ReactNode } from 'react';
+import { X } from 'runeicons-react';
 
-import { Button } from '../../components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '../../components/ui/sheet';
-import { cn } from '../../lib/utils';
-
-import { adminText } from '../admin-text';
-import { useIsMobileAdmin } from '../hooks/use-is-mobile-admin';
+import { kitText } from './kit-text';
 
 type ListDetailLayoutProps = {
   list: ReactNode;
   detail: ReactNode | null;
   onCloseDetail: () => void;
+  /** Detail heading: the chosen record's name. */
+  detailTitle?: ReactNode;
 };
 
-export function ListDetailLayout({ list, detail, onCloseDetail }: ListDetailLayoutProps) {
+/** Port's list and detail: beside the list from 80rem, a sheet from the right below that. */
+export function ListDetailLayout({ list, detail, onCloseDetail, detailTitle }: ListDetailLayoutProps) {
   const hasDetail = detail !== null;
-  const isMobile = useIsMobileAdmin();
-
-  if (isMobile) {
-    return (
-      <div className="mx-auto max-w-[105rem] px-4 py-4">
-        <section className="w-full">{list}</section>
-        <Sheet open={hasDetail} onOpenChange={(open) => !open && onCloseDetail()}>
-          <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
-            <SheetHeader>
-              <SheetTitle>{adminText.kit.detailTitle}</SheetTitle>
-            </SheetHeader>
-            <div className="pb-4">{detail}</div>
-          </SheetContent>
-        </Sheet>
-      </div>
-    );
-  }
 
   return (
-    <div className="mx-auto max-w-[105rem] px-4 py-4">
-      <div
-        className={cn(
-          'flex flex-col gap-4 min-[80rem]:flex-row min-[80rem]:items-start',
-          !hasDetail && 'flex-col',
-        )}
-      >
-        <section
-          className={cn(
-            'min-w-0',
-            hasDetail ? 'min-[80rem]:max-w-[min(50%,42rem)] min-[80rem]:flex-1' : 'w-full',
-          )}
-        >
-          {list}
-        </section>
-        {hasDetail ? (
-          <section className="bg-card min-w-0 flex-1 rounded-lg border p-4 min-[80rem]:sticky min-[80rem]:top-24">
-            <div className="mb-3 flex justify-end">
-              <Button variant="outline" size="sm" type="button" onClick={onCloseDetail}>
-                {adminText.kit.closeDetail}
-              </Button>
-            </div>
-            {detail}
-          </section>
-        ) : null}
-      </div>
+    <div className="md" data-open={hasDetail ? '' : undefined}>
+      <div>{list}</div>
+      {hasDetail ? (
+        <aside className="card md__detail" aria-label={kitText.detailTitle}>
+          <div className="card__head">
+            <h2>{detailTitle ?? kitText.detailTitle}</h2>
+            <button
+              className="icon-btn"
+              type="button"
+              aria-label={kitText.closeDetail}
+              onClick={onCloseDetail}
+            >
+              <X />
+            </button>
+          </div>
+          <div className="card__body">{detail}</div>
+        </aside>
+      ) : null}
     </div>
   );
 }

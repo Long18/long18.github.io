@@ -1,35 +1,39 @@
 import { useList, useUpdateMany } from '@refinedev/core';
 import { useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 
-import type { CategoryRow, ProjectRow } from '../../content/schema';
-import { ListDetailLayout } from '../kit/list-detail-layout';
+import type { CategoryRow, ProjectMediaRow, ProjectRow } from '../../content/schema';
 
-import { buildProjectColumns } from './project-columns';
+import { buildProjectColumns, coverByProject } from './project-columns';
 import {
   countMovedRows,
+  featuredRankByProject,
   filterByCategory,
   moveRowId,
   sortBySortField,
 } from './projects-helpers';
-import { ProjectCreateForm } from './project-create-form';
-import { ProjectForm } from './project-form';
 import { ProjectsListView } from './projects-list-view';
-import { ProjectsReorderView } from './projects-reorder-view';
-import { RecordDialog } from '../kit/record-dialog';
 import { projectsText } from './projects-text';
 
 export function ProjectsTab() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const listQuery = searchParams.toString();
+
   const projectsQuery = useList<ProjectRow>({ resource: 'project', pagination: { mode: 'off' } });
   const categoriesQuery = useList<CategoryRow>({ resource: 'category', pagination: { mode: 'off' } });
+  const coversQuery = useList<ProjectMediaRow>({
+    resource: 'project_media',
+    pagination: { mode: 'off' },
+    filters: [{ field: 'slot', operator: 'eq', value: 'cover' }],
+  });
   const { mutate: updateMany, mutation: updateManyMutation } = useUpdateMany();
   const savingOrder = updateManyMutation.isPending;
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [reorderMode, setReorderMode] = useState(false);
   const [order, setOrder] = useState<string[]>([]);
   const [baseOrder, setBaseOrder] = useState<string[]>([]);
-  const [createOpen, setCreateOpen] = useState(false);
 
   const categories = useMemo(
     () => categoriesQuery.result.data ?? [],
@@ -43,15 +47,25 @@ export function ProjectsTab() {
     () => filterByCategory(allProjects, categoryFilter),
     [allProjects, categoryFilter],
   );
-  const columns = useMemo(() => buildProjectColumns(categories), [categories]);
+  const covers = useMemo(
+    () => coverByProject(coversQuery.result.data ?? []),
+    [coversQuery.result.data],
+  );
+  const featuredRanks = useMemo(() => featuredRankByProject(allProjects), [allProjects]);
+  const columns = useMemo(
+    () =>
+      buildProjectColumns(categories, covers, featuredRanks, (id) => {
+        navigate(`/admin/projects/${id}`, { state: { listQuery } });
+      }),
+    [categories, covers, featuredRanks, listQuery, navigate],
+  );
   const movedCount = countMovedRows(baseOrder, order);
-  const nextSort = (allProjects.at(-1)?.sort ?? 0) + 1;
 
   if (projectsQuery.query.isLoading || categoriesQuery.query.isLoading) {
-    return <p className="text-sm text-zinc-400">{projectsText.loading}</p>;
+    return <p className="muted">{projectsText.loading}</p>;
   }
   if (projectsQuery.query.isError || categoriesQuery.query.isError) {
-    return <p className="text-sm text-red-400">{projectsText.loadError}</p>;
+    return <p className="note" role="alert">{projectsText.loadError}</p>;
   }
 
   const startReorder = () => {
@@ -59,7 +73,6 @@ export function ProjectsTab() {
     setBaseOrder(ids);
     setOrder(ids);
     setReorderMode(true);
-    setSelectedId(null);
   };
 
   const cancelReorder = () => {
@@ -77,58 +90,27 @@ export function ProjectsTab() {
     cancelReorder();
   };
 
-  const list = reorderMode ? (
-    <ProjectsReorderView
-      rows={allProjects}
-      categories={categories}
-      order={order}
-      movedCount={movedCount}
-      saving={savingOrder}
-      onMove={(id, delta) => setOrder((prev) => moveRowId(prev, id, delta))}
-      onCancel={cancelReorder}
-      onSave={() => void saveOrder()}
-    />
-  ) : (
+  return (
     <ProjectsListView
       rows={filtered}
+      allRows={allProjects}
       columns={columns}
       categories={categories}
       categoryFilter={categoryFilter}
       onCategoryFilter={setCategoryFilter}
-      reorderMode={reorderMode}
       onStartReorder={startReorder}
-      onSelect={setSelectedId}
-      onNew={() => setCreateOpen(true)}
+      onSelect={(id) => navigate(`/admin/projects/${id}`, { state: { listQuery } })}
+      onNew={() => navigate('/admin/projects/new', { state: { listQuery } })}
       listEmpty={allProjects.length === 0}
+      reorder={{
+        active: reorderMode,
+        order,
+        movedCount,
+        saving: savingOrder,
+        onMoveRow: (id, delta) => setOrder((prev) => moveRowId(prev, id, delta)),
+        onCancel: cancelReorder,
+        onSave: () => void saveOrder(),
+      }}
     />
-  );
-
-  return (
-    <>
-      <ListDetailLayout
-        list={list}
-        detail={
-          selectedId && !reorderMode ? (
-            <ProjectForm
-              projectId={selectedId}
-              categories={categories}
-              onDeleted={() => setSelectedId(null)}
-            />
-          ) : null
-        }
-        onCloseDetail={() => setSelectedId(null)}
-      />
-      <RecordDialog
-        open={createOpen}
-        title={projectsText.newProject}
-        onClose={() => setCreateOpen(false)}
-      >
-        <ProjectCreateForm
-          categories={categories}
-          nextSort={nextSort}
-          onCreated={() => setCreateOpen(false)}
-        />
-      </RecordDialog>
-    </>
   );
 }

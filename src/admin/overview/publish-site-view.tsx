@@ -1,39 +1,57 @@
-import { adminText } from '../admin-text';
-
-import { formatRequestedAt, type PublishUiState } from './publish-site';
+import type { EditedSinceRow } from './edited-since';
+import { formatLastBuild } from './overview-time';
+import { overviewText } from './overview-text';
+import { PublishSiteRow } from './publish-site-row';
 
 type PublishSiteViewProps = {
-  state: PublishUiState;
+  lastBuildIso: string | null;
+  editedSince: EditedSinceRow[];
+  busy: boolean;
+  errorMessage?: string;
   onPublish: () => void;
 };
 
-export function PublishSiteView({ state, onPublish }: PublishSiteViewProps) {
-  const t = adminText.overview;
-  const busy = state.kind === 'pending';
+export function PublishSiteView({
+  lastBuildIso,
+  editedSince,
+  busy,
+  errorMessage,
+  onPublish,
+}: PublishSiteViewProps) {
+  const changeCount = editedSince.length;
+  const actionLabel =
+    changeCount > 0 ? overviewText.publishChanges(changeCount) : overviewText.publishButton;
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4">
-      <h2 className="text-base font-semibold text-zinc-100">{t.publishTitle}</h2>
-      <p className="mt-1 text-xs text-zinc-500">{t.publishNote}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onPublish}
-          className="rounded bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {busy ? t.publishPending : t.publishButton}
+    <section className="card activity">
+      <div className="card__head">
+        <div>
+          <h2>{overviewText.publishTitle}</h2>
+          <p className="muted card__sub">
+            {lastBuildIso
+              ? overviewText.lastBuild(formatLastBuild(lastBuildIso))
+              : overviewText.lastBuildUnknown}
+          </p>
+        </div>
+        <span className="badge">{overviewText.hostBadge}</span>
+      </div>
+      <p className="muted card__note">{overviewText.editedSinceNote}</p>
+      {errorMessage ? (
+        <p className="card__note field__error" role="alert">
+          {errorMessage}
+        </p>
+      ) : null}
+      <table className="table activity__list">
+        <tbody>
+          {editedSince.map((row) => (
+            <PublishSiteRow key={`${row.kind}-${row.id}`} row={row} />
+          ))}
+        </tbody>
+      </table>
+      <div className="card__action">
+        <button className="btn btn--primary" type="button" disabled={busy} onClick={onPublish}>
+          {busy ? overviewText.publishPending : actionLabel}
         </button>
-        {state.kind === 'done' ? (
-          <p className="text-sm text-emerald-300">
-            {t.buildRequestedAt(formatRequestedAt(state.requestedAt))}
-          </p>
-        ) : null}
-        {state.kind === 'error' ? (
-          <p className="text-sm text-red-400" role="alert">
-            {state.message}
-          </p>
-        ) : null}
       </div>
     </section>
   );

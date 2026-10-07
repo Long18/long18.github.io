@@ -1,7 +1,9 @@
+import { X } from 'runeicons-react';
+
 import type { ProjectBlockRow } from '../../content/schema';
 import { adminText } from '../admin-text';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
+import { Field } from '../projects/project-form-field';
+import { I18nTextInput } from '../projects/project-form-i18n-input';
 import { projectsText } from '../projects/projects-text';
 import { MoveButtons } from './move-buttons';
 
@@ -15,9 +17,6 @@ type BlockFormStatsProps = {
 function asStats(items: ProjectBlockRow['items']): StatItem[] {
   return items as StatItem[];
 }
-
-const inputClass =
-  'w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100';
 
 export function BlockFormStats({ block, onChange }: BlockFormStatsProps) {
   const items = asStats(block.items);
@@ -35,15 +34,13 @@ export function BlockFormStats({ block, onChange }: BlockFormStatsProps) {
   };
 
   return (
-    <div className="space-y-3">
-      {countError ? <p className="text-xs text-amber-400">{countError}</p> : null}
+    <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+      {countError ? <p className="note note--bad">{countError}</p> : null}
       {items.map((row, index) => (
-        <div key={index} className="space-y-2 rounded border border-zinc-800 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-zinc-400">
-              {projectsText.sections.blockFields.statRow(index + 1)}
-            </span>
-            <div className="flex items-center gap-2">
+        <div key={index} className="card">
+          <div className="card__head">
+            <span className="field__hint">{projectsText.sections.blockFields.statRow(index + 1)}</span>
+            <div className="adm-actions">
               <MoveButtons
                 onUp={() => move(index, -1)}
                 onDown={() => move(index, 1)}
@@ -52,46 +49,50 @@ export function BlockFormStats({ block, onChange }: BlockFormStatsProps) {
               />
               <button
                 type="button"
-                className="rounded border border-zinc-700 px-2 py-0.5 text-xs"
+                className="icon-btn"
                 aria-label={adminText.kit.removeRow}
                 onClick={() => setItems(items.filter((_, i) => i !== index))}
               >
-                ✕
+                <X size={16} />
               </button>
             </div>
           </div>
-          <Field label={projectsText.sections.blockFields.statFigure}>
-            <input
-              className={inputClass}
-              value={row.figure}
-              onChange={(e) => {
-                const next = [...items];
-                next[index] = { ...row, figure: e.target.value };
-                setItems(next);
-              }}
-            />
-          </Field>
-          <Field label={projectsText.sections.blockFields.statCaption}>
-            <I18nTextInput
-              value={row.caption}
-              onChange={(caption) => {
-                const next = [...items];
-                next[index] = { ...row, caption };
-                setItems(next);
-              }}
-              multiline
-            />
-          </Field>
+          <div className="card__body">
+            <Field label={projectsText.sections.blockFields.statFigure}>
+              <input
+                className="input"
+                value={row.figure}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...row, figure: e.target.value };
+                  setItems(next);
+                }}
+              />
+            </Field>
+            <Field label={projectsText.sections.blockFields.statCaption}>
+              <I18nTextInput
+                value={row.caption}
+                onChange={(caption) => {
+                  const next = [...items];
+                  next[index] = { ...row, caption };
+                  setItems(next);
+                }}
+                multiline
+              />
+            </Field>
+          </div>
         </div>
       ))}
-      <button
-        type="button"
-        disabled={items.length >= 3}
-        className="rounded border border-zinc-700 px-2 py-1 text-xs disabled:opacity-40"
-        onClick={() => setItems([...items, { figure: '', caption: { en: '', vi: '' } }])}
-      >
-        {projectsText.sections.addStatRow}
-      </button>
+      <div>
+        <button
+          type="button"
+          disabled={items.length >= 3}
+          className="btn btn--sm"
+          onClick={() => setItems([...items, { figure: '', caption: { en: '', vi: '' } }])}
+        >
+          {projectsText.sections.addStatRow}
+        </button>
+      </div>
     </div>
   );
 }

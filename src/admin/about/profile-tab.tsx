@@ -1,6 +1,7 @@
 import { useList } from '@refinedev/core';
 
 import { profileRowSchema, type ProfileRow } from '../../content/schema';
+import { PanelToolbar } from '../projects/panel-toolbar';
 import { useZodForm } from '../kit/use-zod-form';
 
 import { aboutText } from './about-text';
@@ -19,23 +20,30 @@ export function ProfileTab() {
   });
 
   if (query.isLoading) {
-    return <p className="text-sm text-zinc-400">{aboutText.profileLoading}</p>;
+    return <p className="muted">{aboutText.profileLoading}</p>;
   }
   if (query.isError) {
-    return <p className="text-sm text-red-400">{aboutText.loadError}</p>;
+    return (
+      <p className="note note--bad" role="alert">
+        {aboutText.loadError}
+      </p>
+    );
   }
   if (!row || !form.draft) {
-    return <p className="text-sm text-zinc-500">{aboutText.profileMissing}</p>;
+    return <p className="muted">{aboutText.profileMissing}</p>;
   }
 
   return (
-    <ProfileFormView
-      draft={form.draft}
-      errors={form.errors}
-      busy={form.formLoading}
-      onField={form.setField}
-      onSave={() => void form.save()}
-      onDiscard={form.discard}
-    />
+    <>
+      <PanelToolbar intro={aboutText.intro.profile} />
+      <ProfileFormView
+        draft={form.draft}
+        errors={form.errors}
+        busy={form.formLoading}
+        onField={form.setField}
+        onSave={() => void form.save()}
+        onDiscard={form.discard}
+      />
+    </>
   );
 }

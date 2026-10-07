@@ -18,6 +18,7 @@ export function AboutSectionHeaderView({
   return (
     <SectionRouteTabs
       title={aboutText.sectionTitle}
+      intro={aboutText.sectionIntro}
       activeTab={tab}
       tabs={tabs}
       onTabChange={(id) => onTabChange(id as AboutTab)}

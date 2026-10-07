@@ -7,10 +7,20 @@ export function parseProjectsTab(raw: string | null): ProjectsTabId {
   return raw === 'categories' ? 'categories' : 'projects';
 }
 
-export function projectYear(row: ProjectRow): string {
-  const start = row.started_on.slice(0, 4);
-  const end = row.ended_on ? row.ended_on.slice(0, 4) : 'present';
-  return start === end ? start : `${start}–${end}`;
+/** Projects list year column: start year only (Port projects.html). */
+export function projectListYear(row: ProjectRow): string {
+  const raw = row.started_on?.trim() ?? '';
+  if (!raw) return '—';
+  const year = raw.slice(0, 4);
+  return year || '—';
+}
+
+/** Stage 2 order among featured projects (by saved `sort`). */
+export function featuredRankByProject(projects: ProjectRow[]): Map<string, number> {
+  const featured = sortBySortField(projects.filter((p) => p.featured));
+  const ranks = new Map<string, number>();
+  featured.forEach((p, index) => ranks.set(p.id, index + 1));
+  return ranks;
 }
 
 export function categoryLabel(

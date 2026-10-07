@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { useGetIdentity, useLogout } from '@refinedev/core';
+import { useLogout } from '@refinedev/core';
 import { NavLink } from 'react-router';
+import { Menu } from 'runeicons-react';
 
 import { adminText } from './admin-text';
 import { AdminDensitySwitch } from './admin-density-switch';
+import { AdminOwnerMenu } from './shell/admin-owner-menu';
+import { useOwnerProfile } from './shell/use-owner-profile';
 
 const sectionLinks = [
   { to: '/admin', label: adminText.sections.overview, end: true },
@@ -27,24 +30,22 @@ function SectionNav({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AdminTopBar() {
-  const { data: identity } = useGetIdentity<{ email?: string }>();
   const { mutate: logout, isPending } = useLogout();
+  const { displayName, avatarLetter } = useOwnerProfile();
   const [menuOpen, setMenuOpen] = useState(false);
-  const who = identity?.email ?? 'William';
-  const mark = who.trim().charAt(0).toUpperCase() || 'W';
 
   return (
     <>
       <nav className="adm-bar" aria-label={adminText.brandTitle}>
         <div className="adm-bar__actions">
           <button
-            className="adm-bar__menu"
+            className="icon-btn adm-bar__menu"
             type="button"
             aria-expanded={menuOpen}
-            aria-label={adminText.sectionsMenu}
+            aria-label={adminText.openAdminMenu}
             onClick={() => setMenuOpen(true)}
           >
-            ☰
+            <Menu aria-hidden />
           </button>
           <a className="adm-bar__brand" href="/admin">
             <b>L</b> {adminText.brandTitle}
@@ -54,28 +55,35 @@ export function AdminTopBar() {
           <SectionNav />
         </div>
         <div className="adm-bar__actions">
-          <div data-density-toggle>
-            <AdminDensitySwitch />
-          </div>
-          <span className="adm-bar__who">
-            <b className="adm-avatar">{mark}</b>
-            <span>{who}</span>
-          </span>
-          <a className="adm-text-btn" href="/">
+          <AdminDensitySwitch />
+          <AdminOwnerMenu displayName={displayName} avatarLetter={avatarLetter} />
+          <a className="btn btn--sm" href="/">
             {adminText.backToSite}
           </a>
         </div>
       </nav>
       {menuOpen ? (
         <>
-          <button className="adm-scrim" type="button" aria-label={adminText.sectionsMenu} onClick={() => setMenuOpen(false)} />
+          <button
+            className="adm-scrim"
+            type="button"
+            aria-label={adminText.openAdminMenu}
+            onClick={() => setMenuOpen(false)}
+          />
           <div className="adm-sheet">
-            <a className="adm-bar__brand" href="/admin">
+            <a className="adm-bar__brand" href="/admin" style={{ marginBottom: 'var(--space-3)' }}>
               <b>L</b> {adminText.brandTitle}
             </a>
             <SectionNav onNavigate={() => setMenuOpen(false)} />
-            <div className="adm-sheet__foot">
-              <button className="adm-text-btn" type="button" disabled={isPending} onClick={() => logout()}>
+            <div className="adm-sheet__foot muted">
+              {adminText.signedInAsOwner}
+              {' · '}
+              <button
+                type="button"
+                className="adm-text-btn"
+                disabled={isPending}
+                onClick={() => logout()}
+              >
                 {adminText.signOut}
               </button>
             </div>

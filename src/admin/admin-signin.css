@@ -30,25 +30,54 @@
 
 .signin .input {
   width: 100%;
-  margin-top: var(--space-2);
-  min-height: var(--hud-control);
-  padding: 0 var(--space-3);
+  min-height: 2.25rem;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-sm);
   background: var(--color-paper);
 }
 
-.signin .btn-primary {
+.signin .field {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.signin label {
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+.signin .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  margin-top: var(--space-4);
-  min-height: var(--hud-control);
-  border-radius: var(--radius-pill);
+  min-height: 2.25rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.signin .btn--primary {
+  border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-weight: 700;
+}
+
+.signin .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .signin__error {
   margin-top: var(--space-2);
   color: var(--color-signal);
+}
+
+.signin .signin__local {
+  margin-top: var(--space-2);
 }

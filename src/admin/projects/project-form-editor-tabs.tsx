@@ -21,11 +21,7 @@ export function ProjectFormEditorTabs({
   onSelect,
 }: ProjectFormEditorTabsProps) {
   return (
-    <div
-      className="flex flex-wrap gap-1 border-b border-zinc-800 pb-2"
-      role="tablist"
-      aria-label={projectsText.editorTabs.label}
-    >
+    <div className="seg tabs" role="tablist" aria-label={projectsText.editorTabs.label}>
       {(Object.keys(tabLabels) as ProjectEditorTab[]).map((tab) => {
         const selected = active === tab;
         return (
@@ -33,20 +29,14 @@ export function ProjectFormEditorTabs({
             key={tab}
             type="button"
             role="tab"
+            className={marked[tab] ? 'tab-mark' : undefined}
             id={`project-editor-tab-${tab}`}
             aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
             aria-controls={`project-editor-panel-${tab}`}
-            className={`rounded px-3 py-1.5 text-sm ${
-              selected ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
-            }`}
             onClick={() => onSelect(tab)}
           >
             {tabLabels[tab]}
-            {marked[tab] ? (
-              <span className="ml-1 text-amber-400" aria-hidden>
-                •
-              </span>
-            ) : null}
           </button>
         );
       })}

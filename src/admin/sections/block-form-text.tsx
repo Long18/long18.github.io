@@ -1,6 +1,6 @@
 import type { ProjectBlockRow } from '../../content/schema';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
+import { Field } from '../projects/project-form-field';
+import { I18nTextInput } from '../projects/project-form-i18n-input';
 import { projectsText } from '../projects/projects-text';
 import { markdownHasRawHtml } from './block-limits';
 
@@ -16,7 +16,7 @@ export function BlockFormText({ block, onChange }: BlockFormTextProps) {
       : null;
 
   return (
-    <div className="space-y-3">
+    <div>
       <Field label={projectsText.sections.blockFields.textHeading}>
         <I18nTextInput
           value={block.heading ?? { en: '', vi: '' }}
@@ -30,9 +30,9 @@ export function BlockFormText({ block, onChange }: BlockFormTextProps) {
           multiline
         />
       </Field>
-      <div>
-        <p className="mb-1 text-xs text-zinc-400">{projectsText.sections.blockFields.textPreview}</p>
-        <pre className="max-h-32 overflow-auto rounded border border-zinc-800 bg-zinc-950/80 p-2 text-xs text-zinc-300 whitespace-pre-wrap">
+      <div className="field">
+        <span className="field__hint">{projectsText.sections.blockFields.textPreview}</span>
+        <pre className="note" style={{ maxHeight: '8rem', overflow: 'auto', whiteSpace: 'pre-wrap' }}>
           {block.body?.en || projectsText.sections.emptyPreview}
         </pre>
       </div>

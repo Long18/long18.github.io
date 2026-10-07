@@ -1,0 +1,92 @@
+/* Port prototypes/admin: the project editor, its sections, blocks and media, plus the story stage cards. */
+
+.admin-root .tabs { margin-bottom: var(--space-4); }
+.admin-root .tab-mark::after { content: ''; display: inline-block; width: 0.4rem; height: 0.4rem; margin-left: var(--space-1); border-radius: 50%; background: var(--color-signal); vertical-align: middle; }
+.admin-root .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 34rem); gap: var(--space-4); align-items: start; }
+.admin-root .editor > *, .admin-root .bi > *, .admin-root .row > * { min-width: 0; }
+.admin-root .editor__preview { position: sticky; top: calc(var(--adm-bar-h) + var(--space-6)); }
+.admin-root .editor__preview > .card + .card { margin-top: var(--space-4); }
+.admin-root .editor__frame { display: block; width: 100%; height: calc(100svh - var(--adm-bar-h) - 10rem); border: 0; border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: var(--color-ink); }
+.admin-root .editor__frame--live { overflow: hidden; background: var(--color-ink); }
+.admin-root .editor__plain { height: 100%; overflow: auto hidden; overscroll-behavior: contain; max-width: 100%; color-scheme: dark;
+  /* The plain page's ink ground lives on html/body there; repeat it inside the frame. */
+  background: radial-gradient(90% 60% at 50% -10%, oklch(0.835 0.166 91 / 0.12), transparent 60%), var(--color-ink); }
+.admin-root .editor__plain .page { min-height: 100%; max-width: 100%; overflow-x: hidden; }
+.admin-root .editor__plain .works { max-width: 100%; overflow-x: hidden; }
+.admin-root .editor__plain .plain:is(.works, .project) .topbar {
+  margin-inline: 0;
+  padding: var(--space-3);
+  background: linear-gradient(var(--color-ink) 55%, transparent);
+}
+.admin-root .editor__preview .card__head { flex-wrap: wrap; gap: var(--space-2); }
+.admin-root .preview-lang { margin-left: auto; font-size: var(--text-caption); border: 0; background: transparent; cursor: pointer; }
+.admin-root .editor__preview > .card:first-child { overflow: hidden; }
+.admin-root .preview-loading { margin: var(--space-4); }
+.admin-root .editor-title { display: flex; align-items: center; gap: var(--space-4); }
+.admin-root .editor-title__cover { width: 8rem; aspect-ratio: 16 / 10; border-radius: var(--radius-sm); object-fit: cover; background: var(--color-ink); }
+.admin-root .adm-crumb { font-size: var(--text-label); text-decoration: none; color: var(--color-ink-muted); }
+
+/* English and Vietnamese side by side */
+.admin-root .bi { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.admin-root .bi__side { position: relative; }
+.admin-root .bi__side::before { content: attr(data-lang); position: absolute; top: 0.5rem; right: 0.5rem; font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-label); opacity: 0.4; pointer-events: none; }
+.admin-root .bi__side .input, .admin-root .bi__side .textarea { padding-right: 2.25rem; }
+.admin-root .bi__side[data-empty] .input, .admin-root .bi__side[data-empty] .textarea { border-style: dashed; border-color: var(--color-accent-strong); background: var(--color-wash); }
+
+/* Skills: the icon Stage 3 draws on a skill's coin */
+.admin-root .skill-glyph { display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; vertical-align: middle; }
+.admin-root .skill-preview { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--color-line); border-radius: 50%; background: var(--color-paper); }
+
+.admin-root .section { border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-paper); }
+.admin-root .section + .section { margin-top: var(--space-3); }
+.admin-root .section__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-line); }
+.admin-root .section__num { font-family: var(--font-display); font-weight: 700; opacity: 0.4; }
+.admin-root .section__title { flex: 1; font-weight: 800; }
+.admin-root .section__anchor { font-size: var(--text-caption); opacity: 0.5; }
+.admin-root .section__body { display: grid; gap: var(--space-2); padding: var(--space-3); }
+
+.admin-root .block { border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-paper); }
+.admin-root .block__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.admin-root .block__kind { min-width: 4.5rem; padding: 0 var(--space-2); border-radius: 4px; background: var(--color-ink); color: var(--hud-fg); font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-label); text-align: center; text-transform: uppercase; }
+.admin-root .block__sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-root .block__body { padding: var(--space-3); border-top: 1px solid var(--color-line); }
+.admin-root .add-block { display: flex; flex-wrap: wrap; gap: var(--space-1); padding-top: var(--space-1); }
+
+.admin-root .drop { display: grid; place-items: center; gap: var(--space-1); min-height: 6rem; padding: var(--space-4); border: 2px dashed var(--color-line-strong); border-radius: var(--radius-sm); text-align: center; cursor: pointer; }
+.admin-root .drop:hover, .admin-root .drop[data-over] { border-color: var(--color-accent-strong); background: var(--color-wash); }
+.admin-root .media-form { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-4); padding: var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius-sm); min-width: 0; }
+.admin-root .media-form > * { min-width: 0; }
+.admin-root #project-editor-panel-page > .card { overflow: clip; }
+.admin-root #project-editor-panel-page .media-form .bi { min-width: 0; }
+.admin-root .media-form img { width: 100%; border-radius: var(--radius-sm); aspect-ratio: 16 / 10; object-fit: cover; background: var(--color-ink); }
+.admin-root .media-form .facts { margin: 0 0 var(--space-3); font-size: var(--text-caption); color: var(--color-ink-muted); }
+
+.admin-root .checks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.admin-root .checks li[data-fail] { color: var(--color-signal); }
+
+
+/* The on/off switch */
+.admin-root .switch input { appearance: none; position: relative; width: 2.25rem; height: 1.25rem; margin: 0; border-radius: var(--radius-pill); background: var(--color-line-strong); cursor: pointer; transition: background var(--duration-fast); }
+.admin-root .switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 1rem; height: 1rem; border-radius: 50%; background: var(--color-paper); transition: transform var(--duration-fast) var(--ease-out); }
+.admin-root .switch input:checked { background: var(--color-ink); }
+.admin-root .switch input:checked::after { transform: translateX(1rem); }
+.admin-root .switch input:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Cover thumbnails in lists */
+.admin-root .thumb { width: 4.5rem; }
+.admin-root .thumb img, .admin-root .thumb__soon { display: block; width: 4rem; aspect-ratio: 16 / 10; border-radius: 6px; object-fit: cover; background: var(--color-ink); }
+.admin-root .thumb__soon { display: grid; place-items: center; color: var(--hud-fg-muted); font-size: 0.5rem; font-weight: 800; letter-spacing: var(--tracking-label); text-align: center; text-transform: uppercase; }
+
+@media (max-width: 64rem) {
+  .admin-root .editor { grid-template-columns: 1fr; }
+  .admin-root .editor__preview { position: static; }
+  .admin-root .editor__frame { height: 36rem; }
+}
+@media (max-width: 48rem) {
+  .admin-root .bi { grid-template-columns: 1fr; }
+  .admin-root .media-form { grid-template-columns: 1fr; }
+}
+
+/* The plain page paints html/body ink via :has(.plain.project); keep the admin's own ground while the preview is mounted. */
+html:has(.admin-root):has(.editor__plain),
+body:has(.admin-root):has(.editor__plain) { color-scheme: light; background: var(--color-paper-sunk); }

@@ -1,18 +1,22 @@
-import { adminText } from '../admin-text';
+import { Link } from 'react-router';
 
-import { ComingSoonView } from './coming-soon-view';
 import type { ComingSoonItem } from './coming-soon';
+import { ComingSoonView } from './coming-soon-view';
+import type { EditedSinceRow } from './edited-since';
 import { OverviewCountsView } from './overview-counts-view';
 import type { OverviewCounts } from './overview-counts';
 import { PublishSiteView } from './publish-site-view';
-import type { PublishUiState } from './publish-site';
+import { overviewText } from './overview-text';
 
 type OverviewContentViewProps = {
   loading: boolean;
   error: boolean;
   counts: OverviewCounts;
   comingSoon: ComingSoonItem[];
-  publishState: PublishUiState;
+  lastBuildIso: string | null;
+  editedSince: EditedSinceRow[];
+  publishBusy: boolean;
+  publishError?: string;
   onPublish: () => void;
 };
 
@@ -21,27 +25,61 @@ export function OverviewContentView({
   error,
   counts,
   comingSoon,
-  publishState,
+  lastBuildIso,
+  editedSince,
+  publishBusy,
+  publishError,
   onPublish,
 }: OverviewContentViewProps) {
   if (loading) {
-    return <p className="text-sm text-zinc-400">{adminText.overview.loading}</p>;
+    return <p className="muted">{overviewText.loading}</p>;
   }
   if (error) {
-    return <p className="text-sm text-red-400">{adminText.overview.loadError}</p>;
+    return (
+      <p className="muted" role="alert">
+        {overviewText.loadError}
+      </p>
+    );
   }
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-2xl font-semibold text-zinc-100">{adminText.overviewTitle}</h1>
-        <p className="mt-2 text-sm text-zinc-400">{adminText.overviewBody}</p>
+    <>
+      <header className="adm-top">
+        <div>
+          <h1>{overviewText.pageTitle}</h1>
+          <p>{overviewText.pageIntro}</p>
+        </div>
+        <div className="adm-actions">
+          <a className="btn" href="/" target="_blank" rel="noopener">
+            {overviewText.viewSite}
+          </a>
+          <button
+            className="btn btn--primary"
+            type="button"
+            disabled={publishBusy}
+            onClick={onPublish}
+          >
+            {publishBusy ? overviewText.publishPending : overviewText.publishButton}
+          </button>
+        </div>
+      </header>
+      <header className="adm-subhead">
+        <h2>{overviewText.contentHeading}</h2>
+        <Link className="card__link" to="/admin/projects">
+          {overviewText.allProjects}
+        </Link>
       </header>
       <OverviewCountsView counts={counts} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="overview-row">
         <ComingSoonView items={comingSoon} />
-        <PublishSiteView state={publishState} onPublish={onPublish} />
+        <PublishSiteView
+          lastBuildIso={lastBuildIso}
+          editedSince={editedSince}
+          busy={publishBusy}
+          errorMessage={publishError}
+          onPublish={onPublish}
+        />
       </div>
-    </div>
+    </>
   );
 }

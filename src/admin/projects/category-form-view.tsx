@@ -1,16 +1,14 @@
 import type { CategoryRow } from '../../content/schema';
-import { Field } from '../kit/field';
-import { I18nTextInput } from '../kit/i18n-text-input';
+import { adminText } from '../admin-text';
 
 import { projectsText } from './projects-text';
-
-const inputClass =
-  'w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-amber-500 focus:outline-none';
 
 export type CategoryFormViewProps = {
   draft: CategoryRow;
   errors: Record<string, string>;
   saving: boolean;
+  publishedProjectCount: number;
+  totalProjectCount: number;
   onField: (path: string, value: unknown) => void;
   onSave: () => void;
   onDiscard: () => void;
@@ -21,63 +19,82 @@ export function CategoryFormView({
   draft,
   errors,
   saving,
+  publishedProjectCount,
+  totalProjectCount,
   onField,
   onSave,
   onDiscard,
   onDelete,
 }: CategoryFormViewProps) {
+  const deleteBlocked = totalProjectCount > 0;
+
   return (
     <form
-      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         onSave();
       }}
     >
-      <Field label={projectsText.fields.slug} required error={errors.slug}>
+      <div className="field">
+        <span className="field__label">{projectsText.fields.label}</span>
+        <div className="bi">
+          <div className="bi__side" data-lang="EN">
+            <input
+              className="input"
+              id="category-label-en"
+              required
+              aria-label={`${projectsText.fields.label}, ${adminText.kit.i18nEnglish}`}
+              value={draft.label.en}
+              onChange={(e) => onField('label', { ...draft.label, en: e.target.value })}
+            />
+          </div>
+          <div className="bi__side" data-lang="VI">
+            <input
+              className="input"
+              id="category-label-vi"
+              aria-label={`${projectsText.fields.label}, ${adminText.kit.i18nVietnamese}`}
+              value={draft.label.vi ?? ''}
+              onChange={(e) => onField('label', { ...draft.label, vi: e.target.value || undefined })}
+            />
+          </div>
+        </div>
+        <span className="field__hint">{projectsText.categoryLabelHint}</span>
+        {errors['label.en'] ? <span className="field__hint" role="alert">{errors['label.en']}</span> : null}
+      </div>
+      <div className="field">
+        <label htmlFor="category-slug">{projectsText.fields.slug}</label>
         <input
-          className={inputClass}
+          className="input"
+          id="category-slug"
           value={draft.slug}
           onChange={(e) => onField('slug', e.target.value)}
         />
-      </Field>
-      <Field label={projectsText.fields.label} required error={errors['label.en']}>
-        <I18nTextInput
-          value={draft.label}
-          onChange={(v) => onField('label', v)}
-          required
-          enId="category-label-en"
-          viId="category-label-vi"
-        />
-      </Field>
-      <Field label={projectsText.fields.sort} error={errors.sort}>
-        <input
-          type="number"
-          className={inputClass}
-          value={draft.sort}
-          onChange={(e) => onField('sort', Number(e.target.value))}
-        />
-      </Field>
-      <label className="flex items-center gap-2 text-sm text-zinc-200">
+        <span className="field__hint">{projectsText.categorySlugHint}</span>
+        {errors.slug ? <span className="field__hint" role="alert">{errors.slug}</span> : null}
+      </div>
+      <label className="switch" style={{ marginBottom: 'var(--space-4)' }}>
         <input
           type="checkbox"
           checked={draft.published}
           onChange={(e) => onField('published', e.target.checked)}
-        />
+        />{' '}
         {projectsText.fields.published}
       </label>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded bg-amber-500 px-3 py-1.5 text-sm font-medium text-zinc-950 disabled:opacity-50"
-        >
+      <p className="note">{projectsText.categoryProjectsNote(publishedProjectCount)}</p>
+      <div className="adm-actions" style={{ marginTop: 'var(--space-4)' }}>
+        <button className="btn btn--primary" type="submit" disabled={saving}>
           {projectsText.save}
         </button>
-        <button type="button" onClick={onDiscard} className="rounded border border-zinc-700 px-3 py-1.5 text-sm">
+        <button className="btn" type="button" onClick={onDiscard}>
           {projectsText.discard}
         </button>
-        <button type="button" onClick={onDelete} className="rounded border border-red-800 px-3 py-1.5 text-sm text-red-300">
+        <button
+          className="btn"
+          type="button"
+          onClick={onDelete}
+          disabled={deleteBlocked}
+          title={deleteBlocked ? projectsText.categoryDeleteBlocked : undefined}
+        >
           {projectsText.delete}
         </button>
       </div>

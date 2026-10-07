@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
-.admin-root {
+.admin-root,
+body:has(.admin-root) {
   --background: var(--color-paper-sunk);
   --foreground: var(--color-ink);
   --card: var(--color-paper);

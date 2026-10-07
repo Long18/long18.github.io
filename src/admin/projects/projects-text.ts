@@ -1,18 +1,32 @@
 import type { PublishCheckFailure, PublishCheckTab } from './publish-checks';
 
+import { projectsSectionsText } from './projects-sections-text';
 export const projectsText = {
   sectionTitle: 'Projects',
   tabProjects: 'Projects',
   tabCategories: 'Categories',
+  sectionIntro: 'Every project and the categories that file them.',
+  searchProjects: 'Search projects',
+  categoriesIntro:
+    'The filter chips of the Works index and Stage 5, in this order. A chip with no published project is not drawn (D23).',
+  categoryLabelHint:
+    'Shown on the chip with its count, and in a project’s eyebrow and hashtags.',
+  categorySlugHint:
+    'Kept in the address when the filter is chosen (W17). Made from the English label.',
+  categoryProjectsNote: (publishedCount: number) =>
+    publishedCount === 0
+      ? 'No project uses it, so its chip is not drawn. It can be deleted.'
+      : `${publishedCount} published project${publishedCount === 1 ? '' : 's'} use it: it can be unpublished, not deleted.`,
+  categoriesHeading: (n: number) => `${n} categor${n === 1 ? 'y' : 'ies'}`,
+  filterLabel: (label: string, n: number) => `${label} ${n}`,
+  statusPublished: 'Published',
+  statusDraft: 'Draft',
+  noChip: 'No chip',
   loading: 'Loading…',
   loadError: 'Could not load records.',
   newProject: 'New project',
   newCategory: 'New category',
   reorder: 'Reorder',
-  exitReorder: 'Done browsing',
-  movedCount: (n: number) => `${n} row${n === 1 ? '' : 's'} moved`,
-  saveOrder: 'Save order',
-  cancel: 'Cancel',
   save: 'Save',
   discard: 'Discard changes',
   delete: 'Delete',
@@ -21,26 +35,36 @@ export const projectsText = {
   categoryFilter: 'Category',
   emptyProjects: 'Nothing here yet.',
   emptyCategories: 'No categories yet.',
-  publishedYes: 'Yes',
-  publishedNo: 'No',
-  featuredYes: 'Yes',
-  featuredNo: 'No',
   confirmDeleteTitle: 'Delete this record?',
   confirmDeleteBody: 'This cannot be undone.',
   confirmUnpublishTitle: 'Unpublish first',
-  confirmUnpublishBody:
-    'Published records are unpublished before delete. Continue?',
+  confirmUnpublishBody: 'Published records are unpublished before delete. Continue?',
   confirmSlugTitle: 'Change project URL?',
   confirmSlugBody:
     'This project is published. Changing the slug breaks existing links to /projects/…. Continue?',
-  categoryHasProjects: 'Remove or move projects before deleting this category.',
+  categoryDeleteBlocked: 'Cannot delete while projects use this category.',
   metricsInvalid: 'Metrics JSON is invalid.',
   pageSaveError: 'Could not save page sections or blocks.',
   editorTabs: {
-    label: 'Project editor',
+    label: 'Editor',
     basics: 'Basics',
     card: 'Card',
     page: 'Page',
+  },
+  crumbProjects: '← Projects',
+  editorMissing: 'This project is not in the list.',
+  editorMeta: {
+    featuredFirst: 'featured first on Stage 2',
+    featuredOrder: (n: number) => `featured ${n} on Stage 2`,
+  },
+  preview: {
+    modeLabel: 'Preview',
+    page: 'Page',
+    showcase: 'Showcase',
+    grid: 'Grid',
+    deck: 'Deck',
+    draftEn: 'Draft · EN',
+    placeholderTitle: 'Preview arrives in the next task',
   },
   publishChecks: {
     publishBlockedSave: 'Fix publishing checks before saving a published project.',
@@ -51,87 +75,18 @@ export const projectsText = {
     mediaPoster: 'Poster required for this video or animation.',
     highlightsCount: 'At most four highlights are allowed.',
     sectionEmpty: 'This section has no blocks.',
+    title: 'Before publishing',
+    allPassed: 'Every check passes.',
   },
-  sections: {
-    empty: 'No sections yet. Add one to build the project page.',
-    addSection: 'Add section',
-    removeSection: 'Remove section',
-    sectionTitle: 'Section title',
-    sectionAnchor: 'Anchor slug',
-    anchorHint: (slug: string) => `#${slug}`,
-    addBlock: 'Add block:',
-    blockComingNext: 'Coming next',
-    blockEmpty: 'Empty block',
-    moveBlockTo: 'Move block to section',
-    addCardRow: 'Add card row',
-    addStatRow: 'Add stat row',
-    addGalleryItem: 'Add gallery image',
-    gallerySingleItem: 'One image is a media block, not a gallery.',
-    galleryConvertToMedia: 'Turn into media block',
-    galleryArrangementSwitched:
-      'Item count changed — arrangement switched to the one that fits.',
-    emptyPreview: '—',
-    blockKinds: {
-      text: 'Text',
-      media: 'Media',
-      gallery: 'Gallery',
-      cards: 'Cards',
-      stats: 'Stats',
-      quote: 'Quote',
-      embed: 'Embed',
-    },
-    blockFields: {
-      textHeading: 'Heading (optional)',
-      textBody: 'Body (Markdown)',
-      textPreview: 'Preview (English)',
-      quoteBody: 'Quote',
-      quoteAttribution: 'Attribution',
-      cardRow: (n: number) => `Card ${n}`,
-      cardTitle: 'Title',
-      cardText: 'Sentence',
-      statRow: (n: number) => `Stat ${n}`,
-      statFigure: 'Figure',
-      statCaption: 'Caption',
-      mediaWidth: 'Width',
-      widthFull: 'Full width',
-      widthNarrow: 'Narrow',
-      mediaMotion: 'Movement',
-      motionDrift: 'Drift',
-      motionNone: 'None',
-      galleryArrangement: 'Arrangement',
-      galleryMotion: 'Movement',
-      galleryMotionOn: 'Drift (arrangement presets)',
-      galleryItem: (n: number) => `Image ${n}`,
-      gallerySpeed: 'Speed',
-      speedAuto: 'Auto (preset)',
-      gallerySpeeds: {
-        still: 'Still',
-        slow: 'Slow',
-        medium: 'Medium',
-        fast: 'Fast',
-        counter: 'Counter',
-      },
-    },
-    galleryArrangements: {
-      collage: 'Collage',
-      row: 'Row',
-      columns: 'Columns',
-      carousel: 'Carousel',
-    },
-    blockErrors: {
-      textHtml: 'Markdown cannot contain raw HTML tags.',
-      cardsCount: 'Cards need between two and six rows.',
-      statsCount: 'Stats need between one and three rows.',
-      quoteSentence: 'Quote must be one sentence.',
-      mediaFields: 'Complete the media field (alt text, poster if video).',
-      galleryFields: 'Gallery needs two or more complete media items.',
-      embedFields: 'Paste an allowed YouTube or Vimeo link with an English alt.',
-    },
-  },
+  sections: projectsSectionsText,
   addHighlight: 'Add highlight',
   addTech: 'Add technology',
   columns: {
     sort: '#',
+    cover: 'Cover',
+    project: 'Project',
+    status: 'Status',
+    comingSoon: 'Coming soon',
     title: 'Title',
     category: 'Category',
     year: 'Year',
@@ -164,6 +119,8 @@ export const projectsText = {
     highlights: 'Highlights',
     coverMedia: 'Cover media',
     heroMedia: 'Hero media',
+    heroCardTitle: 'Hero',
+    heroCardNote: '16:9, under the title',
     metrics: 'Metrics (JSON)',
     label: 'Label',
     sort: 'Sort order',
@@ -172,14 +129,13 @@ export const projectsText = {
 
 export function publishCheckLabel(failure: PublishCheckFailure): string {
   switch (failure.code) {
-    case 'media_alt_en':
-      return projectsText.publishChecks.mediaAltEn;
     case 'media_poster':
       return projectsText.publishChecks.mediaPoster;
     case 'highlights_count':
       return projectsText.publishChecks.highlightsCount;
     case 'section_empty':
       return projectsText.publishChecks.sectionEmpty;
+    case 'media_alt_en':
     default:
       return projectsText.publishChecks.mediaAltEn;
   }

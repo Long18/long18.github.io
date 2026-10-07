@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { educationRowSchema, type EducationRow } from '../../content/schema';
 import { ConfirmDialog } from '../kit/confirm-dialog';
 import { ListDetailLayout } from '../kit/list-detail-layout';
+import { PanelToolbar } from '../projects/panel-toolbar';
 import { useZodForm } from '../kit/use-zod-form';
 import { setValueAtPath, zodErrorsByPath } from '../kit/zod-form-errors';
 
@@ -57,26 +58,34 @@ export function EducationTab() {
   };
 
   if (query.isLoading) {
-    return <p className="text-sm text-zinc-400">{aboutText.profileLoading}</p>;
+    return <p className="muted">{aboutText.profileLoading}</p>;
   }
   if (query.isError) {
-    return <p className="text-sm text-red-400">{aboutText.loadError}</p>;
+    return (
+      <p className="note note--bad" role="alert">
+        {aboutText.loadError}
+      </p>
+    );
   }
 
   return (
     <>
+      <PanelToolbar intro={aboutText.intro.education}>
+        <button
+          className="btn"
+          type="button"
+          onClick={() => {
+            setCreateDraft(emptyEducation());
+            setCreateErrors({});
+            setCreateOpen(true);
+          }}
+        >
+          {aboutText.newEntry}
+        </button>
+      </PanelToolbar>
       <ListDetailLayout
-        list={
-          <EducationListView
-            rows={rows}
-            onSelect={setSelectedId}
-            onNew={() => {
-              setCreateDraft(emptyEducation());
-              setCreateErrors({});
-              setCreateOpen(true);
-            }}
-          />
-        }
+        detailTitle={form.draft?.school}
+        list={<EducationListView rows={rows} selectedId={selectedId} onSelect={setSelectedId} />}
         detail={
           selectedId && form.draft ? (
             <EducationFormView

@@ -19,6 +19,8 @@ export const mediaText = {
   playback: 'Playback',
   loop: 'Muted loop (play / pause only)',
   controls: 'Full controls',
+  loopCompact: 'Loop, muted',
+  controlsCompact: 'Controls',
   poster: 'Poster image',
   choosePoster: 'Upload poster',
   posterRequired: 'A poster is required for video and GIF.',

@@ -4,7 +4,7 @@ import type { ProjectMediaRow, ProjectMediaSlot } from '../../content/schema';
 import { MediaField } from '../media/media-field';
 import { defaultSlotMedia, findSlotMedia } from '../media/media-slot-row';
 import type { MediaFieldPending } from '../media/media-pending-file';
-import { Field } from '../kit/field';
+import { Field } from './project-form-field';
 
 export type SlotMediaState = {
   row: ProjectMediaRow;
@@ -19,6 +19,7 @@ export type ProjectFormMediaSlotProps = {
   label: string;
   onStateChange: (slot: ProjectMediaSlot, state: SlotMediaState) => void;
   disabled?: boolean;
+  compact?: boolean;
 };
 
 function syncKey(saved: ProjectMediaRow | null, projectId: string, slot: ProjectMediaSlot): string {
@@ -32,6 +33,7 @@ export function ProjectFormMediaSlot({
   label,
   onStateChange,
   disabled,
+  compact,
 }: ProjectFormMediaSlotProps) {
   const saved = findSlotMedia(media, projectId, slot);
   const key = syncKey(saved, projectId, slot);
@@ -62,7 +64,16 @@ export function ProjectFormMediaSlot({
     report(row, nextPending);
   };
 
-  return (
+  return compact ? (
+    <MediaField
+      row={row}
+      onRowChange={onRowChange}
+      pending={pending}
+      onPendingChange={onPendingChange}
+      disabled={disabled}
+      layout="compact"
+    />
+  ) : (
     <Field label={label}>
       <MediaField
         row={row}

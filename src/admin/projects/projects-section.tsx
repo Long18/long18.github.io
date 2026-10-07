@@ -1,5 +1,7 @@
 import { useSearchParams } from 'react-router';
 
+import '../admin-projects.css';
+
 import { CategoriesTab } from './categories-tab';
 import { parseProjectsTab } from './projects-helpers';
 import { ProjectsTab } from './projects-tab';

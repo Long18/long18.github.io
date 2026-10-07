@@ -1,3 +1,5 @@
+import { ArrowDown, ArrowUp } from 'runeicons-react';
+
 import { adminText } from '../admin-text';
 
 type MoveButtonsProps = {
@@ -9,25 +11,25 @@ type MoveButtonsProps = {
 
 export function MoveButtons({ onUp, onDown, upDisabled, downDisabled }: MoveButtonsProps) {
   return (
-    <div className="flex gap-1">
+    <>
       <button
         type="button"
         disabled={upDisabled}
-        className="rounded border border-zinc-700 px-2 py-0.5 text-xs disabled:opacity-40"
+        className="icon-btn"
         aria-label={adminText.kit.moveUp}
         onClick={onUp}
       >
-        ↑
+        <ArrowUp size={16} />
       </button>
       <button
         type="button"
         disabled={downDisabled}
-        className="rounded border border-zinc-700 px-2 py-0.5 text-xs disabled:opacity-40"
+        className="icon-btn"
         aria-label={adminText.kit.moveDown}
         onClick={onDown}
       >
-        ↓
+        <ArrowDown size={16} />
       </button>
-    </div>
+    </>
   );
 }

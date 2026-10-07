@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { adminText } from '../admin-text';
 
+import { writeLastBuildRequest } from './last-build-store';
 import { nextPublishStateFromInvoke, type PublishUiState } from './publish-site';
 
 export function usePublishSite(client: SupabaseClient) {
@@ -15,13 +16,13 @@ export function usePublishSite(client: SupabaseClient) {
     inFlight.current = true;
     setState({ kind: 'pending' });
     const { data, error } = await client.functions.invoke('publish', { method: 'POST' });
-    setState(
-      nextPublishStateFromInvoke(
-        error,
-        data as { requestedAt?: string } | null,
-        adminText.overview.publishOwnerOnly,
-      ),
+    const next = nextPublishStateFromInvoke(
+      error,
+      data as { requestedAt?: string } | null,
+      adminText.overview.publishOwnerOnly,
     );
+    if (next.kind === 'done') writeLastBuildRequest(next.requestedAt);
+    setState(next);
     inFlight.current = false;
   }, [client]);
 

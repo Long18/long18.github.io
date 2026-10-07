@@ -1,53 +1,76 @@
 import { Link } from 'react-router';
 
-import { adminText } from '../admin-text';
-
 import type { OverviewCounts } from './overview-counts';
+import { projectsTrend } from './overview-counts';
+import { overviewText } from './overview-text';
 
 type OverviewCountsViewProps = {
   counts: OverviewCounts;
 };
 
 export function OverviewCountsView({ counts }: OverviewCountsViewProps) {
-  const t = adminText.overview;
-  const cards = [
+  const projectTrend = projectsTrend(counts.projectsPublished, counts.projectsTotal);
+
+  type MetricCard = {
+    label: string;
+    value: string;
+    href: string;
+    icon: string;
+    trend?: string;
+    trendClass?: string;
+  };
+
+  const cards: MetricCard[] = [
     {
-      label: t.counts.projects,
-      value: t.projectsValue(counts.projectsPublished, counts.projectsTotal),
+      label: overviewText.counts.projects,
+      value: String(counts.projectsTotal),
+      trend: projectTrend.text,
+      trendClass: projectTrend.tone === 'up' ? 'trend trend--up' : 'trend trend--down',
       href: '/admin/projects',
+      icon: '▤',
     },
     {
-      label: t.counts.categories,
+      label: overviewText.counts.featured,
+      value: String(counts.featuredOnStage2),
+      href: '/admin/projects',
+      icon: '★',
+    },
+    {
+      label: overviewText.counts.categories,
       value: String(counts.categories),
       href: '/admin/projects?tab=categories',
+      icon: '◇',
     },
     {
-      label: t.counts.experience,
-      value: String(counts.experience),
-      href: '/admin/about?tab=experience',
+      label: overviewText.counts.comingSoonFields,
+      value: String(counts.comingSoonFields),
+      trend: overviewText.trends.records(counts.comingSoonRecords),
+      trendClass: 'trend trend--down',
+      href: '/admin/projects',
+      icon: '…',
     },
     {
-      label: t.counts.skills,
-      value: String(counts.skills),
-      href: '/admin/about?tab=skills',
-    },
-    {
-      label: t.counts.siteText,
-      value: String(counts.siteTextKeys),
+      label: overviewText.counts.missingVi,
+      value: String(counts.missingVietnamese),
+      trend: overviewText.trends.fields,
+      trendClass: 'trend trend--down',
       href: '/admin/story?tab=site-text',
+      icon: 'VI',
     },
   ];
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      {cards.map((card) => (
-        <Link
-          key={card.label}
-          to={card.href}
-          className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 hover:border-zinc-600"
-        >
-          <p className="text-xs text-zinc-400">{card.label}</p>
-          <p className="mt-1 text-2xl font-semibold text-zinc-100">{card.value}</p>
+    <div className="metrics" aria-label={overviewText.contentHeading}>
+      {cards.map(({ label, value, href, icon, trend, trendClass }) => (
+        <Link key={label} to={href} className="card metric">
+          <span className="metric__icon" aria-hidden>
+            {icon}
+          </span>
+          <span className="metric__label">{label}</span>
+          <span className="metric__value">
+            {value}
+            {trend ? <span className={trendClass}>{trend}</span> : null}
+          </span>
         </Link>
       ))}
     </div>

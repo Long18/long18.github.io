@@ -22,6 +22,7 @@ export function StoryTabsView({ activeTab, onTab }: StoryTabsViewProps) {
   return (
     <SectionRouteTabs
       title={storyText.sectionTitle}
+      intro={storyText.sectionIntro}
       activeTab={activeTab}
       tabs={tabs}
       onTabChange={(id) => onTab(id as StoryTab)}

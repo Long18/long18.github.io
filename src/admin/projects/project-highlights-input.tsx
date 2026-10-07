@@ -1,10 +1,10 @@
+import { ArrowDown, ArrowUp, X } from 'runeicons-react';
+
 import type { ProjectRow } from '../../content/schema';
-import { I18nTextInput } from '../kit/i18n-text-input';
+import { adminText } from '../admin-text';
 
+import { I18nTextInput } from './project-form-i18n-input';
 import { projectsText } from './projects-text';
-
-const iconBtn =
-  'rounded border border-zinc-700 px-2 py-1 text-xs text-zinc-300 hover:bg-zinc-800 disabled:opacity-40';
 
 type HighlightRow = ProjectRow['highlights'][number];
 
@@ -30,53 +30,60 @@ export function ProjectHighlightsInput({ values, onChange }: ProjectHighlightsIn
   };
 
   return (
-    <div className="space-y-4">
+    <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
       {values.map((row, index) => (
-        <div key={index} className="rounded border border-zinc-800 p-3">
-          <RowActions
-            index={index}
-            total={values.length}
-            onMove={move}
-            onRemove={() => onChange(values.filter((_, i) => i !== index))}
-          />
-          <I18nTextInput
-            value={row.title}
-            onChange={(title) => {
-              const next = [...values];
-              next[index] = { ...row, title };
-              onChange(next);
-            }}
-            required
-            enId={`hl-${index}-title-en`}
-            viId={`hl-${index}-title-vi`}
-            enLabel={`${projectsText.fields.highlights} title (EN)`}
-            viLabel={`${projectsText.fields.highlights} title (VI)`}
-          />
-          <div className="mt-3">
+        <div key={index} className="block">
+          <div className="block__head">
+            <span className="block__sum">{row.title.en || `${projectsText.fields.highlights} ${index + 1}`}</span>
+            <RowActions
+              index={index}
+              total={values.length}
+              onMove={move}
+              onRemove={() => onChange(values.filter((_, i) => i !== index))}
+            />
+          </div>
+          <div className="block__body">
             <I18nTextInput
-              value={row.text}
-              onChange={(text) => {
+              value={row.title}
+              onChange={(title) => {
                 const next = [...values];
-                next[index] = { ...row, text };
+                next[index] = { ...row, title };
                 onChange(next);
               }}
-              multiline
-              enId={`hl-${index}-text-en`}
-              viId={`hl-${index}-text-vi`}
-              enLabel="Text (EN)"
-              viLabel="Text (VI)"
+              required
+              enId={`hl-${index}-title-en`}
+              viId={`hl-${index}-title-vi`}
+              enLabel={`${projectsText.fields.highlights} title (EN)`}
+              viLabel={`${projectsText.fields.highlights} title (VI)`}
             />
+            <div style={{ marginTop: 'var(--space-3)' }}>
+              <I18nTextInput
+                value={row.text}
+                onChange={(text) => {
+                  const next = [...values];
+                  next[index] = { ...row, text };
+                  onChange(next);
+                }}
+                multiline
+                enId={`hl-${index}-text-en`}
+                viId={`hl-${index}-text-vi`}
+                enLabel="Text (EN)"
+                viLabel="Text (VI)"
+              />
+            </div>
           </div>
         </div>
       ))}
-      <button
-        type="button"
-        disabled={atMax}
-        onClick={() => onChange([...values, emptyHighlight()])}
-        className="rounded border border-dashed border-zinc-600 px-3 py-1.5 text-sm text-zinc-300 disabled:opacity-40"
-      >
-        {projectsText.addHighlight}
-      </button>
+      <div>
+        <button
+          type="button"
+          disabled={atMax}
+          onClick={() => onChange([...values, emptyHighlight()])}
+          className="btn btn--sm"
+        >
+          {projectsText.addHighlight}
+        </button>
+      </div>
     </div>
   );
 }
@@ -93,16 +100,28 @@ function RowActions({
   onRemove: () => void;
 }) {
   return (
-    <div className="mb-2 flex justify-end gap-1">
-      <button type="button" className={iconBtn} disabled={index === 0} onClick={() => onMove(index, index - 1)}>
-        ↑
+    <>
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={adminText.kit.moveUp}
+        disabled={index === 0}
+        onClick={() => onMove(index, index - 1)}
+      >
+        <ArrowUp size={16} />
       </button>
-      <button type="button" className={iconBtn} disabled={index === total - 1} onClick={() => onMove(index, index + 1)}>
-        ↓
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={adminText.kit.moveDown}
+        disabled={index === total - 1}
+        onClick={() => onMove(index, index + 1)}
+      >
+        <ArrowDown size={16} />
       </button>
-      <button type="button" className={iconBtn} onClick={onRemove}>
-        ✕
+      <button type="button" className="icon-btn" aria-label={adminText.kit.removeRow} onClick={onRemove}>
+        <X size={16} />
       </button>
-    </div>
+    </>
   );
 }

@@ -1,3 +1,5 @@
+import { X } from 'runeicons-react';
+
 import type { ProjectBlockRow, ProjectMediaRow, ProjectSectionRow } from '../../content/schema';
 import type { SlotMediaState } from '../projects/project-form-media-slot';
 import { adminText } from '../admin-text';
@@ -39,10 +41,10 @@ export function SectionBlockItem({
     : projectsText.sections.blockEmpty;
 
   return (
-    <details className="rounded border border-zinc-800 bg-zinc-900/40">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm">
-        <span className="font-medium text-amber-400">{projectsText.sections.blockKinds[block.kind]}</span>
-        <span className="min-w-0 flex-1 truncate text-zinc-400">{summary}</span>
+    <details className="block">
+      <summary className="block__head" style={{ cursor: 'pointer', listStyle: 'none' }}>
+        <span className="block__kind">{projectsText.sections.blockKinds[block.kind]}</span>
+        <span className="block__sum">{summary}</span>
         <MoveButtons
           onUp={() => onMove(-1)}
           onDown={() => onMove(1)}
@@ -51,22 +53,22 @@ export function SectionBlockItem({
         />
         <button
           type="button"
-          className="rounded border border-zinc-700 px-2 py-0.5 text-xs"
+          className="icon-btn"
           aria-label={adminText.kit.removeRow}
           onClick={(e) => {
             e.preventDefault();
             onRemove();
           }}
         >
-          ✕
+          <X size={16} />
         </button>
       </summary>
-      <div className="space-y-3 border-t border-zinc-800 p-3">
+      <div className="block__body">
         {sections.length > 1 ? (
-          <label className="flex flex-col gap-1 text-xs text-zinc-400">
+          <label className="field">
             {projectsText.sections.moveBlockTo}
             <select
-              className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm text-zinc-100"
+              className="select"
               value={block.section_id}
               onChange={(e) => onMoveToSection(e.target.value)}
             >

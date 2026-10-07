@@ -1,5 +1,5 @@
-import { useList } from '@refinedev/core';
-import { useMemo, useState } from 'react';
+import { useList, useUpdateMany } from '@refinedev/core';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { CategoryRow, ProjectRow } from '../../content/schema';
 import { ListDetailLayout } from '../kit/list-detail-layout';
@@ -15,6 +15,7 @@ import { projectsText } from './projects-text';
 export function CategoriesTab() {
   const categoriesQuery = useList<CategoryRow>({ resource: 'category', pagination: { mode: 'off' } });
   const projectsQuery = useList<ProjectRow>({ resource: 'project', pagination: { mode: 'off' } });
+  const { mutate: updateMany } = useUpdateMany();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -36,11 +37,22 @@ export function CategoriesTab() {
   const columns = useMemo(() => buildCategoryColumns(publishedCounts), [publishedCounts]);
   const nextSort = (categories.at(-1)?.sort ?? 0) + 1;
 
+  const persistCategoryOrder = useCallback(
+    (ids: string[]) => {
+      void Promise.all(
+        ids.map((id, index) =>
+          updateMany({ resource: 'category', ids: [id], values: { sort: index + 1 } }),
+        ),
+      );
+    },
+    [updateMany],
+  );
+
   if (categoriesQuery.query.isLoading) {
-    return <p className="text-sm text-zinc-400">{projectsText.loading}</p>;
+    return <p className="muted">{projectsText.loading}</p>;
   }
   if (categoriesQuery.query.isError) {
-    return <p className="text-sm text-red-400">{projectsText.loadError}</p>;
+    return <p className="note" role="alert">{projectsText.loadError}</p>;
   }
 
   return (
@@ -51,7 +63,9 @@ export function CategoriesTab() {
             rows={categories}
             columns={columns}
             onSelect={setSelectedId}
+            selectedId={selectedId}
             onNew={() => setCreateOpen(true)}
+            onReorderIds={persistCategoryOrder}
             empty={categories.length === 0}
           />
         }
@@ -64,6 +78,7 @@ export function CategoriesTab() {
             />
           ) : null
         }
+        detailTitle={categories.find((c) => c.id === selectedId)?.label.en}
         onCloseDetail={() => setSelectedId(null)}
       />
       <RecordDialog
