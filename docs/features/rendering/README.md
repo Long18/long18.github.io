@@ -31,6 +31,8 @@ Three.js renderer, composer passes, materials and shaders.
 
 `App` builds stage segments with `viewFor`, prebuilds registered views in the scene director, and renders each frame through the director host.
 
+Per decision **D27**, stage views no longer mount painted JPEG plates (`s1-*`, `s2-backdrop`, pane art, `s3-tunnel`, `clouds-atlas`); they call the existing paper, ink, and geometric backdrop subjects instead. Licensed glTF subjects (hand, knight, workshop hexagon) and the timeline town-map texture are unchanged.
+
 ## 1. Scope
 
 Settled during the milestone that builds this feature. Until then, follow `docs/foundation/architecture.md` and `docs/decisions.md`.

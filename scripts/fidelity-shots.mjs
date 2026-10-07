@@ -4,11 +4,10 @@ import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '../node_modules/@playwright/test/index.mjs';
-import { prepareExploreV4Shot } from './fidelity-explore-prepare.mjs';
+import { prepareV4, VISIT_MEMORY_KEY } from './fidelity-v4-prepare.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT_ROOT = '/Users/long18/Desktop/Projects/Port/prototypes/screens';
-const V4_URL = 'http://localhost:5173/?experience';
 const OUT = join(repo, 'evidence/fidelity');
 const SETTLE_MS = 4000;
 const SIZES = [
@@ -38,95 +37,6 @@ function shotPath(name, w, h, side) {
   return join(OUT, `${name}-${w}x${h}-${side}.png`);
 }
 
-async function focusBody(page) {
-  await page.evaluate(() => {
-    if (!document.body.hasAttribute('tabindex')) {
-      document.body.setAttribute('tabindex', '-1');
-    }
-    document.body.focus();
-  });
-}
-
-async function passGate(page) {
-  await focusBody(page);
-  await page.keyboard.down(' ');
-  await page.waitForTimeout(2000);
-  await page.keyboard.up(' ');
-  await page.waitForSelector('.hud[data-state="running"]', { timeout: 20_000 });
-}
-
-async function jumpLevel(page, level) {
-  const label = `LV ${String(level).padStart(2, '0')}`;
-  const nav = page.getByRole('navigation', { name: 'Stages' });
-  await nav.hover();
-  await page.getByRole('button', { name: label }).click();
-}
-
-async function waitStageTitle(page, title) {
-  await page.waitForFunction(
-    (t) => {
-      const el = document.querySelector('.sr-only');
-      return el?.textContent?.includes('Current stage:') && el.textContent.includes(t);
-    },
-    title,
-    { timeout: 25_000 },
-  );
-}
-
-async function prepareV4(page, pair) {
-  await page.goto(V4_URL, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.hud', { timeout: 15_000 });
-
-  switch (pair.kind) {
-    case 'gate':
-      await page.waitForSelector('.hud[data-gate="shown"]', { timeout: 15_000 });
-      break;
-    case 'loader':
-      await page.getByRole('progressbar').waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
-      break;
-    case 'stage':
-      await jumpLevel(page, pair.level);
-      await waitStageTitle(page, pair.title);
-      if (pair.level === 5) {
-        await prepareExploreV4Shot(page);
-      }
-      break;
-    case 'end-gate':
-      await jumpLevel(page, 2);
-      await waitStageTitle(page, 'Shipped');
-      await page.locator('canvas[role="application"]').focus();
-      for (let i = 0; i < 120; i += 1) {
-        await page.keyboard.press('PageDown');
-        await page.waitForTimeout(40);
-        const cont = page.getByRole('button', { name: 'Hold to continue to the next stage' });
-        if (await cont.isVisible().catch(() => false)) break;
-      }
-      break;
-    case 'jump':
-      await passGate(page);
-      await waitStageTitle(page, 'Player');
-      await jumpLevel(page, 4);
-      await page
-        .locator('.sr-only [role="status"]')
-        .filter({ hasText: /jump/i })
-        .waitFor({ timeout: 8000 })
-        .catch(() => {});
-      await page.waitForTimeout(800);
-      break;
-    case 'menu':
-      await passGate(page);
-      await page.getByRole('button', { name: 'Menu' }).click();
-      await page.waitForSelector('.hud[data-state="menu"]', { timeout: 10_000 });
-      break;
-    case 'contact':
-      await jumpLevel(page, 5);
-      await waitStageTitle(page, 'Explore');
-      await page.getByRole('button', { name: 'Get in touch' }).click();
-      await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 10_000 });
-      break;
-  }
-}
-
 async function shootPort(page, url, out, w, h) {
   await page.setViewportSize({ width: w, height: h });
   await page.goto(url);
@@ -144,7 +54,8 @@ async function shootV4(page, pair, out, w, h, resizeAfterWide) {
     await page.setViewportSize({ width: w, height: h });
     await prepareV4(page, pair);
   }
-  await page.waitForTimeout(SETTLE_MS);
+  const settle = pair.kind === 'loader' ? 250 : SETTLE_MS;
+  await page.waitForTimeout(settle);
   await page.screenshot({ path: out });
 }
 
@@ -169,6 +80,17 @@ async function main() {
   const portPage = await browser.newPage();
   const v4Page = await browser.newPage();
   const pairPage = await browser.newPage();
+  await v4Page.addInitScript(
+    ({ visitKey, plainOfferKey }) => {
+      try {
+        sessionStorage.removeItem(visitKey);
+        localStorage.setItem(plainOfferKey, 'dismissed');
+      } catch {
+        /* storage unavailable */
+      }
+    },
+    { visitKey: VISIT_MEMORY_KEY, plainOfferKey: 'portfolio.plainOffer' },
+  );
 
   const only = process.env.FIDELITY_ONLY?.split(',').filter(Boolean);
   const pairs = only ? PAIRS.filter((p) => only.includes(p.name)) : PAIRS;

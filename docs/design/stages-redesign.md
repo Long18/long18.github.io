@@ -1,0 +1,143 @@
+# Stages redesign: ink on paper, SVG/DOM
+
+Status: Planned
+
+The owner rejected the Port-based stages and the 3D models they use. The experience keeps its scroll, its stage order and its why.zero-style loading rhythm. It takes the look and the small game details of dontlookup.app, and it uses dontlookup art under the author's permission. Every surface (experience, HUD, panels, plain pages, project pages, admin) moves to the same visual language in the same change set.
+
+## 1. Intent
+
+- The site should feel like a small, friendly game drawn in black ink on paper, not a 3D tech demo.
+- The 3D models (Godot XR hand, KayKit knight and hexagon, painted plates, town map texture) read wrong and are dropped.
+- A visitor who never scrolls still sees a complete, consistent site: the plain pages carry the same content and the same look.
+
+## 2. Goals, non-goals, anti-goals
+
+Goals:
+
+- Six screens (press-start gate, then stages 1–5) drawn as SVG and DOM, driven by the one scroll number in `src/engine/core`.
+- One small game detail per stage (a counter, a meter, a tap target), computed from content that already exists.
+- One token set across experience, plain and admin: paper, ink, 2px ink border, hard offset ink shadow, pill buttons, yellow accent, red signal.
+- `three` and every file that imports it leave the bundle.
+
+Non-goals:
+
+- No dark theme. The site is light only (dontlookup has none).
+- No new database columns or migrations. Game numbers are derived from rows that exist; their labels are `site_text` rows.
+- No sound redesign. Audio stays as it is.
+
+Anti-goals (a failure even if it works):
+
+- A copy of dontlookup's game, title, wordmark, or satire. Their art is used for coins, the three characters and small icons only; the story is the owner's.
+- A second rendering system kept alive beside the new one. When the cutover lands, the WebGL path is deleted, not hidden behind a flag.
+- Text baked into SVG. All user-facing text comes from `src/content` in English and Vietnamese.
+
+## 3. Constraints
+
+- `src/engine/core/**` stays plain TypeScript and keeps owning scroll, timeline, gates, quality and loading. The only core change is data: stage 3's `sceneTone` in `segments.ts` becomes `light`.
+- Stage views read core state and draw; they never decide which stage is active.
+- Nothing is created inside the frame loop. `teardown` removes every node, listener, timer and aborts async work.
+- One public component or class per file; files over 200 lines are split.
+- Reduced motion: every scrubbed motion has a still end state; counters show their final value.
+- Phone width 500 px and desktop 1440 px are the two checked widths.
+- Assets: every file under `public/art/dontlookup/` has a row in `docs/assets/manifest.md` with the author's permission recorded before the change merges.
+
+## 4. Approaches
+
+| Approach | Trade-off | Decision |
+|---|---|---|
+| Flat image planes inside the existing three pipeline | Keeps renderer, passes and frost loader; raster art in WebGL, blur on resize, a heavy dependency for flat pictures | Rejected |
+| SVG and DOM stages, three removed | Sharp line art at any size, CSS and SVG animation, smaller bundle; the render layer and the loader are rewritten | **Chosen by the owner** |
+| Keep the 3D models with an ink shader | No new art needed; the owner says the models are wrong | Rejected by the owner |
+
+## 5. Visual language
+
+Tokens change in `src/styles/tokens.css` and `docs/design/design-system/tokens.md` together.
+
+| Token | Value |
+|---|---|
+| `--color-paper`, `--color-ink`, `--color-accent`, `--color-signal` | Keep current values (paper `#f4f3ef`, ink `#14140f`, yellow `#f2c31a`, red `#c0342a`) |
+| `--border-ink` (new) | `2px solid var(--color-ink)` |
+| `--shadow-hard` (new) | `4px 4px 0 var(--color-ink)`; pressed state `1px 1px 0` with a `3px` translate |
+| `--radius-pill` | full pill for buttons and meters; cards `16px` |
+| `--hud-*` dark glass tokens | Removed; the HUD sits on paper |
+| Display font | `Baloo 2` (OFL, already installed). Marsipan is a paid FGD font ($7); it replaces Baloo 2 only if the owner buys a licence (§12 Known gaps) |
+| UI font | `Nunito` (OFL, already installed) |
+| Labels | Upper case, `--tracking-label`, `--text-label` |
+| Line art | Original SVG uses a 3px ink stroke, round caps, and one shared `feTurbulence` + `feDisplacementMap` filter for the hand-drawn wobble, defined once per page |
+
+## 6. Loader and gate
+
+The loader keeps the why.zero rhythm (big counter, cover that opens, hold to enter) without WebGL.
+
+1. First paint (`index.html`): paper, the large counter at `00`, unchanged markup.
+2. Loading: the counter tweens from `loadProgress` (core, unchanged). Under it, a row of five ink coins (`coin.png`) drops in one by one at 20% steps.
+3. Ready: the cover is an SVG ink scribble that draws itself across the screen (stroke-dashoffset), then the paper underneath shows the press-start screen.
+4. Gate: a pill "hold to start" fills yellow from left to right while held (`holdDurationMs` from content). Release before the end drains it.
+
+The frost shader, the hand model and `gate-draw` are deleted.
+
+## 7. Stage host
+
+- A stage is a React component plus pure functions: `vars(t)` returns the CSS custom properties for local progress `t` (`vars(1)` is the end state), optional `hold(p)` and `update(dt)`. The three-specific hooks (`mountFront`, `look`, `camera`, `pickables`, `driveCamera`) leave the contract.
+- `src/engine/render/**` is deleted. `src/engine/stages/dom-stage-host.ts` mounts one root per stage once, toggles which is shown, and per frame only writes the variables; CSS does the transforms. `stage-segment.ts`, `beat-window.ts`, `stage-config.ts` and `disposal-tracker.ts` in `src/engine/stages/` stay.
+- Tests run in Node: markup through `renderToStaticMarkup`, motion through `vars(t)`. No DOM test library is added.
+- Quality tier `low` drops the wobble filter and parallax layers; nothing else differs.
+
+## 8. Stages
+
+Each stage keeps its id, length and end from `src/engine/core/segments.ts` and its copy from `stageCopy`. Panels (`src/panels/**`) keep showing headline and body; they get the card style from §5.
+
+| Stage | Scene | Game detail | Data source |
+|---|---|---|---|
+| Press-start (gate) | Owner's name in display type, the three characters (`new_yellow`, `new_blue`, `new_red`) standing on the baseline, looking at the hold pill | Hold meter (§6) | `stageCopy`, `holdDurationMs` |
+| 1 Player | One character walks in from the left as scroll advances; a stat card slides up | `YRS` = years of experience counting up; a bar fills over the stage. Not called a level: levels belong to the visitor progression (`progression-xp-level`) | `experience` rows (first start date to today) |
+| 2 Shipped | Project covers as cards on a shelf, the characters gathering below; hold gate at the end | "Games shipped" counter ticking per card that lands | The curated `featured` stage refs and `stage.shipped.card-N-*` copy, as `stageDataShipped` reads them today |
+| 3 Stack | Coins (`coin.png`, `coin3d.png`) stacking into columns, a skill icon (`simple-icons`) printed on each coin; hold gate at the end (same pill as §6) | Tap a coin to flip it; a "skills collected" counter; tapped state lives for the visit only | The curated `coins` stage refs, as today |
+| 4 Timeline | An ink road drawn left to right (stroke-dashoffset by scroll), a signpost per year | Year meter in the HUD style; current milestone in a yellow tip | `experience` and `education` rows |
+| 5 Explore | A hand-drawn SVG map that pans and zooms (keeps D27 controls: drag with inertia, wheel and pinch zoom, WASD), one marker per project, `cursor_lens.png` as the pointer over markers | Marker card in the yellow tip style; List switch keeps the grid | Published projects |
+
+`pay.jpg` and `icon_launch.png` have no slot yet; `icon_launch.png` is the "visit project" button icon. If `pay.jpg` gets no slot during the build, it is deleted with its manifest row.
+
+## 9. Transitions
+
+Core keeps the four cover ids in `segments.ts` and their swap points in `src/engine/core/covers/`; only the drawing changes, as DOM and CSS on a full-screen layer above the stages:
+
+| Cover | Drawing |
+|---|---|
+| `paper` | A paper sheet slides up over the outgoing stage |
+| `shatter` | The ink scribble of §6 (the WebGL frame capture is gone) |
+| `tunnel` | An ink circle iris closes on the centre, then opens |
+| `cut` | A hard cut with one ink frame line |
+
+## 10. Delivery
+
+Work lands bead by bead on `greenfield/reset`. While beads are open, the branch may run DOM stages beside the old ones; the last bead deletes the WebGL path, and `main` only receives the branch after that last bead.
+
+There are no mockups. The owner reviews each stage on the running site at 1440 px and 500 px when its bead is done; `scripts/fidelity-shots.mjs` captures those shots for the review instead of comparing against Port. A bead closes only after the owner accepts its shots.
+
+## 11. Everything else that changes with it
+
+| Area | Change |
+|---|---|
+| HUD (`src/hud/**`, `src/styles/hud-*.css`) | Paper pills with ink border and hard shadow; dock, ruler, timeline, language and sound keep their behaviour |
+| Panels and contact dialog | Card style from §5 |
+| Plain pages (`src/plain/**`, `plain.css`, `works*.css`, `project-page*.css`) | Same tokens; project cards and buttons use the card and pill styles; characters and coins appear as decoration only where the experience shows them |
+| Admin (`src/admin/**`, `admin-shadcn.css`) | shadcn theme variables mapped to the new tokens (border, shadow, radius); the Story tab's stage preview is data-only and keeps working unchanged |
+| Content | New `site_text` keys for the game labels (`game.level`, `game.shipped`, `game.skills`, `game.year`), English and Vietnamese, in the snapshot seed |
+| Assets | `public/models/**` and the `public/art/*` plates used only by the old stages are deleted with their manifest rows; `public/art/dontlookup/**` rows are added |
+| Packages | `three` and `@types/three` removed |
+| Tests | Each stage: `enter` + `scrub(1)` leaves the end-state attributes; teardown leaves the host empty; `tests/architecture.test.ts` forbids `three`; a11y run on plain pages; `scripts/fidelity-shots.mjs` captures the six screens at 1440 and 500 |
+| Docs | `docs/decisions.md` (new D33 superseding D32, D24 and the render parts of D27), `docs/features/stages`, `loader`, `hud`, `rendering` (retired), `docs/design/design-system/tokens.md`, `DESIGN.md`, `docs/assets/manifest.md`, the status table in `docs/README.md`, one Vietnamese lesson in `docs/learning/` |
+
+## 12. Left to the builder
+
+- Exact SVG drawings for the name, road, signposts and map, within §5.
+- Beat windows inside each stage.
+- File split inside each stage folder.
+- Bead breakdown: one epic, one child per row of §8 and §9.
+
+## Known gaps
+
+- Manifest rows for `public/art/dontlookup/**` need the author's name, the date of the email permission, its scope and the credit line from the owner.
+- Marsipan is paid ($7, FGD licence covers self-hosted webfonts). The owner decides whether to buy it; until then Baloo 2 stays.
+- No measured performance yet for SVG filters on a mid-range phone; `low` tier drops the filter if it costs frames.

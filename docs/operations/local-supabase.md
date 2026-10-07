@@ -19,6 +19,7 @@ From the repository root, use the `package.json` scripts:
 | `pnpm db:stop` | `supabase stop` | Stop local containers |
 | `pnpm db:reset` | `supabase db reset` | Recreate DB from migrations under `supabase/migrations/` |
 | `pnpm db:test` | `supabase test db` | Run SQL tests under `supabase/tests/` |
+| `pnpm db:seed-visitors` | `node scripts/seed-local-visitors.mjs` | Idempotent sample visitors for admin Insights and Game Design (local stack only) |
 
 `pnpm verify` does not start or test Supabase. Run database commands only when you need local data or migrations.
 
@@ -39,7 +40,24 @@ insert into private.owner (user_id) values ('<your-auth-user-uuid>');
 
 Requires the `private.owner` table and `is_owner()` RPC from migrations (bead `long18_github_io-63z.6`). Until then, `check` treats every signed-in user as not owner.
 
+### Sign in without mail (local only)
+
+When `VITE_SUPABASE_URL` is `http://127.0.0.1` or `http://localhost` (any port), `/admin/sign-in` also shows **Sign in on this machine**. It posts to the dev-only route `/__local-owner-session` (`vite-local-owner-plugin.mjs`, registered for `pnpm dev` only), which calls `auth/v1/admin/generate_link` and `auth/v1/verify` on the local stack and hands the session to the browser. No email is sent. The owner check still applies: the account must be in `private.owner`.
+
+Add to `.env.local` (server-only, no `VITE_` prefix):
+
+- `SUPABASE_SERVICE_ROLE_KEY` — the service role key from `supabase status`
+- `LOCAL_OWNER_EMAIL` — the owner's address
+
+If either is missing the route answers 400 naming it. For any non-loopback URL the route answers 404 and the button is hidden. Do not put the service role key in a `VITE_` variable: those ship to the browser.
+
 Do not commit `.env.local`.
+
+## Edge Function `track-client-event` (local)
+
+1. Stack up: `pnpm db:start` (Edge Runtime serves functions from `supabase/functions/`).
+2. `config.toml` sets `[functions.track-client-event] verify_jwt = false` for browser POSTs without a JWT.
+3. If the browser shows repeated `503` on `…/track-client-event`, restart the stack (`pnpm db:stop` && `pnpm db:start`) after pulling config changes. Dev still logs `[Analytics]` and pauses HTTP after the first failure.
 
 ## Edge Function `publish` (local)
 

@@ -1,3 +1,4 @@
+import { LayoutGrid } from 'runeicons-react';
 import { Link } from 'react-router';
 
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
@@ -49,11 +50,11 @@ export function HudDock({ locale }: HudDockProps) {
             send({ type: 'jumpTo', stageId: '1' });
           }}
         >
-          L
+          <LayoutGrid size={22} />
         </a>
-        <button className="dock__cta" type="button">
+        <a className="dock__cta" href={`mailto:${loadSnapshot(locale).profile.email}`}>
           {translate(locale, 'hud.dock.cta')}
-        </button>
+        </a>
         <button
           className="dock__round dock__menu-button"
           type="button"

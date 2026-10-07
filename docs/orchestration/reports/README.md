@@ -55,6 +55,7 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-1cz.3.txt](long18_github_io-1cz.3.txt) | METRICS — plain shell, home, contact, versions; pass |
 | [long18_github_io-1cz.2.txt](long18_github_io-1cz.2.txt) | METRICS — self-hosted fonts; pass |
 | [long18_github_io-2dr.txt](long18_github_io-2dr.txt) | METRICS — HUD tone; pass |
+| [long18_github_io-26j.md](long18_github_io-26j.md) | Blocked — production section split; MCP auth unavailable |
 | [long18_github_io-1cz.4.txt](long18_github_io-1cz.4.txt) | METRICS — plain about; fixes in 1cz.11 |
 | [long18_github_io-1cz.5.txt](long18_github_io-1cz.5.txt) | METRICS — plain projects; fixes in 1cz.11 |
 | [long18_github_io-1cz.11.txt](long18_github_io-1cz.11.txt) | METRICS — plain i18n, split, fixture tests; pass |
@@ -128,6 +129,36 @@ METRICS reports written by Cursor CLI workers. Filename matches bead id.
 | [long18_github_io-u6b.8.2.txt](long18_github_io-u6b.8.2.txt) | METRICS — tracking client; clean-worktree pass |
 | [long18_github_io-u6b.8.3.txt](long18_github_io-u6b.8.3.txt) | METRICS — tracking backend (local); clean-worktree pass |
 | [long18_github_io-u6b.9.1.txt](long18_github_io-u6b.9.1.txt) | METRICS — progression backend (local); clean-worktree pass |
+| [long18_github_io-758.md](long18_github_io-758.md) | METRICS — local no-mail owner sign-in; touched-file checks pass |
+| [long18_github_io-kd8.10.md](long18_github_io-kd8.10.md) | METRICS — plain works index and project page |
+| [long18_github_io-kd8.11.md](long18_github_io-kd8.11.md) | METRICS — geometric stage subjects; unit pass |
+| [long18_github_io-kd8.14-stack.md](long18_github_io-kd8.14-stack.md) | METRICS — stack coin icons at Port size |
+| [long18_github_io-kd8.14-explore.md](long18_github_io-kd8.14-explore.md) | METRICS — explore marker opens the project page |
+| [long18_github_io-kd8.14-player.md](long18_github_io-kd8.14-player.md) | METRICS — stage 1 hands use the licensed rest pose |
+| [long18_github_io-kd8.14-shipped.md](long18_github_io-kd8.14-shipped.md) | METRICS — shipped panes use project covers |
+| [long18_github_io-kd8.14-timeline.md](long18_github_io-kd8.14-timeline.md) | METRICS — timeline highlights the active year |
+| [long18_github_io-kd8.12.md](long18_github_io-kd8.12.md) | METRICS — opening loader and gate hand; blocked on core and scene mount |
+| [long18_github_io-kd8.15.md](long18_github_io-kd8.15.md) | METRICS — archive facts in local snapshot; gitignored, needs seed |
+| [long18_github_io-kd8.13.md](long18_github_io-kd8.13.md) | METRICS — plain Works index and project page follow Port |
+| [long18_github_io-kd8.17.md](long18_github_io-kd8.17.md) | METRICS — project page rail, Play/Pause, embed poster, carousel, viewer; pass |
+| [long18_github_io-kd8.16.md](long18_github_io-kd8.16.md) | METRICS — works quick-look sheet and stacked deck; pass |
+| [long18_github_io-kd8.23.md](long18_github_io-kd8.23.md) | METRICS — melody-connect cover linked to existing art; nine projects still have no image |
+| [long18_github_io-kd8.18.md](long18_github_io-kd8.18.md) | METRICS — admin amber and error colours follow the paper tokens |
+| [long18_github_io-kd8.19.md](long18_github_io-kd8.19.md) | METRICS — project page arrival, drift, and next-project flight follow Port |
+| [long18_github_io-shk.5.md](long18_github_io-shk.5.md) | METRICS — admin top bar, density icon, owner menu and phone sheet follow Port |
+| [long18_github_io-shk.6.md](long18_github_io-shk.6.md) | METRICS — admin list kit: sort marks, drag and Reorder mode, pager, list and detail, phone cards |
+| [long18_github_io-shk.10.md](long18_github_io-shk.10.md) | METRICS — Projects list and Categories tabs vs Port projects.html |
+| [long18_github_io-shk.11.md](long18_github_io-shk.11.md) | METRICS — Project editor standalone page vs Port project-editor.html |
+| [long18_github_io-shk.12.md](long18_github_io-shk.12.md) | METRICS — Project editor draft preview pane (Page, Showcase, Grid, Deck) |
+| [long18_github_io-shk.7.md](long18_github_io-shk.7.md) | METRICS — local sample visitors seed (fail: game-players spill at 500 left to shk.17) |
+| [long18_github_io-shk.15.md](long18_github_io-shk.15.md) | METRICS — Insights Traffic tab follows Port; RPC gap on two breakdown cards |
+| [long18_github_io-shk.16.md](long18_github_io-shk.16.md) | METRICS — Insights Journeys and Tracking health; refused/rate-limited em dash |
+| [long18_github_io-shk.17.md](long18_github_io-shk.17.md) | METRICS — Game Design rules, levels, players match Port; fidelity pass at 1440 and 500 |
+| [long18_github_io-shk.8.md](long18_github_io-shk.8.md) | METRICS — Overview content half matches Port; edited-since waits on content `updated_at` |
+| [long18_github_io-shk.9.md](long18_github_io-shk.9.md) | METRICS — Overview Visitors half: metrics, trends charts, recent activity |
+| [long18_github_io-shk.14.md](long18_github_io-shk.14.md) | METRICS — Story site text and stage content vs Port story.html; fidelity pass |
+| [long18_github_io-shk.13.md](long18_github_io-shk.13.md) | METRICS — About four tabs vs Port about.html; fidelity pass |
+| [long18_github_io-shk.19.md](long18_github_io-shk.19.md) | METRICS — wave-2 polish (sort, subhead, seed, skills, profile, journeys, hero); project-editor spill |
 | [long18_github_io-26j.md](long18_github_io-26j.md) | METRICS — production section split checked; duplicate Screens titles renamed |
 
 ## Known gaps

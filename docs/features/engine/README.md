@@ -1,6 +1,6 @@
 # Engine
 
-Status: Draft (empty scroll and snapshot on the greenfield branch; no stage art)
+Status: Draft (opening loader and gate run before stage 1; stage art is geometric)
 
 Virtual scroll, timeline, segments, gates, quality, loading state, and the store snapshot. Pure core with no Three.js or React imports.
 
@@ -15,7 +15,7 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 | Quality stepper | `src/engine/core/quality/quality-stepper.ts` |
 | Loading state | `src/engine/core/loading/loading-state.ts` |
 | Engine facade | `src/engine/core/engine/engine.ts`, `snapshot.ts`, `jump.ts` |
-| Input (wheel / touch / keys) | `src/engine/input/attach-input.ts`, `scroll-input-constants.ts` — Port rates: `VH_PER_WHEEL` 0.048, `VH_PER_TOUCH_PX` 0.11, `VH_PER_KEY` (arrows ±8, page ±35), wheel clamp ±500 px |
+| Input (wheel / touch / keys) | `src/engine/input/attach-input.ts`, `scroll-input-constants.ts` — Port rates: `VH_PER_WHEEL` 0.048, `VH_PER_TOUCH_PX` 0.11, `VH_PER_KEY` (arrows ±8, page ±35), wheel clamp ±500 px. `BootApp` mounts `attachInput` on `window` and sends `scrollBy`. |
 | Frame loop | `src/engine/frame-loop.ts` |
 | Empty stage segments | `src/engine/stages/empty-stage.ts` |
 | Stage content | `src/content/stages.ts` |

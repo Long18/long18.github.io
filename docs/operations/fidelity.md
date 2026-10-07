@@ -26,8 +26,8 @@ The script waits at least four seconds on each scene before capture. Each pair p
 
 | Pair name | Port file | v4 state reached |
 |---|---|---|
-| `gate` | `prototypes/screens/gate.html` | Opening gate (Stage 0), before hold completes |
-| `stage-1-player` | `stage-1-player.html` | Stage 1 (Player), ruler jump to LV 01 |
+| `gate` | `prototypes/screens/gate.html` | Opening gate (Stage 0), before hold completes (`data-state=gate`) |
+| `stage-1-player` | `stage-1-player.html` | Stage 1 beat 0: opening-gate handover to Player, `scrollToLocal` t=0 (no LV 01 jump) |
 | `stage-2-shipped` | `stage-2-shipped.html` | Stage 2 (Shipped), LV 02 |
 | `stage-3-stack` | `stage-3-stack.html` | Stage 3 (Stack), LV 03 |
 | `stage-4-timeline` | `stage-4-timeline.html` | Stage 4 (Timeline), LV 04 |

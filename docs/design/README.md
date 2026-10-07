@@ -6,6 +6,8 @@ Status: Planned
 |---|---|
 | [design-system/](design-system/README.md) | Tokens and interface rules |
 | [motion/](motion/README.md) | Motion inventory |
+| [stages-redesign.md](stages-redesign.md) | Ink-on-paper SVG/DOM stages, loader and shared look (planned) |
+| [stages-redesign-plan.md](stages-redesign-plan.md) | Task plan for that redesign |
 
 The one-page contract at the repository root is [`DESIGN.md`](../../DESIGN.md).
 

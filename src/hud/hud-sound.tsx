@@ -27,6 +27,7 @@ export function HudSound({ locale }: HudSoundProps) {
           strokeLinecap="round"
           aria-hidden="true"
         >
+          <path className="hud-audio__line" d="M1.6 6 H18.4" />
           <path
             className="hud-audio__wave"
             d="M1.6 6 C3.6 1.5 5.6 1.5 7.6 6 S11.6 10.5 13.6 6 S16.6 1.5 18.4 6"

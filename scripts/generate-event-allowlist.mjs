@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const eventsPath = join(root, 'src/analytics/events.ts');
+const eventsPath = join(root, 'src/visit-track/event-allowlist.ts');
 const source = readFileSync(eventsPath, 'utf8');
 
 const match = source.match(

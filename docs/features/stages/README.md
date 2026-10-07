@@ -1,8 +1,8 @@
 # Stages
 
-Status: Draft (stage copy and a flat canvas stand-in follow the timeline; Port subjects are not ported)
+Status: Draft (desktop subjects render, including the explore map filling the frame; phone pass of LV 02–05 still open)
 
-This branch shows snapshot copy in `src/panels/stage-layer.tsx` and paints a flat stand-in in `src/engine/render/paint-stage.ts`. Beat windows are `src/engine/stages/beat-window.ts`. The stage view, disposal tracker, and per-stage subjects described below are the previous tree. They are not in this branch.
+`SceneCanvas` mounts `mountPortScene`. A viewport under 768px boots the low tier. Stage 5 opens on the map (`data-view="city"`) and the List control opens the project tiles. The explore map fills the frame (the composer target is not multisampled; a multisampled bloom resolve kept only a band). `long18_github_io-kd8.9` stays open.
 
 ## 1. Stage view contract
 
@@ -93,8 +93,8 @@ The town map loads `town-map` with `SRGBColorSpace` and `toneMapped: false` on t
 
 ## Known gaps
 
-- Stages load Port's CC0 models and the owner's generated art (D24) through `ctx.assets`, with primitive subjects as the fallback; custom pieces include `knit-material.ts`, `hand-curl-rig.ts`, `knight-mixer.ts`, and `pane-glass-shaders.ts`.
-- Stage 0 (press-start) loads `godot-xr-hand.glb` through `buildHandModelSubject` with meshopt decode in `src/engine/assets/model-loader.ts`, the shared `gate` curl preset (straight index, curled middle–little, thumb over middle), a four× wrist-to-tip knit sleeve, measured wrist-to-tip length, and Port-style fingertip pivot; viewport scale uses `subjectFrameDistance` and falls back to the primitive subject only when the model load or rig fails (dev builds log one `console.warn` with the URL). Stage 2 pane rig parallax on pointer is not wired yet (`rigShift` / `rigLift` in `layoutPaneMesh` stay at zero).
+- Stage views mount the geometric subjects. The painted-plate builders (player backdrop model, shipped backdrop and pane art, stack tunnel painting) are not called. Licensed models (hand, knight, hexagon) and the explore town map still load.
+- Stage 0 (press-start) loads `godot-xr-hand.glb` through `buildHandModelSubject` with meshopt decode in `src/engine/assets/model-loader.ts`, the shared `gate` curl preset (straight index, curled middle–little, thumb over middle), a four× wrist-to-tip knit sleeve, measured wrist-to-tip length, and Port-style fingertip pivot; viewport scale uses `subjectFrameDistance` and falls back to the primitive subject only when the model load or rig fails (dev builds log one `console.warn` with the URL). While loading, the hand stays under the stage root in the main scene, so the frost growing from the centre covers it; `mountFront` only records the front scene, and `update` moves the hand there once the gate arms (`armPressStartDemo`). At the gate the fingertip draws the demo ring until the pointer moves, then follows the pointer. `mountPortScene` binds the pointer (on the window, measured against the canvas) and reports `strokeDrawing` while a press that did not start on a control is held, so the frost trail clears under the fingertip. Do not mount the hand in front at build time: it then floats over the loading frost. Stage 2 pane rig parallax on pointer is not wired yet (`rigShift` / `rigLift` in `layoutPaneMesh` stay at zero).
 - Frame rate is unmeasured: the in-app browser throttles to 2–6 fps when the window is not in view, even on a static plain page. Measure on a real mid-range phone (M4 done-when).
 - Lighting uses Room PMREM and a key light in `installSceneEnvironment` (`src/engine/render/materials/scene-environment.ts`), not the prototype's full matcap and baked-light set.
 - Do not spread a list that may be empty into `Object3D.add(...)`: with no arguments three logs an error for every build (Stack with no featured skills did this).

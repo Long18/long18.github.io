@@ -28,6 +28,8 @@ const en = {
   'hud.ruler.aria': 'Stages',
   'hud.sound.label': 'Sound',
   'hud.stage.label': 'LV {stage}',
+  'explore.list': 'List',
+  'explore.map': 'Map',
 } as const;
 
 const vi: Record<keyof typeof en, string> = {
@@ -58,6 +60,8 @@ const vi: Record<keyof typeof en, string> = {
   'hud.ruler.aria': 'Các màn',
   'hud.sound.label': 'Âm thanh',
   'hud.stage.label': 'LV {stage}',
+  'explore.list': 'Danh sách',
+  'explore.map': 'Bản đồ',
 };
 
 export type MessageKey = keyof typeof en;

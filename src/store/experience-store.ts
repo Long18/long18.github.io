@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 
 import { Experience } from '../engine/core/experience';
-import type { ExperienceSnapshot, Intent } from '../engine/core/snapshot';
+import { resolveInitialQuality } from '../engine/core/quality/quality-manager';
+import type { ExperienceSnapshot, Intent, QualityTier } from '../engine/core/snapshot';
 
 export type Locale = 'en' | 'vi';
 
@@ -16,7 +17,21 @@ type ExperienceState = {
   step: (dtMs: number) => void;
 };
 
-const engine = new Experience();
+function bootTier(): QualityTier {
+  if (window.innerWidth < 768) return 'low';
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  return resolveInitialQuality({
+    deviceMemoryGb: nav.deviceMemory,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    saveData: nav.connection?.saveData,
+  }).tier;
+}
+
+const engine = new Experience(bootTier(), true);
 
 export const useExperienceStore = create<ExperienceState>((set) => ({
   snapshot: engine.snapshot(),

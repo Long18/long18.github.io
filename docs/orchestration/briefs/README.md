@@ -167,7 +167,38 @@ One markdown brief per bead dispatched to a Cursor CLI worker.
 | [long18_github_io-kab.19.8.md](long18_github_io-kab.19.8.md) | Stage 3 island props and textured chips |
 | [long18_github_io-kab.19.9.md](long18_github_io-kab.19.9.md) | Stage 5 map colours, pins and chips |
 | [long18_github_io-u6b.28.md](long18_github_io-u6b.28.md) | HUD ruler, dock and scroll pill fidelity |
+| [long18_github_io-758.md](long18_github_io-758.md) | Local admin sign-in without email |
+| [long18_github_io-kd8.10.md](long18_github_io-kd8.10.md) | Plain project index and detail |
+| [long18_github_io-kd8.11.md](long18_github_io-kd8.11.md) | Paper geometry instead of painted plates |
+| [long18_github_io-kd8.12.md](long18_github_io-kd8.12.md) | Opening loader and gate hand |
+| [long18_github_io-kd8.13.md](long18_github_io-kd8.13.md) | Plain projects match Port pages |
+| [long18_github_io-kd8.14.md](long18_github_io-kd8.14.md) | Stage subjects match the experience reference |
+| [long18_github_io-kd8.15.md](long18_github_io-kd8.15.md) | Fill project facts from the archive |
+| [long18_github_io-kd8.16.md](long18_github_io-kd8.16.md) | Works index quick-look sheet and deck |
+| [long18_github_io-kd8.17.md](long18_github_io-kd8.17.md) | Project page rail, carousel, and viewer |
+| [long18_github_io-kd8.18.md](long18_github_io-kd8.18.md) | Admin screens match Port |
+| [long18_github_io-kd8.19.md](long18_github_io-kd8.19.md) | Project page drift, arrival, and next flight |
+| [long18_github_io-kd8.20.md](long18_github_io-kd8.20.md) | Shipped panes spread instead of a clump |
+| [long18_github_io-kd8.21.md](long18_github_io-kd8.21.md) | Frost grows from the centre, hand in front |
+| [long18_github_io-kd8.22.md](long18_github_io-kd8.22.md) | One paper and ink field across stages |
+| [long18_github_io-kd8.23.md](long18_github_io-kd8.23.md) | Snapshot covers point at files already on disk |
+| [admin-port-contract.md](admin-port-contract.md) | Shared contract for every Port admin bead (shk.*) |
+| [long18_github_io-shk.4.md](long18_github_io-shk.4.md) | Admin fidelity script and card width leak (done) |
+| [long18_github_io-shk.5.md](long18_github_io-shk.5.md) | Wave 1 · Admin shell matches Port |
+| [long18_github_io-shk.6.md](long18_github_io-shk.6.md) | Wave 1 · Admin list kit matches Port |
+| [long18_github_io-shk.7.md](long18_github_io-shk.7.md) | Wave 1 · Local sample visitors |
+| [long18_github_io-shk.8.md](long18_github_io-shk.8.md) | Wave 2 · Overview content half |
+| [long18_github_io-shk.10.md](long18_github_io-shk.10.md) | Wave 2 · Projects list and Categories |
+| [long18_github_io-shk.13.md](long18_github_io-shk.13.md) | Wave 2 · About |
+| [long18_github_io-shk.14.md](long18_github_io-shk.14.md) | Wave 2 · Story |
+| [long18_github_io-shk.15.md](long18_github_io-shk.15.md) | Wave 2 · Insights Traffic |
+| [long18_github_io-shk.17.md](long18_github_io-shk.17.md) | Wave 2 · Game Design |
+| [long18_github_io-shk.9.md](long18_github_io-shk.9.md) | Wave 3 · Overview visitors half |
+| [long18_github_io-shk.11.md](long18_github_io-shk.11.md) | Wave 3 · Project editor page |
+| [long18_github_io-shk.16.md](long18_github_io-shk.16.md) | Wave 3 · Insights Journeys and Tracking health |
+| [long18_github_io-shk.12.md](long18_github_io-shk.12.md) | Wave 4 · Editor draft preview |
 | [long18_github_io-26j.md](long18_github_io-26j.md) | Split production project pages into several sections |
+| [long18_github_io-shk.19.md](long18_github_io-shk.19.md) | Wave 4 · Admin polish after waves 2 and 3 |
 
 ## Known gaps
 

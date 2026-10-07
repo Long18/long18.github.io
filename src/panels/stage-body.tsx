@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { StageHeadline } from './stage-headline';
+import { ExploreLayer } from './explore-layer';
 import type { StageView } from './stage-view-model';
 
 function Card({
@@ -76,23 +77,7 @@ export function StageBody({ view }: { view: StageView }) {
       </div>
     );
   }
-  if (view.kind === 'explore') {
-    return (
-      <div className="content" data-place="center">
-        <StageHeadline view={view} />
-        <ul className="tiles" aria-label={view.allLabel}>
-          {view.tiles.map((tile) => (
-            <li key={tile.slug}>
-              <a className="tile" href={`/projects/${tile.slug}/`}>
-                <strong>{tile.title}</strong>
-                <span className="ui-label">{tile.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
+  if (view.kind === 'explore') return <ExploreLayer view={view} />;
   return (
     <div className="content">
       <StageHeadline view={view} />

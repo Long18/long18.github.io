@@ -25,6 +25,7 @@
     "db:split-seed-remote": "node scripts/m3-split-seed-batches.mjs",
     "db:apply-seed-remote": "node scripts/m3-apply-seed-batches.mjs",
     "db:seed-payloads": "node scripts/m3-write-seed-payloads.mjs",
+    "db:seed-visitors": "node scripts/seed-local-visitors.mjs",
     "db:check-remote-seed": "node scripts/m3-check-remote-seed.mjs",
     "m3:publish-preflight": "node scripts/m3-publish-preflight.mjs",
     "m3:post-push-check": "node scripts/m3-post-push-check.mjs",
