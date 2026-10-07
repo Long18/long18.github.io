@@ -40,4 +40,7 @@ export type Intent =
   | { type: 'jumpTo'; stageId: string }
   | { type: 'setSound'; on: boolean }
   | { type: 'pause' }
-  | { type: 'resume' };
+  | { type: 'resume' }
+  | { type: 'sceneReady' }
+  | { type: 'strokeSample'; x: number; y: number; t: number }
+  | { type: 'strokeEnd' };

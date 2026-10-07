@@ -35,11 +35,35 @@ describe('experience snapshot', () => {
     expect(snapshot.sceneTone).toBe('light');
     expect(snapshot.hint).toBeNull();
     expect(snapshot.gate).toBeNull();
+    expect(snapshot.tier).toBe('high');
+    expect(new Experience('low').snapshot().tier).toBe('low');
     expect(timelineLength()).toBe(900);
   });
 
-  it('shows the scroll hint after the first idle wait', () => {
+  it('holds the loader at zero until the scene is ready', () => {
+    const experience = new Experience('high', true);
+    experience.step(5000);
+    expect(experience.snapshot().phase).toBe('loading');
+    expect(experience.snapshot().loadProgress).toBe(0);
+    experience.apply({ type: 'sceneReady' });
+    experience.step(1199);
+    expect(experience.snapshot().phase).toBe('loading');
+    experience.step(1);
+    expect(experience.snapshot().phase).toBe('gate');
+  });
+
+  it('opens through the loader and the gate before the idle hint', () => {
     const experience = new Experience();
+    expect(experience.snapshot().phase).toBe('loading');
+    experience.step(1199);
+    expect(experience.snapshot().phase).toBe('loading');
+    experience.step(1);
+    expect(experience.snapshot().phase).toBe('gate');
+    expect(experience.snapshot().gate?.shown).toBe(true);
+    experience.apply({ type: 'holdStart' });
+    experience.step(1500);
+    expect(experience.snapshot().phase).toBe('running');
+    expect(experience.snapshot().gate).toBeNull();
     expect(experience.step(1499)).toBe(false);
     expect(experience.step(1)).toBe(true);
     expect(experience.snapshot().hint).toBe('scroll');
@@ -51,6 +75,24 @@ describe('experience snapshot', () => {
     const snapshot = experience.snapshot();
     expect(snapshot.stageId).toBe('3');
     expect(snapshot.sceneTone).toBe('dark');
+  });
+
+  it('opens the gate when the drawn circle closes', () => {
+    const experience = new Experience('high', true);
+    experience.apply({ type: 'sceneReady' });
+    experience.step(1200);
+    expect(experience.snapshot().phase).toBe('gate');
+    const steps = 36;
+    for (let i = 0; i <= steps; i += 1) {
+      const angle = (i / steps) * Math.PI * 2;
+      experience.apply({
+        type: 'strokeSample',
+        x: Math.cos(angle) * 0.2,
+        y: Math.sin(angle) * 0.2,
+        t: i * 16,
+      });
+    }
+    expect(experience.snapshot().phase).toBe('running');
   });
 
   it('toggles sound without touching the scroll', () => {
