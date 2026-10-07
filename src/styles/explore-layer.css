@@ -1,0 +1,42 @@
+.content.explore {
+  display: block;
+}
+
+.explore__bar {
+  position: absolute;
+  top: calc(var(--hud-inset-y) + var(--hud-control) + var(--space-4));
+  right: var(--hud-inset-x);
+  z-index: 2;
+}
+
+.explore__view {
+  min-height: var(--hud-control);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--hud-border);
+  border-radius: var(--radius-pill);
+  background: var(--hud-surface);
+  color: var(--hud-fg);
+  font-family: var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.content.explore[data-view='city'] .tiles {
+  display: none;
+}
+
+.content.explore[data-view='list'] .tiles {
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--hud-inset-y) + var(--hud-control) * 2 + var(--space-8)) var(--hud-inset-x) 9.5rem;
+  width: min(52rem, 100%);
+  margin: 0 auto;
+  overflow: auto;
+}
+
+.content.explore[data-view='list']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--color-paper) 90%, transparent);
+}

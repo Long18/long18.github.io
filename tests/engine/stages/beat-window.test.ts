@@ -14,8 +14,8 @@ describe('beat windows', () => {
     expect(beatWindow(1, 0.2, 0.4)).toBe(1);
   });
 
-  it('treats the end as exclusive', () => {
-    expect(beatActive(0.38, 0.15, 0.38)).toBe(false);
+  it('includes the end of a window', () => {
+    expect(beatActive(0.38, 0.15, 0.38)).toBe(true);
     expect(beatActive(0.2, 0.15, 0.38)).toBe(true);
   });
 

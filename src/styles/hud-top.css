@@ -46,15 +46,32 @@
   color: var(--hud-fg-muted);
 }
 
-/* Audio toggle: the wave flattens when sound is off. */
-.hud-audio__wave {
+/* On: the wave pulses. Off: only the straight stroke, never a flipped icon. */
+.hud-audio__wave,
+.hud-audio__line {
   transform-origin: center;
   transform-box: view-box;
-  transform: scaleY(0.08);
-  transition: transform var(--duration-slow) var(--ease-out);
+}
+.hud-audio__wave {
+  transform: scaleY(0);
+}
+.hud-audio__line {
+  opacity: 1;
+}
+.hud-audio[aria-pressed='true'] .hud-audio__line {
+  opacity: 0;
 }
 .hud-audio[aria-pressed='true'] .hud-audio__wave {
   transform: scaleY(1);
+  animation: hud-audio-wave 1.1s ease-in-out infinite;
+}
+@keyframes hud-audio-wave {
+  50% { transform: scaleY(0.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-audio[aria-pressed='true'] .hud-audio__wave {
+    animation: none;
+  }
 }
 
 /* ---------- progress ruler (wide viewports) ---------- */

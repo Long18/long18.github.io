@@ -1,10 +1,16 @@
-export function beatWindow(t: number, start: number, end: number): number {
-  if (end === start) return t >= start ? 1 : 0;
-  return Math.min(1, Math.max(0, (t - start) / (end - start)));
+function clamp01(value: number): number {
+  if (value < 0) return 0;
+  if (value > 1) return 1;
+  return value;
 }
 
-export function beatActive(t: number, start: number, end: number): boolean {
-  return t >= start && t < end;
+export function beatWindow(t: number, a: number, b: number): number {
+  if (b === a) return t >= b ? 1 : 0;
+  return clamp01((t - a) / (b - a));
+}
+
+export function beatActive(t: number, a: number, b: number): boolean {
+  return t >= a && t <= b;
 }
 
 const SHIPPED_CUTS = [0.38, 0.62] as const;
