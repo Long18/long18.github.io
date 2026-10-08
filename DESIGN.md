@@ -16,9 +16,9 @@ Agents read this before touching the interface. When it disagrees with `src/styl
 - **Tokens:** `src/styles/tokens.css` (`@theme`). Colours in OKLCH. Until that file exists, the names below are the contract.
 - **Base:** `--color-ink` (near-black ink), `--color-paper` (warm paper).
 - **Accent:** `--color-accent` (yellow, with `-soft` and `-strong` steps), used sparingly. `--color-signal` (red) marks small signals only: an error, a limit, a live state.
-- **HUD:** `--hud-*` tokens with a dark-scene and a light-scene value, switched by the engine's scene tone.
+- **HUD:** sits on paper; `--hud-*` survive only as aliases in `src/styles/ink.css` until the HUD rewrite.
 - **Type:** display Baloo 2 (`--font-display`); interface Nunito (`--font-ui`); labels and counters Nunito at 800 (`--font-label`), uppercase and tracked.
-- **Surfaces:** translucent pills with backdrop blur and a hairline border.
+- **Surfaces:** paper pills and cards with `--border-ink` and `--shadow-hard` (`.ink-card`, `.ink-pill`).
 - **Shape:** round controls; 16–24 px radius on panels.
 - **Motion:** 150, 200, 300 ms in the interface; 600 ms for HUD recolour. Durations become 0 under reduced motion.
 - **Scene:** soft, rounded subjects; scene tones flip between ink and paper stages.

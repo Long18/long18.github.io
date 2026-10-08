@@ -134,3 +134,4 @@ playwright-report/
 
 # Local fidelity captures (scripts/fidelity-shots.mjs)
 evidence/
+.superpowers/

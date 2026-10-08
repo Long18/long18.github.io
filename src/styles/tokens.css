@@ -14,7 +14,7 @@
   --color-paper-sunk: oklch(0.921 0.011 95); /* #e7e5dd */
   --color-accent-soft: oklch(0.908 0.109 94); /* yellow 1, #f8e08a */
   --color-accent: oklch(0.835 0.166 91); /* yellow 2, #f2c31a: the one accent */
-  --color-accent-strong: oklch(0.689 0.142 79); /* yellow 3, #c98f06; borders on dark only */
+  --color-accent-strong: oklch(0.55 0.12 75); /* yellow 3 darkened: 3:1 on paper for borders */
   --color-on-accent: var(--color-ink);
   --color-signal: oklch(0.538 0.178 29); /* red, #c0342a: small signals, never decoration */
   --color-focus: oklch(0.78 0.15 230);
@@ -25,16 +25,10 @@
   --color-line-strong: oklch(0 0 0 / 0.22);
   --color-wash: oklch(0.908 0.109 94 / 0.22);
 
-  /* Colour: HUD, on a dark scene (default) */
-  --hud-fg: oklch(0.964 0.005 95 / 0.94);
-  --hud-fg-muted: oklch(0.964 0.005 95 / 0.64);
-  --hud-surface: oklch(0 0 0 / 0.38);
-  --hud-surface-hover: oklch(0 0 0 / 0.5);
-  --hud-border: oklch(1 0 0 / 0.12);
-  --hud-line: oklch(1 0 0 / 0.35);
-  --hud-line-strong: oklch(1 0 0 / 0.65);
-  --hud-shadow: 0 4px 16px oklch(0 0 0 / 0.3);
-  --hud-blur: 14px;
+  /* Ink: 2px border and hard offset shadow, the one surface language */
+  --border-ink: 2px solid var(--color-ink);
+  --shadow-hard: 4px 4px 0 var(--color-ink);
+  --shadow-hard-pressed: 1px 1px 0 var(--color-ink);
 
   /* Shadow: Explore's controls and card (black at a fixed strength, the same on either scene) */
   --shadow-inset: inset 0 2px 8px oklch(0 0 0 / 0.35);
@@ -86,6 +80,7 @@
   --radius-sm: 0.625rem; /* 10px */
   --radius-md: 1rem; /* 16px */
   --radius-lg: 1.5rem; /* 24px */
+  --radius-card: 16px;
   --radius-pill: 999px;
 
   /* Layer order: one value per folder under prototypes/layers */
@@ -105,19 +100,6 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
-}
-
-/* HUD over a light scene. Boot sets data-hud-theme on the document from sceneTone. */
-[data-hud-theme='light'] {
-  --hud-fg: oklch(0.189 0.01 107 / 0.94);
-  --hud-fg-muted: oklch(0.189 0.01 107 / 0.64);
-  --color-accent-strong: oklch(0.55 0.12 75); /* yellow 3 darkened: 3:1 on paper for borders */
-  --hud-surface: oklch(1 0 0 / 0.5);
-  --hud-surface-hover: oklch(1 0 0 / 0.66);
-  --hud-border: oklch(0 0 0 / 0.08);
-  --hud-line: oklch(0 0 0 / 0.22);
-  --hud-line-strong: oklch(0 0 0 / 0.45);
-  --hud-shadow: 0 4px 16px oklch(0 0 0 / 0.08);
 }
 
 @media (prefers-reduced-motion: reduce) {

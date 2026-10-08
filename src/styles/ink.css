@@ -1,0 +1,66 @@
+/* Ink surfaces: paper, 2px ink border, hard offset shadow. Tokens live in tokens.css. */
+
+.ink-card {
+  background: var(--color-paper);
+  border: var(--border-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-ink);
+}
+
+.ink-pill {
+  background: var(--color-paper);
+  border: var(--border-ink);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.ink-pill[data-pressed],
+.ink-pill:active {
+  box-shadow: var(--shadow-hard-pressed);
+  transform: translate(3px, 3px);
+}
+
+.ink-label {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.ink-meter {
+  background: var(--color-paper);
+  border: var(--border-ink);
+  border-radius: var(--radius-pill);
+  height: 0.875rem;
+  overflow: hidden;
+}
+
+.ink-meter > * {
+  background: var(--color-accent);
+  height: 100%;
+}
+
+/*
+ * Transitional aliases: the HUD CSS still reads --hud-*; Task 11 rewrites it.
+ * Paper values, so the HUD sits on paper instead of dark glass.
+ */
+:root {
+  --hud-fg: var(--color-ink);
+  --hud-fg-muted: var(--color-ink-muted);
+  --hud-surface: var(--color-paper);
+  --hud-surface-hover: var(--color-paper-sunk);
+  --hud-border: var(--color-ink);
+  --hud-line: var(--color-line-strong);
+  --hud-line-strong: var(--color-ink);
+  --hud-shadow: var(--shadow-hard);
+  --hud-blur: 0px;
+}

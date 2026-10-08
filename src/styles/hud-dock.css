@@ -49,9 +49,6 @@
   text-align: center;
   text-decoration: none;
 }
-[data-hud-theme='light'] .dock__cta {
-  background: var(--color-ink);
-}
 .dock__menu {
   display: none;
   margin: 0;

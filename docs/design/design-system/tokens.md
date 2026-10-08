@@ -14,11 +14,12 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 | `--color-paper-sunk` | Recessed paper |
 | `--color-accent-soft` | Yellow step 1 |
 | `--color-accent` | Yellow step 2 (the one accent) |
-| `--color-accent-strong` | Yellow step 3 (borders on dark) |
+| `--color-accent-strong` | Yellow step 3, darkened for 3:1 borders on paper |
 | `--color-on-accent` | Text on accent |
 | `--color-signal` | Red for errors, limits, live |
 | `--color-focus` | Focus ring |
-| `--hud-fg`, `--hud-fg-muted`, `--hud-surface`, `--hud-border` | HUD on the active scene tone |
+| `--border-ink`, `--shadow-hard`, `--shadow-hard-pressed`, `--radius-card`, `--radius-pill` | Ink surfaces: 2px border, 4px hard shadow (1px pressed with a 3px translate), 16px cards, pill controls |
+| `--hud-*` | Transitional aliases to paper values in `src/styles/ink.css`; removed with the HUD rewrite |
 
 ## 2. Type
 
