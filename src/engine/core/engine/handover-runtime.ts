@@ -1,4 +1,4 @@
-import { defaultCover, type CoverKind } from '../covers/cover-kind';
+import { coverLeaving, type CoverKind } from '../covers/cover-kind';
 import { createHandover, type Handover } from '../covers/handover';
 import type { Segment } from '../timeline/timeline';
 import type { createScroll } from '../scroll/scroll';
@@ -68,7 +68,7 @@ export function beginAdvance(
   }
 
   machine.advancing = mode;
-  const cover = segments[index]?.cover ?? defaultCover(index);
+  const cover = coverLeaving(segments, index);
   machine.cover = reducedMotion ? 'cut' : cover;
   machine.from = scroll.position;
   machine.to = bounds[toIndex]?.start ?? machine.from;

@@ -7,7 +7,7 @@ export type CoverSpec = {
 
 export const COVER_SPECS: Record<CoverKind, CoverSpec> = {
   paper: { swapAt: 0.5, needsOutgoingFrame: false },
-  shatter: { swapAt: 0, needsOutgoingFrame: true },
+  shatter: { swapAt: 0.3, needsOutgoingFrame: false },
   tunnel: { swapAt: 0.75, needsOutgoingFrame: false },
   cut: { swapAt: 0, needsOutgoingFrame: false },
 };
@@ -29,4 +29,9 @@ export function defaultCover(stageIndex: number): CoverKind {
     default:
       return 'paper';
   }
+}
+
+/** The cover core plays when leaving segment `index`; the one place that decides it. */
+export function coverLeaving(segments: readonly { cover?: string | null }[], index: number): CoverKind {
+  return (segments[index]?.cover as CoverKind | null | undefined) ?? defaultCover(index);
 }

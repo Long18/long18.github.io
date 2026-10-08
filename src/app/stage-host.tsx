@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { attachGateDraw } from '../engine/input/attach-gate-draw';
+import { CoverLayer } from '../engine/stages/covers/cover-layer';
 import { createDomStageHost } from '../engine/stages/dom-stage-host';
 import { stageViews } from '../engine/stages/stage-registry';
 import { useExperienceStore } from '../store/experience-store';
@@ -58,5 +59,10 @@ export function StageHost() {
     hostRef.current?.setLocale(locale);
   }, [locale]);
 
-  return <div ref={ref} className="stage-host" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={ref} className="stage-host" aria-hidden="true" />
+      <CoverLayer />
+    </>
+  );
 }

@@ -53,8 +53,12 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Stage text panels | `src/panels/**` |
 | Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts` |
 
+## 7. Covers
+
+`CoverLayer` (`src/engine/stages/covers/cover-layer.tsx`, mounted in `src/app/stage-host.tsx`) is one `.cover-layer` element above the stage host. Each frame it reads `snapshot.handover`, sets `data-cover` when the kind changes, hides itself when there is no handover, and writes `coverVars(kind, t)` (`cover-vars.ts`) with `applyVars`. Variables: `--cover-t` always, then `--cover-y` (paper, 100 to 0 to -100 %), `--cover-draw` (shatter, dashoffset 1 to 0 to 1 on one `pathLength="1"` path through `url(#ink-wobble)`), `--cover-r` (tunnel iris radius, 150 to 0 to 150 vmax). `cut` has no progress variable; core hands it over at once, so `cutFires(prevIndex, nextIndex)` (`cut-fires.ts`) fires when `coverLeaving` (`cover-kind.ts`, shared with core) gives `cut` for the stage being left, and `CoverLayer` sets `data-play` on `.cover-cut` for a one-shot 150 ms ink frame line (skipped under reduced motion). Values are 0 (fully covering) at `COVER_SPECS[kind].swapAt`. `shatter.needsOutgoingFrame` is `false` because there is no frame capture any more. Under reduced motion core hands over as `cut` and the layer is `display: none`.
+
 ## Known gaps
 
 - All six stages are placeholders: no drawings, transitions or quality-tier differences yet.
 - The stage host is `aria-hidden`; the plain pages carry the same content. An interactive stage (explore) must revisit this.
-- Covers (`paper`, `shatter`, `tunnel`, `cut`) are not drawn: core still swaps stages at the cover point, but there is no DOM cover layer yet (stages-redesign §9).
+- Covers are minimal: `shatter` is one zigzag scribble with a hard stroke (draws in to 0.3, then erases); the `cut` line is a plain 2 px frame flash. No screenshots yet.

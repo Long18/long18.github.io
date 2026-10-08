@@ -17,3 +17,79 @@
 .stage-host > .stage[hidden] {
   display: none;
 }
+
+.cover-layer {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-scene) + 1);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cover-layer[hidden] {
+  display: none;
+}
+
+.cover-layer[data-cover='paper'] {
+  background: var(--color-paper);
+  border-top: 2px solid var(--color-ink);
+  transform: translateY(calc(var(--cover-y, 100) * 1%));
+}
+
+.cover-layer[data-cover='tunnel'] {
+  background: radial-gradient(
+    circle at center,
+    transparent calc(var(--cover-r, 150) * 1vmax),
+    var(--color-ink) calc(var(--cover-r, 150) * 1vmax + 2px)
+  );
+}
+
+.cover-cut {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-scene) + 1);
+  pointer-events: none;
+  border: 2px solid var(--color-ink);
+  opacity: 0;
+}
+
+.cover-cut[data-play] {
+  animation: cover-cut 150ms linear;
+}
+
+@keyframes cover-cut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.cover-scribble {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.cover-layer[data-cover='shatter'] .cover-scribble {
+  display: block;
+}
+
+.cover-scribble path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 120px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--cover-draw, 1);
+  filter: url(#ink-wobble);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-layer,
+  .cover-cut {
+    display: none;
+  }
+}
