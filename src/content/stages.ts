@@ -62,7 +62,7 @@ const rawStages: StageContent[] = [
   {
     id: 'stack',
     kind: 'stage',
-    tone: 'dark',
+    tone: 'light',
     lengthVh: 225,
     end: 'hold',
     holdDurationMs: HOLD_MS,

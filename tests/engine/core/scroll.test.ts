@@ -74,7 +74,7 @@ describe('experience snapshot', () => {
     experience.apply({ type: 'jumpTo', stageId: '3' });
     const snapshot = experience.snapshot();
     expect(snapshot.stageId).toBe('3');
-    expect(snapshot.sceneTone).toBe('dark');
+    expect(snapshot.sceneTone).toBe('light');
   });
 
   it('opens the gate when the drawn circle closes', () => {

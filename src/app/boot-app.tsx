@@ -5,7 +5,7 @@ import { attachInput } from '../engine/input/attach-input';
 import { HudRoot } from '../hud/hud-root';
 import { StageLayer } from '../panels/stage-layer';
 import { useExperienceStore } from '../store/experience-store';
-import { SceneCanvas } from './scene-canvas';
+import { StageHost } from './stage-host';
 
 export function BootApp() {
   const phase = useExperienceStore((state) => state.snapshot.phase);
@@ -50,7 +50,7 @@ export function BootApp() {
 
   return (
     <>
-      <SceneCanvas />
+      <StageHost />
       <StageLayer />
       <HudRoot />
     </>

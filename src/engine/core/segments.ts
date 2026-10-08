@@ -14,7 +14,7 @@ export type Segment = {
 export const SEGMENTS: readonly Segment[] = [
   { id: '1', length: 175, end: 'run', sceneTone: 'light', cover: 'paper' },
   { id: '2', length: 250, end: 'hold', sceneTone: 'light', cover: 'shatter' },
-  { id: '3', length: 225, end: 'hold', sceneTone: 'dark', cover: 'tunnel' },
+  { id: '3', length: 225, end: 'hold', sceneTone: 'light', cover: 'tunnel' },
   { id: '4', length: 250, end: 'auto', sceneTone: 'light', cover: 'cut' },
   { id: '5', length: 0, end: 'explore', sceneTone: 'light', cover: null },
 ];

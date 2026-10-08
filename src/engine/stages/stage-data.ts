@@ -1,11 +1,10 @@
 import type { ContentSnapshot, ResolvedProject } from '../../content/snapshot/build-snapshot';
 import { stageRefs } from '../../content/stage-copy';
 import type { ExploreMarkerCategory, ExploreViewData } from './explore/explore-data';
-import type { ShippedViewData } from './shipped/shipped-view';
-import type { StackCoinSkill } from './stack/stack-data';
-import type { StackViewData } from './stack/stack-view';
+import type { ShippedViewData } from './shipped/shipped-data';
+import type { StackCoinSkill, StackViewData } from './stack/stack-data';
+import type { TimelineViewData } from './timeline/timeline-data';
 import { timelineViewDataFromSnapshot } from './timeline/timeline-snapshot-data';
-import type { TimelineViewData } from './timeline/timeline-view';
 
 const stackCoinGroups = new Set<StackCoinSkill['group']>(['engine', 'language', 'tool']);
 

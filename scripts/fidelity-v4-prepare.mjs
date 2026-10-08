@@ -94,7 +94,6 @@ async function scrollToLocal(page, stageId, t) {
 /** @param {import('playwright').Page} page */
 async function nudgeStageScroll(page, count) {
   if (!count) return;
-  await page.locator('canvas[role="application"]').focus();
   for (let i = 0; i < count; i += 1) {
     await page.keyboard.press('PageDown');
     await page.waitForTimeout(70);
@@ -153,7 +152,6 @@ export async function prepareV4(page, pair) {
       await passOpeningGate(page);
       await jumpLevel(page, 2);
       await waitStagePanel(page, 'shipped', 'Shipped');
-      await page.locator('canvas[role="application"]').focus();
       for (let i = 0; i < 120; i += 1) {
         await page.keyboard.press('PageDown');
         await page.waitForTimeout(40);

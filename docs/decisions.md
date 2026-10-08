@@ -50,6 +50,7 @@ One row per decision. A decision is added here in the same change that acts on i
 | D30 | 2026-11-23 | Embed hosts | An `embed` block accepts links from YouTube (and youtube-nocookie), Vimeo, itch.io, Streamable and Loom; any other host is refused in the admin | Owner's choice; Port project-editor Known gaps left the list open |
 | D31 | 2026-11-23 | Ad-blocker dev URLs | Under `src/`, folder and file names must not use EasyList keywords (`analytics`, `consent`, bare `events`) in Vite-served paths; use `visit-track/`, `preference-banner/`, `preference-store`, `event-allowlist`. User-facing copy and storage keys stay `consent` | `ERR_BLOCKED_BY_CLIENT` on module GET in browsers with ad filters |
 | D32 | 2026-11-23 | UI reference | The only UI reference is Port `prototypes/screens/`, `prototypes/layers/20-hud`, and `docs/features/hud/README.md` §1. This repo's current HUD, panels, and stage chrome are not a reference. Rebuild `src/` as M1, then M2, then a 1440 px and 500 px check against `prototypes/screens/story.html`, then M3, then M4–M7. Host stays D12 (GitHub Pages via Actions, no Vercel). This order supersedes D21 for the rebuild | Owner ordered a greenfield reset after the built HUD diverged from the prototypes |
+| D33 | 2026-11-24 | Stages | Stages are SVG/DOM React components driven by CSS variables; three removed; dontlookup art under author permission; supersedes D32, D24, and the WebGL parts of D27 | Owner rejected the Port 3D look and models |
 
 ## Known gaps
 

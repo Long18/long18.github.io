@@ -6,13 +6,7 @@ import { describe, expect, it } from 'vitest';
 const v4LayoutDirs = [
   'engine/core',
   'engine/input',
-  'engine/render',
-  'engine/render/passes',
-  'engine/render/materials',
-  'engine/render/shaders',
-  'engine/camera',
   'engine/audio',
-  'engine/assets',
   'engine/stages',
   'store',
   'hud',
@@ -28,6 +22,12 @@ const placeholderPaths = import.meta.glob('../src/**/.gitkeep', {
 });
 
 const coreSourcePaths = import.meta.glob('../src/engine/core/**/*.{ts,tsx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+const allSourcePaths = import.meta.glob('../src/**/*.{ts,tsx}', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -102,5 +102,14 @@ describe('architecture', () => {
     }
 
     expect(violations).toEqual([]);
+  });
+
+  it('imports three nowhere under src', () => {
+    const offenders = Object.entries(allSourcePaths)
+      .filter(([, source]) =>
+        collectImportSpecifiers(source).some((spec) => spec === 'three' || spec.startsWith('three/')),
+      )
+      .map(([path]) => path);
+    expect(offenders).toEqual([]);
   });
 });
