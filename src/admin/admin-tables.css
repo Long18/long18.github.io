@@ -66,7 +66,7 @@
 .admin-root .md__detail { position: sticky; top: calc(var(--adm-bar-h) + var(--space-6)); max-height: calc(100svh - var(--adm-bar-h) - var(--space-8)); overflow-y: auto; }
 @media (max-width: 79.99rem) {
   .admin-root .md[data-open] { grid-template-columns: minmax(0, 1fr); }
-  .admin-root .md__detail { position: fixed; inset: 0 0 0 auto; z-index: 60; width: min(30rem, 100vw); max-height: none; border-radius: 0; box-shadow: var(--hud-shadow); }
+  .admin-root .md__detail { position: fixed; inset: 0 0 0 auto; z-index: 60; width: min(30rem, 100vw); max-height: none; border-radius: 0; box-shadow: var(--ui-shadow); }
 }
 
 .admin-root .crud { width: min(35rem, calc(100vw - 2rem)); max-height: 90vh; padding: 0; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-paper); color: var(--color-ink); }

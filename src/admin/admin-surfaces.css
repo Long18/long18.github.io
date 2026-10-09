@@ -63,7 +63,7 @@
 .admin-root .who__main code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); color: var(--color-ink-muted); }
 .admin-root .who__meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); font-size: var(--text-caption); }
 .admin-root .who__meta .btn--sm { margin-left: var(--space-1); }
-.admin-root .avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-ink); color: var(--hud-fg); font-size: var(--text-label); font-weight: 800; }
+.admin-root .avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-ink); color: var(--ui-fg); font-size: var(--text-label); font-weight: 800; }
 .admin-root .avatar--sm { width: 1.75rem; height: 1.75rem; font-size: var(--text-caption); }
 .admin-root .thumb-sm { width: 1.75rem; height: 1.75rem; border-radius: var(--radius-sm); object-fit: cover; background: var(--color-paper-sunk); }
 @media (max-width: 64rem) { .admin-root .overview-row { grid-template-columns: 1fr; } }
@@ -102,7 +102,7 @@
 
 /* Badges */
 .admin-root .badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-paper-sunk); color: var(--color-ink); font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
-.admin-root .badge--live { background: var(--color-ink); color: var(--hud-fg); }
+.admin-root .badge--live { background: var(--color-ink); color: var(--ui-fg); }
 .admin-root .badge--soon { background: var(--color-accent-soft); }
 .admin-root .badge--vi { border: 1px dashed var(--color-accent-strong); background: transparent; }
 .admin-root .badge--warn { border: 1px solid currentColor; background: transparent; color: var(--color-signal); }

@@ -11,7 +11,7 @@ export function HudSound({ locale }: HudSoundProps) {
   return (
     <div className="hud__top-left">
       <button
-        className="hud-button hud-audio glass"
+        className="hud-button hud-audio ink-pill"
         type="button"
         aria-label={translate(locale, 'hud.sound.label')}
         aria-pressed={soundOn}

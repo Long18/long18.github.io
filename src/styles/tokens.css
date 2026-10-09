@@ -64,10 +64,21 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
 
+  /* Surfaces for plain and admin pages (ink on paper); Task 11 folds these into the ink classes */
+  --ui-fg: var(--color-ink);
+  --ui-fg-muted: var(--color-ink-muted);
+  --ui-surface: var(--color-paper);
+  --ui-surface-hover: var(--color-paper-sunk);
+  --ui-border: var(--color-ink);
+  --ui-line: var(--color-line-strong);
+  --ui-line-strong: var(--color-ink);
+  --ui-shadow: var(--shadow-hard);
+  --ui-blur: 0px;
+
   /* Layout */
-  --hud-inset-x: var(--space-5); /* 20px from the left and right edges */
-  --hud-inset-y: var(--space-4); /* 16px from the top and bottom edges */
-  --hud-control: 2.75rem; /* 44px: minimum touch target */
+  --edge-x: var(--space-5); /* 20px from the left and right edges */
+  --edge-y: var(--space-4); /* 16px from the top and bottom edges */
+  --control-size: 2.75rem; /* 44px: minimum touch target */
   --ruler-width: 18.75rem; /* 300px window onto the ruler track */
   --ruler-tick-gap: 0.75rem; /* 12px between ticks */
   --dock-width: 27.25rem; /* 436px */

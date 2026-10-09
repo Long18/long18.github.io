@@ -9,6 +9,7 @@
   gap: var(--space-3);
   height: 2.5rem;
   padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
   font-family: var(--font-label);
   font-size: var(--text-body-sm);
   letter-spacing: var(--tracking-label);

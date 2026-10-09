@@ -37,9 +37,9 @@ export function ExploreLayer({ view }: { view: ExploreView }) {
       <ul className="tiles" aria-label={view.allLabel}>
         {view.tiles.map((tile) => (
           <li key={tile.slug}>
-            <a className="tile" href={`/projects/${tile.slug}/`}>
+            <a className="tile ink-card" href={`/projects/${tile.slug}/`}>
               <strong>{tile.title}</strong>
-              <span className="ui-label">{tile.label}</span>
+              <span className="ink-label">{tile.label}</span>
             </a>
           </li>
         ))}

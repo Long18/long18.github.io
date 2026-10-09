@@ -14,7 +14,7 @@ body {
   min-height: 100svh;
   overflow: hidden;
   background-color: var(--color-ink);
-  color: var(--hud-fg);
+  color: var(--ui-fg);
   font-family: var(--font-ui);
   font-size: var(--text-body);
   line-height: 1.4;
@@ -64,13 +64,13 @@ a {
 }
 
 .glass {
-  color: var(--hud-fg);
-  background: var(--hud-surface);
-  border: 1px solid var(--hud-border);
+  color: var(--ui-fg);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
   border-radius: var(--radius-pill);
-  box-shadow: var(--hud-shadow);
-  -webkit-backdrop-filter: saturate(120%) blur(var(--hud-blur));
-  backdrop-filter: saturate(120%) blur(var(--hud-blur));
+  box-shadow: var(--ui-shadow);
+  -webkit-backdrop-filter: saturate(120%) blur(var(--ui-blur));
+  backdrop-filter: saturate(120%) blur(var(--ui-blur));
   transition:
     color var(--duration-theme),
     background var(--duration-theme),
@@ -80,7 +80,7 @@ a {
 
 button.glass:hover,
 a.glass:hover {
-  background: var(--hud-surface-hover);
+  background: var(--ui-surface-hover);
 }
 
 .ui-label {

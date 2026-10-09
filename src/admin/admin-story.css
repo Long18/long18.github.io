@@ -3,7 +3,7 @@
   padding: var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-ink);
-  color: var(--hud-fg);
+  color: var(--ui-fg);
   font-family: var(--font-display);
   font-size: var(--text-lead);
   font-weight: 700;
@@ -20,7 +20,7 @@
 
 .admin-root .accent-readout .accent-preview + .accent-preview {
   margin-top: var(--space-2);
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 .admin-root .accent-preview mark {
@@ -71,7 +71,7 @@
   height: 1.75rem;
   border-radius: 50%;
   background: var(--color-ink);
-  color: var(--hud-fg);
+  color: var(--ui-fg);
   font-family: var(--font-display);
   font-weight: 700;
 }

@@ -20,5 +20,5 @@ export function HudKeys({ locale, state, gateShown }: HudKeysProps) {
   if (!fine || state === 'loading' || state === 'menu') return null;
   const key = state === 'gate' ? 'hud.keys.hold' : gateShown ? 'hud.keys.holdMenu' : 'hud.keys.scrollMenu';
 
-  return <p className="hud-keys ui-label">{translate(locale, key)}</p>;
+  return <p className="hud-keys ink-label">{translate(locale, key)}</p>;
 }

@@ -47,7 +47,7 @@
 
 .admin-root .block { border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-paper); }
 .admin-root .block__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
-.admin-root .block__kind { min-width: 4.5rem; padding: 0 var(--space-2); border-radius: 4px; background: var(--color-ink); color: var(--hud-fg); font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-label); text-align: center; text-transform: uppercase; }
+.admin-root .block__kind { min-width: 4.5rem; padding: 0 var(--space-2); border-radius: 4px; background: var(--color-ink); color: var(--ui-fg); font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-label); text-align: center; text-transform: uppercase; }
 .admin-root .block__sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-root .block__body { padding: var(--space-3); border-top: 1px solid var(--color-line); }
 .admin-root .add-block { display: flex; flex-wrap: wrap; gap: var(--space-1); padding-top: var(--space-1); }
@@ -75,7 +75,7 @@
 /* Cover thumbnails in lists */
 .admin-root .thumb { width: 4.5rem; }
 .admin-root .thumb img, .admin-root .thumb__soon { display: block; width: 4rem; aspect-ratio: 16 / 10; border-radius: 6px; object-fit: cover; background: var(--color-ink); }
-.admin-root .thumb__soon { display: grid; place-items: center; color: var(--hud-fg-muted); font-size: 0.5rem; font-weight: 800; letter-spacing: var(--tracking-label); text-align: center; text-transform: uppercase; }
+.admin-root .thumb__soon { display: grid; place-items: center; color: var(--ui-fg-muted); font-size: 0.5rem; font-weight: 800; letter-spacing: var(--tracking-label); text-align: center; text-transform: uppercase; }
 
 @media (max-width: 64rem) {
   .admin-root .editor { grid-template-columns: 1fr; }

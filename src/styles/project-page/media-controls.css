@@ -20,8 +20,8 @@
   z-index: 2;
   display: grid;
   place-items: center;
-  width: var(--hud-control);
-  height: var(--hud-control);
+  width: var(--control-size);
+  height: var(--control-size);
   border-radius: var(--radius-pill);
   color: inherit;
 }

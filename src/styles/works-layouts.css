@@ -26,7 +26,7 @@
 }
 
 .plain .group .pill:not([aria-current='page']):hover {
-  background: var(--hud-surface-hover);
+  background: var(--ui-surface-hover);
 }
 
 .plain .pill__count {
@@ -38,7 +38,7 @@
 
 .plain .count {
   margin: var(--space-6) 0 0;
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 /* Showcase */
@@ -61,7 +61,7 @@
   display: flex;
   gap: var(--space-2);
   margin: var(--space-3) 0 0;
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 .plain .show__body {
@@ -180,7 +180,7 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   font-size: var(--text-body-sm);
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 .plain .card__foot {

@@ -20,7 +20,7 @@ export function HudRuler({ locale }: HudRulerProps) {
       aria-label={translate(locale, 'hud.ruler.aria')}
       style={{ ['--ruler-ticks' as string]: 120, ['--ruler-progress' as string]: progress }}
     >
-      <div className="ruler__track ui-label" aria-hidden="true">
+      <div className="ruler__track ink-label" aria-hidden="true">
         {MARKS.map((at, index) => (
           <span key={at} className="ruler__major" style={{ ['--at' as string]: at }}>
             {stageLabel(locale, index)}

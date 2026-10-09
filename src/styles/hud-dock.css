@@ -3,13 +3,13 @@
 .dock {
   position: absolute;
   left: 50%;
-  bottom: var(--hud-inset-y);
-  width: min(var(--dock-width), calc(100vw - 2 * var(--hud-inset-x)));
+  bottom: var(--edge-y);
+  width: min(var(--dock-width), calc(100vw - 2 * var(--edge-x)));
   translate: -50% 0;
   display: grid;
   gap: var(--space-1);
   padding: var(--space-1);
-  border-radius: calc(var(--dock-height) / 2);
+  border-radius: calc(var(--dock-height) / 2); /* pill when closed, card radius when the menu opens */
   transition:
     opacity var(--duration-theme),
     border-radius var(--duration-slow) var(--ease-out);
@@ -27,9 +27,13 @@
   display: grid;
   place-items: center;
 }
+/* The dock card already carries the hard shadow; its buttons stay flat. */
+.dock .ink-pill {
+  box-shadow: none;
+}
 .dock__mark {
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-ink);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.375rem;
@@ -42,10 +46,7 @@
   display: grid;
   place-items: center;
   height: 3rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-weight: 500;
+  background: var(--color-accent);
   text-align: center;
   text-decoration: none;
 }
@@ -66,10 +67,10 @@
   text-decoration: none;
 }
 .dock__menu a:hover {
-  background: var(--hud-border);
+  background: var(--color-paper-sunk);
 }
 .dock__menu a[aria-disabled='true'] {
-  color: var(--hud-fg-muted);
+  color: var(--color-ink-muted);
   pointer-events: none;
 }
 .dock__soon {
@@ -97,18 +98,22 @@
     display: none;
   }
   .hud__top-right {
-    left: calc(var(--hud-inset-x) + var(--hud-control) + var(--space-5));
-    height: var(--hud-control);
+    left: calc(var(--edge-x) + var(--control-size) + var(--space-5));
+    height: var(--control-size);
   }
   .hud__top-right .hud-pill {
     display: none; /* language moves into the dock menu */
   }
-  .timeline {
+  .hud-timeline {
     display: flex;
     width: 100%;
   }
   .hint {
-    bottom: 7.5rem;
+    bottom: 6.5rem;
+  }
+  .gate__pill {
+    min-width: min(15rem, calc(100vw - 2 * var(--edge-x)));
+    padding-inline: var(--space-4);
   }
   /* No room beside the ring: the tip sits above it. */
   .control-tip {
@@ -116,7 +121,7 @@
     left: 50%;
     translate: -50% -100%;
     width: max-content;
-    max-width: calc(100vw - 2 * var(--hud-inset-x));
+    max-width: calc(100vw - 2 * var(--edge-x));
     animation: none;
   }
 }

@@ -19,7 +19,7 @@
   align-items: center;
   width: var(--space-8);
   min-height: var(--space-8);
-  color: var(--hud-fg);
+  color: var(--ui-fg);
   text-decoration: none;
 }
 
@@ -29,7 +29,7 @@
   width: var(--space-5);
   height: 3px;
   border-radius: 2px;
-  background: var(--hud-line);
+  background: var(--ui-line);
   transition: width var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out);
 }
 
@@ -88,7 +88,7 @@
   gap: var(--space-8);
   margin-top: var(--space-12);
   padding: var(--space-10) 0;
-  border-top: 1px solid var(--hud-line);
+  border-top: 1px solid var(--ui-line);
   text-decoration: none;
 }
 

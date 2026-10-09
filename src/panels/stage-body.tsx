@@ -20,13 +20,13 @@ function Card({
   children?: ReactNode;
 }) {
   return (
-    <article className="card">
-      {eyebrow ? <p className="card__eyebrow ui-label">{eyebrow}</p> : null}
+    <article className="card ink-card">
+      {eyebrow ? <p className="card__eyebrow ink-label">{eyebrow}</p> : null}
       <h2 className="card__title">{title}</h2>
       {text ? <p className="card__text">{text}</p> : null}
       {children}
       {action && href ? (
-        <a className="card__action" href={href}>
+        <a className="card__action ink-pill" href={href}>
           {action}
         </a>
       ) : null}
@@ -65,8 +65,8 @@ export function StageBody({ view }: { view: StageView }) {
         <StageHeadline view={view} />
         <ol className="entries">
           {view.entries.map((entry) => (
-            <li className="entry" key={entry.when} aria-current={entry.current ? 'true' : undefined}>
-              <span className="entry__when ui-label">{entry.when}</span>
+            <li className="entry ink-card" key={entry.when} aria-current={entry.current ? 'true' : undefined}>
+              <span className="entry__when ink-label">{entry.when}</span>
               <span className="entry__what">
                 <strong>{entry.title}</strong>
                 {entry.detail ? <span>{entry.detail}</span> : null}

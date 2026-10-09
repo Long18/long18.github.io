@@ -42,7 +42,6 @@ export function BootApp() {
   }, [step]);
 
   useEffect(() => {
-    document.documentElement.dataset.hudTheme = sceneTone;
     document.documentElement.dataset.scene = sceneTone;
     const counter = document.getElementById('fp-backdrop__counter');
     if (counter) counter.hidden = phase !== 'loading';

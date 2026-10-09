@@ -48,19 +48,3 @@
   background: var(--color-accent);
   height: 100%;
 }
-
-/*
- * Transitional aliases: the HUD CSS still reads --hud-*; Task 11 rewrites it.
- * Paper values, so the HUD sits on paper instead of dark glass.
- */
-:root {
-  --hud-fg: var(--color-ink);
-  --hud-fg-muted: var(--color-ink-muted);
-  --hud-surface: var(--color-paper);
-  --hud-surface-hover: var(--color-paper-sunk);
-  --hud-border: var(--color-ink);
-  --hud-line: var(--color-line-strong);
-  --hud-line-strong: var(--color-ink);
-  --hud-shadow: var(--shadow-hard);
-  --hud-blur: 0px;
-}

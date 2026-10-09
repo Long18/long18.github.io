@@ -4,26 +4,22 @@
 
 .explore__bar {
   position: absolute;
-  top: calc(var(--hud-inset-y) + var(--hud-control) + var(--space-4));
-  right: var(--hud-inset-x);
+  top: calc(var(--edge-y) + var(--control-size) + var(--space-4));
+  right: var(--edge-x);
   z-index: 2;
 }
 
 .explore__view {
-  min-height: var(--hud-control);
+  min-height: var(--control-size);
   padding: 0 var(--space-4);
 }
 
 /* List cards use the yellow tip style the map card uses. */
 .content.explore .tile {
   background: var(--color-accent);
-  border: var(--border-ink);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-ink);
 }
 
-.content.explore .tile .ui-label {
+.content.explore .tile .ink-label {
   color: var(--color-ink);
 }
 
@@ -39,7 +35,7 @@
 .content.explore[data-view='list'] .tiles {
   position: absolute;
   z-index: 1;
-  inset: calc(var(--hud-inset-y) + var(--hud-control) * 2 + var(--space-8)) var(--hud-inset-x) 9.5rem;
+  inset: calc(var(--edge-y) + var(--control-size) * 2 + var(--space-8)) var(--edge-x) 9.5rem;
   width: min(52rem, 100%);
   margin: 0 auto;
   overflow: auto;

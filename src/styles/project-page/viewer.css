@@ -11,7 +11,7 @@
   border: 0;
   overflow: hidden;
   background: oklch(0.12 0.008 107 / 0.96);
-  color: var(--hud-fg);
+  color: var(--ui-fg);
 }
 
 .viewer::backdrop {
@@ -112,7 +112,7 @@
 }
 
 .viewer__caption {
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 @media (max-width: 48rem) {

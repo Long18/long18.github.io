@@ -30,7 +30,7 @@ export function HudDock({ locale }: HudDockProps) {
   const resumeUrl = loadSnapshot(locale).profile.resume_url;
 
   return (
-    <div className="dock glass">
+    <div className="dock ink-card">
       <ul className="dock__menu" id="dock-menu">
         {MENU.map(([key, id]) => (
           <li key={id}>
@@ -42,7 +42,7 @@ export function HudDock({ locale }: HudDockProps) {
       </ul>
       <div className="dock__row">
         <a
-          className="dock__round dock__mark"
+          className="dock__round dock__mark ink-pill"
           href="#start"
           aria-label={translate(locale, 'hud.dock.mark.aria')}
           onClick={(event) => {
@@ -52,11 +52,11 @@ export function HudDock({ locale }: HudDockProps) {
         >
           <LayoutGrid size={22} />
         </a>
-        <a className="dock__cta" href={`mailto:${loadSnapshot(locale).profile.email}`}>
+        <a className="dock__cta ink-pill" href={`mailto:${loadSnapshot(locale).profile.email}`}>
           {translate(locale, 'hud.dock.cta')}
         </a>
         <button
-          className="dock__round dock__menu-button"
+          className="dock__round dock__menu-button ink-pill"
           type="button"
           aria-label={translate(locale, 'hud.dock.menu.aria')}
           aria-expanded={menuOpen}

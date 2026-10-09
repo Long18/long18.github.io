@@ -1,37 +1,37 @@
 /* ---------- segmented timeline (narrow viewports) ---------- */
-.timeline {
+.hud-timeline {
   display: none;
   align-items: center;
   gap: var(--space-2);
   pointer-events: auto;
 }
-.timeline__bars {
+.hud-timeline__bars {
   display: flex;
   flex: auto;
   gap: 3px;
 }
-.timeline__bar {
+.hud-timeline__bar {
   flex: 1 1 0;
   height: 2px;
   border-radius: 1px;
-  background: var(--hud-line);
+  background: var(--color-ink-muted);
   overflow: hidden;
 }
-.timeline__bar > span {
+.hud-timeline__bar > span {
   display: block;
   height: 100%;
-  background: var(--hud-fg);
+  background: var(--color-ink);
   transform-origin: left;
   transform: scaleX(var(--fill, 0));
 }
-.timeline__count {
+.hud-timeline__count {
   width: 7ch;
   text-align: right;
   font-family: var(--font-label);
   font-size: var(--text-caption);
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
-  color: var(--hud-fg);
+  color: var(--color-ink);
 }
 
 /* ---------- a tip beside the control it explains ---------- */
@@ -43,8 +43,10 @@
   max-width: 16rem;
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
+  border: var(--border-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  background: var(--color-accent);
   color: var(--color-ink);
   font-size: var(--text-body-sm);
   font-weight: 600;
@@ -62,11 +64,10 @@
 .hud-keys {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--hud-inset-y) + var(--dock-height) + var(--space-2));
+  bottom: calc(var(--edge-y) + var(--dock-height) + var(--space-2));
   translate: -50% 0;
   margin: 0;
-  color: var(--hud-fg-muted);
-  font-size: var(--text-caption);
+  color: var(--color-ink);
   white-space: nowrap;
   pointer-events: none;
 }

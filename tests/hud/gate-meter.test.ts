@@ -7,8 +7,8 @@ describe('gate meter', () => {
     expect([0, 19, 20, 100].map(coinsShown)).toEqual([0, 0, 1, 5]);
   });
   it('clamps the hold fill to 0..1', () => {
-    expect(gateFill(0.5, true)).toBe(0.5);
-    expect(gateFill(1.2, true)).toBe(1);
-    expect(gateFill(-0.1, false)).toBe(0);
+    expect(gateFill(0.5)).toBe(0.5);
+    expect(gateFill(1.2)).toBe(1);
+    expect(gateFill(-0.1)).toBe(0);
   });
 });

@@ -10,7 +10,7 @@ export function HudLanguage({ locale }: HudLanguageProps) {
 
   return (
     <button
-      className="hud-pill glass"
+      className="hud-pill ink-pill"
       type="button"
       aria-label={translate(locale, locale === 'en' ? 'hud.language.ariaEn' : 'hud.language.ariaVi')}
       onClick={() => setLocale(next)}

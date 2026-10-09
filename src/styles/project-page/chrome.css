@@ -14,16 +14,16 @@ body:has(.plain.project) {
 
 .plain:is(.works, .project) {
   /* Port's plain pages sit on ink; keep the dark HUD tokens even when a light scene was last active. */
-  --hud-fg: oklch(0.964 0.005 95 / 0.94);
-  --hud-fg-muted: oklch(0.964 0.005 95 / 0.64);
-  --hud-surface: oklch(0 0 0 / 0.38);
-  --hud-surface-hover: oklch(0 0 0 / 0.5);
-  --hud-border: oklch(1 0 0 / 0.12);
-  --hud-line: oklch(1 0 0 / 0.35);
+  --ui-fg: oklch(0.964 0.005 95 / 0.94);
+  --ui-fg-muted: oklch(0.964 0.005 95 / 0.64);
+  --ui-surface: oklch(0 0 0 / 0.38);
+  --ui-surface-hover: oklch(0 0 0 / 0.5);
+  --ui-border: oklch(1 0 0 / 0.12);
+  --ui-line: oklch(1 0 0 / 0.35);
   --plain-measure: 42rem;
   max-width: 76rem;
   padding: var(--space-4) var(--space-6) var(--space-12);
-  color: var(--hud-fg);
+  color: var(--ui-fg);
   background: transparent;
   line-height: 1.55;
 }
@@ -39,21 +39,21 @@ body:has(.plain.project) {
 
 .plain .plain__nav a {
   text-decoration: none;
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 /* ---------- glass pills ---------- */
 .plain .glass {
-  background: var(--hud-surface);
-  border: 1px solid var(--hud-border);
-  backdrop-filter: blur(var(--hud-blur));
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  backdrop-filter: blur(var(--ui-blur));
 }
 
 .plain .pill {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--hud-control);
+  min-height: var(--control-size);
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   font-size: var(--text-body-sm);
@@ -63,7 +63,7 @@ body:has(.plain.project) {
 }
 
 .plain .pill:hover {
-  background: var(--hud-surface-hover);
+  background: var(--ui-surface-hover);
 }
 
 .plain .pill--solid,
@@ -92,7 +92,7 @@ body:has(.plain.project) {
 
 .plain .muted,
 .plain .soon {
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 .plain .soon {
@@ -105,7 +105,7 @@ body:has(.plain.project) {
   align-items: center;
   gap: var(--space-2);
   margin: var(--space-10) 0 var(--space-3);
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 .plain .level--flush {
@@ -154,7 +154,7 @@ body:has(.plain.works, .plain.project) {
 
 .plain .topbar__title {
   margin: 0;
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 .plain .topbar__muted {
@@ -165,7 +165,7 @@ body:has(.plain.works, .plain.project) {
   max-width: 36ch;
   margin: var(--space-4) 0 0;
   font-size: var(--text-lead);
-  color: var(--hud-fg-muted);
+  color: var(--ui-fg-muted);
 }
 
 .plain .chips {

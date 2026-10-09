@@ -192,6 +192,38 @@ export function applyVars(style: Pick<CSSStyleDeclaration, 'setProperty'>, vars:
 - [ ] `node scripts/check-docs.mjs` and `pnpm verify` pass; status table says what is built and what is not.
 - [ ] Commit `docs(design): record the ink redesign status`.
 
+## 16. Task 14: Ink duotone for project images and Explore thumbnails
+
+Owner feedback 2026-11-24: project covers clash with the ink look; Explore needs thumbnails.
+
+**Files:** Create `src/components/ink/ink-duotone-filter.tsx` (`InkDuotoneFilter`: one SVG `<filter id="ink-duotone">` with `feColorMatrix type="saturate" values="0"` then `feComponentTransfer` mapping dark to `--color-ink` (#14140f) and light to `--color-paper` (#f4f3ef)), rendered once next to `WobbleFilter`; `.ink-photo` class in `src/styles/ink.css` (`filter: url(#ink-duotone) contrast(1.15)`, 2px ink border, `--radius-card`). Modify `src/engine/stages/explore/explore-marker-card.tsx` (cover thumbnail on top of the card, 16:9, `.ink-photo`, `alt=""`), shipped cards (`.ink-photo` on covers). Test `tests/engine/stages/explore.test.tsx` (card markup has the project cover URL and `ink-photo`; project without cover renders no img).
+
+- [ ] Test first (RED), implement, GREEN, `pnpm verify`, shots `explore-card-*`, `shipped-*`, commit `feat(stages): print project covers in ink duotone`.
+
+## 17. Task 15: Shipped players carry the cards
+
+**Files:** `src/engine/stages/shipped/**`, `src/styles/shipped.css`. Each card is carried in by one character (cycle `new_yellow`, `new_blue`, `new_red`): the character walks in from the side under the card over the card's window, sets it on the shelf at its mark, then steps back and cheers (CSS keyframe one-shot driven by `--c` crossing 1). Hold `--hold` makes the crowd lean in. Test: `shippedVars` adds `--walk-N` per card over `[mark - 0.2, mark]`, `vars(1)` all `--walk-N: 1`.
+
+- [ ] RED, GREEN, verify, shots, commit `feat(stages): let the shipped crew carry each card in`.
+
+## 18. Task 16: Stack players feed coins into a pool
+
+**Files:** `src/engine/stages/stack/**`, `src/styles/stack.css`. Replace the falling columns with a pool (an ink-drawn basin SVG) at the bottom; characters walk in from both sides carrying one coin above the head and drop it into the pool along an arc; landed coins pile in the pool in rows. One character per coin cycling the three PNGs; per coin `--carry-N` over its window and `--drop-N` after. Tap still flips a landed coin. Test: `stackVars(1, n)` all `--drop-N: 1`; window order is monotonic.
+
+- [ ] RED, GREEN, verify, shots, commit `feat(stages): carry skill coins into the pool`.
+
+## 19. Task 17: Timeline runner spawns a player per milestone
+
+**Files:** `src/engine/stages/timeline/**`, `src/styles/timeline.css`. A runner character runs along the road with `--road` (position on the path via `offset-path` or the same x mapping as signposts, with a run bob). Each time the runner passes a signpost, a new character pops out of that signpost with a jump keyframe and stays standing there (`--spawn-N` 0→1 at the sign's mark; one-shot jump animation on crossing). Test: `timelineVars(t, years)` gives `--spawn-N: 1` exactly for signs with mark ≤ t; `vars(1)` all spawned.
+
+- [ ] RED, GREEN, verify, shots (mid and end), commit `feat(stages): spawn a player at each timeline milestone`.
+
+## 20. Task 18: Fill the opening screens
+
+**Files:** `src/engine/stages/press-start/**`, `src/engine/stages/player/**`, their CSS. Press-start: a crowd of small characters (the three PNGs at small sizes, deterministic positions) along the baseline, an endless coin strip marquee (`coin.png`) along the bottom like a ticker, idle bobbing (CSS, paused under reduced motion). Player stage: the walker joins a small crowd, coins pop out of the stat card as `--bar` fills. No new text. Test: markup counts (crowd size from config, marquee present); reduced-motion CSS rule present.
+
+- [ ] RED, GREEN, verify, shots, commit `feat(stages): fill the opening with a crowd and coin ticker`.
+
 ## Known gaps
 
 - Manifest permission fields for `public/art/dontlookup/**` stay pending until the owner sends author, date, scope and credit.

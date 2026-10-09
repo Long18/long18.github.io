@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 
 import { stageCopy } from '../content/stage-copy';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
@@ -16,23 +16,28 @@ export function HudGate({ locale }: HudGateProps) {
   const gate = useExperienceStore((state) => state.snapshot.gate);
   const phase = useExperienceStore((state) => state.snapshot.phase);
   const send = useExperienceStore((state) => state.send);
-  const fill = gateFill(gate?.holdProgress ?? 0, gate?.holding ?? false);
-  const label =
-    phase === 'gate'
-      ? (stageCopy(loadSnapshot(locale), locale, 'press-start')['hold-label'] ?? '')
-      : translate(locale, 'hud.gate.ariaContinue');
+  const fill = gateFill(gate?.holdProgress ?? 0);
+  const atStart = phase === 'gate';
+  // Memoized: the pill re-renders every hold frame; the copy only changes with locale and phase.
+  const { label, aria } = useMemo(() => {
+    const start = stageCopy(loadSnapshot(locale), locale, 'press-start')['hold-label'] ?? '';
+    return atStart
+      ? { label: start, aria: start }
+      : { label: translate(locale, 'hud.gate.holdContinue'), aria: translate(locale, 'hud.gate.ariaContinue') };
+  }, [locale, atStart]);
 
   return (
     <div className="gate" data-holding={gate?.holding ? 'true' : undefined} style={{ '--hold': fill } as CSSProperties}>
       <button
         className="gate__pill ink-pill"
         type="button"
-        aria-label={label}
+        aria-label={aria}
         data-pressed={gate?.holding ? '' : undefined}
         onPointerDown={() => send({ type: 'holdStart' })}
         onPointerUp={() => send({ type: 'holdEnd' })}
         onPointerCancel={() => send({ type: 'holdEnd' })}
         onPointerLeave={() => send({ type: 'holdEnd' })}
+        onBlur={() => send({ type: 'holdEnd' })}
         onKeyDown={(event) => {
           if (!isHoldKey(event.key)) return;
           event.preventDefault();

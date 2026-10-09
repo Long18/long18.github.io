@@ -13,37 +13,36 @@
 .hud__top-left,
 .hud__top-right {
   position: absolute;
-  top: var(--hud-inset-y);
+  top: var(--edge-y);
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 .hud__top-left {
-  left: var(--hud-inset-x);
+  left: var(--edge-x);
 }
 .hud__top-right {
-  right: var(--hud-inset-x);
+  right: var(--edge-x);
 }
 
 .hud-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--hud-control);
-  height: var(--hud-control);
+  width: var(--control-size);
+  height: var(--control-size);
 }
 
 .hud-pill {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  height: var(--hud-control);
+  height: var(--control-size);
   padding: 0 var(--space-4);
-  font-weight: 500;
   white-space: nowrap;
 }
 .hud-pill__muted {
-  color: var(--hud-fg-muted);
+  color: var(--color-ink-muted);
 }
 
 /* On: the wave pulses. Off: only the straight stroke, never a flipped icon. */
@@ -77,7 +76,7 @@
 /* ---------- progress ruler (wide viewports) ---------- */
 .ruler {
   position: absolute;
-  top: var(--hud-inset-y);
+  top: var(--edge-y);
   left: 50%;
   width: var(--ruler-width);
   height: 3.75rem;
@@ -88,6 +87,7 @@
 }
 .ruler__track {
   position: absolute;
+  pointer-events: none; /* wider than the ruler: it must not cover the sound button */
   top: 0;
   left: 50%; /* the indicator is the origin; --ruler-progress slides the track under it */
   height: 100%;
@@ -96,7 +96,7 @@
   /* minor ticks: one 1px line every tick gap, 9px tall */
   background-image: repeating-linear-gradient(
     90deg,
-    var(--hud-line) 0 1px,
+    var(--color-ink-muted) 0 1px,
     transparent 1px var(--ruler-tick-gap)
   );
   background-size: 100% 9px;
@@ -111,14 +111,14 @@
   justify-items: center;
   gap: 3px;
   translate: -50% 0;
-  color: var(--hud-line-strong);
+  color: var(--color-ink);
   white-space: nowrap;
 }
 .ruler__major::before {
   content: '';
   width: 1px;
   height: 18px;
-  background: var(--hud-line-strong);
+  background: var(--color-ink);
 }
 .ruler__indicator {
   position: absolute;
@@ -127,7 +127,7 @@
   width: 2px;
   height: 18px;
   translate: -50% 0;
-  background: var(--hud-fg);
+  background: var(--color-ink);
   transition: opacity var(--duration-base);
 }
 
@@ -165,24 +165,24 @@
   letter-spacing: var(--tracking-nav);
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--hud-fg-muted);
+  color: var(--color-ink-muted);
   transition: color var(--duration-base);
 }
 .ruler__jump::after {
   content: '';
   width: 28px;
   height: 1px;
-  background: var(--hud-line-strong);
+  background: var(--color-ink);
   transition:
     width var(--duration-base),
     background var(--duration-base);
 }
 .ruler__jump:is(:hover, [aria-current='step']) {
-  color: var(--hud-fg);
+  color: var(--color-ink);
 }
 .ruler__jump:is(:hover, [aria-current='step'])::after {
   width: 40px;
-  background: var(--hud-fg);
+  background: var(--color-ink);
 }
 .ruler__jump[aria-current='step']::after {
   height: 2px;

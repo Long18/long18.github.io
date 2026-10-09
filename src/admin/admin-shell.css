@@ -47,7 +47,7 @@ body:has(.admin-root) {
   border-radius: var(--radius-md);
   background: color-mix(in oklch, var(--color-paper) 70%, transparent);
   backdrop-filter: blur(16px);
-  box-shadow: var(--hud-shadow);
+  box-shadow: var(--ui-shadow);
 }
 
 .adm-bar__brand {
@@ -129,7 +129,7 @@ body:has(.admin-root) {
   height: 2rem;
   border-radius: 50%;
   background: var(--color-ink);
-  color: var(--hud-fg);
+  color: var(--ui-fg);
   font-size: var(--text-label);
   font-weight: 800;
 }
@@ -148,7 +148,7 @@ body:has(.admin-root) {
   width: min(20rem, 85vw);
   padding: var(--space-4);
   background: var(--color-paper);
-  box-shadow: var(--hud-shadow);
+  box-shadow: var(--ui-shadow);
 }
 
 .adm-sheet__foot {
@@ -189,7 +189,7 @@ body:has(.admin-root) {
   .admin-root .adm-bar .adm-bar__menu {
     display: inline-grid;
     place-items: center;
-    width: var(--hud-control);
-    height: var(--hud-control);
+    width: var(--control-size);
+    height: var(--control-size);
   }
 }

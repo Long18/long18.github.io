@@ -4,7 +4,6 @@ export function coinsShown(progress: number): number {
 }
 
 /** Pill fill 0..1 from core's hold progress (core already drains it when released). */
-export function gateFill(holdProgress: number, holding: boolean): number {
-  void holding;
+export function gateFill(holdProgress: number): number {
   return Math.min(1, Math.max(0, holdProgress));
 }
