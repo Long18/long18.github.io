@@ -1,0 +1,81 @@
+/* ---------- stack stage: skill coins drop into columns; tap to flip ---------- */
+.stack {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  color: var(--color-ink);
+}
+.stack__counter {
+  display: inline-flex;
+  padding-inline: var(--space-3);
+  align-items: center;
+  gap: var(--space-2);
+}
+.stack__count {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.stack__columns {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 4px solid var(--color-ink);
+  transform: translateY(calc(var(--hold, 0) * -6px));
+}
+.stack__column {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+}
+.stack__coin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(2.75rem, 8vw, 4.5rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: var(--c, 1);
+  transform: translateY(calc((1 - var(--c, 1)) * -70vh)) rotate(0deg);
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s;
+}
+.stack__coin[data-flipped] {
+  transform: translateY(calc((1 - var(--c, 1)) * -70vh)) rotate(360deg);
+}
+.stack__coin > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stack__face {
+  position: relative;
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff; /* hides the dollar sign printed on coin.png */
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.75rem;
+}
+.stack__name {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  transform: translate(-50%, 60%);
+  padding: 0 var(--space-2);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack__coin { transition: none; }
+}

@@ -37,6 +37,7 @@ const stageSiteText = [
   { key: 'stage.shipped.eyebrow', value: { en: 'Game · Featured · N of 3', vi: 'Game · Featured · N / 3' } },
   { key: 'stage.shipped.action', value: { en: 'Open the project', vi: 'Mở project' } },
   { key: 'stage.shipped.game-label', value: { en: 'SHIPPED', vi: 'ĐÃ RA MẮT' } },
+  { key: 'stage.stack.game-label', value: { en: 'SKILLS', vi: 'KỸ NĂNG' } },
   { key: 'stage.stack.headline', value: { en: 'Stack', vi: 'Stack' } },
   { key: 'stage.stack.subtitle', value: { en: 'what I reach for', vi: 'thứ mình hay dùng' } },
   { key: 'stage.stack.card-eyebrow', value: { en: 'Daily drivers', vi: 'Dùng hằng ngày' } },

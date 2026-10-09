@@ -4,6 +4,8 @@ import {
   siCplusplus,
   siGit,
   siJavascript,
+  siOpenjdk,
+  siSharp,
   siJira,
   siLua,
   siNotion,
@@ -16,7 +18,7 @@ import {
 } from 'simple-icons';
 
 export type SkillCoinFace =
-  | { kind: 'icon'; path: string; hex: string }
+  | { kind: 'icon'; path: string }
   | { kind: 'letters'; text: string };
 
 export type SkillIconInput = {
@@ -25,10 +27,10 @@ export type SkillIconInput = {
   mark: string | null;
 };
 
-type IconEntry = { path: string; hex: string };
+type IconEntry = { path: string };
 
 function fromIcon(icon: SimpleIcon): IconEntry {
-  return { path: icon.path, hex: icon.hex };
+  return { path: icon.path };
 }
 
 /** Skill display name → Simple Icons entry (seed stack skills). */
@@ -37,6 +39,8 @@ const BY_NAME: Record<string, IconEntry> = {
   Git: fromIcon(siGit),
   JavaScript: fromIcon(siJavascript),
   Jira: fromIcon(siJira),
+  Java: fromIcon(siOpenjdk),
+  'C#': fromIcon(siSharp),
   Lua: fromIcon(siLua),
   Notion: fromIcon(siNotion),
   React: fromIcon(siReact),
