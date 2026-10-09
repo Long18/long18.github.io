@@ -1,0 +1,93 @@
+/* ---------- timeline stage: an ink road draws left to right, signposts per year ---------- */
+.timeline {
+  display: grid;
+  gap: var(--space-4);
+  width: min(92vw, 60rem);
+  color: var(--color-ink);
+}
+.timeline__meter {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+}
+.timeline__year {
+  font-family: var(--font-display);
+  font-weight: 800;
+  counter-set: year var(--year, 0);
+}
+.timeline__year::before {
+  content: counter(year);
+}
+.timeline__track {
+  position: relative;
+  height: 9rem;
+}
+.timeline__road {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.timeline__road path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 10px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--road, 0));
+  filter: url(#ink-wobble);
+}
+.timeline[data-tier='low'] .timeline__road path {
+  filter: none;
+}
+/* Signposts up to the active one are on; --on = clamp(0, active - i + 1, 1). */
+.timeline__sign {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  padding: 2px var(--space-2);
+  border: var(--border-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  --on: clamp(0, var(--active, 0) - var(--i, 0) + 1, 1);
+  opacity: var(--on);
+  transform: translateY(calc((1 - var(--on)) * -1rem));
+  transition: opacity 0.2s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.timeline__sign::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: 3.5rem;
+  border-left: 3px solid var(--color-ink);
+}
+.timeline__tips {
+  display: grid;
+}
+/* All tips share one cell; only the one whose --i equals --active shows. */
+.timeline__tip {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: #f2c31a;
+  font-weight: 700;
+  --here: clamp(0, 1 - max(var(--active, 0) - var(--i, 0), var(--i, 0) - var(--active, 0)), 1);
+  opacity: var(--here);
+  transform: translateY(calc((1 - var(--here)) * 0.75rem));
+  transition: opacity 0.2s, transform 0.25s;
+}
+/* Wide screens: the stage panel owns the left column, so the road sits to its right. */
+@media (min-width: 900px) {
+  .timeline {
+    width: min(52vw, 60rem);
+    margin-left: auto;
+    margin-right: 4vw;
+    justify-self: end;
+  }
+}

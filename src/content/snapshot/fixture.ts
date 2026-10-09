@@ -44,6 +44,7 @@ const stageSiteText = [
   { key: 'stage.stack.card-title', value: { en: 'A bit of everything', vi: 'Đủ nghề' } },
   { key: 'stage.stack.card-text', value: { en: 'Games, web, tools. Whatever ships, plus some vIbEcOdE.', vi: 'Game, web, tool. Cái gì ship được là làm, kèm tí vIbEcOdE.' } },
   { key: 'stage.stack.chips', value: { en: stackChips, vi: stackChips } },
+  { key: 'stage.timeline.game-label', value: { en: 'YEAR', vi: 'NĂM' } },
   { key: 'stage.timeline.headline', value: { en: 'Timeline', vi: 'Timeline' } },
   { key: 'stage.timeline.subtitle', value: { en: '2021 to today', vi: '2021 tới giờ' } },
   { key: 'stage.timeline.2025-now', value: { en: 'Amanotes · Game Engineer. Music games, from gameplay to editor tools', vi: 'Game nhạc, từ gameplay tới editor tool' } },

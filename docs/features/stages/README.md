@@ -41,7 +41,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 
 ## 5. Stage data
 
-`stage-data.ts` resolves snapshot rows per stage: `stageDataShipped`, `stageDataStack`, `stageDataTimeline`, `stageDataExplore`. Their types live in each stage folder: `shipped/shipped-data.ts`, `stack/stack-data.ts`, `timeline/timeline-data.ts`, `explore/explore-data.ts`. `stack/skill-icons.ts` resolves a skill's `simple-icons` mark (D25). `explore/explore-map-events.ts` carries the window events the explore panel listens to.
+`stage-data.ts` resolves snapshot rows per stage: `stageDataShipped`, `stageDataStack`, `stageDataExplore`. Their types live in each stage folder: `shipped/shipped-data.ts`, `stack/stack-data.ts`, `explore/explore-data.ts`. Timeline reads its own rows through `timeline/timeline-snapshot-data.ts` (`timelineData`). `stack/skill-icons.ts` resolves a skill's `simple-icons` mark (D25). `explore/explore-map-events.ts` carries the window events the explore panel listens to.
 
 ## 6. Source folders
 
@@ -51,7 +51,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Host | `src/engine/stages/dom-stage-host.ts`, `src/app/stage-host.tsx`, `src/app/stage-for.ts`, `src/styles/scene.css` |
 | Registry and placeholders | `src/engine/stages/stage-registry.ts`, `placeholder-stage.tsx` |
 | Stage text panels | `src/panels/**` |
-| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts` |
+| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts` |
 
 ## 7. Covers
 
@@ -69,9 +69,14 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 
 `stack/stack-stage.tsx` draws stage 3: `stackStage(snapshot)` (same factory pattern as shipped) closes over the coin count from `stageDataStack`; `hold(p)` returns `{ '--hold': p }` (columns lift a few pixels). Coins sit in three columns by group (engine, language, tool); each is a `stack/stack-coin.tsx` button showing `coin.png` with the `simple-icons` mark filled in ink (`resolveSkillCoinFace`, letters fallback, D25; `coin3d.png` is unused). Flipping shows the skill name in an `.ink-pill` tag on the coin; `stack-flip.ts` holds the pure `toggleFlip` / `flippedCount` and sets inline `--c: var(--coin-N)`; one rule in `src/styles/stack.css` drops it. `stack-vars.ts` `stackVars(t, count)`: coin `i` drops over `beatWindow(t, i / count * 0.7, i / count * 0.7 + 0.3)` into `--coin-i`. A tap flips the coin (it shows the skill name) and the `.ink-pill` counter reads `stage.stack.game-label` plus `flipped / count`; both are React state inside the component, reset when it unmounts. The host is `aria-hidden`, so coin buttons are `tabIndex={-1}` pointer-only toys with the skill name as `aria-label` and the counter is decorative; keyboard users get the same skills on the plain page.
 
+## 11. Timeline
+
+`timeline/timeline-stage.tsx` draws stage 4: `timelineStage(snapshot)` (same factory pattern) closes over the years from `timelineData` (`timeline-snapshot-data.ts`): the distinct start years of `experience` and `education` rows, ascending, each with its milestone lines (`company · role`, `school · degree`). One SVG path (`pathLength="1"`, through `url(#ink-wobble)`, dropped on tier `low` via `data-tier`) is drawn by `stroke-dashoffset: calc(1 - var(--road))`. Each year is a `.timeline__sign` pill with inline `--i` and a stem; `timeline-vars.ts` `timelineVars(t, years)` writes `--road` (= `t`), `--active` (signpost index, `activeYear` picks the year at `min(n - 1, floor(t * n))`) and `--year` (the year number for the CSS counter in the `.ink-pill` meter, `stage.timeline.game-label`). `src/styles/timeline.css` turns signposts on up to `--active` and shows only the yellow `.timeline__tip` whose `--i` equals `--active`, with `clamp`/`max` math, so React never re-renders per frame. With no rows the road still draws, with no signposts, tips or meter.
+
 ## Known gaps
 
-- Two of six stages are placeholders (timeline, explore): no drawings, transitions or quality-tier differences yet.
+- One of six stages is a placeholder (explore): no drawing yet.
+- Timeline signposts sit on a fixed row, not on the wavy road; many years (about 8+) would crowd a 500 px width.
 - The stage host is `aria-hidden`; the plain pages carry the same content. An interactive stage (explore) must revisit this.
 - Shipped with 4+ cards wraps onto more rows; no screenshot of that case yet.
 - Covers are minimal: `shatter` is one zigzag scribble with a hard stroke (draws in to 0.3, then erases); the `cut` line is a plain 2 px frame flash. No screenshots yet.

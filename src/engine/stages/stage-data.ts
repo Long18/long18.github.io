@@ -3,8 +3,6 @@ import { stageRefs } from '../../content/stage-copy';
 import type { ExploreMarkerCategory, ExploreViewData } from './explore/explore-data';
 import type { ShippedViewData } from './shipped/shipped-data';
 import type { StackCoinSkill, StackViewData } from './stack/stack-data';
-import type { TimelineViewData } from './timeline/timeline-data';
-import { timelineViewDataFromSnapshot } from './timeline/timeline-snapshot-data';
 
 const stackCoinGroups = new Set<StackCoinSkill['group']>(['engine', 'language', 'tool']);
 
@@ -66,10 +64,6 @@ export function stageDataStack(snapshot: ContentSnapshot): StackViewData {
     .map((skill) => skillToCoin(skill))
     .filter((coin): coin is StackCoinSkill => coin !== null);
   return { coins };
-}
-
-export function stageDataTimeline(snapshot: ContentSnapshot): TimelineViewData {
-  return timelineViewDataFromSnapshot(snapshot);
 }
 
 export function stageDataExplore(snapshot: ContentSnapshot): ExploreViewData {

@@ -121,6 +121,7 @@ INSERT INTO public.site_text (key, value) VALUES ('stage.stack.card-eyebrow', '{
 INSERT INTO public.site_text (key, value) VALUES ('stage.stack.card-title', '{"en": "A bit of everything", "vi": "Đủ nghề"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.stack.card-text', '{"en": "Games, web, tools. Whatever ships, plus some vIbEcOdE.", "vi": "Game, web, tool. Cái gì ship được là làm, kèm tí vIbEcOdE."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.stack.chips', '{"en": "Unity · Unreal · C# · TypeScript · React · Supabase · vIbEcOdE", "vi": "Unity · Unreal · C# · TypeScript · React · Supabase · vIbEcOdE"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.timeline.game-label', '{"en": "YEAR", "vi": "NĂM"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.timeline.headline', '{"en": "Timeline", "vi": "Timeline"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.timeline.subtitle', '{"en": "2021 to today", "vi": "2021 tới giờ"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.timeline.2025-now', '{"en": "Amanotes · Game Engineer. Music games, from gameplay to editor tools", "vi": "Game nhạc, từ gameplay tới editor tool"}'::jsonb);
