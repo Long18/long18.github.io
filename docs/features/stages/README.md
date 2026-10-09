@@ -1,6 +1,6 @@
 # Stages
 
-Status: In progress (DOM stage host built; press-start, player, shipped and stack are drawn, the rest are placeholders)
+Status: In progress (DOM stage host built; all six stages are drawn; screenshots await owner review)
 
 `StageHost` (`src/app/stage-host.tsx`) mounts the DOM stage host and drives it from the experience store every animation frame. Decision **D33** replaced the WebGL stages: a stage is an SVG/DOM React component driven by CSS variables, and `three` is gone. Design: `docs/design/stages-redesign.md` §7.
 
@@ -41,7 +41,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 
 ## 5. Stage data
 
-`stage-data.ts` resolves snapshot rows per stage: `stageDataShipped`, `stageDataStack`, `stageDataExplore`. Their types live in each stage folder: `shipped/shipped-data.ts`, `stack/stack-data.ts`, `explore/explore-data.ts`. Timeline reads its own rows through `timeline/timeline-snapshot-data.ts` (`timelineData`). `stack/skill-icons.ts` resolves a skill's `simple-icons` mark (D25). `explore/explore-map-events.ts` carries the window events the explore panel listens to.
+`stage-data.ts` resolves snapshot rows per stage: `stageDataShipped`, `stageDataStack`, `stageDataExplore`. Their types live in each stage folder: `shipped/shipped-data.ts`, `stack/stack-data.ts`, `explore/explore-data.ts`. Timeline reads its own rows through `timeline/timeline-snapshot-data.ts` (`timelineData`). `stack/skill-icons.ts` resolves a skill's `simple-icons` mark (D25). `explore/explore-map-events.ts` carries the one window event the explore panel listens to (`emitExploreOpen` / `onExploreOpen`).
 
 ## 6. Source folders
 
@@ -51,7 +51,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Host | `src/engine/stages/dom-stage-host.ts`, `src/app/stage-host.tsx`, `src/app/stage-for.ts`, `src/styles/scene.css` |
 | Registry and placeholders | `src/engine/stages/stage-registry.ts`, `placeholder-stage.tsx` |
 | Stage text panels | `src/panels/**` |
-| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts` |
+| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts`, `explore-pan.test.ts`, `explore.test.tsx` |
 
 ## 7. Covers
 
@@ -73,11 +73,27 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 
 `timeline/timeline-stage.tsx` draws stage 4: `timelineStage(snapshot)` (same factory pattern) closes over the years from `timelineData` (`timeline-snapshot-data.ts`): the distinct start years of `experience` and `education` rows, ascending, each with its milestone lines (`company · role`, `school · degree`). One SVG path (`pathLength="1"`, through `url(#ink-wobble)`, dropped on tier `low` via `data-tier`) is drawn by `stroke-dashoffset: calc(1 - var(--road))`. Each year is a `.timeline__sign` pill with inline `--i` and a stem; `timeline-vars.ts` `timelineVars(t, years)` writes `--road` (= `t`), `--active` (signpost index, `activeYear` picks the year at `min(n - 1, floor(t * n))`) and `--year` (the year number for the CSS counter in the `.ink-pill` meter, `stage.timeline.game-label`). `src/styles/timeline.css` turns signposts on up to `--active` and shows only the yellow `.timeline__tip` whose `--i` equals `--active`, with `clamp`/`max` math, so React never re-renders per frame. With no rows the road still draws, with no signposts, tips or meter.
 
+## 12. Explore
+
+`explore/explore-stage.tsx` draws stage 5 (D27 controls, D33 drawing): `exploreStage()` holds one `Pan` (`explore-pan.ts`: `{ x, y, zoom, vx, vy }`, screen point = offset + zoom × map point) and the frame size for its lifetime, shared by the component and `update`. `update(dt)` steps the fling with `panStep` (friction 0.9 per 1/60 s, stops under 0.5 px/s) and `clampPan` only while moving, both writing in place through their `out` argument, then returns the same `{ --x, --y, --zoom }` object every frame, so the frame loop allocates nothing; `vars(t)` returns `--t` plus the rest pan, and `update` overwrites the pan keys every frame. `zoomAt(p, factor, cx, cy, 0.6, 3)` keeps the map point under (cx, cy) fixed. `clampPan(p, { w, h })` treats the map as frame-sized at zoom 1: zoomed in it must cover the frame, zoomed out it must stay inside it, and velocity dies on a clamped axis.
+
+`explore-map.tsx` renders a framed `.ink-card` window (right column on wide screens, full width on phones) with `explore-map-art.tsx` (original line art on a 1600 × 1000 sheet: river, three roads, blocks, trees, through `url(#ink-wobble)`, dropped on tier `low`) and one numbered marker per published project (`stageDataExplore`), placed by `explore-marker-spot.ts` `markerSpot(i, n)`: rows top to bottom, golden-ratio columns, spanning 88 % of the window visible at `START_ZOOM` (1.3, also exported there), so no pin starts half outside the frame; no randomness. Markers fade in with `--t`. A tap opens `explore-marker-card.tsx`, a yellow tip (`--color-accent`, ink border, hard shadow) centred on the marker and clamped to the frame's width: below a marker in the upper half of the frame, above one in the lower half (`data-low`, anchored by `bottom`), so it never covers the pin or leaves the frame. The card sits in frame space, not in the zoomed world: CSS places it from offset + zoom × spot from `--x`, `--y`, `--zoom` and its own `--sx`, `--sy`, and `clamp()` keeps it inside the frame, so it follows a pan without scaling. Markers keep their size at any zoom (`scale: calc(1 / var(--zoom))`); `cursor_lens.png` is the cursor over markers and the card. Tapping the card sends `emitExploreOpen`; tapping the map closes it. Zero projects draw the map with no markers.
+
+`explore-input.ts` `attachExploreInput(frame, pan, bounds, reducedMotion)` is attached in an effect and detached on unmount: drag (a press becomes a drag after 4 px, so marker taps still click; the click after a drag is swallowed) with a fling on release within 80 ms of the last move (none under reduced motion; a move with no buttons pressed drops the stale pointer), two-pointer pinch zoom around the midpoint, wheel zoom around the cursor (trackpad pinch arrives as ctrl+wheel). `touch-action: none` and `pointer-events: auto` are set on the frame only. Wheel and touch events stop at the frame, so the story scroll on `window` does not move while the pointer is on the map; outside the frame the page still scrolls. WASD and ArrowLeft/ArrowRight fling the map from `window` while the stage is shown (a fixed 60 px step with no velocity under reduced motion); the ResizeObserver re-clamps the pan on every resize; ArrowUp/ArrowDown keep scrolling the story.
+
+The host is `aria-hidden`, so markers and the card are `tabIndex={-1}` pointer targets. Keyboard and screen-reader users use the List switch in `src/panels/explore-layer.tsx` (outside the host), whose grid cards now use the same yellow tip style.
+
+- Do not capture the pointer on press: the click then lands on the frame, not the marker, and taps stop opening cards.
+- Do not let the map's wheel or touch events reach `window`: the story scrolls away while the visitor pans.
+
 ## Known gaps
 
-- One of six stages is a placeholder (explore): no drawing yet.
+- 32 markers fill a 500 px frame: the seed's 32 published projects crowd the phone map at rest.
+- Explore markers are numbered pins, not category icons; the map art does not place markers on particular blocks.
+- Explore keeps its pan and zoom while the visitor is on other stages; there is no reset control.
+- Explore has no on-screen joystick or zoom buttons (D27 names a joystick); on phones only drag and pinch move it.
 - Timeline signposts sit on a fixed row, not on the wavy road; many years (about 8+) would crowd a 500 px width.
-- The stage host is `aria-hidden`; the plain pages carry the same content. An interactive stage (explore) must revisit this.
+- The stage host is `aria-hidden`; the plain pages and the explore List switch carry the same content.
 - Shipped with 4+ cards wraps onto more rows; no screenshot of that case yet.
 - Covers are minimal: `shatter` is one zigzag scribble with a hard stroke (draws in to 0.3, then erases); the `cut` line is a plain 2 px frame flash. No screenshots yet.
 - Stack columns follow `group`, so the seed splits 2 / 5 / 5 (engine / language / tool), not evenly. All 12 seed skills have a `simple-icons` mark; any new skill without one falls back to two letters.

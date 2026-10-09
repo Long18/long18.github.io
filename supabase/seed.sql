@@ -131,7 +131,7 @@ INSERT INTO public.site_text (key, value) VALUES ('stage.timeline.2018-2023', '{
 INSERT INTO public.site_text (key, value) VALUES ('stage.explore.headline', '{"en": "Explore", "vi": "Explore"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.explore.subtitle', '{"en": "everything, in any order", "vi": "ngó gì ngó nấy"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.explore.first-chip', '{"en": "All", "vi": "Tất cả"}'::jsonb);
-INSERT INTO public.site_text (key, value) VALUES ('stage.explore.hint', '{"en": "Pick a project", "vi": "Chọn một project"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.explore.hint', '{"en": "Drag to move · scroll to zoom · tap a pin", "vi": "Kéo để di chuyển · cuộn để phóng to · chạm vào ghim"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.explore.archive-tile', '{"en": "Earlier versions (v1 · v2 · v3)", "vi": "Mấy bản cũ"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.explore.contact-tile', '{"en": "Get in touch", "vi": "Liên hệ"}'::jsonb);
 

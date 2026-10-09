@@ -18,6 +18,7 @@ import './styles/player.css';
 import './styles/shipped.css';
 import './styles/stack.css';
 import './styles/timeline.css';
+import './styles/explore-map.css';
 
 const root = document.getElementById('root');
 if (root) {

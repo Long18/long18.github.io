@@ -54,7 +54,7 @@ const stageSiteText = [
   { key: 'stage.explore.headline', value: { en: 'Explore', vi: 'Explore' } },
   { key: 'stage.explore.subtitle', value: { en: 'everything, in any order', vi: 'ngó gì ngó nấy' } },
   { key: 'stage.explore.first-chip', value: { en: 'All', vi: 'Tất cả' } },
-  { key: 'stage.explore.hint', value: { en: 'Pick a project', vi: 'Chọn một project' } },
+  { key: 'stage.explore.hint', value: { en: 'Drag to move · scroll to zoom · tap a pin', vi: 'Kéo để di chuyển · cuộn để phóng to · chạm vào ghim' } },
   { key: 'stage.explore.archive-tile', value: { en: 'Earlier versions (v1 · v2 · v3)', vi: 'Mấy bản cũ' } },
   { key: 'stage.explore.contact-tile', value: { en: 'Get in touch', vi: 'Liên hệ' } },
 ] as const;

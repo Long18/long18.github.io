@@ -26,7 +26,7 @@ export function ExploreLayer({ view }: { view: ExploreView }) {
       <StageHeadline view={view} />
       <div className="explore__bar">
         <button
-          className="explore__view"
+          className="explore__view ink-pill ink-label"
           type="button"
           aria-pressed={list}
           onClick={() => setList((open) => !open)}

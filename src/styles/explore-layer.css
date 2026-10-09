@@ -12,13 +12,24 @@
 .explore__view {
   min-height: var(--hud-control);
   padding: 0 var(--space-4);
-  border: 1px solid var(--hud-border);
-  border-radius: var(--radius-pill);
-  background: var(--hud-surface);
-  color: var(--hud-fg);
-  font-family: var(--font-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+}
+
+/* List cards use the yellow tip style the map card uses. */
+.content.explore .tile {
+  background: var(--color-accent);
+  border: var(--border-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-ink);
+}
+
+.content.explore .tile .ui-label {
+  color: var(--color-ink);
+}
+
+.content.explore .tile:active {
+  box-shadow: var(--shadow-hard-pressed);
+  transform: translate(3px, 3px);
 }
 
 .content.explore[data-view='city'] .tiles {

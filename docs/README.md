@@ -22,8 +22,8 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 
 | Area | Exists | Does not exist |
 |---|---|---|
-| Engine and HUD (M2) | Empty core (scroll, snapshot, Node tests), DOM stage host (D33), loader counter, HUD shell from Port `20-hud` on the story snapshot. Epic `long18_github_io-kd8` | Owner compare at 1440 px and 500 px against `prototypes/screens/story.html` (`kd8.6`). No stage art |
-| Stages and fidelity (M4) | DOM stage host (D33): six placeholder stages mounted once, driven by CSS variables. WebGL renderer, `three` and the 3D models are removed. Fidelity notes under `docs/operations/fidelity.md` | Drawn stages (one bead each); owner review at 1440 px and 500 px |
+| Engine and HUD (M2) | Empty core (scroll, snapshot, Node tests), DOM stage host (D33), loader counter, HUD shell from Port `20-hud` on the story snapshot. Epic `long18_github_io-kd8` | Owner compare at 1440 px and 500 px against `prototypes/screens/story.html` (`kd8.6`) |
+| Stages and fidelity (M4) | DOM stage host (D33): six drawn stages (press-start, player, shipped, stack, timeline, explore map) mounted once, driven by CSS variables. WebGL renderer, `three` and the 3D models are removed. Fidelity notes under `docs/operations/fidelity.md` | Owner review of each stage's 1440 px and 500 px shots (one bead each) |
 | Agent governance | `CLAUDE.md`, `DESIGN.md`, beads, commit and beads skills, docs check scripts, `pnpm verify` | Full feature gates in CI |
 | Foundation designs | Architecture, project structure, toolchain list, testing rules, governance, pnpm lock, v4 `src/` tree placeholders, `no-restricted-imports` on `src/engine/core/**`, `tests/architecture.test.ts` | Engine packages; architecture lint in CI |
 | Feature plans | Index of planned features | Built features; schemas applied |
@@ -31,7 +31,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | Host | GitHub Pages; `verify.yml` on every pull request and push, `pages.yml` deploys on push to `main` and on `publish` dispatch; `scripts/build-content-snapshot.mjs` | Snapshot wired in CI against production Supabase |
 | Data (M3) | Content schemas and the build-time snapshot are back. `/admin` is lazy, on paper, with the top bar (Overview, Projects, About, Story, Insights, Game Design). Publish and the resource editors are the restored M3 admin | Insights charts and the Game Design editors still read as placeholders. Plain pages return at M6 |
 | Legacy tree | Next.js site (v3) archived as a static export at `public/archive/v3/`; source removed; `pages.yml` deploys on push | Delete kill-switch `public/sw.js` after old installs expire |
-| Vite scaffold | `index.html` first-paint backdrop and counter, experience at `/`, plain pages prerendered, `pnpm verify` (`check-i18n` still waits) | Drawn DOM stages (D33) |
+| Vite scaffold | `index.html` first-paint backdrop and counter, experience at `/`, plain pages prerendered, `pnpm verify` (`check-i18n` still waits) | `check-i18n` |
 
 ## 3. Source of truth
 
