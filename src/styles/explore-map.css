@@ -108,6 +108,10 @@
   top: auto;
   bottom: calc(100% - var(--my) + 1.75rem);
 }
+.explore-map__thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
 .explore-map__card strong {
   font-family: var(--font-display);
   font-size: var(--text-title);

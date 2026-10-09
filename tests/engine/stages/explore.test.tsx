@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildSnapshot } from '../../../src/content/snapshot/build-snapshot';
 import { snapshotFixture } from '../../../src/content/snapshot/fixture';
+import { ExploreMarkerCard } from '../../../src/engine/stages/explore/explore-marker-card';
 import { exploreStage } from '../../../src/engine/stages/explore/explore-stage';
 import type { StageContext } from '../../../src/engine/stages/stage-view';
 
@@ -32,5 +33,16 @@ describe('exploreStage', () => {
     const first = view.update!(1 / 60);
     expect(first).toEqual({ '--x': 0, '--y': 0, '--zoom': 1 });
     expect(view.update!(1 / 60)).toBe(first);
+  });
+
+  it('prints the project cover on the marker card in ink duotone, and none without a cover', () => {
+    const base = fixture.projects[0]!;
+    const card = (p: typeof base) =>
+      renderToStaticMarkup(<ExploreMarkerCard project={p} label="Game" spot={{ x: 0.5, y: 0.5 }} low={false} />);
+    const withCover = { ...base, cover: { asset_path: '/assets/x/cover.png' } as typeof base.cover, hero: null };
+    const html = card(withCover);
+    expect(html).toContain('src="/assets/x/cover.png"');
+    expect(html).toContain('ink-photo');
+    expect(card({ ...base, cover: null, hero: null })).not.toContain('<img');
   });
 });

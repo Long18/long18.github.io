@@ -8,6 +8,15 @@
   color: var(--color-ink);
 }
 
+/* A project image printed in two inks; transparent PNGs let the paper show through. */
+.ink-photo {
+  background: var(--color-paper);
+  border: var(--border-ink);
+  border-radius: var(--radius-card);
+  filter: url(#ink-duotone);
+  object-fit: cover;
+}
+
 .ink-pill {
   background: var(--color-paper);
   border: var(--border-ink);

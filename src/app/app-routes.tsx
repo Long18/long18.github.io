@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 
+import { InkDuotoneFilter } from '../components/ink/ink-duotone-filter';
 import { WobbleFilter } from '../components/ink/wobble-filter';
 import { SiteRoute } from './site-route';
 
@@ -10,6 +11,7 @@ export function AppRoutes() {
   return (
     <BrowserRouter>
       <WobbleFilter />
+      <InkDuotoneFilter />
       <Routes>
         <Route
           path="/admin/*"

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 import { stageCopy } from "../../../content/stage-copy";
 import type { ContentSnapshot } from "../../../content/snapshot/build-snapshot";
+import { projectCoverSrc } from "../project-cover-src";
 import { shippedProjects } from "./shipped-projects";
 import type { StageView } from "../stage-view";
 import { shippedVars } from "./shipped-vars";
@@ -28,7 +29,7 @@ export const shippedStage = (snapshot: ContentSnapshot): StageView => {
           </span>
           <div className="shipped__shelf">
             {projects.map((p, i) => {
-              const src = p.cover?.asset_path ?? p.hero?.asset_path ?? null;
+              const src = projectCoverSrc(p);
               return (
                 <div
                   key={p.id}
@@ -36,7 +37,7 @@ export const shippedStage = (snapshot: ContentSnapshot): StageView => {
                   style={{ "--c": `var(--card-${i}, 1)` } as CSSProperties}
                 >
                   {src ? (
-                    <img src={src} alt="" draggable={false} />
+                    <img className="ink-photo" src={src} alt="" draggable={false} />
                   ) : (
                     <span className="shipped__title">{p.headline}</span>
                   )}
