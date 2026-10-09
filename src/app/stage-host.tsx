@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
-import { attachGateDraw } from '../engine/input/attach-gate-draw';
 import { CoverLayer } from '../engine/stages/covers/cover-layer';
 import { createDomStageHost } from '../engine/stages/dom-stage-host';
 import { stageViews } from '../engine/stages/stage-registry';
@@ -28,7 +27,6 @@ export function StageHost() {
       send,
     });
     hostRef.current = host;
-    const detachDraw = attachGateDraw(send, () => store().snapshot.phase === 'gate');
     let ready = false;
     let frame = 0;
     let last = performance.now();
@@ -49,7 +47,6 @@ export function StageHost() {
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
-      detachDraw();
       host.stop();
       hostRef.current = null;
     };

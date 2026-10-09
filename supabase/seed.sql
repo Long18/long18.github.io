@@ -94,6 +94,7 @@ INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.headline', 
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.subtitle', '{"en": "Game Engineer", "vi": "Game Engineer"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.hint', '{"en": "Draw a circle · or hold", "vi": "Vẽ một vòng · hoặc giữ"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.hold-button', '{"en": "Hold to start", "vi": "Giữ để vào"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.hold-label', '{"en": "hold to start", "vi": "giữ để bắt đầu"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.idle-tip', '{"en": "Draw a circle around the ring, or hold the button below.", "vi": "Vẽ một vòng quanh cái vòng kia, hoặc giữ nút bên dưới."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.keys-line', '{"en": "space hold", "vi": "space để giữ"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.loader-unit', '{"en": "loading", "vi": "đang tải"}'::jsonb);

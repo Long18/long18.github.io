@@ -91,33 +91,6 @@
   pointer-events: none;
 }
 
-/* ---------- loader text ---------- */
-.loader {
-  position: absolute;
-  left: 2.0833vw;
-  bottom: 3.7037svh;
-  display: none;
-  align-items: flex-end;
-  gap: var(--space-3);
-  font-family: var(--font-label);
-  font-weight: 700;
-  line-height: 1;
-}
-.hud[data-state='loading'] .loader {
-  display: flex;
-}
-.loader__count {
-  font-size: var(--text-counter);
-  font-variant-numeric: tabular-nums;
-}
-.loader__unit {
-  padding-bottom: 0.55rem;
-  font-size: var(--text-body-sm);
-  font-weight: 400;
-  letter-spacing: var(--tracking-label);
-  color: var(--hud-fg-muted);
-}
-
 /* ---------- narrow viewports ---------- */
 @media (max-width: 768px) {
   .ruler {
@@ -137,15 +110,6 @@
   .hint {
     bottom: 7.5rem;
   }
-  .gate__label {
-    font-size: 1rem;
-  }
-  .loader {
-    left: 4.1667vw;
-  }
-  .loader__count {
-    font-size: var(--text-counter-narrow);
-  }
   /* No room beside the ring: the tip sits above it. */
   .control-tip {
     top: calc(50% - min(10vh, 5.5rem) - var(--space-4));
@@ -162,22 +126,4 @@
   .control-tip {
     animation: none;
   }
-  .draw-demo__ring {
-    transition: none;
-  }
-  .gate__button {
-    transition: none;
-  }
-}
-
-/* Drawing the opening circle drags across the page; nothing on it should get selected. */
-body:has(.hud[data-state='gate']) {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* Once the opening circle is accepted the gate's controls leave with the frost. */
-.hud[data-accepted='true'] :is(.draw-demo, .gate, .hint, .control-tip, .hud-keys) {
-  visibility: hidden;
-  pointer-events: none;
 }

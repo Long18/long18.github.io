@@ -12,6 +12,8 @@ import './styles/hud-top.css';
 import './styles/hud-draw.css';
 import './styles/hud-hint.css';
 import './styles/hud-dock.css';
+import './styles/loader.css';
+import './styles/press-start.css';
 
 const root = document.getElementById('root');
 if (root) {

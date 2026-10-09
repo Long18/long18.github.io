@@ -40,7 +40,7 @@ Sound, language, ruler, timeline, gate hint, dock and menus over the experience.
 
 Sound and language polish follow Port `docs/features/hud/README.md` in later beads.
 
-- Do not make the opening gate's hold button keyboard-only to give the drawing layer the pointer: D19 requires the hold for every input, and touch users would be forced to draw.
+- Do not bring back a drawing-only gate: the hold pill (`src/hud/hud-gate.tsx`) must stay operable by pointer, Space and Enter, or touch and keyboard users cannot pass the gate.
 
 ## 7. Tips beside controls (Port §6)
 

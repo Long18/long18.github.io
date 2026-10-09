@@ -17,6 +17,7 @@ const stageSiteText = [
   { key: 'stage.press-start.subtitle', value: { en: 'Game Engineer', vi: 'Game Engineer' } },
   { key: 'stage.press-start.hint', value: { en: 'Draw a circle · or hold', vi: 'Vẽ một vòng · hoặc giữ' } },
   { key: 'stage.press-start.hold-button', value: { en: 'Hold to start', vi: 'Giữ để vào' } },
+  { key: 'stage.press-start.hold-label', value: { en: 'hold to start', vi: 'giữ để bắt đầu' } },
   { key: 'stage.press-start.idle-tip', value: { en: 'Draw a circle around the ring, or hold the button below.', vi: 'Vẽ một vòng quanh cái vòng kia, hoặc giữ nút bên dưới.' } },
   { key: 'stage.press-start.keys-line', value: { en: 'space hold', vi: 'space để giữ' } },
   { key: 'stage.press-start.loader-unit', value: { en: 'loading', vi: 'đang tải' } },

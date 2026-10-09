@@ -1,0 +1,92 @@
+/* ---------- loader: coins count in, an ink scribble opens the gate ---------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  background: var(--color-paper);
+  pointer-events: auto;
+}
+.loader__body {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  font-family: var(--font-display);
+  color: var(--color-ink);
+}
+.loader__coins {
+  display: flex;
+  gap: var(--space-3);
+}
+.loader__coins img {
+  width: clamp(2.5rem, 9vw, 4.5rem);
+  height: auto;
+  opacity: 0.18;
+  filter: grayscale(1);
+  transform: scale(0.85);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+.loader__coins img[data-on] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.loader__count {
+  font-size: clamp(4rem, 16svh, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.loader__unit {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.loader__scribble {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.loader__scribble path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 14; /* viewBox units: pathLength normalises only without non-scaling-stroke */
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  filter: url(#ink-wobble);
+}
+.loader[data-open] {
+  pointer-events: none;
+  animation: loader-out 0.3s var(--ease-out) 0.7s forwards;
+}
+.loader[data-open] .loader__scribble path {
+  animation: loader-draw 0.7s var(--ease-in-out) forwards;
+}
+@keyframes loader-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader[data-open] {
+    display: none;
+  }
+  .loader__coins img {
+    transition: none;
+  }
+}

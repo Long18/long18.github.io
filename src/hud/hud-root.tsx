@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
 import { HudDock } from './hud-dock';
-import { HudDraw } from './hud-draw';
 import { HudGate } from './hud-gate';
 import { HudHint } from './hud-hint';
 import { HudKeys } from './hud-keys';
@@ -47,7 +46,6 @@ export function HudRoot() {
           <HudLanguage locale={locale} />
           <HudTimeline locale={locale} />
         </div>
-        <HudDraw />
         <HudGate locale={locale} />
         <HudHint locale={locale} />
         <HudDock locale={locale} />

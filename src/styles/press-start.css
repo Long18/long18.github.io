@@ -1,0 +1,81 @@
+/* ---------- press-start stage: name and crew on a baseline ---------- */
+.press-start {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-6);
+  color: var(--color-ink);
+  text-align: center;
+}
+.press-start__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: 1;
+  opacity: var(--name-in, 1);
+  transform: translateY(calc((1 - var(--name-in, 1)) * 24px));
+}
+.press-start__role {
+  margin: 0;
+  color: var(--color-ink-muted);
+  opacity: var(--name-in, 1);
+}
+.press-start__crew {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.5rem, 3vw, 2rem);
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-ink);
+  opacity: var(--crew-in, 1);
+  transform: translateY(calc((1 - var(--crew-in, 1)) * 32px));
+}
+.press-start__crew img {
+  width: clamp(4.5rem, 14vw, 9rem);
+  height: auto;
+  user-select: none;
+}
+
+/* ---------- gate: hold pill ---------- */
+.gate {
+  position: absolute;
+  left: 50%;
+  bottom: 12svh;
+  translate: -50% 0;
+  display: none;
+}
+.hud:is([data-state='gate'], [data-gate='shown']) .gate {
+  display: block;
+}
+.gate__pill {
+  position: relative;
+  min-width: 15rem;
+  padding: var(--space-4) var(--space-8);
+  overflow: hidden;
+  font-size: var(--text-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.gate__pill:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+.gate__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--hold, 0) * 100%);
+  background: var(--color-accent);
+}
+.gate__text {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate__pill {
+    transition: none;
+  }
+}
