@@ -113,6 +113,7 @@ INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.card-3-title', 
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.card-3-summary', '{"en": "Match-tile music game at Amanotes. Newest one I work on.", "vi": "Game match-tile nhạc ở Amanotes. Mới nhất mình đang làm."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.eyebrow', '{"en": "Game · Featured · N of 3", "vi": "Game · Featured · N / 3"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.action', '{"en": "Open the project", "vi": "Mở project"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.game-label', '{"en": "SHIPPED", "vi": "ĐÃ RA MẮT"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.stack.headline', '{"en": "Stack", "vi": "Stack"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.stack.subtitle', '{"en": "what I reach for", "vi": "thứ mình hay dùng"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.stack.card-eyebrow', '{"en": "Daily drivers", "vi": "Dùng hằng ngày"}'::jsonb);

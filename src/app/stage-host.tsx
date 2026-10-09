@@ -18,8 +18,9 @@ export function StageHost() {
     if (!el) return;
     const store = useExperienceStore.getState;
     const send = store().send;
-    const host = createDomStageHost(el, stageViews(), {
-      snapshot: loadSnapshot(store().locale),
+    const snapshot = loadSnapshot(store().locale);
+    const host = createDomStageHost(el, stageViews(snapshot), {
+      snapshot,
       locale: store().locale,
       tier: store().snapshot.tier,
       reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,

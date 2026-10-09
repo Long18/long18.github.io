@@ -36,6 +36,7 @@ const stageSiteText = [
   { key: 'stage.shipped.card-3-summary', value: { en: 'Match-tile music game at Amanotes. Newest one I work on.', vi: 'Game match-tile nhạc ở Amanotes. Mới nhất mình đang làm.' } },
   { key: 'stage.shipped.eyebrow', value: { en: 'Game · Featured · N of 3', vi: 'Game · Featured · N / 3' } },
   { key: 'stage.shipped.action', value: { en: 'Open the project', vi: 'Mở project' } },
+  { key: 'stage.shipped.game-label', value: { en: 'SHIPPED', vi: 'ĐÃ RA MẮT' } },
   { key: 'stage.stack.headline', value: { en: 'Stack', vi: 'Stack' } },
   { key: 'stage.stack.subtitle', value: { en: 'what I reach for', vi: 'thứ mình hay dùng' } },
   { key: 'stage.stack.card-eyebrow', value: { en: 'Daily drivers', vi: 'Dùng hằng ngày' } },

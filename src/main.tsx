@@ -15,6 +15,7 @@ import './styles/hud-dock.css';
 import './styles/loader.css';
 import './styles/press-start.css';
 import './styles/player.css';
+import './styles/shipped.css';
 
 const root = document.getElementById('root');
 if (root) {

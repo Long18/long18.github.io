@@ -1,6 +1,6 @@
 # Stages
 
-Status: In progress (DOM stage host built; all six stages are placeholders until their beads draw them)
+Status: In progress (DOM stage host built; press-start, player and shipped are drawn, the rest are placeholders)
 
 `StageHost` (`src/app/stage-host.tsx`) mounts the DOM stage host and drives it from the experience store every animation frame. Decision **D33** replaced the WebGL stages: a stage is an SVG/DOM React component driven by CSS variables, and `three` is gone. Design: `docs/design/stages-redesign.md` §7.
 
@@ -51,7 +51,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Host | `src/engine/stages/dom-stage-host.ts`, `src/app/stage-host.tsx`, `src/app/stage-for.ts`, `src/styles/scene.css` |
 | Registry and placeholders | `src/engine/stages/stage-registry.ts`, `placeholder-stage.tsx` |
 | Stage text panels | `src/panels/**` |
-| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts` |
+| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts` |
 
 ## 7. Covers
 
@@ -61,8 +61,13 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 
 `player/player-stage.tsx` draws stage 1: the yellow character (`new_yellow.png`) walks in, a `.ink-card` stat card slides up with the `stage.player.game-label` text, a years counter and an `.ink-meter` bar. `player-data.ts` `playerData(snapshot, today)` gives whole years from the earliest `experience.started_on` (0 with no rows); the component sets it as `--years`. `player-vars.ts` writes `--walk` (0 to 0.6), `--card` (0.4 to 0.8) and `--bar` (0.5 to 1) with `beatWindow`; `src/styles/player.css` shows the counter as a CSS counter of `--years * --bar`, so `vars(1)` is the final number. Headline and body stay in the panels.
 
+## 9. Shipped
+
+`shipped/shipped-stage.tsx` draws stage 2: the `featured` project refs (`stageDataShipped`) resolve to snapshot projects; each is an `.ink-card` on a shelf line showing `cover` (else `hero`) `asset_path`, or the project headline when it has no image. The three characters stand below and lean in with `--hold` (`hold(p)` returns `{ '--hold': p }`; the HUD pill stays the only gate control). A `.ink-pill` counter shows `stage.shipped.game-label` and a CSS counter of `--shipped`. `shipped-vars.ts` `shippedVars(t, count)`: card `i` lands once `t > (i + 1) / (count + 1)`, writing `--card-i` 0/1 and `--shipped` (cards landed); `shippedStage(snapshot)` is a factory: `stageViews(snapshot)` (`stage-registry.ts`) builds views from the snapshot, and the count from `shippedProjects(snapshot)` (`shipped-projects.ts`) is closed over by `vars`, so no module state exists. Later data-dependent stages follow this pattern. Each card sets inline `--c: var(--card-N)` and one CSS rule in `src/styles/shipped.css` uses `--c`; the shelf wraps. Headline and card copy stay in the panels.
+
 ## Known gaps
 
-- Four of six stages are placeholders (shipped, stack, timeline, explore): no drawings, transitions or quality-tier differences yet.
+- Three of six stages are placeholders (stack, timeline, explore): no drawings, transitions or quality-tier differences yet.
 - The stage host is `aria-hidden`; the plain pages carry the same content. An interactive stage (explore) must revisit this.
+- Shipped with 4+ cards wraps onto more rows; no screenshot of that case yet.
 - Covers are minimal: `shatter` is one zigzag scribble with a hard stroke (draws in to 0.3, then erases); the `cut` line is a plain 2 px frame flash. No screenshots yet.
