@@ -1,0 +1,36 @@
+/* ---------- player stage: character walks in, stat card slides up ---------- */
+.player {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  color: var(--color-ink);
+}
+.player__hero {
+  width: clamp(7rem, 22vw, 14rem);
+  height: auto;
+  user-select: none;
+  opacity: var(--walk, 1);
+  transform: translateX(calc((1 - var(--walk, 1)) * -40vw)) translateY(calc(sin(var(--walk, 1) * 1800deg) * -6px * (1 - var(--walk, 1))));
+}
+.player__card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 12rem;
+  padding: var(--space-4) var(--space-6);
+  opacity: var(--card, 1);
+  transform: translateY(calc((1 - var(--card, 1)) * 48px));
+}
+.player__years {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: 1;
+  counter-set: yrs calc(var(--years, 0) * var(--bar, 1));
+}
+.player__years::before {
+  content: counter(yrs);
+}
+.player__bar > span {
+  display: block;
+  width: calc(var(--bar, 1) * 100%);
+}

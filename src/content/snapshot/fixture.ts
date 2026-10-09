@@ -25,6 +25,7 @@ const stageSiteText = [
   { key: 'stage.player.subtitle', value: { en: 'and the systems under them', vi: 'và cả những hệ thống bên dưới' } },
   { key: 'stage.player.card-label', value: { en: 'About', vi: 'Giới thiệu' } },
   { key: 'stage.player.statement', value: { en: 'Game Engineer in Ho Chi Minh City. Also a bit of everything, including some vIbEcOdE.', vi: 'Game Engineer ở TP. Hồ Chí Minh. Cũng làm đủ nghề, có cả tí vIbEcOdE.' } },
+  { key: 'stage.player.game-label', value: { en: 'YRS', vi: 'NĂM' } },
   { key: 'stage.shipped.headline', value: { en: 'Shipped', vi: 'Đã ship' } },
   { key: 'stage.shipped.subtitle', value: { en: 'work that reached people', vi: 'việc tới tay người chơi' } },
   { key: 'stage.shipped.card-1-title', value: { en: 'Heroic Defense', vi: 'Heroic Defense' } },

@@ -102,6 +102,7 @@ INSERT INTO public.site_text (key, value) VALUES ('stage.player.headline', '{"en
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.subtitle', '{"en": "and the systems under them", "vi": "và cả những hệ thống bên dưới"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.card-label', '{"en": "About", "vi": "Giới thiệu"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.statement', '{"en": "Game Engineer in Ho Chi Minh City. Also a bit of everything, including some vIbEcOdE.", "vi": "Game Engineer ở TP. Hồ Chí Minh. Cũng làm đủ nghề, có cả tí vIbEcOdE."}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.game-label', '{"en": "YRS", "vi": "NĂM"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.headline', '{"en": "Shipped", "vi": "Đã ship"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.subtitle', '{"en": "work that reached people", "vi": "việc tới tay người chơi"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.card-1-title', '{"en": "Heroic Defense", "vi": "Heroic Defense"}'::jsonb);
