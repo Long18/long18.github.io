@@ -22,7 +22,15 @@
 }
 .timeline__track {
   position: relative;
-  height: 9rem;
+  height: 13rem;
+  margin-inline: 2.25rem; /* room for a character centred on either end of the road */
+  --pill: 1.75rem;
+  /* --feet (per element, from its --x): the road is y = 75 + 15 sin(2 pi x) on 120 units, see ROAD_PATH */
+}
+.timeline__sign,
+.timeline__spawn,
+.timeline__runner {
+  --feet: calc((8.125 + 1.625 * sin(var(--x, 0) * 360deg)) * 1rem);
 }
 .timeline__road {
   position: absolute;
@@ -30,6 +38,9 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+  /* Reveal by x, not by dash length: a non-scaling stroke made the drawn length depend on
+     the track width, so the road outran the scroll. Now tip x = --road = runner x = sign marks. */
+  clip-path: inset(-1rem calc((1 - var(--road, 0)) * 100% - var(--road, 0) * 1rem) -1rem calc(-1rem * min(1, var(--road, 0) * 10000)));
 }
 .timeline__road path {
   fill: none;
@@ -37,23 +48,24 @@
   stroke-width: 10px;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--road, 0));
   filter: url(#ink-wobble);
 }
 .timeline[data-tier='low'] .timeline__road path {
   filter: none;
 }
-/* Signposts up to the active one are on; --on = clamp(0, active - i + 1, 1). */
+/* A signpost is on once the runner reaches it: inline --on = --spawn-i. */
 .timeline__sign {
   position: absolute;
   top: 0;
   translate: -50% 0;
-  padding: 2px var(--space-2);
+  height: var(--pill);
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 var(--space-2);
   border: var(--border-ink);
   border-radius: var(--radius-pill);
   background: var(--color-paper);
-  --on: clamp(0, var(--active, 0) - var(--i, 0) + 1, 1);
   opacity: var(--on);
   transform: translateY(calc((1 - var(--on)) * -1rem));
   transition: opacity 0.2s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
@@ -63,8 +75,53 @@
   position: absolute;
   left: 50%;
   top: 100%;
-  height: 3.5rem;
+  height: calc(var(--feet) - var(--pill));
   border-left: 3px solid var(--color-ink);
+}
+/* The runner box is track-wide: translate x = road * 100% follows the scrub (no transition),
+   y puts the feet on the road at the same x. */
+.timeline__runner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  z-index: 2;
+  translate: calc(var(--road, 0) * 100%) var(--feet);
+}
+.timeline__runner img,
+.timeline__spawn img {
+  display: block;
+  height: auto;
+}
+.timeline__runner img {
+  width: 3.5rem;
+  margin-left: -1.75rem;
+  transform-origin: 50% 100%;
+  translate: 0 -100%;
+  animation: timeline-run 0.45s ease-in-out infinite alternate;
+}
+@keyframes timeline-run {
+  from { rotate: -4deg; margin-top: 0; }
+  to { rotate: 4deg; margin-top: -0.35rem; }
+}
+/* A spawned player stands left of its sign's stem with feet on the road, clear of the label and of the runner's path end. */
+.timeline__spawn {
+  position: absolute;
+  top: var(--feet);
+  translate: calc(-100% - 0.75rem) -100%;
+  pointer-events: none;
+  opacity: var(--s, 0);
+  transform: translateY(calc((1 - var(--s, 0)) * -3.5rem)) scale(calc(0.5 + var(--s, 0) * 0.5));
+  transform-origin: 50% 100%;
+  transition: opacity 0.1s, transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.timeline__spawn img {
+  width: 3rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline__runner img { animation: none; }
+  .timeline__spawn, .timeline__sign, .timeline__tip { transition: none; }
 }
 .timeline__tips {
   display: grid;
@@ -75,7 +132,7 @@
   display: grid;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
-  background: #f2c31a;
+  background: var(--color-accent);
   font-weight: 700;
   --here: clamp(0, 1 - max(var(--active, 0) - var(--i, 0), var(--i, 0) - var(--active, 0)), 1);
   opacity: var(--here);
