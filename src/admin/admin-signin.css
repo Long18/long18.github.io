@@ -12,8 +12,9 @@
   padding: var(--space-8);
   background: var(--color-paper);
   color: var(--color-ink);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border: var(--border-ink);
+  box-shadow: var(--shadow-hard);
+  border-radius: var(--radius-card);
 }
 
 .signin h1 {
@@ -32,7 +33,7 @@
   width: 100%;
   min-height: 2.25rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-line-strong);
+  border: var(--border-ink);
   border-radius: var(--radius-sm);
   background: var(--color-paper);
 }
@@ -54,7 +55,7 @@
   justify-content: center;
   width: 100%;
   min-height: 2.25rem;
-  border: 1px solid var(--color-line-strong);
+  border: var(--border-ink);
   border-radius: var(--radius-sm);
   background: var(--color-paper);
   color: var(--color-ink);
@@ -63,7 +64,6 @@
 }
 
 .signin .btn--primary {
-  border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }

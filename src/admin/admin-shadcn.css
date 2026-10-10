@@ -18,10 +18,10 @@ body:has(.admin-root) {
   --accent-foreground: var(--color-ink);
   --destructive: var(--color-signal);
   --destructive-foreground: var(--color-paper);
-  --border: var(--color-line);
-  --input: var(--color-line-strong);
+  --border: var(--color-ink);
+  --input: var(--color-ink);
   --ring: var(--color-focus);
-  --radius: var(--radius-sm);
+  --radius: var(--radius-card);
 }
 
 @theme inline {
@@ -50,4 +50,32 @@ body:has(.admin-root) {
 .admin-root[data-admin-density='compact'] .adm-table-row th {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
+}
+
+/* shadcn controls: 2px ink borders, hard shadows, visible focus. No wobble: admin stays calm. */
+body:has(.admin-root) input[data-slot='input'],
+body:has(.admin-root) [data-slot='select-trigger'] {
+  border: var(--border-ink);
+  box-shadow: none;
+}
+
+body:has(.admin-root) [data-slot='button'],
+body:has(.admin-root) [data-slot='dialog-content'],
+body:has(.admin-root) [data-slot='dropdown-menu-content'],
+body:has(.admin-root) [data-slot='select-content'] {
+  border: var(--border-ink);
+  box-shadow: var(--shadow-hard);
+}
+
+body:has(.admin-root) [data-slot='dialog-content'] {
+  border-radius: var(--radius-card);
+}
+
+body:has(.admin-root) [data-slot='button'] {
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+body:has(.admin-root) [data-slot='button']:active:not(:disabled) {
+  box-shadow: var(--shadow-hard-pressed);
+  transform: translate(3px, 3px);
 }

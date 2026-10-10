@@ -30,7 +30,7 @@ body:has(.admin-root) {
   height: var(--adm-bar-h);
   margin: 0 auto;
   padding: 0 var(--space-6);
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--border-ink);
   background: color-mix(in oklch, var(--color-paper) 95%, transparent);
   backdrop-filter: blur(6px);
   transition:
@@ -43,11 +43,11 @@ body:has(.admin-root) {
 .admin-root[data-scrolled] .adm-bar {
   top: var(--space-3);
   max-width: 64rem;
-  border: 1px solid var(--color-line);
+  border: var(--border-ink);
   border-radius: var(--radius-md);
   background: color-mix(in oklch, var(--color-paper) 70%, transparent);
   backdrop-filter: blur(16px);
-  box-shadow: var(--ui-shadow);
+  box-shadow: var(--shadow-hard);
 }
 
 .adm-bar__brand {
@@ -148,13 +148,14 @@ body:has(.admin-root) {
   width: min(20rem, 85vw);
   padding: var(--space-4);
   background: var(--color-paper);
-  box-shadow: var(--ui-shadow);
+  border-right: var(--border-ink);
+  box-shadow: var(--shadow-hard);
 }
 
 .adm-sheet__foot {
   margin-top: auto;
   padding-top: var(--space-3);
-  border-top: 1px solid var(--color-line);
+  border-top: var(--border-ink);
 }
 
 .adm-scrim {

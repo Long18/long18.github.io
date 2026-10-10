@@ -27,6 +27,7 @@ Refine admin at `/admin` for every content resource and publish. Spec §1–§2:
 - Project form **Page** tab: `src/admin/sections/` lists sections (add, bilingual title, anchor slug from English until edited, ↑↓ reorder, remove), blocks per section (**text**, **media**, **gallery**, **cards**, **stats**, **quote**, **embed**), ↑↓ reorder, move block to another section, remove. **Media** blocks: one media field, width full/narrow, drift or none. **Gallery**: ordered media fields, arrangement from item count (`gallery-arrangement.ts`), drift toggle, per-item speed (`auto` or five named speeds). **Embed**: one link-only media field. Block limits and anchors are in `section-anchor.ts`, `block-limits.ts`, `section-reorder.ts`; rows save on **Save** via `page-rows-save.ts`; block media via `persist-block-media.ts` and `project-form-media-save.ts`.
 
 `pnpm verify` runs `scripts/check-pages-workflow.mjs` so the GitHub **Deploy Pages** workflow keeps `repository_dispatch` → `content:snapshot` → `build` aligned with the `publish` Edge Function. Owner smoke: `pnpm m3:local-pipeline`, `pnpm m3:publish-preflight`, then push `main` and `pnpm m3:post-push-check`.
+- Ink theme (`admin-shadcn.css`, `-shell`, `-signin`, `-surfaces`): shadcn `--border`/`--input` map to ink, `--radius` to the card radius; cards, dialogs, menus (`data-slot` on the shadcn content parts) and buttons carry `--shadow-hard` (buttons press to `--shadow-hard-pressed`), inputs get 2px ink borders, primary buttons keep the ink border, focus is a 3px ink outline with a paper gap. No wobble filter or characters. The `--ui-*` tokens and density switch are unchanged.
 
 ## Known gaps
 - Wire remaining placeholder list routes; profile avatar field; draft preview; Insights, Game Design.
@@ -34,4 +35,4 @@ Refine admin at `/admin` for every content resource and publish. Spec §1–§2:
 - Abandoned uploads before save are not cleaned from the bucket.
 - Production publish still needs hosted `GITHUB_DISPATCH_TOKEN` on the Supabase `publish` function.
 - Section tabs must wire `dragReorder` on short lists (e.g. About Experience drops the Order column) and `pagedReorder` instead of bespoke reorder views where Port uses Reorder mode (Port §3).
-- Admin must not import `src/engine` (enforced by convention; lint boundary can follow).
+- Admin must not import `src/engine` (enforced by convention; lint boundary can follow).- Ink admin screenshots were not taken (local Supabase not running). Owner eyeball list: sign-in card, overview cards, buttons, inputs and selects, tabs and segmented focus, record and confirm dialogs, owner menu and select popups, floating bar, mobile sheet, compact density.
