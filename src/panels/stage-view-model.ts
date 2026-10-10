@@ -1,5 +1,7 @@
 import { stageCopy, stageRefs } from '../content/stage-copy';
 import type { ContentSnapshot, ResolvedProject } from '../content/snapshot/snapshot-types';
+import { timelineData } from '../engine/stages/timeline/timeline-snapshot-data';
+import { timelineCurrentRows } from './timeline-current-rows';
 import { shippedCardIndex, steppedIndex } from '../engine/stages/beat-window';
 
 export type StageCard = {
@@ -78,6 +80,10 @@ function timelineEntries(snapshot: ContentSnapshot, copy: Record<string, string>
       return { when: key.replace('-', ' – '), title, detail };
     });
   const entries = fromRows.length > 1 ? fromRows : fromCopy.length > 0 ? fromCopy : fromRows;
+  if (entries === fromRows) {
+    const marks = timelineCurrentRows(rows.map((row) => Number(row.started_on.slice(0, 4))), timelineData(snapshot).years, t);
+    return entries.map((entry, index) => ({ ...entry, current: marks[index]! }));
+  }
   const current = steppedIndex(t, entries.length);
   return entries.map((entry, index) => ({ ...entry, current: index === current }));
 }
