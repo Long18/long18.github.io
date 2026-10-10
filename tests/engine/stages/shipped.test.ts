@@ -36,6 +36,19 @@ describe('shippedVars', () => {
   });
 });
 
+describe('shippedVars walk', () => {
+  it('walks card i over [mark - 0.2, mark]', () => {
+    expect(shippedVars(0.05, 3)['--walk-0']).toBeCloseTo(0);
+    expect(shippedVars(0.15, 3)['--walk-0']).toBeCloseTo(0.5);
+    expect(shippedVars(0.25, 3)['--walk-0']).toBeCloseTo(1);
+    expect(shippedVars(0.25, 3)['--walk-1']).toBe(0);
+  });
+  it('vars(1) walks every card', () => {
+    const v = shippedVars(1, 3);
+    for (let i = 0; i < 3; i += 1) expect(v[`--walk-${i}`]).toBe(1);
+  });
+});
+
 describe('shippedStage', () => {
   it('closes the featured count over vars', () => {
     expect(shippedStage(base).vars(1)['--shipped']).toBe(3);
@@ -49,6 +62,12 @@ describe('shipped markup', () => {
     expect(html.match(/shipped__card /g)?.length).toBe(3);
     for (const c of ['new_yellow', 'new_blue', 'new_red']) expect(html).toContain(`${c}.png`);
     expect(html).toContain(stageCopy(base, 'en', 'shipped')['game-label']);
+  });
+  it('gives each card a carrier cycling the three characters with its walk var', () => {
+    const html = render({ ...base, projects: [...base.projects, { ...base.projects[0]!, id: 'd' }], stageContent: [...base.stageContent, { ...base.stageContent[0]!, ref_id: 'd', sort: 4 }] });
+    expect(html.match(/shipped__carrier/g)?.length).toBe(4);
+    expect(html).toContain('--walk-2');
+    expect(html.indexOf('new_yellow')).toBeLessThan(html.indexOf('new_blue'));
   });
   it('has no card without featured refs', () => {
     const html = render({ ...base, stageContent: [] });

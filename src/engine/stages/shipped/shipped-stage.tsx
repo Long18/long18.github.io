@@ -33,14 +33,45 @@ export const shippedStage = (snapshot: ContentSnapshot): StageView => {
               return (
                 <div
                   key={p.id}
-                  className="shipped__card ink-card"
-                  style={{ "--c": `var(--card-${i}, 1)` } as CSSProperties}
+                  className="shipped__slot"
+                  style={
+                    {
+                      "--c": `var(--card-${i}, 1)`,
+                      "--walk": `var(--walk-${i}, 1)`,
+                    } as CSSProperties
+                  }
                 >
-                  {src ? (
-                    <img className="ink-photo" src={src} alt="" draggable={false} />
-                  ) : (
-                    <span className="shipped__title">{p.headline}</span>
-                  )}
+                  <div className="shipped__carrier">
+                    <div className="shipped__body">
+                      <img
+                        src={art(CREW[i % CREW.length]!)}
+                        alt=""
+                        draggable={false}
+                      />
+                      {src ? (
+                        <span className="shipped__held ink-card">
+                          <img
+                            className="ink-photo"
+                            src={src}
+                            alt=""
+                            draggable={false}
+                          />
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="shipped__card ink-card">
+                    {src ? (
+                      <img
+                        className="ink-photo"
+                        src={src}
+                        alt=""
+                        draggable={false}
+                      />
+                    ) : (
+                      <span className="shipped__title">{p.headline}</span>
+                    )}
+                  </div>
                 </div>
               );
             })}
