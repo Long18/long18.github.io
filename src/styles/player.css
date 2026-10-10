@@ -5,6 +5,11 @@
   gap: var(--space-4);
   color: var(--color-ink);
 }
+.player__group {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
 .player__hero {
   width: clamp(7rem, 22vw, 14rem);
   height: auto;
@@ -12,13 +17,54 @@
   opacity: var(--walk, 1);
   transform: translateX(calc((1 - var(--walk, 1)) * -40vw)) translateY(calc(sin(var(--walk, 1) * 1800deg) * -6px * (1 - var(--walk, 1))));
 }
+/* Mates trail the walker: same walk-in stretched by --lag, then a gentle idle bob. */
+.player__mate {
+  width: clamp(3rem, 9vw, 5.5rem);
+  height: auto;
+  user-select: none;
+  opacity: var(--walk, 1);
+  transform: translateX(calc((1 - var(--walk, 1)) * -40vw * var(--lag, 1)));
+  animation: player-bob 1s ease-in-out infinite alternate;
+}
+@keyframes player-bob {
+  from { translate: 0 0; }
+  to { translate: 0 -0.3rem; }
+}
+/* Coins start hidden behind the card and hop out to its sides when their --pN var flips to 1. */
+.player__stat {
+  position: relative;
+  display: grid;
+  opacity: var(--card, 1);
+  transform: translateY(calc((1 - var(--card, 1)) * 48px));
+}
+.player__coin {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1.75rem;
+  margin-left: -0.875rem;
+  pointer-events: none;
+  opacity: var(--p, 1);
+  translate: calc(var(--p, 1) * var(--dx, 0rem)) 0;
+  transition: translate 0.45s ease-out, opacity 0.1s;
+}
+.player__coin img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(calc((1 - var(--p, 1)) * -3rem));
+  transition: transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .player__mate { animation: none; }
+  .player__coin, .player__coin img { transition: none; }
+}
 .player__card {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   min-width: 12rem;
   padding: var(--space-4) var(--space-6);
-  opacity: var(--card, 1);
-  transform: translateY(calc((1 - var(--card, 1)) * 48px));
 }
 .player__years {
   font-family: var(--font-display);
@@ -33,4 +79,8 @@
 .player__bar > span {
   display: block;
   width: calc(var(--bar, 1) * 100%);
+}
+/* On narrow screens the About panel sits under the stat card: padding lifts the whole stage clear of it. */
+@media (max-width: 640px) {
+  .player { padding-bottom: 10rem; }
 }

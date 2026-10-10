@@ -59,7 +59,11 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 
 ## 8. Player
 
-`player/player-stage.tsx` draws stage 1: the yellow character (`new_yellow.png`) walks in, a `.ink-card` stat card slides up with the `stage.player.game-label` text, a years counter and an `.ink-meter` bar. `player-data.ts` `playerData(snapshot, today)` gives whole years from the earliest `experience.started_on` (0 with no rows); the component sets it as `--years`. `player-vars.ts` writes `--walk` (0 to 0.6), `--card` (0.4 to 0.8) and `--bar` (0.5 to 1) with `beatWindow`; `src/styles/player.css` shows the counter as a CSS counter of `--years * --bar`, so `vars(1)` is the final number. Headline and body stay in the panels.
+`player/player-stage.tsx` draws stage 1: the yellow character (`new_yellow.png`) walks in, a `.ink-card` stat card slides up with the `stage.player.game-label` text, a years counter and an `.ink-meter` bar. `player-data.ts` `playerData(snapshot, today)` gives whole years from the earliest `experience.started_on` (0 with no rows); the component sets it as `--years`. `player-vars.ts` writes `--walk` (0 to 0.6), `--card` (0.4 to 0.8) and `--bar` (0.5 to 1) with `beatWindow`; `src/styles/player.css` shows the counter as a CSS counter of `--years * --bar`, so `vars(1)` is the final number. Headline and body stay in the panels. `player-group.ts` holds `MATES` (two small characters that trail the walker with a `--lag` walk-in and an idle bob) and `POP_COINS` (threshold `at` and landing `dx`); `playerVars` also writes `--pop0..N`, each 0 or 1 once `--bar` passes its threshold, and `.player__coin` hops out from behind the card on a transition keyed on it (no transition under reduced motion).
+
+### Press-start fill
+
+`press-start/press-start-crowd.ts` holds `CROWD` (the three characters at `sm`/`md` sizes, left and right of the main trio, listed outward) and `TICKER_COINS`. `.press-start__row` puts the crowds beside the trio on one baseline; they clip at the frame. `.press-start__ticker` is a fixed, `aria-hidden` strip of two identical coin strips sliding by one strip width (CSS only), sitting between the hold pill and the keys line. Bob and ticker loops are CSS keyframes and stop under `prefers-reduced-motion`.
 
 ## 9. Shipped
 
@@ -93,6 +97,7 @@ The host is `aria-hidden`, so markers and the card are `tabIndex={-1}` pointer t
 
 ## Known gaps
 
+- The press-start ticker sits at a fixed distance above the HUD keys line; on very short screens it can touch the hold pill.
 - 32 markers fill a 500 px frame: the seed's 32 published projects crowd the phone map at rest.
 - Explore markers are numbered pins, not category icons; the map art does not place markers on particular blocks.
 - Explore keeps its pan and zoom while the visitor is on other stages; there is no reset control.
