@@ -23,7 +23,7 @@ export function EmbedPoster({ media, locale }: { media: ResolvedProjectMedia; lo
   }
   return (
     <>
-      {media.poster_path ? <img src={media.poster_path} alt="" loading="lazy" /> : null}
+      {media.poster_path ? <img className="ink-photo" src={media.poster_path} alt="" loading="lazy" /> : null}
       <button className="embed__play" type="button" onClick={() => setPressed(true)}>
         <span aria-hidden="true">
           <Play size={24} />

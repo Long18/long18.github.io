@@ -14,12 +14,12 @@ export function PlainTopbar({ page, backHref, backLabel, title }: PlainTopbarPro
   const other = page.locale === 'vi' ? 'EN' : 'VI';
   return (
     <nav className="topbar" aria-label="Page">
-      <a className="pill glass label back" href={backHref}>
+      <a className="pill ink-pill label back" href={backHref}>
         {backLabel}
       </a>
       <span className="label topbar__title">{title}</span>
       <a
-        className="pill glass label"
+        className="pill ink-pill label"
         href={alternatePath(page)}
         aria-label={translate(page.locale, page.locale === 'vi' ? 'hud.language.ariaVi' : 'hud.language.ariaEn')}
       >

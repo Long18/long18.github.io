@@ -10,7 +10,7 @@
   padding: 0;
   border: 0;
   overflow: hidden;
-  background: oklch(0.12 0.008 107 / 0.96);
+  background: var(--color-paper);
   color: var(--ui-fg);
 }
 

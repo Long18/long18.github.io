@@ -19,7 +19,7 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 | `--color-signal` | Red for errors, limits, live |
 | `--color-focus` | Focus ring |
 | `--border-ink`, `--shadow-hard`, `--shadow-hard-pressed`, `--radius-card`, `--radius-pill` | Ink surfaces: 2px border, 4px hard shadow (1px pressed with a 3px translate), 16px cards, pill controls |
-| `--hud-*` | Transitional aliases to paper values in `src/styles/ink.css`; removed with the HUD rewrite |
+| `--ui-*`, `--edge-x`, `--edge-y`, `--control-size` | `--ui-*` are the ink-on-paper surface roles for plain and admin pages (fg, fg-muted, surface, surface-hover, border, line, shadow); `--edge-*` and `--control-size` set HUD and control spacing |
 
 ## 2. Type
 

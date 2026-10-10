@@ -58,7 +58,7 @@ export function MediaFrame({
       </a>
     );
   } else if (moving && still) {
-    body = media.poster_path ? <img src={media.poster_path} alt={media.alt} loading="lazy" /> : null;
+    body = media.poster_path ? <img className="ink-photo" src={media.poster_path} alt={media.alt} loading="lazy" /> : null;
   } else if (media.kind === 'animation' && locale) {
     body = <GifLoop media={media} locale={locale} />;
   } else if (moving && loop && locale) {
@@ -66,6 +66,7 @@ export function MediaFrame({
   } else if (moving) {
     body = (
       <video
+        className="ink-photo"
         src={path}
         poster={media.poster_path ?? undefined}
         aria-label={media.alt || undefined}
@@ -80,6 +81,7 @@ export function MediaFrame({
   } else {
     body = (
       <img
+        className="ink-photo"
         src={path}
         alt={media.alt}
         width={media.width ?? undefined}
@@ -101,7 +103,7 @@ export function MediaFrame({
   return (
     <div className={cls} data-kind={media.kind} style={style} {...view}>
       {body ?? <div className="poster-soon label">{soon}</div>}
-      {badge && locale ? <span className="badge glass label">{clientLabel(locale, badge)}</span> : null}
+      {badge && locale ? <span className="badge ink-card label">{clientLabel(locale, badge)}</span> : null}
       {kind && locale && media.kind !== 'embed' ? (
         <button className="open" type="button" aria-label={`${clientLabel(locale, 'view')}: ${caption}`} />
       ) : null}

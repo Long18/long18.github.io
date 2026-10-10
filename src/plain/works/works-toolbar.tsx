@@ -36,7 +36,7 @@ export function WorksToolbar({
   };
   return (
     <div className="toolbar">
-      <nav className="group glass" aria-label={worksLabel(locale, 'category')}>
+      <nav className="group ink-card" aria-label={worksLabel(locale, 'category')}>
         {chips.map((chip) => (
           <a
             key={chip.slug ?? 'all'}
@@ -48,7 +48,7 @@ export function WorksToolbar({
           </a>
         ))}
       </nav>
-      <nav className="group glass" aria-label={worksLabel(locale, 'layoutGroup')}>
+      <nav className="group ink-card" aria-label={worksLabel(locale, 'layoutGroup')}>
         {WORKS_LAYOUTS.map((layout) => (
           <a
             key={layout}

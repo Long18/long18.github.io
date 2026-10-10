@@ -80,7 +80,7 @@
   inset: auto 0 0 0;
   z-index: 2;
   padding: var(--space-4) var(--space-5);
-  background: linear-gradient(transparent, oklch(0 0 0 / 0.7));
+  background: linear-gradient(transparent, oklch(0.964 0.005 95 / 0.92));
   pointer-events: none;
 }
 
@@ -90,7 +90,7 @@
   justify-content: space-between;
   gap: var(--space-5);
   padding: var(--space-6);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
 }
 
 .plain .show__text p {
@@ -135,7 +135,7 @@
   flex-direction: column;
   min-width: 0;
   padding: var(--space-3);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   transition: border-color var(--duration-base) var(--ease-out);
 }
 
@@ -145,7 +145,7 @@
 
 .plain .card .frame {
   aspect-ratio: 16 / 10;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
 }
 
 .plain .card__meta {

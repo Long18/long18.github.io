@@ -36,8 +36,8 @@ describe('plain works index', () => {
 
   it('renders the grid with numbered cards and a Coming soon poster when a project has no cover', () => {
     const html = render('?layout=grid');
-    expect(html.match(/<article class="card glass"/g)).toHaveLength(published.length);
-    expect(html).toContain('<span class="badge glass label">01</span>');
+    expect(html.match(/<article class="card ink-card"/g)).toHaveLength(published.length);
+    expect(html).toContain('<span class="badge ink-card label">01</span>');
     if (published.some((project) => !project.cover && !project.hero)) {
       expect(html).toContain('<div class="poster-soon label">Coming soon</div>');
     }

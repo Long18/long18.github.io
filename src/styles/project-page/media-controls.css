@@ -46,7 +46,7 @@
   align-content: center;
   gap: var(--space-2);
   border: 0;
-  background: oklch(0 0 0 / 0.35);
+  background: oklch(0.964 0.005 95 / 0.5);
   color: inherit;
   cursor: pointer;
 }

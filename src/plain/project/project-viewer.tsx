@@ -65,7 +65,7 @@ export function ProjectViewer({ locale }: { locale: 'en' | 'vi' }) {
         <span className="label viewer__count">
           {item ? `${viewerCount(at, items.length)} · ${clientLabel(locale, KIND_LABEL[item.kind])}` : null}
         </span>
-        <button className="pill glass" type="button" onClick={() => dialog.current?.close()}>
+        <button className="pill ink-pill" type="button" onClick={() => dialog.current?.close()}>
           {clientLabel(locale, 'close')} <PillIcon icon={X} />
         </button>
       </div>
@@ -94,13 +94,13 @@ export function ProjectViewer({ locale }: { locale: 'en' | 'vi' }) {
                 setAt(index);
               }}
             >
-              <img src={row.poster || row.src} alt="" />
+              <img className="ink-photo" src={row.poster || row.src} alt="" />
             </button>
           ))}
         </div>
       ) : null}
       <button
-        className="pill glass viewer__nav viewer__nav--prev"
+        className="pill ink-pill viewer__nav viewer__nav--prev"
         type="button"
         aria-label={clientLabel(locale, 'previous')}
         onClick={() => step(-1)}
@@ -108,7 +108,7 @@ export function ProjectViewer({ locale }: { locale: 'en' | 'vi' }) {
         <PillIcon icon={ArrowLeft} />
       </button>
       <button
-        className="pill glass viewer__nav viewer__nav--next"
+        className="pill ink-pill viewer__nav viewer__nav--next"
         type="button"
         aria-label={clientLabel(locale, 'next')}
         onClick={() => step(1)}

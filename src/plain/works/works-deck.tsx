@@ -73,11 +73,11 @@ export function WorksDeck({
         {t(flipped ? 'back' : 'front')}
       </p>
       <div className="deck__controls">
-        <button className="pill glass" type="button" aria-label={t('previous')} onClick={() => step(-1)}>
+        <button className="pill ink-pill" type="button" aria-label={t('previous')} onClick={() => step(-1)}>
           <PillIcon icon={ArrowLeft} />
         </button>
         <span className="deck__position label">{deckPosition(at, count)}</span>
-        <button className="pill glass" type="button" aria-label={t('next')} onClick={() => step(1)}>
+        <button className="pill ink-pill" type="button" aria-label={t('next')} onClick={() => step(1)}>
           <PillIcon icon={ArrowRight} />
         </button>
         <button className="pill pill--solid" type="button" onClick={flip}>

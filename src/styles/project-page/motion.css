@@ -20,7 +20,7 @@
   position: fixed;
   z-index: 50;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   pointer-events: none;
 }
 .flight > .frame,
@@ -41,7 +41,7 @@ html.is-switching {
   position: fixed;
   inset: 0;
   z-index: 49;
-  background: var(--color-ink);
+  background: var(--color-paper);
   opacity: 0;
   transition: opacity var(--duration-theme);
 }

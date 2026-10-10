@@ -4,9 +4,14 @@
   overflow: hidden;
   min-width: 0;
   max-width: 100%;
-  border-radius: var(--radius-lg);
-  background: var(--color-ink-raised);
-  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  border: var(--border-ink);
+}
+
+.plain .frame > .ink-photo {
+  border: 0;
+  border-radius: 0;
 }
 
 .plain .frame > img,
@@ -27,7 +32,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: repeating-linear-gradient(-45deg, var(--color-ink-raised) 0 14px, oklch(0.23 0.012 107) 14px 28px);
+  background: repeating-linear-gradient(-45deg, var(--color-paper) 0 14px, var(--color-paper-sunk) 14px 28px);
   color: var(--ui-fg-muted);
 }
 
@@ -103,7 +108,7 @@
 .plain .facts {
   margin: 0;
   padding: var(--space-5);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
 }
 
 .plain .facts div {

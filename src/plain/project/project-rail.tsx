@@ -8,7 +8,7 @@ export function ProjectRail({ sections, label }: { sections: { id: string; title
       {sections.map((section, index) => (
         <li key={section.id}>
           <a href={`#${section.id}`} aria-current={section.id === current ? 'true' : undefined}>
-            <span className="rail__label glass">
+            <span className="rail__label ink-card">
               <span className="label">{String(index + 1).padStart(2, '0')}</span> {section.title}
             </span>
           </a>

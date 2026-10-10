@@ -63,26 +63,6 @@ a {
   pointer-events: auto;
 }
 
-.glass {
-  color: var(--ui-fg);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--ui-shadow);
-  -webkit-backdrop-filter: saturate(120%) blur(var(--ui-blur));
-  backdrop-filter: saturate(120%) blur(var(--ui-blur));
-  transition:
-    color var(--duration-theme),
-    background var(--duration-theme),
-    border-color var(--duration-theme),
-    box-shadow var(--duration-theme);
-}
-
-button.glass:hover,
-a.glass:hover {
-  background: var(--ui-surface-hover);
-}
-
 .ui-label {
   font-family: var(--font-label);
   font-weight: 800;

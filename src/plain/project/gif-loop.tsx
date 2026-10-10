@@ -45,8 +45,8 @@ export function GifLoop({ media, locale }: { media: ResolvedProjectMedia; locale
   const Icon = playing ? Pause : Play;
   return (
     <>
-      <img ref={ref} src={poster} alt={media.alt} data-gif={gif} width={media.width ?? undefined} height={media.height ?? undefined} />
-      <button className="playpause glass" type="button" aria-label={clientLabel(locale, playing ? 'pause' : 'play')} onClick={toggle}>
+      <img className="ink-photo" ref={ref} src={poster} alt={media.alt} data-gif={gif} width={media.width ?? undefined} height={media.height ?? undefined} />
+      <button className="playpause ink-pill" type="button" aria-label={clientLabel(locale, playing ? 'pause' : 'play')} onClick={toggle}>
         <Icon size={16} aria-hidden="true" />
       </button>
     </>

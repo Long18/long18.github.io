@@ -51,7 +51,7 @@
   left: calc(100% + var(--space-2));
   padding: var(--space-1) var(--space-3);
   border-radius: 999px;
-  background: var(--color-ink-raised);
+  background: var(--color-paper);
   font-size: var(--text-body-sm);
   line-height: 1.3;
   white-space: nowrap;

@@ -4,9 +4,10 @@ export type ViewItem = { kind: ViewKind; src: string; poster: string; caption: s
 
 /** The viewer's picture: a still, or a video that loops when it is a clip. */
 export function ViewerStage({ item, motion }: { item: ViewItem; motion: boolean }) {
-  if (item.kind === 'image') return <img src={item.src} alt={item.caption} />;
+  if (item.kind === 'image') return <img className="ink-photo" src={item.src} alt={item.caption} />;
   return (
     <video
+      className="ink-photo"
       key={item.src}
       src={item.src}
       poster={item.poster || undefined}

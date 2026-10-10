@@ -15,14 +15,14 @@ export function ProjectIntro({ project, locale }: { project: ResolvedProject; lo
         {links.length ? (
           <div className="links">
             {links.map((link, index) => (
-              <a key={link.href} className={index === 0 ? 'pill pill--solid' : 'pill glass'} href={link.href} rel="noopener">
+              <a key={link.href} className={index === 0 ? 'pill pill--solid' : 'pill ink-pill'} href={link.href} rel="noopener">
                 {link.label} <PillIcon icon={ArrowUpRight} />
               </a>
             ))}
           </div>
         ) : null}
       </div>
-      <dl className="facts glass" data-arrive="">
+      <dl className="facts ink-card" data-arrive="">
         {projectFacts(project, locale).map((fact) => (
           <div key={fact.label}>
             <dt>{fact.label}</dt>

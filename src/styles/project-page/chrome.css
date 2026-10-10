@@ -1,30 +1,11 @@
-/* Plain Works and project pages: Port's plain look (ink ground, glass pills, yellow accent).
+/* Plain Works and project pages: ink on paper: ink cards and pills, yellow accent.
    Shared pieces live here; the index-only layouts are in works.css. */
 
-html:has(.plain.works),
-body:has(.plain.works),
-html:has(.plain.project),
-body:has(.plain.project) {
-  color-scheme: dark;
-  background:
-    radial-gradient(90% 60% at 50% -10%, oklch(0.835 0.166 91 / 0.12), transparent 60%),
-    var(--color-ink);
-  background-attachment: fixed;
-}
-
 .plain:is(.works, .project) {
-  /* Port's plain pages sit on ink; keep the dark HUD tokens even when a light scene was last active. */
-  --ui-fg: oklch(0.964 0.005 95 / 0.94);
-  --ui-fg-muted: oklch(0.964 0.005 95 / 0.64);
-  --ui-surface: oklch(0 0 0 / 0.38);
-  --ui-surface-hover: oklch(0 0 0 / 0.5);
-  --ui-border: oklch(1 0 0 / 0.12);
-  --ui-line: oklch(1 0 0 / 0.35);
   --plain-measure: 42rem;
   max-width: 76rem;
   padding: var(--space-4) var(--space-6) var(--space-12);
   color: var(--ui-fg);
-  background: transparent;
   line-height: 1.55;
 }
 
@@ -42,13 +23,7 @@ body:has(.plain.project) {
   color: var(--ui-fg-muted);
 }
 
-/* ---------- glass pills ---------- */
-.plain .glass {
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border);
-  backdrop-filter: blur(var(--ui-blur));
-}
-
+/* ---------- ink pills ---------- */
 .plain .pill {
   display: inline-flex;
   align-items: center;
@@ -69,7 +44,6 @@ body:has(.plain.project) {
 .plain .pill--solid,
 .plain .pill[aria-current='page'] {
   background: var(--color-accent);
-  border-color: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 800;
 }
@@ -135,7 +109,7 @@ body:has(.plain.project) {
   margin-inline: calc(50% - 50dvw);
   margin-bottom: 0;
   padding: var(--space-3) calc(50dvw - 50%) var(--space-8);
-  background: linear-gradient(var(--color-ink) 55%, transparent);
+  background: linear-gradient(var(--color-paper) 55%, transparent);
   pointer-events: none;
 }
 
@@ -181,4 +155,10 @@ body:has(.plain.works, .plain.project) {
   .plain .topbar__title {
     display: none;
   }
+}
+
+/* Small marks keep the ink border but not the hard shadow. */
+.plain :is(.badge, .rail__label) {
+  border-radius: var(--radius-pill);
+  box-shadow: none;
 }

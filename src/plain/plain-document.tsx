@@ -2,6 +2,7 @@ import { stageCopy } from '../content/stage-copy';
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
 import type { PlainPage } from './plain-page-list';
 import { PlainPageFrame } from './plain-page-frame';
+import { PlainStats } from './plain-stats';
 import { ProjectPage } from './project-page';
 import { ProjectsIndexPage } from './projects-index-page';
 
@@ -38,6 +39,7 @@ export function PlainDocument({
       <p>{player.subtitle}</p>
       <p>{snapshot.profile.role}. {snapshot.profile.location}</p>
       <p>{player.statement || snapshot.profile.statement}</p>
+      <PlainStats snapshot={snapshot} locale={page.locale} />
       <ul>
         {snapshot.experience.map((row) => (
           <li key={row.id}>{row.company} · {row.role}. {row.summary}</li>

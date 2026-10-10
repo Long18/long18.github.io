@@ -53,14 +53,14 @@ describe('project page client features', () => {
   it('gives a loop a deferred source and a Play button with an icon, not a glyph', () => {
     expect(html).toContain('data-loop="" data-src="/m/loop.mp4"');
     expect(html).not.toMatch(/<video[^>]*data-loop[^>]*\ssrc=/);
-    const button = html.match(/<button class="playpause glass"[^>]*>(.*?)<\/button>/)!;
+    const button = html.match(/<button class="playpause ink-pill"[^>]*>(.*?)<\/button>/)!;
     expect(button[0]).toContain('aria-label="Play"');
     expect(button[1]).toContain('<svg');
     expect(button[1]).not.toMatch(/[▶❚]/);
   });
 
   it('shows an embed as a poster and a button until pressed', () => {
-    expect(html).toContain('<img src="/m/walk.jpg" alt=""');
+    expect(html).toContain('<img class="ink-photo" src="/m/walk.jpg" alt=""');
     expect(html).toMatch(/<button class="embed__play" type="button">.*The walkthrough<\/span><\/button>/);
     expect(html).not.toMatch(/<(video|iframe)[^>]*\ssrc="\/m\/walk\.mp4"/);
   });

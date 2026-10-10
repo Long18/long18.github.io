@@ -78,7 +78,7 @@ export function ProjectPage({ page, snapshot }: { page: PlainPage; snapshot: Con
         <ul className="chips" aria-label={worksLabel(page.locale, 'sections')}>
           {sections.map((section) => (
             <li key={section.id}>
-              <a className="pill glass" href={`#${section.id}`}>
+              <a className="pill ink-pill" href={`#${section.id}`}>
                 {section.title}
               </a>
             </li>
@@ -132,10 +132,10 @@ export function ProjectPage({ page, snapshot }: { page: PlainPage; snapshot: Con
         />
       ) : null}
       <div className="bottom">
-        <a className="pill glass label back" href={back}>
+        <a className="pill ink-pill label back" href={back}>
           {worksLabel(page.locale, 'works')}
         </a>
-        <a className="pill glass label" href="#main">
+        <a className="pill ink-pill label" href="#main">
           {worksLabel(page.locale, 'top')} <PillIcon icon={ArrowUp} />
         </a>
       </div>

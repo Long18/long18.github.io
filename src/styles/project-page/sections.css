@@ -80,8 +80,8 @@
 
 .plain .cards li {
   padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-ink-raised);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
   font-size: var(--text-body-sm);
   color: var(--ui-fg-muted);
 }

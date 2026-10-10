@@ -50,6 +50,7 @@ export function LoopVideo({ media, locale }: { media: ResolvedProjectMedia; loca
   return (
     <>
       <video
+        className="ink-photo"
         ref={ref}
         data-loop=""
         data-src={path}
@@ -61,7 +62,7 @@ export function LoopVideo({ media, locale }: { media: ResolvedProjectMedia; loca
         preload="none"
       />
       <button
-        className="playpause glass"
+        className="playpause ink-pill"
         type="button"
         aria-label={clientLabel(locale, playing ? 'pause' : 'play')}
         onClick={toggle}

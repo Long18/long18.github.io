@@ -1,7 +1,8 @@
-import { createElement } from 'react';
+import { Fragment, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
+import { InkDuotoneFilter } from '../components/ink/ink-duotone-filter';
 import { PlainDocument } from './plain-document';
 import type { PlainPage } from './plain-page-list';
 import { SITE_ORIGIN } from './seo/site-origin';
@@ -52,7 +53,9 @@ export function renderPage(page: PlainPage, snapshot: ContentSnapshot) {
           }]
         : [];
   return {
-    html: renderToStaticMarkup(createElement(PlainDocument, { page, snapshot })),
+    html: renderToStaticMarkup(
+      createElement(Fragment, null, createElement(InkDuotoneFilter), createElement(PlainDocument, { page, snapshot })),
+    ),
     title,
     description,
     robots: undefined,

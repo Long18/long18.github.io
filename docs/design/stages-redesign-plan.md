@@ -224,6 +224,36 @@ Owner feedback 2026-11-24: project covers clash with the ink look; Explore needs
 
 - [ ] RED, GREEN, verify, shots, commit `feat(stages): fill the opening with a crowd and coin ticker`.
 
+## 21. Task 19: Keep project images in colour
+
+**Files:** `src/components/ink/ink-duotone-filter.tsx` (delete), `src/app/app-routes.tsx`, `src/plain/plain-page-render.ts`, `src/styles/ink.css` (`.ink-photo`: no filter; 2px ink border, `--radius-card`, `--shadow-hard`, paper background), docs. Test: prerendered HTML has no `ink-duotone`; `.ink-photo` rule has no `filter`.
+
+- [ ] RED, GREEN, verify, shots `explore-card-*`, `plain-project-*`, commit `style(stages): keep project images in colour`.
+
+## 22. Task 20: Actor poses and cast contract (pure)
+
+**Files:** `src/engine/actors/actor-types.ts` (`ActorAction`, `ActorPose = { id; color: 'yellow'|'blue'|'red'; x; y; scale; facing: 1|-1; action; phase; prop?: { kind: 'card'|'coin'; ref: string } ; opacity }`, `ActorLayout = Record<string, { x: number; y: number; w: number; h: number }>`), `src/engine/actors/joint-pose.ts` (`jointPose(action, phase): JointPose` with body bob, head tilt, arm and leg angles), `src/engine/stages/stage-view.ts` (optional `cast?(t, layout): readonly ActorPose[]`). No `three` here. Tests `tests/engine/actors/joint-pose.test.ts`: every action at phase 0 and 1 is finite; `walk` legs swing opposite; `carry` arms above head; `jump` lift peaks mid-phase; deterministic.
+
+- [ ] RED, GREEN, verify, commit `feat(actors): define actor poses and the cast contract`.
+
+## 23. Task 21: Actors render layer
+
+**Files:** `src/engine/actors/actor-layer.ts` (`createActorLayer(canvas, opts): { show(stageId, root): void; frame(poses): void; resize(): void; stop(): void }`), `jelly-person.ts` (shared geometries + toon/outline materials, `applyJointPose`), `actor-props.ts` (card and coin props, texture cache), `src/app/actor-canvas.tsx` (lazy `import()` after first paint), host wiring in `src/app/stage-host.tsx` (read anchors on show/resize, call `cast` each frame), `package.json` (`three` back), `tests/architecture.test.ts` (`three` only under `src/engine/actors/**`), `docs/decisions.md` D34, docs. Tests: anchor reading is pure (`readLayout` from rect list); pool reuse (frame with N then M poses creates no new actor when M ≤ N); `stop` disposes everything (spy counts).
+
+- [ ] RED, GREEN, verify, shot of a test cast (three actors, each action) at 1440, commit `feat(actors): draw jelly people over the stages`.
+
+## 24. Task 22: Cast for press-start and Player
+
+Replace the PNG trio, crowd and walker/mates with `cast`: press-start crowd idles and waves, trio in front, one points at the hold pill; Player walker walks to the YRS card, the group cheers as `--bar` fills. Remove the PNG markup and CSS they replace. Tests on `cast(t, layout)` (counts, end poses). Shots 1440/500. Commit `feat(stages): cast the opening with jelly people`.
+
+## 25. Task 23: Cast for Shipped and Stack
+
+Shipped: carriers `carry` a `card` prop to each slot anchor, `drop` at the mark, `cheer`, then join the crowd; hold makes the crowd `lean`. Stack: carriers `carry` a `coin` prop to the pool anchor and `drop` it; tapped coins make the nearest actor `jump`. Remove the PNG carrier/walker markup and CSS. Tests on `cast`. Shots. Commit `feat(stages): cast shipped and stack with jelly people`.
+
+## 26. Task 24: Cast for Timeline and Explore
+
+Timeline: a runner `run`s along the road anchors; at each sign a new actor `jump`s out and stays `idle`/`wave`s. Explore: one guide actor stands beside the open marker card and `point`s at it, `idle` otherwise. Remove the PNG runner/spawn markup. Tests on `cast`. Shots. Commit `feat(stages): cast timeline and explore with jelly people`.
+
 ## Known gaps
 
 - Manifest permission fields for `public/art/dontlookup/**` stay pending until the owner sends author, date, scope and credit.

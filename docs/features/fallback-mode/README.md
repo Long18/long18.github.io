@@ -29,6 +29,8 @@ Listed in `docs/foundation/project-structure.md`.
 | `aria-live` stage change announcer | Built |
 | One-time plain offer (`portfolio.plainOffer`) | Built |
 | Stage → plain route map on content stages | Built |
+| Ink look: plain, works and project pages use `.ink-card`, `.ink-pill` and `.ink-photo` (the duotone filter is prerendered with each page) | Built |
+| Game numbers (`src/plain/plain-stats.tsx`): years, shipped and skills on the about page, labels from the stage copy | Built |
 
 ## Known gaps
 

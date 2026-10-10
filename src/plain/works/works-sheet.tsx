@@ -35,7 +35,7 @@ export function WorksSheet({
       onClose={onClose}
       onClick={(event) => event.target === event.currentTarget && close()}
     >
-      <button className="pill glass sheet__close" type="button" aria-label={closeLabel} onClick={close}>
+      <button className="pill ink-pill sheet__close" type="button" aria-label={closeLabel} onClick={close}>
         <PillIcon icon={X} />
       </button>
       {item && project ? (

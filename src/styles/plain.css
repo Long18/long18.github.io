@@ -35,3 +35,25 @@ body:has(.plain:is(.works, .project)) {
 .plain a {
   color: inherit;
 }
+
+.plain .stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.plain .stats dt {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
+}
+
+.plain .stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 800;
+}

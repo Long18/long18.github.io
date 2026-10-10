@@ -136,6 +136,27 @@ There are no mockups. The owner reviews each stage on the running site at 1440 p
 - File split inside each stage folder.
 - Bead breakdown: one epic, one child per row of §8 and §9.
 
+## 13. Actors layer (owner feedback 2026-11-24)
+
+The three flat PNG characters cannot do enough. Characters become code-built 3D "jelly people" with many actions; project images keep their colours.
+
+| Topic | Decision |
+|---|---|
+| Images | Project covers keep their original colours inside an ink frame (2px ink border, hard shadow). The duotone filter is removed everywhere |
+| Who draws actors | One `three` canvas, `src/engine/actors/**`, fixed over the stage host, `aria-hidden`, `pointer-events: none`. Backgrounds, text, cards, coins and the map stay SVG/DOM |
+| Character | Built in code from shared capsule and sphere geometries: body, head, two arms, two legs, two dot eyes. Colours yellow `#f6cf6b`, blue `#6b8fae`, red `#c64a3a` (the three PNGs), `MeshToonMaterial` with a 3-step ramp, ink outline by inverted hull. No asset files |
+| Actions | `idle`, `walk`, `run`, `jump`, `carry` (arms up holding a prop), `drop`, `cheer`, `wave`, `lean`, `point`. Each is a pure function of phase returning joint angles and offsets |
+| Props | `card` (plane with the project cover texture, original colours, ink frame) and `coin` (disc with the skill mark), held at the hands during `carry` |
+| Choreography | Each stage exports a pure `cast(t, layout)` returning actor poses (position in CSS px, scale, facing, action, phase, prop). `layout` is read from `data-actor-anchor` elements in the stage's DOM once per show and per resize, never per frame |
+| Camera | Orthographic, one unit = one CSS px, so actors line up with DOM anchors at any width |
+| Reduced motion | Poses at `t = 1`, `idle` without loops |
+| Tier `low` | Half the crowd, no outline pass, pixel ratio 1 |
+| Loading | The actors chunk loads after first paint and joins the loader's `late` group; stages read correctly before it arrives |
+| No WebGL | Actors are skipped; the stage stays readable and plain mode is offered as today |
+| Rules | Core stays free of `three`; only `src/engine/actors/**` may import it (architecture test). Nothing is created in the frame loop; actors and geometries are pooled; `stop()` disposes renderer, geometries, materials, textures |
+
+This supersedes the PNG carriers, walkers, crowds and runner in §8 and Tasks 15–18; their choreography moves into each stage's `cast`. D34 records it.
+
 ## Known gaps
 
 - Manifest rows for `public/art/dontlookup/**` need the author's name, the date of the email permission, its scope and the credit line from the owner.

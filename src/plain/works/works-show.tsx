@@ -34,7 +34,7 @@ export function WorksShow({ item, text }: { item: WorksItem; text: WorksText }) 
             {project.title} · {item.year}
           </span>
         </MediaFrame>
-        <div className="show__text glass">
+        <div className="show__text ink-card">
           <p className="lead">{project.summary || project.headline}</p>
           <div>
             <p className="label muted">
