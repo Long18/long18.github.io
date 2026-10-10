@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 
 import { stageCopy } from '../../../content/stage-copy';
 import { stageDataStack } from '../stage-data';
 import type { StageContext } from '../stage-view';
 import { StackCoin } from './stack-coin';
 import { flippedCount, toggleFlip } from './stack-flip';
-import type { SkillGroup } from './stack-data';
-
-const GROUPS: SkillGroup[] = ['engine', 'language', 'tool'];
+import { POOL_COLS } from './stack-slot';
+import { StackPool } from './stack-pool';
+import { StackWalker } from './stack-walker';
 
 export function StackBoard({ ctx }: { ctx: StageContext }) {
   const copy = stageCopy(ctx.snapshot, ctx.locale, 'stack');
@@ -22,16 +22,15 @@ export function StackBoard({ ctx }: { ctx: StageContext }) {
           {flippedCount(flipped, coins.map((c) => c.id))} / {coins.length}
         </span>
       </span>
-      <div className="stack__columns">
-        {GROUPS.map((g) => (
-          <div key={g} className="stack__column">
-            {coins.map((c, i) =>
-              c.group === g ? (
-                <StackCoin key={c.id} skill={c} index={i} flipped={flipped.has(c.id)} onFlip={() => flip(c.id)} />
-              ) : null,
-            )}
-          </div>
+      <div className="stack__yard" style={{ '--rows': Math.max(1, Math.ceil(coins.length / POOL_COLS)) } as CSSProperties}>
+        {coins.map((c, i) => (
+          <StackWalker key={c.id} index={i} skill={c} />
         ))}
+        <StackPool>
+          {coins.map((c, i) => (
+            <StackCoin key={c.id} skill={c} index={i} flipped={flipped.has(c.id)} onFlip={() => flip(c.id)} />
+          ))}
+        </StackPool>
       </div>
     </div>
   );

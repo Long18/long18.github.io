@@ -1,6 +1,8 @@
-/* ---------- stack stage: skill coins drop into columns; tap to flip ---------- */
+/* ---------- stack stage: characters carry skill coins into a pool; tap to flip ---------- */
 .stack {
   display: grid;
+  width: 100%;
+  overflow-x: clip; /* carriers walk in from off-screen */
   justify-items: center;
   gap: var(--space-4);
   color: var(--color-ink);
@@ -15,38 +17,98 @@
   font-family: var(--font-display);
   font-weight: 800;
 }
-.stack__columns {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: var(--space-4);
-  padding-bottom: var(--space-2);
-  border-bottom: 4px solid var(--color-ink);
-  transform: translateY(calc(var(--hold, 0) * -6px));
-}
-.stack__column {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-1);
-}
-.stack__coin {
+.stack__yard {
+  --wk: clamp(2.5rem, 7vw, 4rem);
+  --step: clamp(2.25rem, 6vw, 3.25rem);
+  --pool-w: clamp(16rem, 52vw, 30rem);
+  --pool-h: calc(var(--step) * (1.1 + 0.8 * var(--rows, 2)));
   position: relative;
+  width: 100%;
+  height: calc(var(--pool-h) + var(--wk) * 2);
+  translate: 0 calc(var(--hold, 0) * -6px);
+}
+.stack__pool {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--pool-w);
+  height: var(--pool-h);
+  margin-left: calc(var(--pool-w) / -2);
+}
+.stack__basin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: url(#ink-wobble);
+  overflow: visible;
+}
+.stack__walker {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  --side: var(--side0);
+  z-index: 2;
+  width: var(--wk);
+  margin-left: calc(var(--wk) / -2);
+  opacity: min(1, calc(var(--w, 1) * 5));
+  /* individual properties, no transition: the walk follows the scrub exactly */
+  translate: calc(var(--side) * (var(--pool-w) / 2 + 1.6rem + var(--lane) * 1.1rem + (1 - var(--w, 1)) * 70vw))
+    calc((1 - var(--gave, 1)) * sin(var(--w, 1) * 60rad) * -4px);
+  rotate: calc((1 - var(--gave, 1)) * sin(var(--w, 1) * 30rad) * 4deg);
+  transform-origin: 50% 100%;
+}
+.stack__body {
+  /* hop once the coin is handed over, then fade; keyed on --gave only */
+  transform: translateY(calc(var(--gave, 1) * -0.6rem));
+  opacity: calc(1 - var(--gave, 1));
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), opacity 0.3s 0.25s;
+}
+.stack__body > img:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.stack__held {
+  position: absolute;
+  bottom: calc(var(--wk) * 1.17);
+  left: 15%;
   display: grid;
   place-items: center;
-  width: clamp(2.75rem, 8vw, 4.5rem);
+  width: 70%;
+  aspect-ratio: 1;
+  opacity: calc(1 - var(--gave, 1)); /* gone the instant the coin leaves the hands */
+}
+.stack__coin {
+  --side: var(--side0);
+  --slot-x: calc((var(--col) - 2.5) * var(--step));
+  --slot-y: calc(0.7rem + var(--row) * var(--step) * 0.8);
+  position: absolute;
+  left: calc(50% + var(--slot-x) - var(--step) / 2);
+  bottom: var(--slot-y);
+  display: grid;
+  place-items: center;
+  width: var(--step);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   pointer-events: auto;
-  opacity: var(--c, 1);
-  transform: translateY(calc((1 - var(--c, 1)) * -70vh)) rotate(0deg);
-  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s;
+  opacity: min(1, calc(var(--d, 1) * 100));
+  /* walk-then-arc from the carrier's raised hands; no transition so scrub is exact */
+  translate: calc((1 - var(--d, 1)) * (var(--side) * (var(--pool-w) / 2 + 1.6rem + var(--lane) * 1.1rem) - var(--slot-x)))
+    calc((1 - var(--d, 1)) * (var(--slot-y) - var(--wk) * 1.2) - sin(var(--d, 1) * 3.14159rad) * 2rem);
+  /* scale 0 until the drop starts: no hit box for an unseen coin */
+  scale: calc((0.78 + 0.22 * var(--d, 1)) * min(1, calc(var(--d, 1) * 1000000)));
+  transform: rotate(0deg);
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .stack__coin[data-flipped] {
-  transform: translateY(calc((1 - var(--c, 1)) * -70vh)) rotate(360deg);
+  z-index: 3;
+  transform: rotate(360deg);
 }
+.stack__held > img,
 .stack__coin > img {
   position: absolute;
   inset: 0;
@@ -68,9 +130,9 @@
 .stack__name {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  top: 50%;
   z-index: 2;
-  transform: translate(-50%, 60%);
+  transform: translate(-50%, -50%);
   padding: 0 var(--space-2);
   font-size: var(--text-caption);
   white-space: nowrap;
@@ -78,4 +140,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .stack__coin { transition: none; }
+  .stack__body { transition: none; }
+}
+@media (min-width: 700px) {
+  /* the text panel sits on the left: every walker comes from the right */
+  .stack__walker,
+  .stack__coin { --side: 1; }
+}
+@media (max-width: 600px) {
+  .stack { padding-bottom: 9rem; } /* lift the pool above the text panel */
 }
