@@ -23,4 +23,11 @@ describe("ink tokens", () => {
     expect(tokens).not.toContain("--hud-surface:");
     expect(tokens).not.toContain("--hud-blur:");
   });
+
+  it("frames project images in ink with no colour filter", () => {
+    const css: string = readFileSync("src/styles/ink.css", "utf8");
+    const rule = /\.ink-photo\s*\{([^}]*)\}/.exec(css)![1]!;
+    expect(rule).not.toContain("filter");
+    expect(rule).toContain("box-shadow: var(--shadow-hard)");
+  });
 });

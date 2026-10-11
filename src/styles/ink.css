@@ -8,12 +8,12 @@
   color: var(--color-ink);
 }
 
-/* A project image printed in two inks; transparent PNGs let the paper show through. */
+/* A project image in its own colours inside an ink frame; transparent PNGs let the paper show through. */
 .ink-photo {
   background: var(--color-paper);
   border: var(--border-ink);
   border-radius: var(--radius-card);
-  filter: url(#ink-duotone);
+  box-shadow: var(--shadow-hard);
   object-fit: cover;
 }
 

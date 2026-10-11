@@ -24,9 +24,9 @@ describe('plain page game numbers', () => {
     });
   }
 
-  it('prerendered pages carry the ink duotone filter', () => {
+  it('prerendered pages carry no duotone filter', () => {
     const snapshot = loadSnapshot('en');
     const page = listPages(snapshot).find((p) => p.routeId === 'projects')!;
-    expect(renderPage(page, snapshot).html).toContain('id="ink-duotone"');
+    expect(renderPage(page, snapshot).html).not.toContain('ink-duotone');
   });
 });

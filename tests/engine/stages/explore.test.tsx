@@ -35,7 +35,7 @@ describe('exploreStage', () => {
     expect(view.update!(1 / 60)).toBe(first);
   });
 
-  it('prints the project cover on the marker card in ink duotone, and none without a cover', () => {
+  it('prints the project cover on the marker card in its own colours, and none without a cover', () => {
     const base = fixture.projects[0]!;
     const card = (p: typeof base) =>
       renderToStaticMarkup(<ExploreMarkerCard project={p} label="Game" spot={{ x: 0.5, y: 0.5 }} low={false} />);
