@@ -70,6 +70,23 @@ describe('createActorLayer', () => {
     expect(actors(renderer.scene!).filter((a) => a.visible)).toHaveLength(2);
   });
 
+  it('keeps big actors on the low tier and spaces depth by scale', () => {
+    const { layer, renderer } = setup('low');
+    const big = (id: string): ActorPose => ({ ...pose(id, 1), scale: 2 });
+    layer.frame([big('a'), big('b'), big('c')]);
+    const shown = actors(renderer.scene!);
+    expect(shown.filter((a) => a.visible)).toHaveLength(3);
+    expect(shown[1].position.z - shown[0].position.z).toBe(128);
+  });
+
+  it('prepare builds the pool without drawing', () => {
+    const { layer, renderer } = setup();
+    layer.prepare([pose('a', 1), pose('b', 2)]);
+    expect(renderer.render).not.toHaveBeenCalled();
+    layer.frame([pose('a', 1), pose('b', 2)]);
+    expect(actors(renderer.scene!)).toHaveLength(2);
+  });
+
   it('stops drawing while the context is lost', () => {
     const { layer, renderer, canvas } = setup();
     layer.frame([pose('a', 1)]);

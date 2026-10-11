@@ -1,12 +1,12 @@
 # Actors
 
-Status: In progress (render layer built; no stage has a `cast` yet; demo shots await owner review)
+Status: In progress (render layer built; press-start and Player cast; Shipped, Stack and Timeline casts pending; shots await owner review)
 
 Code-built 3D "jelly people" drawn by one `three` canvas over the DOM stages (decision **D34**, design `docs/design/stages-redesign.md` §13). Backgrounds, text, cards, coins and the map stay SVG/DOM; actors only add motion on top and the stage reads correctly without them.
 
 ## 1. Pure part
 
-`src/engine/actors/actor-types.ts` (`ActorAction`, `ActorColor`, `ActorPose`, `ActorLayout`, `ACTOR_HEIGHT_PX`), `joint-pose.ts` (`jointPose(action, phase, out?)`), `walk-phase.ts` (`walkPhase`). A stage exports `cast?(t, layout)` on `StageView` (`src/engine/stages/stage-view.ts`) returning poses: `x`/`y` in CSS px of the stage section, `y` at the feet, `scale` 1 = 64 px.
+`src/engine/actors/actor-types.ts` (`ActorAction`, `ActorColor`, `ActorPose`, `ActorLayout`, `ACTOR_HEIGHT_PX`), `joint-pose.ts` (`jointPose(action, phase, out?)`), `walk-phase.ts` (`walkPhase`). A stage exports `cast?(t, layout, time)` on `StageView` (`src/engine/stages/stage-view.ts`) returning poses: `x`/`y` in CSS px of the stage section, `y` at the feet, `scale` 1 = 64 px. `time` is seconds from `performance.now()` (0 under reduced motion) and drives idle and wave cycles that `t` cannot (press-start has `t = 0` all the time). A cast builds its pose array once in its factory and mutates it, so it allocates nothing per frame; its order is back to front.
 
 `read-layout.ts` `readLayout(rects, origin)` turns anchor rects into an `ActorLayout` relative to the section's top-left (first rect per id wins). `measure-anchors.ts` `measureAnchors(section)` collects `[data-actor-anchor]` rects in a section and calls it. Neither imports `three`.
 
@@ -22,10 +22,12 @@ Code-built 3D "jelly people" drawn by one `three` canvas over the DOM stages (de
 | Camera | Orthographic, 1 unit = 1 CSS px; `show` aligns the origin with the section's top-left, pose (x, y) maps to world (x, -y) |
 | Pixel ratio | `min(devicePixelRatio, 2)`; 1 on tier `low` |
 | Resize | `ResizeObserver` on the canvas; the host also re-measures anchors on window resize |
-| Pool | `frame(poses)` reuses actors by index, grows only when the count grows, hides the surplus; one `JointPose` object is reused |
-| Tier `low` | Every second pose is skipped (half the crowd); no outline |
+| Pool | `prepare(poses)` (called on show with the stage's first cast) grows the pool and builds prop textures without drawing; `frame(poses)` reuses actors by index, spaces depth by `64 * scale` per actor, grows only when the count grows, hides the surplus; one `JointPose` object is reused |
+| Tier `low` | Every second pose below scale 1.2 is skipped (half the crowd; big front actors stay); no outline |
 | Context loss | `webglcontextlost` stops drawing (default prevented); `webglcontextrestored` resumes |
 | `stop()` | Disconnects the observer, removes listeners, disposes geometries, materials, textures and the renderer; later `frame` calls do nothing |
+
+Card covers load through `TextureLoader`; a result that arrives after `stop()` is dropped, and a failed load turns the card plain ink.
 
 `makeRenderer` is injectable so `tests/engine/actors/actor-layer.test.ts` runs the pool, context-loss and disposal checks in Node without WebGL.
 
@@ -41,15 +43,15 @@ Code-built 3D "jelly people" drawn by one `three` canvas over the DOM stages (de
 
 ## 5. Wiring
 
-`src/app/actor-canvas.tsx` `ActorCanvas` renders the canvas and `import()`s the layer after the first animation frame, so `three` stays out of the entry chunk. If the layer throws (no WebGL) nothing is drawn and the stage stays as it is. `src/app/stage-host.tsx` measures anchors and calls `layer.show` when the shown stage changes or the window resizes, and each frame calls `layer.frame(view.cast(t, layout))` (`t = 1` under reduced motion); a stage without `cast` gets an empty list.
+`src/app/actor-canvas.tsx` `ActorCanvas` renders the canvas and `import()`s the layer after the first animation frame, so `three` stays out of the entry chunk. If the layer throws (no WebGL) nothing is drawn and the stage stays as it is. `src/app/stage-host.tsx` measures anchors and calls `layer.show` when the shown stage changes, the window resizes, the locale changes or `document.fonts.ready` resolves, and each frame calls `layer.frame(view.cast(t, layout, time))` (`t = 1` and `time = 0` under reduced motion); it sets `data-actors="on"` on `.stage-host` while the layer runs; a stage without `cast` gets an empty list.
 
 Dev demo: with `pnpm dev` and `?actors=demo`, `src/app/actors-demo-cast.ts` replaces the cast with three actors cycling through every action (yellow carries a card, blue a coin). It is behind `import.meta.env.DEV`, so the production build drops it.
 
 ## Known gaps
 
-- No stage has a `cast` yet (Tasks 22–24).
+- Shipped, Stack and Timeline have no `cast` yet (Tasks 23-24); press-start and Player do (see `docs/features/stages/README.md`).
 - The actors chunk does not register with the loader's `late` group: the app has no running loader instance (`createLoadingState` is only used in core tests), so there is nothing to join yet.
 - `opacity` is all-or-nothing (`opacity > 0` shows the actor): materials are shared per colour, so there is no per-actor fade.
-- Overlapping actors are separated by index depth only; they can still intersect.
-- Card and coin props are not tested in Node (they need `document` and image loading); only the demo screenshot shows them.
+- Depth is cumulative `64 * scale` in array order, so a long cast pushes late actors far forward; the camera far plane (10000) allows roughly 150 actors at scale 1.
+- Card props are not tested in Node (image loading); the coin prop's texture disposal is (`tests/engine/actors/actor-props.test.ts`).
 - No measured frame cost on a mid-range phone.

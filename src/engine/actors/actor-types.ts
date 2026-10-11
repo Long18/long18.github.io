@@ -16,6 +16,8 @@ export type ActorPose = {
   phase: number;
   prop?: { kind: 'card' | 'coin'; ref: string };
   opacity: number;
+  /** Yaw in radians toward the camera; default `TURN` (3/4 view). Near 1.2 reads as profile. */
+  turn?: number;
 };
 
 /** Rects of `data-actor-anchor` elements, in the stage section's CSS px. */

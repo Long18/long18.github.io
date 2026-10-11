@@ -21,8 +21,12 @@ export function StageHost() {
   const actorsRef = useRef<{ layer: ActorLayer | null; shown: string | null }>({ layer: null, shown: null });
   const locale = useExperienceStore((state) => state.locale);
   const tier = useExperienceStore((state) => state.snapshot.tier);
+  const remeasure = useRef<(() => void) | null>(null);
   const onLayer = useCallback((layer: ActorLayer | null) => {
     actorsRef.current = { layer, shown: null };
+    // CSS reserves room for the actors only while they run.
+    if (layer) ref.current?.setAttribute('data-actors', 'on');
+    else ref.current?.removeAttribute('data-actors');
   }, []);
 
   useEffect(() => {
@@ -48,6 +52,7 @@ export function StageHost() {
         ? createActorsDemoCast()
         : null;
     let layout: ActorLayout = {};
+    let time = 0;
     // Anchors are read on show and resize only, never per frame.
     const measure = (stageId: string) => {
       const section = el.querySelector(`[data-stage="${stageId}"]`);
@@ -57,13 +62,20 @@ export function StageHost() {
     const onResize = () => {
       if (actorsRef.current.shown) measure(actorsRef.current.shown);
     };
+    remeasure.current = onResize;
     window.addEventListener('resize', onResize);
+    // Web fonts move the anchors once they load.
+    let gone = false;
+    void document.fonts?.ready.then(() => {
+      if (!gone) onResize();
+    });
     let ready = false;
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
+      time = reducedMotion ? 0 : now / 1000;
       const snapshot = store().snapshot;
       const stage = stageFor(snapshot);
       host.show(stage.id);
@@ -78,15 +90,18 @@ export function StageHost() {
         if (actors.shown !== stage.id) {
           actors.shown = stage.id;
           measure(stage.id);
+          const first = casts.get(stage.id);
+          actors.layer.prepare(first ? first(reducedMotion ? 1 : stage.t, layout, time) : NO_ACTORS);
         }
         const cast = casts.get(stage.id);
         const t = reducedMotion ? 1 : stage.t;
-        actors.layer.frame(demo ? demo(now) : cast ? cast(t, layout) : NO_ACTORS);
+        actors.layer.frame(demo ? demo(now) : cast ? cast(t, layout, time) : NO_ACTORS);
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
+      gone = true;
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
       host.stop();
@@ -96,6 +111,9 @@ export function StageHost() {
 
   useEffect(() => {
     hostRef.current?.setLocale(locale);
+    // The new copy reflows after React renders it; measure again then.
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => remeasure.current?.()));
+    return () => cancelAnimationFrame(id);
   }, [locale]);
 
   return (

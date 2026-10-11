@@ -52,7 +52,7 @@ describe('jointPose', () => {
 
   it('wave raises armR and point extends it forward', () => {
     expect(jointPose('wave', 0.25).armR).toBeGreaterThan(2);
-    expect(jointPose('point', 1).armR).toBeCloseTo(Math.PI / 2);
+    expect(jointPose('point', 1).armR).toBeCloseTo(1.3);
   });
 
   it('writes into out and returns it', () => {

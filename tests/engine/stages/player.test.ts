@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildSnapshot } from '../../../src/content/snapshot/build-snapshot';
 import { snapshotFixture } from '../../../src/content/snapshot/fixture';
 import { stageCopy } from '../../../src/content/stage-copy';
-import { MATES, POP_COINS } from '../../../src/engine/stages/player/player-group';
+import { POP_COINS } from '../../../src/engine/stages/player/player-group';
 import { playerData } from '../../../src/engine/stages/player/player-data';
 import { playerStage } from '../../../src/engine/stages/player/player-stage';
 import { playerVars } from '../../../src/engine/stages/player/player-vars';
@@ -45,12 +45,12 @@ describe('playerVars', () => {
 });
 
 describe('player markup', () => {
-  it('shows the label and the character', () => {
+  it('shows the label and the card anchor, with no character images', () => {
     const ctx = { snapshot: base, locale: 'en' } as StageContext;
     const html = renderToStaticMarkup(playerStage.Component({ ctx }));
     expect(html).toContain(stageCopy(base, 'en', 'player')['game-label']);
-    expect(html).toContain('new_yellow.png');
-    expect(html.split('player__mate').length - 1).toBe(MATES.length);
+    expect(html).toContain('data-actor-anchor="card"');
+    expect(html).not.toContain('new_yellow');
     expect(html.split('player__coin"').length - 1).toBe(POP_COINS.length);
   });
 });

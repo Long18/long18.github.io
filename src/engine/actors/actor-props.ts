@@ -82,20 +82,38 @@ export function createPropKit() {
   const cards = new Map<string, MeshBasicMaterial>();
   const coins = new Map<string, MeshBasicMaterial>();
   const loader = new TextureLoader();
-  const coverTexture = (url: string): Texture => {
-    const t = loader.load(url, coverCrop);
+  let disposed = false;
+  // A cover that fails to load leaves the card as plain ink; a result that arrives after dispose is dropped.
+  const cardMaterial = (url: string): MeshBasicMaterial => {
+    const m = new MeshBasicMaterial();
+    const t = loader.load(
+      url,
+      (loaded) => {
+        if (disposed) loaded.dispose();
+        else coverCrop(loaded);
+      },
+      undefined,
+      () => {
+        m.map = null;
+        m.color.set(INK);
+        m.needsUpdate = true;
+        t.dispose();
+      },
+    );
     t.colorSpace = SRGBColorSpace;
-    return t;
+    m.map = t;
+    return m;
   };
   // Lookups allocate nothing once a ref is cached; a miss builds its texture once.
-  const material = (map: Map<string, MeshBasicMaterial>, ref: string, make: (ref: string) => Texture) => {
+  const material = (map: Map<string, MeshBasicMaterial>, ref: string, make: (ref: string) => MeshBasicMaterial) => {
     let m = map.get(ref);
     if (!m) {
-      m = new MeshBasicMaterial({ map: make(ref) });
+      m = make(ref);
       map.set(ref, m);
     }
     return m;
   };
+  const coinMaterial = (ref: string) => new MeshBasicMaterial({ map: coinTexture(ref) });
 
   return {
     /** Per pooled actor, never per frame. */
@@ -116,14 +134,15 @@ export function createPropKit() {
     set(slot: PropSlot, prop: ActorPose['prop']): void {
       slot.card.visible = prop?.kind === 'card';
       slot.coin.visible = prop?.kind === 'coin';
-      if (prop?.kind === 'card') slot.card.material = material(cards, prop.ref, coverTexture);
-      if (prop?.kind === 'coin') slot.coin.material = material(coins, prop.ref, coinTexture);
+      if (prop?.kind === 'card') slot.card.material = material(cards, prop.ref, cardMaterial);
+      if (prop?.kind === 'coin') slot.coin.material = material(coins, prop.ref, coinMaterial);
     },
     /** Half height of the prop, in actor heights, so it sits on the hand. */
     half(prop: ActorPose['prop']): number {
       return prop?.kind === 'card' ? CARD.h / 2 : COIN.r;
     },
     dispose() {
+      disposed = true;
       for (const g of [frameGeo, imageGeo, coinGeo, ringGeo]) g.dispose();
       ink.dispose();
       for (const m of [...cards.values(), ...coins.values()]) {

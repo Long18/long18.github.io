@@ -90,7 +90,7 @@ export function jointPose(
       out.armR = 0.3 * p;
       break;
     case 'point':
-      out.armR = (Math.PI / 2) * p;
+      out.armR = 1.3 * p; // a little below horizontal, so it can aim down at something
       out.headTilt = 0.05 * p;
       break;
     default:

@@ -15,7 +15,7 @@ export function applyJointPose(person: JellyPerson, joint: JointPose, pose: Acto
   person.root.position.set(pose.x, -pose.y, 0);
   person.root.scale.setScalar(ACTOR_HEIGHT_PX * pose.scale);
   person.flip.scale.x = pose.facing;
-  person.flip.rotation.y = -TURN * pose.facing;
+  person.flip.rotation.y = -(pose.turn ?? TURN) * pose.facing;
   const widen = 1 / Math.sqrt(joint.squash);
   person.body.position.y = JELLY.hip + joint.bodyY;
   person.body.rotation.z = -joint.bodyTilt;

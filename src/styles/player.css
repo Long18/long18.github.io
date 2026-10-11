@@ -2,33 +2,11 @@
 .player {
   display: grid;
   justify-items: center;
-  gap: var(--space-4);
   color: var(--color-ink);
 }
-.player__group {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-2);
-}
-.player__hero {
-  width: clamp(7rem, 22vw, 14rem);
-  height: auto;
-  user-select: none;
-  opacity: var(--walk, 1);
-  transform: translateX(calc((1 - var(--walk, 1)) * -40vw)) translateY(calc(sin(var(--walk, 1) * 1800deg) * -6px * (1 - var(--walk, 1))));
-}
-/* Mates trail the walker: same walk-in stretched by --lag, then a gentle idle bob. */
-.player__mate {
-  width: clamp(3rem, 9vw, 5.5rem);
-  height: auto;
-  user-select: none;
-  opacity: var(--walk, 1);
-  transform: translateX(calc((1 - var(--walk, 1)) * -40vw * var(--lag, 1)));
-  animation: player-bob 1s ease-in-out infinite alternate;
-}
-@keyframes player-bob {
-  from { translate: 0 0; }
-  to { translate: 0 -0.3rem; }
+/* The slot has no transform, so the actors layer measures a steady card position. */
+.player__slot {
+  display: grid;
 }
 /* Coins start hidden behind the card and hop out to its sides when their --pN var flips to 1. */
 .player__stat {
@@ -56,7 +34,6 @@
   transition: transform 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .player__mate { animation: none; }
   .player__coin, .player__coin img { transition: none; }
 }
 .player__card {

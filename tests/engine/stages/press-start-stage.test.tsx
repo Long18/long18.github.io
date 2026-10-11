@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildSnapshot } from '../../../src/content/snapshot/build-snapshot';
 import { snapshotFixture } from '../../../src/content/snapshot/fixture';
-import { CROWD, TICKER_COINS } from '../../../src/engine/stages/press-start/press-start-crowd';
+import { TICKER_COINS } from '../../../src/engine/stages/press-start/press-start-crowd';
 import { pressStartStage } from '../../../src/engine/stages/press-start/press-start-stage';
 import type { StageContext } from '../../../src/engine/stages/stage-view';
 
@@ -15,9 +15,11 @@ const count = (html: string, s: string) => html.split(s).length - 1;
 
 describe('press-start fill', () => {
   const html = renderToStaticMarkup(pressStartStage.Component({ ctx }));
-  it('renders the crowd from config on both sides', () => {
-    expect(count(html, 'press-start__mate ')).toBe(CROWD.length);
-    expect(CROWD.some((m) => m.side === 'left') && CROWD.some((m) => m.side === 'right')).toBe(true);
+  it('leaves the characters to the actors layer and keeps the anchors', () => {
+    expect(html).not.toContain('press-start__mate');
+    expect(html).not.toContain('new_yellow');
+    expect(html).toContain('data-actor-anchor="baseline"');
+    expect(html).toContain('data-actor-anchor="pill"');
   });
   it('renders two aria-hidden copies of the coin ticker', () => {
     expect(html).toContain('press-start__ticker" aria-hidden="true"');

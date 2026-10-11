@@ -20,6 +20,9 @@ export type ActorLayerOptions = {
   makeRenderer?: (canvas: HTMLCanvasElement) => ActorRenderer;
 };
 
+/** Actors at or above this scale are never thinned on tier `low`; keep it above the largest crowd scale (`CROWD_SCALE` 1.1) and below the trio and walker. */
+const CROWD_MAX_SCALE = 1.2;
+
 type Actor = { person: JellyPerson; slot: PropSlot };
 
 const webgl = (canvas: HTMLCanvasElement): ActorRenderer => {
@@ -101,21 +104,35 @@ export function createActorLayer(canvas: HTMLCanvasElement, opts: ActorLayerOpti
     person.prop.position.set(pose.facing * hx, hy - props.half(pose.prop) * Math.cos(a), 0.4);
   };
 
+  const layout = (poses: readonly ActorPose[]): number => {
+    let n = 0;
+    let z = 0;
+    for (let i = 0; i < poses.length; i += 1) {
+      // tier low: half the crowd; big (front) actors always stay
+      if (low && i % 2 === 1 && poses[i].scale < CROWD_MAX_SCALE) continue;
+      place(actorAt(n), poses[i], z);
+      z += 64 * poses[i].scale;
+      n += 1;
+    }
+    for (let i = n; i < pool.length; i += 1) pool[i].person.root.visible = false;
+    return n;
+  };
+
   return {
     /** Aligns the camera origin with the shown stage section. */
     show(_stageId: string, section: Element) {
       root = section;
       resize();
     },
+    /** Grows the pool and builds prop textures for `poses` ahead of the frames; draws nothing. */
+    prepare(poses: readonly ActorPose[]) {
+      if (stopped) return;
+      layout(poses);
+      for (const actor of pool) actor.person.root.visible = false;
+    },
     frame(poses: readonly ActorPose[]) {
       if (stopped || lost) return;
-      let n = 0;
-      for (let i = 0; i < poses.length; i += 1) {
-        if (low && i % 2 === 1) continue; // tier low: half the crowd
-        place(actorAt(n), poses[i], n * 64);
-        n += 1;
-      }
-      for (let i = n; i < pool.length; i += 1) pool[i].person.root.visible = false;
+      const n = layout(poses);
       if (n === 0 && drawn === 0) return;
       drawn = n;
       renderer.render(scene, camera);
