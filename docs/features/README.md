@@ -13,6 +13,7 @@ One folder per product feature. Each starts with a short `README.md` and grows f
 | [audio/](audio/README.md) | Beds and one-shots |
 | [hud/](hud/README.md) | Experience controls |
 | [stages/](stages/README.md) | Gate and stages 1–5 |
+| [actors/](actors/README.md) | Code-built 3D jelly people over the stages |
 | [content/](content/README.md) | Schemas, snapshot, migration |
 | [projects/](projects/README.md) | Works index and project pages |
 | [admin/](admin/README.md) | Refine admin |

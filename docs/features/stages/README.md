@@ -2,7 +2,7 @@
 
 Status: In progress (DOM stage host built; all six stages are drawn; screenshots await owner review)
 
-`StageHost` (`src/app/stage-host.tsx`) mounts the DOM stage host and drives it from the experience store every animation frame. Decision **D33** replaced the WebGL stages: a stage is an SVG/DOM React component driven by CSS variables, and `three` is gone. Design: `docs/design/stages-redesign.md` §7.
+`StageHost` (`src/app/stage-host.tsx`) mounts the DOM stage host and drives it from the experience store every animation frame. Decision **D33** replaced the WebGL stages: a stage is an SVG/DOM React component driven by CSS variables, and `three` is gone from the stages (D34 brings it back only for the actors layer, see `docs/features/actors/README.md`). Design: `docs/design/stages-redesign.md` §7.
 
 ## 1. Stage view contract
 
@@ -95,9 +95,9 @@ The host is `aria-hidden`, so markers and the card are `tabIndex={-1}` pointer t
 - Do not capture the pointer on press: the click then lands on the frame, not the marker, and taps stop opening cards.
 - Do not let the map's wheel or touch events reach `window`: the story scrolls away while the visitor pans.
 
-## 13. Actors (pure part)
+## 13. Actors
 
-`src/engine/actors/actor-types.ts` exports `ActorAction`, `ActorPose` and `ActorLayout`; `joint-pose.ts` exports `JointPose` and `jointPose(action, phase, out?)`; `walk-phase.ts` exports `walkPhase(distancePx, strideRatio)`. A stage may export `cast?(t, layout)` on `StageView`; no stage does yet and nothing renders actors yet (three.js lands in the next task). Angles are radians about the side axis (+ forward), `bodyY` is in actor heights, `squash` 1 is rest; `x`/`y` are CSS px in the stage section with `y` at the feet and `scale` 1 is 64 px tall.
+Actors (D34) are drawn by a separate `three` canvas over the stage host; see `docs/features/actors/README.md`. A stage takes part by exporting `cast?(t, layout)` on `StageView` and marking DOM anchors with `data-actor-anchor="id"`; `StageHost` reads the anchors on show and resize and calls `cast` each frame once the layer is ready. No stage has a `cast` yet, so the PNG characters still stand in.
 
 - Do not feed `walkPhase` an unscaled distance for a scaled actor: the legs skate.
 - Do not allocate a pose per frame: pass one `out` object to `jointPose`.

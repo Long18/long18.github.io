@@ -2,7 +2,7 @@
 
 Status: Retired (D33: the three.js renderer, passes, materials and shaders are removed)
 
-Stages no longer render through WebGL. Per decision **D33** in `docs/decisions.md`, each stage is a React component in a DOM section whose look is driven by CSS variables; see `docs/features/stages/README.md`. `src/engine/render/**`, `src/engine/camera/**`, `src/engine/assets/**`, `public/models/**` and the old `public/art` plates are deleted, and `three` is no longer a dependency.
+Stages no longer render through WebGL. Per decision **D33** in `docs/decisions.md`, each stage is a React component in a DOM section whose look is driven by CSS variables; see `docs/features/stages/README.md`. `src/engine/render/**`, `src/engine/camera/**`, `src/engine/assets/**`, `public/models/**` and the old `public/art` plates are deleted, and `three` is no longer used for stages (D34 keeps it only for the actors layer, `docs/features/actors/README.md`).
 
 ## 1. Scope
 
