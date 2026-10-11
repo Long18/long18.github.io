@@ -7,10 +7,12 @@
   border-radius: var(--radius-card);
   background: var(--color-paper);
   border: var(--border-ink);
+  box-shadow: var(--shadow-hard);
 }
 
 .plain .frame > .ink-photo {
   border: 0;
+  box-shadow: none;
   border-radius: 0;
 }
 
