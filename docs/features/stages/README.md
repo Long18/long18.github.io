@@ -95,6 +95,13 @@ The host is `aria-hidden`, so markers and the card are `tabIndex={-1}` pointer t
 - Do not capture the pointer on press: the click then lands on the frame, not the marker, and taps stop opening cards.
 - Do not let the map's wheel or touch events reach `window`: the story scrolls away while the visitor pans.
 
+## 13. Actors (pure part)
+
+`src/engine/actors/actor-types.ts` exports `ActorAction`, `ActorPose` and `ActorLayout`; `joint-pose.ts` exports `JointPose` and `jointPose(action, phase, out?)`; `walk-phase.ts` exports `walkPhase(distancePx, strideRatio)`. A stage may export `cast?(t, layout)` on `StageView`; no stage does yet and nothing renders actors yet (three.js lands in the next task). Angles are radians about the side axis (+ forward), `bodyY` is in actor heights, `squash` 1 is rest; `x`/`y` are CSS px in the stage section with `y` at the feet and `scale` 1 is 64 px tall.
+
+- Do not feed `walkPhase` an unscaled distance for a scaled actor: the legs skate.
+- Do not allocate a pose per frame: pass one `out` object to `jointPose`.
+
 ## Known gaps
 
 - The press-start ticker sits at a fixed distance above the HUD keys line; on very short screens it can touch the hold pill.

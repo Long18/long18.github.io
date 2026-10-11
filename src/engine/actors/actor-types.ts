@@ -1,0 +1,25 @@
+export type ActorAction =
+  | 'idle' | 'walk' | 'run' | 'jump' | 'carry' | 'drop' | 'cheer' | 'wave' | 'lean' | 'point';
+
+export type ActorColor = 'yellow' | 'blue' | 'red';
+
+/** One actor for one frame. `x`/`y` are CSS px in the stage section (origin top-left); `y` is the feet. `scale` 1 = 64 CSS px tall. */
+export type ActorPose = {
+  id: string;
+  color: ActorColor;
+  x: number;
+  y: number;
+  scale: number;
+  facing: 1 | -1;
+  action: ActorAction;
+  /** 0..1; cyclic for idle/walk/run/cheer/wave/carry, one-shot for jump/drop/lean/point. */
+  phase: number;
+  prop?: { kind: 'card' | 'coin'; ref: string };
+  opacity: number;
+};
+
+/** Rects of `data-actor-anchor` elements, in the stage section's CSS px. */
+export type ActorLayout = Record<string, { x: number; y: number; w: number; h: number }>;
+
+/** Default actor height in CSS px at `scale` 1. */
+export const ACTOR_HEIGHT_PX = 64;
