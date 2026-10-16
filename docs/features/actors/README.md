@@ -1,12 +1,12 @@
 # Actors
 
-Status: In progress (render layer built; press-start and Player cast; Shipped, Stack and Timeline casts pending; shots await owner review)
+Status: In progress (render layer built; press-start, Player, Shipped and Stack cast; Timeline cast pending; shots await owner review)
 
 Code-built 3D "jelly people" drawn by one `three` canvas over the DOM stages (decision **D34**, design `docs/design/stages-redesign.md` §13). Backgrounds, text, cards, coins and the map stay SVG/DOM; actors only add motion on top and the stage reads correctly without them.
 
 ## 1. Pure part
 
-`src/engine/actors/actor-types.ts` (`ActorAction`, `ActorColor`, `ActorPose`, `ActorLayout`, `ACTOR_HEIGHT_PX`), `joint-pose.ts` (`jointPose(action, phase, out?)`), `walk-phase.ts` (`walkPhase`). A stage exports `cast?(t, layout, time)` on `StageView` (`src/engine/stages/stage-view.ts`) returning poses: `x`/`y` in CSS px of the stage section, `y` at the feet, `scale` 1 = 64 px. `time` is seconds from `performance.now()` (0 under reduced motion) and drives idle and wave cycles that `t` cannot (press-start has `t = 0` all the time). A cast builds its pose array once in its factory and mutates it, so it allocates nothing per frame; its order is back to front.
+`src/engine/actors/actor-types.ts` (`ActorAction`, `ActorColor`, `ActorPose`, `ActorLayout`, `ACTOR_HEIGHT_PX`), `joint-pose.ts` (`jointPose(action, phase, out?)`), `walk-phase.ts` (`walkPhase`). A stage exports `cast?(t, layout, time, hold?)` on `StageView` (`src/engine/stages/stage-view.ts`) returning poses: `x`/`y` in CSS px of the stage section, `y` at the feet, `scale` 1 = 64 px. `time` is seconds from `performance.now()` (0 under reduced motion) and drives idle and wave cycles that `t` cannot (press-start has `t = 0` all the time); `hold` is the gate hold progress (0 when not held). A cast builds its pose array once in its factory and mutates it, so it allocates nothing per frame; its order is back to front.
 
 `read-layout.ts` `readLayout(rects, origin)` turns anchor rects into an `ActorLayout` relative to the section's top-left (first rect per id wins). `measure-anchors.ts` `measureAnchors(section)` collects `[data-actor-anchor]` rects in a section and calls it. Neither imports `three`.
 
@@ -49,7 +49,7 @@ Dev demo: with `pnpm dev` and `?actors=demo`, `src/app/actors-demo-cast.ts` repl
 
 ## Known gaps
 
-- Shipped, Stack and Timeline have no `cast` yet (Tasks 23-24); press-start and Player do (see `docs/features/stages/README.md`).
+- Timeline has no `cast` yet (Task 24); press-start, Player, Shipped and Stack do (see `docs/features/stages/README.md`).
 - The actors chunk does not register with the loader's `late` group: the app has no running loader instance (`createLoadingState` is only used in core tests), so there is nothing to join yet.
 - `opacity` is all-or-nothing (`opacity > 0` shows the actor): materials are shared per colour, so there is no per-actor fade.
 - Depth is cumulative `64 * scale` in array order, so a long cast pushes late actors far forward; the camera far plane (10000) allows roughly 150 actors at scale 1.

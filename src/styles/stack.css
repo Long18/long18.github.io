@@ -1,8 +1,7 @@
-/* ---------- stack stage: characters carry skill coins into a pool; tap to flip ---------- */
+/* ---------- stack stage: actors carry skill coins into a pool; tap to flip ---------- */
 .stack {
   display: grid;
   width: 100%;
-  overflow-x: clip; /* carriers walk in from off-screen */
   justify-items: center;
   gap: var(--space-4);
   color: var(--color-ink);
@@ -43,42 +42,6 @@
   filter: url(#ink-wobble);
   overflow: visible;
 }
-.stack__walker {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  --side: var(--side0);
-  z-index: 2;
-  width: var(--wk);
-  margin-left: calc(var(--wk) / -2);
-  opacity: min(1, calc(var(--w, 1) * 5));
-  /* individual properties, no transition: the walk follows the scrub exactly */
-  translate: calc(var(--side) * (var(--pool-w) / 2 + 1.6rem + var(--lane) * 1.1rem + (1 - var(--w, 1)) * 70vw))
-    calc((1 - var(--gave, 1)) * sin(var(--w, 1) * 60rad) * -4px);
-  rotate: calc((1 - var(--gave, 1)) * sin(var(--w, 1) * 30rad) * 4deg);
-  transform-origin: 50% 100%;
-}
-.stack__body {
-  /* hop once the coin is handed over, then fade; keyed on --gave only */
-  transform: translateY(calc(var(--gave, 1) * -0.6rem));
-  opacity: calc(1 - var(--gave, 1));
-  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), opacity 0.3s 0.25s;
-}
-.stack__body > img:first-child {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.stack__held {
-  position: absolute;
-  bottom: calc(var(--wk) * 1.17);
-  left: 15%;
-  display: grid;
-  place-items: center;
-  width: 70%;
-  aspect-ratio: 1;
-  opacity: calc(1 - var(--gave, 1)); /* gone the instant the coin leaves the hands */
-}
 .stack__coin {
   --side: var(--side0);
   --slot-x: calc((var(--col) - 2.5) * var(--step));
@@ -108,7 +71,6 @@
   z-index: 3;
   transform: rotate(360deg);
 }
-.stack__held > img,
 .stack__coin > img {
   position: absolute;
   inset: 0;
@@ -140,11 +102,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .stack__coin { transition: none; }
-  .stack__body { transition: none; }
 }
 @media (min-width: 700px) {
-  /* the text panel sits on the left: every walker comes from the right */
-  .stack__walker,
+  /* the text panel sits on the left: every carrier comes from the right */
   .stack__coin { --side: 1; }
 }
 @media (max-width: 600px) {

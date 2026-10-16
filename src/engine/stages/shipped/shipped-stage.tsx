@@ -5,24 +5,23 @@ import type { ContentSnapshot } from "../../../content/snapshot/build-snapshot";
 import { projectCoverSrc } from "../project-cover-src";
 import { shippedProjects } from "./shipped-projects";
 import type { StageView } from "../stage-view";
+import { createShippedCast } from "./shipped-cast";
 import { shippedVars } from "./shipped-vars";
-
-const CREW = ["new_yellow", "new_blue", "new_red"] as const;
-const art = (name: string) =>
-  `${import.meta.env.BASE_URL}art/dontlookup/${name}.png`;
 
 /** Featured project covers land on a shelf; the crew gathers below; a counter ticks per card. */
 export const shippedStage = (snapshot: ContentSnapshot): StageView => {
-  const count = shippedProjects(snapshot).length;
+  const covers = shippedProjects(snapshot).map(projectCoverSrc);
+  const count = covers.length;
   return {
     id: "shipped",
     vars: (t) => shippedVars(t, count),
     hold: (p) => ({ "--hold": p }),
+    cast: createShippedCast(covers),
     Component: ({ ctx }) => {
       const copy = stageCopy(ctx.snapshot, ctx.locale, "shipped");
       const projects = shippedProjects(ctx.snapshot);
       return (
-        <div className="shipped">
+        <div className="shipped" data-actor-anchor="field">
           <span className="shipped__counter ink-pill">
             <span className="ink-label">{copy["game-label"]}</span>
             <span className="shipped__count" />
@@ -34,32 +33,13 @@ export const shippedStage = (snapshot: ContentSnapshot): StageView => {
                 <div
                   key={p.id}
                   className="shipped__slot"
+                  data-actor-anchor={`slot-${i}`}
                   style={
                     {
                       "--c": `var(--card-${i}, 1)`,
-                      "--walk": `var(--walk-${i}, 1)`,
                     } as CSSProperties
                   }
                 >
-                  <div className="shipped__carrier">
-                    <div className="shipped__body">
-                      <img
-                        src={art(CREW[i % CREW.length]!)}
-                        alt=""
-                        draggable={false}
-                      />
-                      {src ? (
-                        <span className="shipped__held ink-card">
-                          <img
-                            className="ink-photo"
-                            src={src}
-                            alt=""
-                            draggable={false}
-                          />
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
                   <div className="shipped__card ink-card">
                     {src ? (
                       <img
@@ -76,11 +56,7 @@ export const shippedStage = (snapshot: ContentSnapshot): StageView => {
               );
             })}
           </div>
-          <div className="shipped__crew">
-            {CREW.map((name) => (
-              <img key={name} src={art(name)} alt="" draggable={false} />
-            ))}
-          </div>
+          <div className="shipped__crew" data-actor-anchor="crowd" />
         </div>
       );
     },

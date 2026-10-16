@@ -6,8 +6,6 @@ import { snapshotFixture } from '../../../src/content/snapshot/fixture';
 import { flippedCount, toggleFlip } from '../../../src/engine/stages/stack/stack-flip';
 import { StackBoard } from '../../../src/engine/stages/stack/stack-board';
 import { stackStage } from '../../../src/engine/stages/stack/stack-stage';
-import { StackCoinFace } from '../../../src/engine/stages/stack/stack-coin-face';
-import { StackWalker } from '../../../src/engine/stages/stack/stack-walker';
 import { coinSlot } from '../../../src/engine/stages/stack/stack-slot';
 import { stackVars } from '../../../src/engine/stages/stack/stack-vars';
 import { stageDataStack } from '../../../src/engine/stages/stage-data';
@@ -91,11 +89,6 @@ describe('stack markup', () => {
 });
 
 describe('carried coin and hit box', () => {
-  it('walker holds the same face as the landed coin', () => {
-    const skill = stageDataStack(base).coins[0]!;
-    const face = /<span class="stack__face">.*<\/span><\/span>|<span class="stack__face">.*?<\/svg><\/span>/.exec(renderToStaticMarkup(<StackCoinFace skill={skill} />))![0];
-    expect(renderToStaticMarkup(<StackWalker index={0} skill={skill} />)).toContain(face);
-  });
   it('coins are sized from the row count and read the drop var (CSS zeroes the scale at 0)', () => {
     const html = render(base);
     expect(html).toContain('--rows:1');
@@ -121,12 +114,12 @@ describe('stack flip', () => {
     expect(html).toContain('0 / 3');
     expect(html.match(/<button/g)?.length).toBe(3);
   });
-  it('draws a pool, one walker per coin cycling the three characters, and a held coin', () => {
+  it('draws a pool with anchors and no PNG walkers', () => {
     const html = render(base);
     expect(html).toContain('stack__pool');
-    expect(html.match(/stack__walker"/g)?.length).toBe(4);
-    for (const n of ['new_yellow', 'new_blue', 'new_red']) expect(html).toContain(n);
-    expect(html).toContain('--carry-0');
+    expect(html).toContain('data-actor-anchor="pool"');
+    expect(html).toContain('data-actor-anchor="yard"');
+    expect(html).not.toContain('stack__walker');
     expect(html).toContain('--drop-3');
   });
   it('draws marks in ink, not brand colour', () => {

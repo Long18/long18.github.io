@@ -57,21 +57,15 @@ describe('shippedStage', () => {
 });
 
 describe('shipped markup', () => {
-  it('draws a card per featured project and the three characters', () => {
+  it('draws a card per featured project and anchors for the actors', () => {
     const html = render(base);
     expect(html.match(/shipped__card /g)?.length).toBe(3);
-    for (const c of ['new_yellow', 'new_blue', 'new_red']) expect(html).toContain(`${c}.png`);
+    for (const a of ['field', 'crowd', 'slot-0', 'slot-2']) expect(html).toContain(`data-actor-anchor="${a}"`);
+    expect(html).not.toContain('.png');
     expect(html).toContain(stageCopy(base, 'en', 'shipped')['game-label']);
-  });
-  it('gives each card a carrier cycling the three characters with its walk var', () => {
-    const html = render({ ...base, projects: [...base.projects, { ...base.projects[0]!, id: 'd' }], stageContent: [...base.stageContent, { ...base.stageContent[0]!, ref_id: 'd', sort: 4 }] });
-    expect(html.match(/shipped__carrier/g)?.length).toBe(4);
-    expect(html).toContain('--walk-2');
-    expect(html.indexOf('new_yellow')).toBeLessThan(html.indexOf('new_blue'));
   });
   it('has no card without featured refs', () => {
     const html = render({ ...base, stageContent: [] });
     expect(html).not.toContain('shipped__card ');
-    expect(html).toContain('new_blue.png');
   });
 });

@@ -1,7 +1,6 @@
-/* ---------- shipped stage: covers land on a shelf, the crew gathers below ---------- */
+/* ---------- shipped stage: covers land on a shelf, the actors gather below ---------- */
 .shipped {
   width: 100%;
-  overflow-x: clip; /* carriers walk in from off-screen */
   display: grid;
   justify-items: center;
   gap: var(--space-4);
@@ -49,64 +48,21 @@
   height: 100%;
   object-fit: cover;
 }
-.shipped__carrier {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 2;
-  width: clamp(2.5rem, 7vw, 4.5rem);
-  opacity: min(1, calc(var(--walk, 1) * 5));
-  /* individual properties, no transition: the walk follows the scrub exactly */
-  translate: calc((1 - var(--walk, 1)) * -70vw) calc((1 - var(--c, 1)) * sin(var(--walk, 1) * 60rad) * -4px);
-  rotate: calc((1 - var(--c, 1)) * sin(var(--walk, 1) * 30rad) * 4deg);
-  transform-origin: 50% 100%;
-}
-.shipped__body {
-  /* hop on the flip, then fade into the crowd below; keyed on --c only */
-  transform: translateY(calc(var(--c, 1) * -0.9rem));
-  opacity: calc(1 - var(--c, 1));
-  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), opacity 0.3s 0.3s;
-}
-.shipped__body > img:first-child {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.shipped__held {
-  position: absolute;
-  bottom: 96%;
-  left: 50%;
-  width: 150%;
-  aspect-ratio: 4 / 3;
-  margin-left: -75%;
-  overflow: hidden;
-  padding: 3px;
-  opacity: calc(1 - var(--c, 1));
-}
-.shipped__held img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 @media (prefers-reduced-motion: reduce) {
-  .shipped__card,
-  .shipped__body {
-    transition: none;
-  }
+  .shipped__card { transition: none; }
 }
 @media (max-width: 600px) {
   .shipped__shelf { gap: var(--space-2); }
   .shipped__card { width: 4.75rem; }
-  .shipped__carrier { width: 2rem; }
 }
+/* room for the crowd actors (drawn by the actors layer, anchored here) */
 .shipped__crew {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-4);
+  /* the free area for the actors: clear of the text panel on the right (wide) */
+  width: max(18rem, calc(100% - 56rem));
+  height: clamp(5rem, 14vw, 7.5rem);
 }
-.shipped__crew img {
-  width: clamp(3.5rem, 10vw, 6rem);
-  height: auto;
-  transform: translateY(calc(var(--hold, 0) * -10px)) rotate(calc(var(--hold, 0) * 6deg));
+@media (max-width: 699px) {
+  /* the text panel sits below: reserve its room, like .stack */
+  .shipped { padding-bottom: 10rem; }
+  .shipped__crew { width: 100%; }
 }
-.shipped__crew img:nth-child(3) { transform: translateY(calc(var(--hold, 0) * -10px)) rotate(calc(var(--hold, 0) * -6deg)); }

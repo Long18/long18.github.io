@@ -91,11 +91,11 @@ export function StageHost() {
           actors.shown = stage.id;
           measure(stage.id);
           const first = casts.get(stage.id);
-          actors.layer.prepare(first ? first(reducedMotion ? 1 : stage.t, layout, time) : NO_ACTORS);
+          actors.layer.prepare(first ? first(reducedMotion ? 1 : stage.t, layout, time, 0) : NO_ACTORS);
         }
         const cast = casts.get(stage.id);
         const t = reducedMotion ? 1 : stage.t;
-        actors.layer.frame(demo ? demo(now) : cast ? cast(t, layout, time) : NO_ACTORS);
+        actors.layer.frame(demo ? demo(now) : cast ? cast(t, layout, time, hold ?? 0) : NO_ACTORS);
       }
       frame = requestAnimationFrame(tick);
     };
