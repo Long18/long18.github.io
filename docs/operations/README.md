@@ -8,7 +8,7 @@ Status: Planned
 | [deployment.md](deployment.md) | GitHub Pages pipeline, secrets, release gate |
 | [performance.md](performance.md) | Targets and practices |
 | [seo.md](seo.md) | Crawlers and shared links |
-| [fidelity.md](fidelity.md) | Port versus v4 screenshot pairs (`scripts/fidelity-shots.mjs`) |
+| [fidelity.md](fidelity.md) | Owner-review shots of each stage (`scripts/fidelity-shots.mjs`) |
 | [m3-owner-runbook.md](m3-owner-runbook.md) | Owner steps to close M3 beads `63z.1`–`63z.3` |
 | [remaining-beads.md](remaining-beads.md) | Open beads (M3/M5 owner gates) and smoke commands |
 | [port-parity-gap.md](port-parity-gap.md) | Port demo parity backlog (epic `a9d`, paused) |

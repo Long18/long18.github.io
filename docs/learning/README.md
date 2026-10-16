@@ -6,8 +6,10 @@ Step-by-step lessons in Vietnamese. Each lesson ties to a milestone or a decisio
 
 ## 1. Lessons
 
-None yet. The first lesson is written when M1 starts.
+| Lesson | Topic |
+|---|---|
+| [01-stages-css-variables-and-actors.md](01-stages-css-variables-and-actors.md) | Điều khiển stage SVG/DOM bằng biến CSS và lớp diễn viên 3D từ một con số cuộn |
 
 ## Known gaps
 
-- No lessons yet.
+- One lesson so far; M1 to M3 lessons are not written.

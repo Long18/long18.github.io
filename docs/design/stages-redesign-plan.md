@@ -96,9 +96,9 @@ export function applyVars(style: Pick<CSSStyleDeclaration, 'setProperty'>, vars:
 
 **Files:** Create `src/engine/stages/covers/cover-layer.tsx` (`CoverLayer`), `src/engine/stages/covers/cover-vars.ts`; modify `src/engine/core/covers/cover-kind.ts` (`shatter.needsOutgoingFrame: false`), `src/app/stage-host.tsx`. Test `tests/engine/stages/cover-vars.test.ts`.
 
-**Interfaces:** `coverVars(kind: CoverKind, t: number): StageVars` producing `--cover-t`, plus `--cover-y` (paper, 100→0→-100 %), `--cover-draw` (shatter, dashoffset 1→0→1), `--cover-r` (tunnel, radius 150→0→150 vmax), `--cover-line` (cut, 0 or 1). Swap points stay `COVER_SPECS[kind].swapAt`.
+**Interfaces:** `coverVars(kind: CoverKind, t: number): StageVars` producing `--cover-t`, plus `--cover-y` (paper, 100→0→-100 %), `--cover-draw` (shatter, dashoffset 1→0→1), `--cover-r` (tunnel, radius 150→0→150 vmax). Swap points stay `COVER_SPECS[kind].swapAt`.
 
-- [ ] Test: for each kind, `coverVars(kind, 0)` and `coverVars(kind, 1)` leave the cover off screen; at `swapAt` the cover fully covers (`--cover-y` 0, `--cover-draw` 0, `--cover-r` 0, `--cover-line` 1 for cut at 0).
+- [ ] Test: for each kind, `coverVars(kind, 0)` and `coverVars(kind, 1)` leave the cover off screen; at `swapAt` the cover fully covers (`--cover-y` 0, `--cover-draw` 0, `--cover-r` 0).
 - [ ] FAIL, implement, PASS, `pnpm verify`, update `docs/features/stages/README.md` §Transitions.
 - [ ] Commit `feat(stages): draw stage covers in ink`.
 
@@ -253,6 +253,25 @@ Shipped: carriers `carry` a `card` prop to each slot anchor, `drop` at the mark,
 ## 26. Task 24: Cast for Timeline and Explore
 
 Timeline: a runner `run`s along the road anchors; at each sign a new actor `jump`s out and stays `idle`/`wave`s. Explore: one guide actor stands beside the open marker card and `point`s at it, `idle` otherwise. Remove the PNG runner/spawn markup. Tests on `cast`. Shots. Commit `feat(stages): cast timeline and explore with jelly people`.
+
+## 27. Wave 3: 3D world (Cursor CLI workers)
+
+Owner rule 2026-11-25: Cursor CLI workers implement after the plan is approved; tests run only after the owner confirms. Workers run `pnpm typecheck` and `pnpm lint` only, and do not commit. One bead each; no two workers in flight share a file.
+
+| Wave | Bead | Scope (files) | Depends |
+|---|---|---|---|
+| A | W1 Own coin | `src/components/ink/ink-coin.tsx` (SVG), replace `coin.png` in loader, ticker, pop coins, stack DOM; `src/engine/world/props/coin-mesh.ts` (pure geometry params) | — |
+| A | W2 Loader | `src/engine/core/loading/**`, `src/engine/core/experience.ts` (real progress source, repeat-visit fast path via injected flag), `src/hud/hud-loader.tsx` | — |
+| A | W3 Timeline fixes | `src/content/stages.ts`, `src/engine/core/segments.ts` (timeline length 150, auto gate), `src/panels/timeline-current-rows.ts`, timeline vars (first milestone active at t=0) | — |
+| B | W4 World foundation | `src/engine/world/**` (scene, perspective camera, ground, fog, outline, `cameraPath`), move actors under it with world-space `cast`, `src/app/actor-canvas.tsx` → world canvas, stage-host wiring, architecture test, D35 | A done |
+| C | W5 Press-start + Player sets | `src/engine/world/sets/{press-start,player}/**`, their casts, strip drawn subjects from DOM stages | W4 |
+| C | W6 Shipped + Stack sets | `src/engine/world/sets/{shipped,stack}/**`, casts, DOM strip | W4 |
+| C | W7 Timeline set | `src/engine/world/sets/timeline/**`, cast, camera follow | W4 |
+| C | W8 Map data | migration (local), schema, snapshot, `src/admin/explore-map/**` editor (2D top view, drag pins, zones), optional GLB upload to Storage | — (owner approves migration) |
+| D | W9 Explore world map | `src/engine/world/sets/explore/**` (code-built map from data, GLB swap, pins with thumbnails, pan/zoom), full-screen layout, richer DOM info card | W4, W8 |
+| E | W10 Docs | decisions D35, feature docs, status table, lesson update | all |
+
+Each brief lists exact files, the rulings above, and the owner's seven points it answers.
 
 ## Known gaps
 

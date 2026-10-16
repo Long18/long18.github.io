@@ -35,4 +35,5 @@ Refine admin at `/admin` for every content resource and publish. Spec §1–§2:
 - Abandoned uploads before save are not cleaned from the bucket.
 - Production publish still needs hosted `GITHUB_DISPATCH_TOKEN` on the Supabase `publish` function.
 - Section tabs must wire `dragReorder` on short lists (e.g. About Experience drops the Order column) and `pagedReorder` instead of bespoke reorder views where Port uses Reorder mode (Port §3).
-- Admin must not import `src/engine` (enforced by convention; lint boundary can follow).- Ink admin screenshots were not taken (local Supabase not running). Owner eyeball list: sign-in card, overview cards, buttons, inputs and selects, tabs and segmented focus, record and confirm dialogs, owner menu and select popups, floating bar, mobile sheet, compact density.
+- Admin must not import `src/engine` (enforced by convention; lint boundary can follow).
+- Ink admin screenshots were not taken (local Supabase not running). Owner eyeball list: sign-in card, overview cards, buttons, inputs and selects, tabs and segmented focus, record and confirm dialogs, owner menu and select popups, floating bar, mobile sheet, compact density.

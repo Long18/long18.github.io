@@ -1,119 +1,79 @@
-#!/usr/bin/env node
-// Port vs v4 fidelity captures. Needs Port tree + localhost:5173/?experience.
-import { mkdirSync, existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from '../node_modules/@playwright/test/index.mjs';
-import { prepareV4, VISIT_MEMORY_KEY } from './fidelity-v4-prepare.mjs';
+// Owner-review shots: one PNG per stage at 1440x900 and 500x900 under evidence/ink/review/.
+// Usage: node scripts/fidelity-shots.mjs [stage-id]   (press-start, player, shipped, stack, timeline, explore)
+// Serves dist/ with `vite preview` unless FIDELITY_URL names a running server. Run `pnpm build` first.
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { chromium } from '@playwright/test';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT_ROOT = '/Users/long18/Desktop/Projects/Port/prototypes/screens';
-const OUT = join(repo, 'evidence/fidelity');
-const SETTLE_MS = 4000;
-const SIZES = [
-  [1280, 800],
-  [375, 812],
-];
+const STAGES = ['press-start', 'player', 'shipped', 'stack', 'timeline', 'explore'];
+const only = process.argv[2];
+if (only && !STAGES.includes(only)) throw new Error(`unknown stage "${only}"; use one of ${STAGES.join(', ')}`);
+const OUT = 'evidence/ink/review';
+mkdirSync(OUT, { recursive: true });
 
-const PAIRS = [
-  { name: 'gate', port: 'gate.html', kind: 'gate' },
-  { name: 'stage-1-player', port: 'stage-1-player.html', kind: 'stage', level: 1, title: 'Player' },
-  { name: 'stage-2-shipped', port: 'stage-2-shipped.html', kind: 'stage', level: 2, title: 'Shipped' },
-  { name: 'stage-3-stack', port: 'stage-3-stack.html', kind: 'stage', level: 3, title: 'Stack' },
-  { name: 'stage-4-timeline', port: 'stage-4-timeline.html', kind: 'stage', level: 4, title: 'Timeline' },
-  { name: 'stage-5-explore', port: 'stage-5-explore.html', kind: 'stage', level: 5, title: 'Explore' },
-  { name: 'stage-end-gate', port: 'stage-end-gate.html', kind: 'end-gate' },
-  { name: 'stage-jump', port: 'stage-jump.html', kind: 'jump' },
-  { name: 'loader', port: 'loader.html', kind: 'loader' },
-  { name: 'menu-open', port: 'menu-open.html', kind: 'menu' },
-  { name: 'contact-dialog', port: 'contact-dialog.html', kind: 'contact' },
-];
-
-function portFileUrl(file) {
-  return `file://${join(PORT_ROOT, file)}`;
+let server;
+let base = process.env.FIDELITY_URL;
+if (!base) {
+  const port = 4179;
+  server = spawn('pnpm', ['exec', 'vite', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+  base = `http://localhost:${port}`;
+  for (let i = 0; i < 60; i++) if (await fetch(base).then((r) => r.ok, () => false)) break; else await new Promise((r) => setTimeout(r, 500));
 }
 
-function shotPath(name, w, h, side) {
-  return join(OUT, `${name}-${w}x${h}-${side}.png`);
-}
+const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const shown = (p) => p.evaluate(() => document.querySelector('.stage-host section:not([hidden])')?.dataset.stage);
+const ruler = (p) => p.evaluate(() => Number(document.querySelector('.ruler')?.style.getPropertyValue('--ruler-progress')));
+const wait = (p, ms) => p.waitForTimeout(ms);
 
-async function shootPort(page, url, out, w, h) {
-  await page.setViewportSize({ width: w, height: h });
-  await page.goto(url);
-  await page.mouse.move(w * 0.4, h * 0.38);
-  await page.waitForTimeout(SETTLE_MS);
-  await page.screenshot({ path: out });
-}
+// Ruler progress at which each stage ends (RULER_MARKS in src/engine/core/segments.ts, then 1).
+const ENDS = { player: 0.2, shipped: 0.45, stack: 0.7, timeline: 0.95, explore: 1 };
 
-async function shootV4(page, pair, out, w, h, resizeAfterWide) {
-  if (resizeAfterWide) {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await prepareV4(page, pair);
-    await page.setViewportSize({ width: w, height: h });
-  } else {
-    await page.setViewportSize({ width: w, height: h });
-    await prepareV4(page, pair);
+// Steer the wheel until the ruler sits just inside the stage's end (full local progress), correcting overshoot.
+async function toStageEnd(p, id) {
+  const goal = ENDS[id] - 0.01;
+  await p.waitForFunction((want) => document.querySelector('.stage-host section:not([hidden])')?.dataset.stage === want, id, { timeout: 15000 }); // a jump crosses a cover first
+  if (id === 'explore') return; // last stage: the jump already lands at full progress, and the wheel zooms the map
+  for (let i = 0; i < 300; i++) {
+    await wait(p, 250);
+    const now = await ruler(p);
+    const inside = (await shown(p)) === id;
+    if (inside && Math.abs(now - goal) < 0.01) return;
+    if (!inside || now > goal) await p.mouse.wheel(0, -30);
+    else await p.mouse.wheel(0, now < goal - 0.05 ? 120 : 20);
   }
-  const settle = pair.kind === 'loader' ? 250 : SETTLE_MS;
-  await page.waitForTimeout(settle);
-  await page.screenshot({ path: out });
 }
 
-function pngDataUrl(path) {
-  return `data:image/png;base64,${readFileSync(path).toString('base64')}`;
-}
-
-async function shootPair(page, portP, v4P, out, w, h) {
-  const a = pngDataUrl(portP);
-  const b = pngDataUrl(v4P);
-  const html = `<!DOCTYPE html><style>*{margin:0}body{display:flex;width:${w}px;height:${h}px}img{flex:1;width:50%;height:100%;object-fit:cover}</style><img src="${a}"/><img src="${b}"/>`;
-  await page.setViewportSize({ width: w, height: h });
-  await page.setContent(html);
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: out });
-}
-
-async function main() {
-  if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
-
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--allow-file-access-from-files', '--use-angle=metal'] });
-  const portPage = await browser.newPage();
-  const v4Page = await browser.newPage();
-  const pairPage = await browser.newPage();
-  await v4Page.addInitScript(
-    ({ visitKey, plainOfferKey }) => {
-      try {
-        sessionStorage.removeItem(visitKey);
-        localStorage.setItem(plainOfferKey, 'dismissed');
-      } catch {
-        /* storage unavailable */
+try {
+  for (const width of [1440, 500]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const p = await ctx.newPage();
+    await p.goto(`${base}/?experience`, { waitUntil: 'load' });
+    await p.getByRole('button', { name: 'Accept all' }).click({ timeout: 3000 }).catch(() => {});
+    await p.waitForSelector('.loader[data-open]', { state: 'attached', timeout: 30000 });
+    await p.waitForSelector('.hud[data-state="gate"]', { timeout: 30000 });
+    await wait(p, 2500);
+    const shot = (name) => p.screenshot({ path: `${OUT}/${name}-${width}.png` });
+    if (!only || only === 'press-start') await shot('press-start');
+    await p.keyboard.down('Space'); await wait(p, 2200); await p.keyboard.up('Space');
+    await p.waitForSelector('.hud[data-state="running"]', { timeout: 30000 });
+    await wait(p, 800);
+    for (const [i, id] of STAGES.slice(1).entries()) {
+      if (only && only !== id) continue;
+      await p.locator('.ruler__jump').nth(i).evaluate((el) => el.click());
+      await wait(p, 1500);
+      await toStageEnd(p, id);
+      await wait(p, 1200);
+      console.log(width, id, 'shown', await shown(p), 'ruler', (await ruler(p)).toFixed(3));
+      await shot(id);
+      if (id === 'explore') {
+        await p.locator('.explore-map__marker').first().evaluate((el) => el.click());
+        await wait(p, 1200);
+        await shot('explore-card');
       }
-    },
-    { visitKey: VISIT_MEMORY_KEY, plainOfferKey: 'portfolio.plainOffer' },
-  );
-
-  const only = process.env.FIDELITY_ONLY?.split(',').filter(Boolean);
-  const pairs = only ? PAIRS.filter((p) => only.includes(p.name)) : PAIRS;
-  for (const [w, h] of SIZES) {
-    const tag = `${w}x${h}`;
-    for (const pair of pairs) {
-      const portOut = shotPath(pair.name, w, h, 'port');
-      const v4Out = shotPath(pair.name, w, h, 'v4');
-      const pairOut = shotPath(pair.name, w, h, 'pair');
-      const url = portFileUrl(pair.port);
-      await shootPort(portPage, url, portOut, w, h);
-      const wideNav = pair.kind !== 'loader' && w === 375;
-      await shootV4(v4Page, pair, v4Out, w, h, wideNav);
-      await shootPair(pairPage, portOut, v4Out, pairOut, w, h);
-      console.log('ok', pair.name, tag);
     }
+    await ctx.close();
   }
-
+} finally {
   await browser.close();
-  console.log('done', OUT);
+  server?.kill();
 }
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});

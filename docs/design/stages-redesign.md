@@ -1,6 +1,6 @@
 # Stages redesign: ink on paper, SVG/DOM
 
-Status: Planned
+Status: Draft
 
 The owner rejected the Port-based stages and the 3D models they use. The experience keeps its scroll, its stage order and its why.zero-style loading rhythm. It takes the look and the small game details of dontlookup.app, and it uses dontlookup art under the author's permission. Every surface (experience, HUD, panels, plain pages, project pages, admin) moves to the same visual language in the same change set.
 
@@ -85,6 +85,8 @@ The frost shader, the hand model and `gate-draw` are deleted.
 
 ## 8. Stages
 
+The PNG characters named in the table (`new_yellow`, `new_blue`, `new_red`) are superseded by the code-built actors of §13.
+
 Each stage keeps its id, length and end from `src/engine/core/segments.ts` and its copy from `stageCopy`. Panels (`src/panels/**`) keep showing headline and body; they get the card style from §5.
 
 | Stage | Scene | Game detail | Data source |
@@ -111,9 +113,9 @@ Core keeps the four cover ids in `segments.ts` and their swap points in `src/eng
 
 ## 10. Delivery
 
-Work lands bead by bead on `greenfield/reset`. While beads are open, the branch may run DOM stages beside the old ones; the last bead deletes the WebGL path, and `main` only receives the branch after that last bead.
+Work lands bead by bead on `greenfield/reset`. While beads are open, the branch may run DOM stages beside the old ones; the WebGL path was deleted in Task 2 (recoverable from branch `backup/pre-ink`), and `main` only receives the branch after the last bead.
 
-There are no mockups. The owner reviews each stage on the running site at 1440 px and 500 px when its bead is done; `scripts/fidelity-shots.mjs` captures those shots for the review instead of comparing against Port. A bead closes only after the owner accepts its shots.
+There are no mockups. The owner reviews each stage on the running site at 1440 px and 500 px when its bead is done; `scripts/fidelity-shots.mjs` captures those shots for the review instead of comparing against Port (`docs/operations/fidelity.md`). A bead closes only after the owner accepts its shots.
 
 ## 11. Everything else that changes with it
 
@@ -156,6 +158,27 @@ The three flat PNG characters cannot do enough. Characters become code-built 3D 
 | Rules | Core stays free of `three`; only `src/engine/actors/**` may import it (architecture test). Nothing is created in the frame loop; actors and geometries are pooled; `stop()` disposes renderer, geometries, materials, textures |
 
 This supersedes the PNG carriers, walkers, crowds and runner in §8 and Tasks 15–18; their choreography moves into each stage's `cast`. D34 records it.
+
+## 14. 3D world stages (owner feedback 2026-11-25)
+
+Owner feedback: actors and panels overlap, stages feel empty with no focal point, the loader is slow on every reload, Timeline highlights the wrong row and the scroll into Explore is too long, Explore needs a full-screen map with more information that the admin can shape, dontlookup's coin is not ours, and the camera should give depth like dontlookup. The owner chose real 3D scenes and a map that is code-built by default with an optional admin-uploaded model.
+
+| Topic | Decision |
+|---|---|
+| World | One persistent `three` scene (`src/engine/world/**`, replaces the orthographic actors overlay in `src/engine/actors/**`, which moves under it). Perspective camera, paper ground plane with ink lines, fog to paper colour, toon materials with ink outline |
+| Focal point | Each stage is a 3D set with one large subject in the frame centre, as why.zero does; the camera dollies, tilts and orbits with the stage's local progress (pure `cameraPath(stageId, t)` returning position, target and fov) |
+| DOM | Headline, panels, info cards and HUD stay DOM. Stage bodies keep only text and info cards; scenes own every drawn object. Panels sit in fixed safe zones; each camera path frames its subject outside them, so nothing overlaps |
+| Actors | Jelly people stay; `cast` returns world positions on the ground (x, z) instead of CSS px anchors. Depth sorting handles actor overlap |
+| Coin | Our own coin, code-built: a thick ink-rimmed disc with a stamped `L` and the skill mark on the face; a 3D mesh in scenes and an SVG twin for DOM (loader, ticker). `coin.png` and `coin3d.png` are no longer used |
+| Sets | Press-start: the trio on a round pedestal with a slow coin fountain behind. Player: the hero on a podium beside a 3D YRS board. Shipped: a 3D shelf of project boards (covers in colour) the crew carries in. Stack: a 3D basin the crew fills with skill coins. Timeline: a 3D road winding into depth; the camera follows the runner past signposts. Explore: full-screen map |
+| Explore | Full-screen 3D map, top-down with tilt, pan and zoom. Built in code from map data (zones, roads, trees, buildings, one pin per project with a cover thumbnail). The admin edits map data and may upload one GLB model that replaces the code-built ground. The info card shows title, category, year, role, stack chips and the project link |
+| Admin map data | New `explore_map` content (zones, pin positions per project, labels, colours, optional `model_path` in Storage). New migration with RLS and pgTAP, local only until the owner approves it (D28) |
+| Loader | Progress comes from real work (scene build, texture decode), not a timer. Repeat visits (a session flag plus the HTTP cache) finish in under 400 ms. The why.zero counter rhythm stays |
+| Scroll | Timeline is shorter (length 150) and ends with an auto gate into Explore |
+| Timeline highlight | On entry the first milestone is active; highlight, tip and year follow the runner from the first frame |
+| Tiers | Low: no outline, half crowd, pixel ratio 1, simpler map. No WebGL: DOM-only stages and the plain offer |
+
+This supersedes §13's orthographic overlay and the DOM drawings in §8 for subjects; D35 records it.
 
 ## Known gaps
 
