@@ -23,7 +23,7 @@ Code-built 3D "jelly people" drawn by one `three` canvas over the DOM stages (de
 | Pixel ratio | `min(devicePixelRatio, 2)`; 1 on tier `low` |
 | Resize | `ResizeObserver` on the canvas; the host also re-measures anchors on window resize |
 | Pool | `prepare(poses)` (called on show with the stage's first cast) grows the pool and builds prop textures without drawing; `frame(poses)` reuses actors by index, spaces depth by `64 * scale` per actor, grows only when the count grows, hides the surplus; one `JointPose` object is reused |
-| Tier `low` | Every second pose below scale 1.2 is skipped (half the crowd; big front actors stay); no outline |
+| Tier `low` | Every second pose flagged `crowd: true` is skipped (press-start crowd, shipped crowd); named actors (runner, spawns, carriers, guide, trio) always stay; no outline |
 | Context loss | `webglcontextlost` stops drawing (default prevented); `webglcontextrestored` resumes |
 | `stop()` | Disconnects the observer, removes listeners, disposes geometries, materials, textures and the renderer; later `frame` calls do nothing |
 

@@ -16,7 +16,7 @@ export function createExploreCast(): (t: number, layout: ActorLayout, time: numb
     guide.x = frame.x + 24 + 28 * guide.scale;
     guide.y = frame.y + frame.h - 14;
     if (card) {
-      guide.facing = card.x + card.w / 2 < guide.x ? -1 : 1;
+      guide.facing = card.x + card.w / 2 < guide.x ? -1 : 1; // the card can sit left of the guide on a narrow frame
       guide.action = 'point';
       guide.phase = 1;
       guide.turn = PROFILE;

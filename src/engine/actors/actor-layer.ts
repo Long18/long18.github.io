@@ -20,9 +20,6 @@ export type ActorLayerOptions = {
   makeRenderer?: (canvas: HTMLCanvasElement) => ActorRenderer;
 };
 
-/** Actors at or above this scale are never thinned on tier `low`; keep it above the largest crowd scale (`CROWD_SCALE` 1.1) and below the trio and walker. */
-const CROWD_MAX_SCALE = 1.2;
-
 type Actor = { person: JellyPerson; slot: PropSlot };
 
 const webgl = (canvas: HTMLCanvasElement): ActorRenderer => {
@@ -107,9 +104,10 @@ export function createActorLayer(canvas: HTMLCanvasElement, opts: ActorLayerOpti
   const layout = (poses: readonly ActorPose[]): number => {
     let n = 0;
     let z = 0;
+    let crowd = 0;
     for (let i = 0; i < poses.length; i += 1) {
-      // tier low: half the crowd; big (front) actors always stay
-      if (low && i % 2 === 1 && poses[i].scale < CROWD_MAX_SCALE) continue;
+      // tier low: every other `crowd` pose is skipped; named actors always stay
+      if (low && poses[i].crowd && (crowd += 1) % 2 === 0) continue;
       place(actorAt(n), poses[i], z);
       z += 64 * poses[i].scale;
       n += 1;

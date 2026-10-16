@@ -16,6 +16,8 @@ export type ActorPose = {
   phase: number;
   prop?: { kind: 'card' | 'coin'; ref: string };
   opacity: number;
+  /** Background crowd: tier `low` draws every other one. Never set on named actors. */
+  crowd?: boolean;
   /** Yaw in radians toward the camera; default `TURN` (3/4 view). Near 1.2 reads as profile. */
   turn?: number;
 };

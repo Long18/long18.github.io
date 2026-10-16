@@ -9,7 +9,7 @@ const frac = (n: number) => n - Math.floor(n);
 
 /** Crowd (back) then trio (front): the crowd idles and waves on staggered offsets, red points at the hold pill. Builds its pose array once. */
 export function createPressStartCast(): (t: number, layout: ActorLayout, time: number) => readonly ActorPose[] {
-  const crowd = CROWD.map((m, i) => pose(`crowd-${i}`, m.color, CROWD_SCALE[m.size]));
+  const crowd = CROWD.map((m, i) => ({ ...pose(`crowd-${i}`, m.color, CROWD_SCALE[m.size]), crowd: true }));
   const trio = TRIO.map((c) => pose(`trio-${c}`, c, 2));
   const all = [...crowd, ...trio];
   const none: readonly ActorPose[] = [];

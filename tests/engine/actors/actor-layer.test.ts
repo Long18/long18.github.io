@@ -66,11 +66,12 @@ describe('createActorLayer', () => {
 
   it('draws half the crowd on the low tier', () => {
     const { layer, renderer } = setup('low');
-    layer.frame([pose('a', 1), pose('b', 2), pose('c', 3), pose('d', 4)]);
+    const c = (id: string, x: number): ActorPose => ({ ...pose(id, x), crowd: true });
+    layer.frame([c('a', 1), c('b', 2), c('c', 3), c('d', 4)]);
     expect(actors(renderer.scene!).filter((a) => a.visible)).toHaveLength(2);
   });
 
-  it('keeps big actors on the low tier and spaces depth by scale', () => {
+  it('keeps named actors (no crowd flag) on the low tier and spaces depth by scale', () => {
     const { layer, renderer } = setup('low');
     const big = (id: string): ActorPose => ({ ...pose(id, 1), scale: 2 });
     layer.frame([big('a'), big('b'), big('c')]);

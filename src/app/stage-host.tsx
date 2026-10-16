@@ -53,6 +53,17 @@ export function StageHost() {
         : null;
     let layout: ActorLayout = {};
     let time = 0;
+    // An anchor that appears or disappears (the explore card) moves the layout; watch the shown section only.
+    let watch: MutationObserver | null = null;
+    let watched: Element | null = null;
+    const watchAnchors = (section: Element | null) => {
+      if (section === watched) return;
+      watch?.disconnect();
+      watched = section;
+      if (!section || typeof MutationObserver === 'undefined') return;
+      watch = new MutationObserver(() => remeasure.current?.());
+      watch.observe(section, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-actor-anchor'] });
+    };
     // Anchors are read on show and resize only, never per frame.
     const measure = (stageId: string) => {
       const section = el.querySelector(`[data-stage="${stageId}"]`);
@@ -64,17 +75,6 @@ export function StageHost() {
       if (actorsRef.current.shown) measure(actorsRef.current.shown);
     };
     remeasure.current = onResize;
-    // An anchor that appears or disappears (the explore card) moves the layout; watch the shown section only.
-    let watch: MutationObserver | null = null;
-    let watched: Element | null = null;
-    const watchAnchors = (section: Element | null) => {
-      if (section === watched) return;
-      watch?.disconnect();
-      watched = section;
-      if (!section || typeof MutationObserver === 'undefined') return;
-      watch = new MutationObserver(onResize);
-      watch.observe(section, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-actor-anchor'] });
-    };
     window.addEventListener('resize', onResize);
     // Web fonts move the anchors once they load.
     let gone = false;

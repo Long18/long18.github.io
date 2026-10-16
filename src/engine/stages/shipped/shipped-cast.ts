@@ -17,7 +17,7 @@ export function createShippedCast(covers: readonly (string | null)[]): (t: numbe
   const props = covers.map((ref) => (ref ? ({ kind: 'card', ref } as const) : undefined));
   const keys = covers.map((_, i) => `slot-${i}`);
   const carriers = covers.map((_, i) => pose(`carrier-${i}`, COLORS[i % 3]));
-  const crowd = COLORS.map((c) => pose(`crowd-${c}`, c));
+  const crowd = COLORS.map((c) => ({ ...pose(`crowd-${c}`, c), crowd: true }));
   const all = [...carriers, ...crowd];
   const none: readonly ActorPose[] = [];
   const first = Math.floor(n / 2); // the crowd takes the three middle places of the row
