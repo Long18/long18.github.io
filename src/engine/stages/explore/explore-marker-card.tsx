@@ -18,6 +18,7 @@ export function ExploreMarkerCard({ project, label, spot, low }: Props) {
       type="button"
       tabIndex={-1}
       className="explore-map__card ink-card"
+      data-actor-anchor="card"
       data-low={low || undefined}
       style={style}
       onClick={() => emitExploreOpen({ id: project.id })}

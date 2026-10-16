@@ -58,11 +58,23 @@ export function StageHost() {
       const section = el.querySelector(`[data-stage="${stageId}"]`);
       layout = section ? measureAnchors(section) : {};
       if (section) actorsRef.current.layer?.show(stageId, section);
+      watchAnchors(section);
     };
     const onResize = () => {
       if (actorsRef.current.shown) measure(actorsRef.current.shown);
     };
     remeasure.current = onResize;
+    // An anchor that appears or disappears (the explore card) moves the layout; watch the shown section only.
+    let watch: MutationObserver | null = null;
+    let watched: Element | null = null;
+    const watchAnchors = (section: Element | null) => {
+      if (section === watched) return;
+      watch?.disconnect();
+      watched = section;
+      if (!section || typeof MutationObserver === 'undefined') return;
+      watch = new MutationObserver(onResize);
+      watch.observe(section, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-actor-anchor'] });
+    };
     window.addEventListener('resize', onResize);
     // Web fonts move the anchors once they load.
     let gone = false;
@@ -102,6 +114,7 @@ export function StageHost() {
     frame = requestAnimationFrame(tick);
     return () => {
       gone = true;
+      watchAnchors(null);
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
       host.stop();

@@ -1,6 +1,6 @@
 # Actors
 
-Status: In progress (render layer built; press-start, Player, Shipped and Stack cast; Timeline cast pending; shots await owner review)
+Status: In progress (render layer built; press-start, Player, Shipped and Stack cast; Timeline and Explore cast; shots await owner review)
 
 Code-built 3D "jelly people" drawn by one `three` canvas over the DOM stages (decision **D34**, design `docs/design/stages-redesign.md` §13). Backgrounds, text, cards, coins and the map stay SVG/DOM; actors only add motion on top and the stage reads correctly without them.
 
@@ -43,13 +43,13 @@ Card covers load through `TextureLoader`; a result that arrives after `stop()` i
 
 ## 5. Wiring
 
-`src/app/actor-canvas.tsx` `ActorCanvas` renders the canvas and `import()`s the layer after the first animation frame, so `three` stays out of the entry chunk. If the layer throws (no WebGL) nothing is drawn and the stage stays as it is. `src/app/stage-host.tsx` measures anchors and calls `layer.show` when the shown stage changes, the window resizes, the locale changes or `document.fonts.ready` resolves, and each frame calls `layer.frame(view.cast(t, layout, time))` (`t = 1` and `time = 0` under reduced motion); it sets `data-actors="on"` on `.stage-host` while the layer runs; a stage without `cast` gets an empty list.
+`src/app/actor-canvas.tsx` `ActorCanvas` renders the canvas and `import()`s the layer after the first animation frame, so `three` stays out of the entry chunk. If the layer throws (no WebGL) nothing is drawn and the stage stays as it is. `src/app/stage-host.tsx` measures anchors and calls `layer.show` when the shown stage changes, the window resizes, the shown section's anchor set changes (MutationObserver), the locale changes or `document.fonts.ready` resolves, and each frame calls `layer.frame(view.cast(t, layout, time))` (`t = 1` and `time = 0` under reduced motion); it sets `data-actors="on"` on `.stage-host` while the layer runs; a stage without `cast` gets an empty list.
 
 Dev demo: with `pnpm dev` and `?actors=demo`, `src/app/actors-demo-cast.ts` replaces the cast with three actors cycling through every action (yellow carries a card, blue a coin). It is behind `import.meta.env.DEV`, so the production build drops it.
 
 ## Known gaps
 
-- Timeline has no `cast` yet (Task 24); press-start, Player, Shipped and Stack do (see `docs/features/stages/README.md`).
+- Every stage with actors has a `cast` now; the explore guide's facing is sampled when its card opens, not on later pans.
 - The actors chunk does not register with the loader's `late` group: the app has no running loader instance (`createLoadingState` is only used in core tests), so there is nothing to join yet.
 - `opacity` is all-or-nothing (`opacity > 0` shows the actor): materials are shared per colour, so there is no per-actor fade.
 - Depth is cumulative `64 * scale` in array order, so a long cast pushes late actors far forward; the camera far plane (10000) allows roughly 150 actors at scale 1.

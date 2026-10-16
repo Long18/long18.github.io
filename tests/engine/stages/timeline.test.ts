@@ -68,13 +68,12 @@ describe('timeline markup', () => {
     expect(html.match(/timeline__sign /g)?.length).toBe(3);
     expect(html.match(/timeline__tip /g)?.length).toBe(3);
   });
-  it('draws a runner and one spawned player per year, cycling the crew', () => {
+  it('draws no PNG characters; the actors layer casts them, and the road is a track anchor', () => {
     const html = render(base);
-    expect(html.match(/timeline__runner"/g)?.length).toBe(1);
-    expect(html.match(/timeline__spawn"/g)?.length).toBe(3);
-    expect(html).toContain('new_yellow.png');
-    expect(html).toContain('new_blue.png');
-    expect(html).toContain('new_red.png');
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('timeline__runner');
+    expect(html).not.toContain('timeline__spawn');
+    expect(html).toContain('data-actor-anchor="track"');
   });
   it('still draws the road with no rows', () => {
     const html = render({ ...base, experience: [] });

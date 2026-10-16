@@ -1,4 +1,5 @@
 import type { StageVars, StageView } from '../stage-view';
+import { createExploreCast } from './explore-cast';
 import { ExploreMap } from './explore-map';
 import { clampPan, panStep, type Pan } from './explore-pan';
 
@@ -12,6 +13,7 @@ export const exploreStage = (): StageView => {
   const out: StageVars = { '--x': 0, '--y': 0, '--zoom': 1 };
   return {
     id: 'explore',
+    cast: createExploreCast(),
     // Markers pop in with t; the pan keys are the rest state that `update` overwrites every frame.
     vars: (t) => ({ '--t': t, '--x': 0, '--y': 0, '--zoom': 1 }),
     update: (dt) => {

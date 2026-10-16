@@ -52,7 +52,7 @@ export function ExploreMap({ ctx, pan, bounds }: Props) {
   return (
     <div className="explore-map" data-tier={ctx.tier}>
       {copy.hint ? <span className="explore-map__hint ink-pill ink-label">{copy.hint}</span> : null}
-      <div ref={frame} className="explore-map__frame ink-card" style={lens} onClick={closeOnMap}>
+      <div ref={frame} className="explore-map__frame ink-card" data-actor-anchor="frame" style={lens} onClick={closeOnMap}>
         <div className="explore-map__world">
           <ExploreMapArt />
           {markers.map((m, i) => {
