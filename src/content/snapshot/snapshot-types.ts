@@ -2,6 +2,9 @@ import type {
   CategoryRow,
   EducationRow,
   ExperienceRow,
+  ExploreMapPinRow,
+  ExploreMapProp,
+  ExploreMapRow,
   ProfileRow,
   ProjectRow,
   SkillRow,
@@ -23,6 +26,20 @@ export type RawContentRows = {
   project_media: unknown[];
   stage_content: unknown[];
   site_text: unknown[];
+  explore_map: unknown[];
+  explore_map_pins: unknown[];
+};
+
+export type ResolvedExploreMapZone = Omit<ExploreMapRow['zones'][number], 'label'> & {
+  label: string;
+};
+
+export type ResolvedExploreMap = {
+  id: string;
+  zones: ResolvedExploreMapZone[];
+  roads: ExploreMapRow['roads'];
+  props: ExploreMapProp[];
+  model_path: string | null;
 };
 
 export type ResolvedProfile = Omit<ProfileRow, 'role' | 'location' | 'statement'> & {
@@ -72,4 +89,6 @@ export type ContentSnapshot = {
   projects: ResolvedProject[];
   stageContent: StageContentRow[];
   siteText: Record<string, string>;
+  exploreMap: ResolvedExploreMap | null;
+  explorePins: ExploreMapPinRow[];
 };

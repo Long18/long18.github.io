@@ -14,6 +14,8 @@ const CONTENT_TABLES = [
   'project_media',
   'stage_content',
   'site_text',
+  'explore_map',
+  'explore_map_pins',
 ] as const;
 
 export async function fetchRows(
@@ -33,6 +35,8 @@ export async function fetchRows(
     project_media: [],
     stage_content: [],
     site_text: [],
+    explore_map: [],
+    explore_map_pins: [],
   };
 
   for (const table of CONTENT_TABLES) {

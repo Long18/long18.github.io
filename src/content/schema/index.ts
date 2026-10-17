@@ -66,3 +66,15 @@ export {
   type XpCounted,
   type XpRuleRow,
 } from './progression-xp-rule';
+export {
+  exploreMapPinRowSchema,
+  exploreMapPropKindSchema,
+  exploreMapPropSchema,
+  exploreMapRowSchema,
+  exploreMapZoneSchema,
+  type ExploreMapPinRow,
+  type ExploreMapProp,
+  type ExploreMapPropKind,
+  type ExploreMapRow,
+  type ExploreMapZone,
+} from './explore-map';

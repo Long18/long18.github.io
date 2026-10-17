@@ -4,6 +4,7 @@ export const storyText = {
   tabs: {
     siteText: 'Site text',
     stageContent: 'Stage content',
+    map: 'Map',
   },
   siteText: {
     intro:

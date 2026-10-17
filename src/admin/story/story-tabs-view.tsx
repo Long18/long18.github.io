@@ -6,6 +6,7 @@ import { storyText } from './story-text';
 const TAB_LABELS: Record<StoryTab, string> = {
   'site-text': storyText.tabs.siteText,
   'stage-content': storyText.tabs.stageContent,
+  map: storyText.tabs.map,
 };
 
 type StoryTabsViewProps = {

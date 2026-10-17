@@ -9,6 +9,8 @@ const names = [
   'skill',
   'site_text',
   'stage_content',
+  'explore_map',
+  'explore_map_pins',
 ] as const;
 
 export type AdminResourceName = (typeof names)[number];

@@ -2,11 +2,14 @@ import {
   categoryRowSchema,
   educationRowSchema,
   experienceRowSchema,
+  exploreMapPinRowSchema,
+  exploreMapRowSchema,
   profileRowSchema,
   projectRowSchema,
   siteTextRowSchema,
   skillRowSchema,
   stageContentRowSchema,
+  type ExploreMapPinRow,
   type SiteTextRow,
 } from '../schema';
 
@@ -20,7 +23,11 @@ import {
   resolveProfile,
   resolveProject,
 } from './snapshot-row-resolve';
-import type { ContentSnapshot, RawContentRows } from './snapshot-types';
+import type {
+  ContentSnapshot,
+  RawContentRows,
+  ResolvedExploreMap,
+} from './snapshot-types';
 
 export type {
   ContentSnapshot,
@@ -28,6 +35,7 @@ export type {
   ResolvedCategory,
   ResolvedEducation,
   ResolvedExperience,
+  ResolvedExploreMap,
   ResolvedProfile,
   ResolvedProject,
 } from './snapshot-types';
@@ -43,6 +51,33 @@ export function buildSnapshot(
   }
 
   const projectRows = parseTable('project', projectRowSchema, rows.project);
+  const publishedProjectIds = new Set(
+    projectRows.filter((r) => r.published).map((r) => r.id),
+  );
+
+  const mapRows = parseTable('explore_map', exploreMapRowSchema, rows.explore_map);
+  const publishedMap = mapRows.find((r) => r.id === 'main' && r.published);
+  let exploreMap: ResolvedExploreMap | null = null;
+  if (publishedMap) {
+    exploreMap = {
+      id: publishedMap.id,
+      zones: publishedMap.zones.map((zone) => ({
+        ...zone,
+        label: resolveI18n(zone.label, locale),
+      })),
+      roads: publishedMap.roads,
+      props: publishedMap.props,
+      model_path: publishedMap.model_path,
+    };
+  }
+
+  const explorePins: ExploreMapPinRow[] = exploreMap
+    ? parseTable(
+        'explore_map_pins',
+        exploreMapPinRowSchema,
+        rows.explore_map_pins,
+      ).filter((pin) => publishedProjectIds.has(pin.project_id))
+    : [];
   const pageByProject = groupProjectPage(
     projectRows,
     {
@@ -90,5 +125,7 @@ export function buildSnapshot(
         (r: SiteTextRow) => [r.key, resolveI18n(r.value, locale)] as const,
       ),
     ),
+    exploreMap,
+    explorePins,
   };
 }

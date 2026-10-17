@@ -716,4 +716,47 @@ INSERT INTO public.project_media (
   ('pm1000028-cover', 'p1000028-0000-4000-8000-000000000028', 'cover', NULL, 'image', '/assets/v4/decor-room-assets/cover.jpg', NULL, NULL, NULL, '{"en": "A Decor Room assembled from the asset template", "vi": "Một phòng Decor Room ghép từ bộ asset"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1400, 1475, 'still', 1),
   ('pm1000028-hero', 'p1000028-0000-4000-8000-000000000028', 'hero', NULL, 'image', '/assets/v4/decor-room-assets/cover.jpg', NULL, NULL, NULL, '{"en": "A Decor Room assembled from the asset template", "vi": "Một phòng Decor Room ghép từ bộ asset"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1400, 1475, 'still', 1);
 
+INSERT INTO public.explore_map (id, zones, roads, props, model_path, published, updated_at)
+VALUES (
+  'main',
+  '[
+    {"id": "meadow", "label": {"en": "Meadow", "vi": "Đồng cỏ"}, "color": "#e8f4e0", "polygon": [[0.08, 0.08], [0.52, 0.08], [0.52, 0.48], [0.08, 0.48]]},
+    {"id": "village", "label": {"en": "Village", "vi": "Làng"}, "color": "#f5e6c8", "polygon": [[0.56, 0.08], [0.92, 0.08], [0.92, 0.52], [0.56, 0.52]]},
+    {"id": "lake", "label": {"en": "Lake", "vi": "Hồ"}, "color": "#c8e0f5", "polygon": [[0.08, 0.56], [0.48, 0.56], [0.48, 0.92], [0.08, 0.92]]},
+    {"id": "hills", "label": {"en": "Hills", "vi": "Đồi"}, "color": "#ddd8c8", "polygon": [[0.56, 0.56], [0.92, 0.56], [0.92, 0.92], [0.56, 0.92]]}
+  ]'::jsonb,
+  '[[[0.12, 0.5], [0.5, 0.5], [0.88, 0.5]], [[0.5, 0.12], [0.5, 0.88]]]'::jsonb,
+  '[
+    {"kind": "tree", "u": 0.2, "v": 0.22, "scale": 1},
+    {"kind": "tree", "u": 0.35, "v": 0.38, "scale": 0.9},
+    {"kind": "house", "u": 0.72, "v": 0.28, "scale": 1},
+    {"kind": "rock", "u": 0.78, "v": 0.72, "scale": 1.1},
+    {"kind": "water", "u": 0.25, "v": 0.72, "scale": 1},
+    {"kind": "tree", "u": 0.82, "v": 0.82, "scale": 0.85}
+  ]'::jsonb,
+  NULL,
+  true,
+  now()
+);
+
+INSERT INTO public.explore_map_pins (project_id, u, v, zone_id)
+SELECT
+  p.id,
+  GREATEST(
+    0.12::real,
+    LEAST(
+      0.88::real,
+      (0.5 + 0.35 * cos((row_number() OVER (ORDER BY p.sort, p.id))::double precision * 2.399963229728653))::real
+    )
+  ),
+  GREATEST(
+    0.12::real,
+    LEAST(
+      0.88::real,
+      (0.5 + 0.35 * sin((row_number() OVER (ORDER BY p.sort, p.id))::double precision * 2.399963229728653))::real
+    )
+  ),
+  NULL::text
+FROM public.project AS p;
+
 COMMIT;

@@ -13,7 +13,8 @@ export function pickSnapshot(
 ): ContentSnapshot {
   const match = generated[`./generated/${locale}.json`];
   if (match !== undefined) {
-    return match;
+    // A snapshot written before the explore map existed lacks these fields; the map then uses its defaults.
+    return { ...match, exploreMap: match.exploreMap ?? null, explorePins: match.explorePins ?? [] };
   }
   return buildSnapshot(snapshotFixture, locale);
 }

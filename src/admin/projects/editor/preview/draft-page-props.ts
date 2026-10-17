@@ -63,6 +63,8 @@ export function editorPreviewPageProps(
       project_media: media,
       stage_content: [],
       site_text: [],
+      explore_map: [],
+      explore_map_pins: [],
     },
     input.locale,
   );

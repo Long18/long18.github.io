@@ -3,12 +3,14 @@ import { STAGES } from '../../content/stages';
 
 const STAGE_CONTENT_SEP = '\x1f';
 
-export type StoryTab = 'site-text' | 'stage-content';
+export type StoryTab = 'site-text' | 'stage-content' | 'map';
 
-export const STORY_TABS: StoryTab[] = ['site-text', 'stage-content'];
+export const STORY_TABS: StoryTab[] = ['site-text', 'stage-content', 'map'];
 
 export function parseStoryTab(value: string | null): StoryTab {
-  return value === 'stage-content' ? 'stage-content' : 'site-text';
+  if (value === 'stage-content') return 'stage-content';
+  if (value === 'map') return 'map';
+  return 'site-text';
 }
 
 export function isSiteTextKeyUnique(
