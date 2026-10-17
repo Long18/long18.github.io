@@ -7,7 +7,8 @@ const rows = [2025, 2024, 2022, 2022];
 const signs = [2018, 2022, 2024, 2025];
 
 describe('timelineCurrentRows', () => {
-  it('start: the education-only year falls back to the oldest row year', () => {
+  it('start: the first sign is active from t = 0', () => {
+    expect(timelineCurrentRows([2024, 2020, 2018], [2018, 2020, 2024], 0)).toEqual([false, false, true]);
     expect(timelineCurrentRows(rows, signs, 0)).toEqual([false, false, true, true]);
   });
   it('mid: follows the sign the runner has reached', () => {

@@ -1,28 +1,34 @@
+import type { CameraShot } from '../../world/camera-shot';
+import { explorePanBridgeRef } from '../../world/sets/explore/explore-pan-bridge';
 import type { StageVars, StageView } from '../stage-view';
 import { createExploreCast } from './explore-cast';
+import { exploreCameraShot } from './explore-camera';
 import { ExploreMap } from './explore-map';
 import { clampPan, panStep, type Pan } from './explore-pan';
+import { START_ZOOM } from './explore-marker-spot';
 
-/**
- * A pannable, zoomable ink map (D27 controls). Pan state lives in this view instance, shared by
- * the component's input handlers and `update`, which steps the fling and writes it every frame.
- */
+const SHOT: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 35 };
+
+/** Full-screen 3D explore map: pan state drives the camera and the input layer. */
 export const exploreStage = (): StageView => {
-  const pan: Pan = { x: 0, y: 0, zoom: 1, vx: 0, vy: 0 };
+  const pan: Pan = { x: 0, y: 0, zoom: START_ZOOM, vx: 0, vy: 0 };
   const bounds = { w: 0, h: 0 };
-  const out: StageVars = { '--x': 0, '--y': 0, '--zoom': 1 };
+  const shot = SHOT;
+  const out: StageVars = { '--t': 1 };
+  const bridge = { pan, bounds, shot };
+  explorePanBridgeRef.current = bridge;
   return {
     id: 'explore',
     cast: createExploreCast(),
-    // Markers pop in with t; the pan keys are the rest state that `update` overwrites every frame.
-    vars: (t) => ({ '--t': t, '--x': 0, '--y': 0, '--zoom': 1 }),
+    vars: (t) => ({ '--t': t }),
+    cameraPath: () => exploreCameraShot(pan, bounds, shot),
     update: (dt) => {
       if (pan.vx !== 0 || pan.vy !== 0) clampPan(panStep(pan, dt, pan), bounds, pan);
-      out['--x'] = pan.x;
-      out['--y'] = pan.y;
-      out['--zoom'] = pan.zoom;
+      exploreCameraShot(pan, bounds, shot);
+      if (explorePanBridgeRef.current) explorePanBridgeRef.current.shot = shot;
+      out['--t'] = 1;
       return out;
     },
-    Component: ({ ctx }) => <ExploreMap ctx={ctx} pan={pan} bounds={bounds} />,
+    Component: ({ ctx }) => <ExploreMap ctx={ctx} pan={pan} bounds={bounds} shot={shot} />,
   };
 };

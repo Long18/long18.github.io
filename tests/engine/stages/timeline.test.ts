@@ -27,9 +27,10 @@ describe('activeYear', () => {
   });
   it('follows the sign marks: the current sign is the last one the runner reached', () => {
     const four = [2018, 2020, 2024, 2025];
+    expect(activeYear(four, 0)).toBe(2018);
     expect(activeYear(four, 0.1)).toBe(2018);
-    expect(activeYear(four, 0.374)).toBe(2018);
-    expect(activeYear(four, 0.375)).toBe(2020);
+    expect(activeYear(four, 0.249)).toBe(2018);
+    expect(activeYear(four, 0.25)).toBe(2020);
     expect(activeYear(four, 1)).toBe(2025);
   });
   it('is null without years', () => {
@@ -44,12 +45,11 @@ describe('timelineVars', () => {
     });
     expect(timelineVars(1, [])).toEqual({ '--road': 1, '--active': 0, '--year': 0 });
   });
-  it('spawns a sign exactly when t reaches its mark (i + 0.5) / n', () => {
+  it('spawns a sign exactly when t reaches its mark i / n', () => {
     const years = [2018, 2020, 2024, 2025];
-    expect(timelineVars(0.124, years)['--spawn-0']).toBe(0);
-    expect(timelineVars(0.125, years)['--spawn-0']).toBe(1);
-    expect(timelineVars(0.374, years)['--spawn-1']).toBe(0);
-    expect(timelineVars(0.375, years)['--spawn-1']).toBe(1);
+    expect(timelineVars(0, years)['--spawn-0']).toBe(1);
+    expect(timelineVars(0.249, years)['--spawn-1']).toBe(0);
+    expect(timelineVars(0.25, years)['--spawn-1']).toBe(1);
     const end = timelineVars(1, years);
     expect([0, 1, 2, 3].map((i) => end[`--spawn-${i}`])).toEqual([1, 1, 1, 1]);
   });
@@ -62,23 +62,28 @@ describe('timelineData', () => {
 });
 
 describe('timeline markup', () => {
-  it('draws one road and a signpost and tip per year', () => {
+  it('keeps the year meter and one tip per year; the 3D set draws road and signs', () => {
     const html = render(base);
-    expect(html.match(/pathLength="1"/g)?.length).toBe(1);
-    expect(html.match(/timeline__sign /g)?.length).toBe(3);
+    expect(html).toContain('timeline__meter');
     expect(html.match(/timeline__tip /g)?.length).toBe(3);
+    expect(html).not.toContain('timeline__road');
+    expect(html).not.toContain('timeline__sign');
+    expect(html).not.toContain('timeline__track');
   });
-  it('draws no PNG characters; the actors layer casts them, and the road is a track anchor', () => {
+  it('draws no PNG characters; actors and the world set choreograph the scene', () => {
     const html = render(base);
     expect(html).not.toContain('<img');
-    expect(html).not.toContain('timeline__runner');
-    expect(html).not.toContain('timeline__spawn');
-    expect(html).toContain('data-actor-anchor="track"');
+    expect(html).not.toContain('data-actor-anchor');
   });
-  it('still draws the road with no rows', () => {
+  it('exposes a chase camera path', () => {
+    const view = timelineStage(base);
+    const shot = view.cameraPath!(0.5);
+    expect(shot.position[1]).toBeGreaterThan(2);
+    expect(shot.target[2]).toBeLessThan(0);
+  });
+  it('omits tips and meter with no rows', () => {
     const html = render({ ...base, experience: [] });
-    expect(html).toContain('pathLength="1"');
-    expect(html).not.toContain('timeline__sign ');
+    expect(html).not.toContain('timeline__tip ');
     expect(timelineStage({ ...base, experience: [] }).vars(1)['--year']).toBe(0);
   });
 });

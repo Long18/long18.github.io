@@ -5,30 +5,30 @@ import { describe, expect, it } from 'vitest';
 
 import { buildSnapshot } from '../../../src/content/snapshot/build-snapshot';
 import { snapshotFixture } from '../../../src/content/snapshot/fixture';
-import { TICKER_COINS } from '../../../src/engine/stages/press-start/press-start-crowd';
 import { pressStartStage } from '../../../src/engine/stages/press-start/press-start-stage';
 import type { StageContext } from '../../../src/engine/stages/stage-view';
 
 const ctx = { snapshot: buildSnapshot(snapshotFixture, 'en'), locale: 'en' } as StageContext;
 const css: string = readFileSync('src/styles/press-start.css', 'utf8');
-const count = (html: string, s: string) => html.split(s).length - 1;
 
+// §14: the DOM keeps the headline; the world set draws the trio, crowd and coin fountain.
 describe('press-start fill', () => {
   const html = renderToStaticMarkup(pressStartStage.Component({ ctx }));
-  it('leaves the characters to the actors layer and keeps the anchors', () => {
+  it('renders the name and role from content', () => {
+    expect(html).toContain('<h1 class="press-start__name">William</h1>');
+    expect(html).toContain('Game Engineer');
+  });
+  it('draws no characters, coins or actor anchors in the DOM', () => {
     expect(html).not.toContain('press-start__mate');
-    expect(html).not.toContain('new_yellow');
-    expect(html).toContain('data-actor-anchor="baseline"');
-    expect(html).toContain('data-actor-anchor="pill"');
+    expect(html).not.toContain('data-actor-anchor');
+    expect(html).not.toContain('coin.png');
+    expect(html).not.toContain('<img');
   });
-  it('renders two aria-hidden copies of the coin ticker', () => {
-    expect(html).toContain('press-start__ticker" aria-hidden="true"');
-    expect(count(html, '<img src="/art/dontlookup/coin.png"')).toBe(TICKER_COINS * 2);
+  it('keeps a camera path and a cast for the world set', () => {
+    expect(pressStartStage.cameraPath?.(0).fov).toBeGreaterThan(0);
+    expect(pressStartStage.cast).toBeTypeOf('function');
   });
-  it('keeps each ticker strip at least one viewport wide so the loop has no gap', () => {
-    expect(css).toMatch(/press-start__strip \{[^}]*min-width: 100vw/);
-  });
-  it('pauses idle loops under reduced motion', () => {
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*animation: none/);
+  it('runs no CSS loops that reduced motion would have to stop', () => {
+    expect(css).not.toMatch(/animation:/);
   });
 });

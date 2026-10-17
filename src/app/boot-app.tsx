@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { createStageBed } from '../engine/audio/stage-bed';
+import { BOOT_FONTS } from '../engine/core/loading/boot-unit-ids';
 import { attachInput } from '../engine/input/attach-input';
 import { HudRoot } from '../hud/hud-root';
 import { StageLayer } from '../panels/stage-layer';
@@ -13,6 +14,9 @@ export function BootApp() {
   const step = useExperienceStore((state) => state.step);
 
   useEffect(() => {
+    const send = useExperienceStore.getState().send;
+    if (document.fonts) void document.fonts.ready.then(() => send({ type: 'loadDone', id: BOOT_FONTS }));
+    else send({ type: 'loadDone', id: BOOT_FONTS });
     const input = attachInput(window, (intent) => useExperienceStore.getState().send(intent), {
       viewportHeight: () => window.innerHeight,
       gateShown: () => useExperienceStore.getState().snapshot.gate?.shown ?? false,

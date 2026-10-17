@@ -4,29 +4,53 @@ import type { ResolvedProject } from '../../../content/snapshot/build-snapshot';
 import { projectCoverSrc } from '../project-cover-src';
 import { emitExploreOpen } from './explore-map-events';
 
-type Props = { project: ResolvedProject; label: string; spot: { x: number; y: number }; low: boolean };
+type Props = {
+  project: ResolvedProject;
+  categoryLabel: string;
+  screen: { x: number; y: number };
+  bounds: { w: number; h: number };
+  openLabel: string;
+  low: boolean;
+};
 
-/**
- * The yellow tip above or below an open marker, in frame space so it follows the pan without scaling and
- * CSS clamps it inside the frame. A tap opens the project (the panel listens for the event).
- */
-export function ExploreMarkerCard({ project, label, spot, low }: Props) {
+function projectYear(project: ResolvedProject): string {
+  return (project.ended_on ?? project.started_on).slice(0, 4);
+}
+
+/** Yellow tip beside the projected pin: title, stack, role, and open link. */
+export function ExploreMarkerCard({ project, categoryLabel, screen, bounds, openLabel, low }: Props) {
   const src = projectCoverSrc(project);
-  const style = { '--sx': spot.x, '--sy': spot.y } as CSSProperties;
+  const style = {
+    '--px': screen.x / bounds.w,
+    '--py': screen.y / bounds.h,
+  } as CSSProperties;
   return (
-    <button
-      type="button"
-      tabIndex={-1}
+    <div
       className="explore-map__card ink-card"
       data-actor-anchor="card"
       data-low={low || undefined}
       style={style}
-      onClick={() => emitExploreOpen({ id: project.id })}
     >
-      {src && <img className="ink-photo explore-map__thumb" src={src} alt="" draggable={false} />}
-      <span className="ink-label">{label}</span>
+      {src ? <img className="ink-photo explore-map__thumb" src={src} alt="" draggable={false} /> : null}
+      <span className="ink-label">{categoryLabel}</span>
       <strong>{project.title}</strong>
-      <span>{project.headline}</span>
-    </button>
+      <span className="explore-map__meta">
+        {projectYear(project)}
+        {project.role ? ` · ${project.role}` : ''}
+      </span>
+      {project.tech.length ? (
+        <ul className="explore-map__chips" aria-label={categoryLabel}>
+          {project.tech.map((chip) => (
+            <li key={chip} className="ink-pill ink-label">
+              {chip}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {project.summary ? <p className="explore-map__summary">{project.summary}</p> : null}
+      <button type="button" className="ink-pill explore-map__open" onClick={() => emitExploreOpen({ id: project.id })}>
+        {openLabel}
+      </button>
+    </div>
   );
 }

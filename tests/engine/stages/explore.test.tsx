@@ -12,37 +12,39 @@ const render = (snapshot: typeof fixture) =>
   renderToStaticMarkup(exploreStage().Component({ ctx: { snapshot, locale: 'en', tier: 'high' } as unknown as StageContext }));
 
 describe('exploreStage', () => {
-  it('draws one pointer-only marker per published project', () => {
+  it('renders a full-viewport input layer without SVG markers', () => {
     const html = render(fixture);
-    const published = fixture.projects.filter((p) => p.published).length;
-    expect(published).toBeGreaterThan(0);
-    expect(html.match(/class="explore-map__marker"/g)).toHaveLength(published);
-    expect(html).toContain('tabindex="-1"');
-    expect(html).toContain('cursor_lens.png');
-  });
-
-  it('draws the map with no markers when there are no projects', () => {
-    const html = render({ ...fixture, projects: [] });
-    expect(html).toContain('explore-map__art');
+    expect(html).toContain('explore-map__input');
     expect(html).not.toContain('explore-map__marker');
+    expect(html).not.toContain('explore-map__art');
   });
 
-  it('writes the pan every frame and covers those keys in vars', () => {
+  it('exposes a camera path and updates pan each frame', () => {
     const view = exploreStage();
-    expect(view.vars(1)).toEqual({ '--t': 1, '--x': 0, '--y': 0, '--zoom': 1 });
+    expect(view.cameraPath).toBeTypeOf('function');
+    expect(view.vars(1)).toEqual({ '--t': 1 });
     const first = view.update!(1 / 60);
-    expect(first).toEqual({ '--x': 0, '--y': 0, '--zoom': 1 });
+    expect(first).toEqual({ '--t': 1 });
     expect(view.update!(1 / 60)).toBe(first);
   });
 
-  it('prints the project cover on the marker card in its own colours, and none without a cover', () => {
+  it('prints the project cover and stack on the marker card in original colours', () => {
     const base = fixture.projects[0]!;
     const card = (p: typeof base) =>
-      renderToStaticMarkup(<ExploreMarkerCard project={p} label="Game" spot={{ x: 0.5, y: 0.5 }} low={false} />);
+      renderToStaticMarkup(
+        <ExploreMarkerCard
+          project={p}
+          categoryLabel="Game"
+          screen={{ x: 400, y: 300 }}
+          bounds={{ w: 1000, h: 800 }}
+          openLabel="Open the project"
+          low={false}
+        />,
+      );
     const withCover = { ...base, cover: { asset_path: '/assets/x/cover.png' } as typeof base.cover, hero: null };
     const html = card(withCover);
     expect(html).toContain('src="/assets/x/cover.png"');
-    expect(html).toContain('ink-photo');
+    expect(html).toContain('explore-map__chips');
     expect(card({ ...base, cover: null, hero: null })).not.toContain('<img');
   });
 });

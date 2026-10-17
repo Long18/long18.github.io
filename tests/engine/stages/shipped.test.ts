@@ -56,16 +56,14 @@ describe('shippedStage', () => {
   });
 });
 
+// §14: the shelf and boards are drawn by the world set; the DOM keeps the shipped counter.
 describe('shipped markup', () => {
-  it('draws a card per featured project and anchors for the actors', () => {
+  it('shows the counter and draws no cards, anchors or images', () => {
     const html = render(base);
-    expect(html.match(/shipped__card /g)?.length).toBe(3);
-    for (const a of ['field', 'crowd', 'slot-0', 'slot-2']) expect(html).toContain(`data-actor-anchor="${a}"`);
-    expect(html).not.toContain('.png');
+    expect(html).toContain('shipped__count');
     expect(html).toContain(stageCopy(base, 'en', 'shipped')['game-label']);
-  });
-  it('has no card without featured refs', () => {
-    const html = render({ ...base, stageContent: [] });
-    expect(html).not.toContain('shipped__card ');
+    expect(html).not.toContain('shipped__card');
+    expect(html).not.toContain('data-actor-anchor');
+    expect(html).not.toContain('.png');
   });
 });

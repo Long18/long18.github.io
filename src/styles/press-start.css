@@ -1,17 +1,22 @@
-/* ---------- press-start stage: name on a baseline for the actors ---------- */
+/* ---------- press-start gate: headline only; the 3D set owns the crew ---------- */
 .press-start {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
+  justify-items: start;
   gap: var(--space-3);
   width: 100%;
+  max-width: 28rem;
+  /* Same safe zone as .scene__headline: the camera frames the trio outside it (Q10). */
+  position: absolute;
+  top: 16vh;
+  left: 6vw;
   padding: 0;
   color: var(--color-ink);
-  text-align: center;
+  text-align: left;
 }
 .press-start__name {
   margin: 0;
-  padding: 0 var(--space-6);
+  padding: 0;
   font-family: var(--font-display);
   font-size: var(--text-display);
   font-weight: 800;
@@ -23,55 +28,6 @@
   margin: 0;
   color: var(--color-ink-muted);
   opacity: var(--name-in, 1);
-}
-/* The baseline the actors layer stands the trio and crowd on; it reserves their height only while the layer runs. */
-.press-start__row {
-  width: 100%;
-  margin-top: var(--space-6);
-  border-bottom: var(--border-ink);
-  opacity: var(--crew-in, 1);
-}
-.stage-host[data-actors='on'] .press-start__row {
-  height: clamp(9rem, 22vw, 11rem);
-}
-/* Same box as the hold pill (bottom 12svh, centred), so the red actor can point at it. */
-.press-start__pill-anchor {
-  position: fixed;
-  left: 50%;
-  bottom: 12svh;
-  width: 15rem;
-  height: 3.5rem;
-  translate: -50% 0;
-  pointer-events: none;
-}
-/* Coin ticker between the HUD keys line and the hold pill (the pill sits at 12svh); each strip is at least one viewport wide with evenly spaced coins, so the two copies never leave a gap; two identical strips slide one strip-width for a seamless loop. */
-.press-start__ticker {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: max(calc(12svh - 2.25rem), 3.5rem);
-  display: flex;
-  overflow: hidden;
-  pointer-events: none;
-}
-.press-start__strip {
-  display: flex;
-  flex: none;
-  min-width: 100vw;
-  justify-content: space-around;
-  gap: 2rem;
-  will-change: translate;
-  animation: press-start-ticker 24s linear infinite;
-}
-.press-start__strip img {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-@keyframes press-start-ticker {
-  to { translate: -100% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .press-start__strip { animation: none; }
 }
 
 /* ---------- gate: hold pill ---------- */
@@ -113,5 +69,17 @@
 @media (prefers-reduced-motion: reduce) {
   .gate__pill {
     transition: none;
+  }
+}
+@media (max-width: 640px) {
+  /* Narrow: the trio fills the top half, so the name sits just above the hold pill (Q10). */
+  .press-start {
+    top: auto;
+    bottom: calc(12svh + 5.5rem);
+    left: 50%;
+    translate: -50% 0;
+    max-width: 80vw;
+    justify-items: center;
+    text-align: center;
   }
 }

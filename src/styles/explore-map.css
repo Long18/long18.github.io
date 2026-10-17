@@ -1,135 +1,106 @@
-/* ---------- explore stage: a framed ink map that pans and zooms; markers open a yellow tip ---------- */
+/* ---------- explore stage: full-viewport input over the 3D map ---------- */
 .explore-map {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  width: min(92vw, 60rem);
+  position: fixed;
+  inset: 10px;
+  z-index: 0;
+  pointer-events: none;
   color: var(--color-ink);
+  border: var(--border-ink);
+  /* Transparent inside so the 3D map shows; a paper ring covers the canvas outside the 10px frame (Q12). */
+  box-shadow: var(--shadow-hard), 0 0 0 12px var(--color-paper);
+  background: transparent;
 }
-.explore-map__frame {
-  position: relative;
-  width: 100%;
-  height: min(52vh, 34rem);
-  overflow: hidden;
-  touch-action: none; /* pinch and drag move the map, not the page */
+
+.explore-map__input {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
   pointer-events: auto;
   cursor: grab;
   user-select: none;
 }
-.explore-map__frame:active {
+
+.explore-map__input:active {
   cursor: grabbing;
 }
-.explore-map__world {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 0;
-  transform: translate(calc(var(--x, 0) * 1px), calc(var(--y, 0) * 1px)) scale(var(--zoom, 1));
+
+.explore-map__hint {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--edge-y) + var(--space-4));
+  z-index: 2;
+  padding: var(--space-1) var(--space-3);
+  pointer-events: none;
 }
-.explore-map__art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.explore-map__ink {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 3px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: url(#ink-wobble);
-}
-.explore-map[data-tier='low'] .explore-map__ink {
-  filter: none;
-}
-.explore-map__river {
-  stroke-width: 34px;
-}
-.explore-map__road {
-  stroke-width: 22px;
-}
-.explore-map__road-mid {
-  stroke: var(--color-paper);
-  stroke-width: 15px;
-}
-.explore-map__block {
-  fill: var(--color-paper-sunk);
-}
-.explore-map__tree {
-  fill: var(--color-paper);
-}
-/* Markers keep their size at any zoom. */
-.explore-map__marker {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  translate: -50% -50%;
-  scale: calc(1 / var(--zoom, 1));
-  border: var(--border-ink);
-  border-radius: 50%;
-  background: var(--color-paper);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-  pointer-events: auto;
-  cursor: var(--lens) 36 36, pointer;
-  /* Marker k (0..1) pops in once t passes 0.6 k. */
-  opacity: clamp(0, (var(--t, 1) - var(--k, 0) * 0.6) * 6, 1);
-}
-.explore-map__marker[data-open] {
-  background: var(--color-accent);
-  box-shadow: var(--shadow-hard-pressed);
-}
-/* The card lives in frame space: the marker sits at offset + zoom * spot; CSS clamps it inside the frame. */
+
 .explore-map__card {
-  --w: min(16rem, 100% - 1.5rem);
-  --mx: calc(var(--x, 0) * 1px + var(--zoom, 1) * var(--sx) * 100%);
-  position: absolute;
-  z-index: 1;
+  --w: min(18rem, 100vw - 1.5rem);
+  position: fixed;
+  z-index: 2;
   display: grid;
   gap: var(--space-1);
   width: var(--w);
-  --my: calc(var(--y, 0) * 1px + var(--zoom, 1) * var(--sy) * 100%);
-  left: clamp(0.75rem, var(--mx) - var(--w) / 2, 100% - var(--w) - 0.75rem);
-  top: calc(var(--my) + 1.75rem);
+  left: clamp(0.75rem, calc(var(--px, 0.5) * 100vw) - var(--w) / 2, 100vw - var(--w) - 0.75rem);
+  top: calc(var(--py, 0.4) * 100vh + 1.25rem);
   padding: var(--space-3) var(--space-4);
   background: var(--color-accent);
-  font: inherit;
   text-align: left;
   pointer-events: auto;
-  cursor: var(--lens) 36 36, pointer;
 }
-/* A marker in the lower half gets its card above it, so the card stays in the frame and off the pin. */
+
 .explore-map__card[data-low] {
   top: auto;
-  bottom: calc(100% - var(--my) + 1.75rem);
+  bottom: calc((1 - var(--py, 0.4)) * 100vh + 1.25rem);
 }
+
 .explore-map__thumb {
   width: 100%;
   aspect-ratio: 16 / 9;
 }
+
 .explore-map__card strong {
   font-family: var(--font-display);
   font-size: var(--text-title);
   line-height: 1.1;
 }
-/* Wide screens: the stage panel owns the left column, so the map sits to its right. */
-@media (min-width: 900px) {
-  .explore-map {
-    width: min(56vw, 60rem);
-    margin-left: auto;
-    margin-right: 4vw;
-    justify-self: end;
-  }
-  .explore-map__frame {
-    height: min(62vh, 38rem);
-  }
+
+.explore-map__meta {
+  font-size: var(--text-sm);
 }
-.explore-map__hint {
+
+.explore-map__summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.explore-map__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explore-map__chips .ink-pill {
+  padding: 0 var(--space-2);
+  font-size: var(--text-label);
+}
+
+.explore-map__open {
+  justify-self: start;
+  margin-top: var(--space-1);
   padding: var(--space-1) var(--space-3);
-  cursor: default;
+  border: var(--border-ink);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-hard);
+  font: inherit;
+  cursor: pointer;
+}
+
+.explore-map__open:active {
+  box-shadow: var(--shadow-hard-pressed);
+  transform: translate(3px, 3px);
 }

@@ -1,4 +1,4 @@
-/* ---------- timeline stage: an ink road draws left to right, signposts per year ---------- */
+/* ---------- timeline stage: year meter and milestone tips; 3D set draws the road ---------- */
 .timeline {
   display: grid;
   gap: var(--space-4);
@@ -20,65 +20,6 @@
 .timeline__year::before {
   content: counter(year);
 }
-.timeline__track {
-  position: relative;
-  height: 13rem;
-  margin-inline: 2.25rem; /* room for a character centred on either end of the road */
-  --pill: 1.75rem;
-  /* a sign's --ground is roadY(mark), the road height as a fraction of the track (timeline-road.ts) */
-}
-.timeline__sign {
-  --feet: calc(var(--ground, 0.625) * 13rem);
-}
-.timeline__road {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  /* Reveal by x, not by dash length: a non-scaling stroke made the drawn length depend on
-     the track width, so the road outran the scroll. Now tip x = --road = runner x = sign marks. */
-  clip-path: inset(-1rem calc((1 - var(--road, 0)) * 100% - var(--road, 0) * 1rem) -1rem calc(-1rem * min(1, var(--road, 0) * 10000)));
-}
-.timeline__road path {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 10px;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  filter: url(#ink-wobble);
-}
-.timeline[data-tier='low'] .timeline__road path {
-  filter: none;
-}
-/* A signpost is on once the runner reaches it: inline --on = --spawn-i. */
-.timeline__sign {
-  position: absolute;
-  top: 0;
-  translate: -50% 0;
-  height: var(--pill);
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  padding: 0 var(--space-2);
-  border: var(--border-ink);
-  border-radius: var(--radius-pill);
-  background: var(--color-paper);
-  opacity: var(--on);
-  transform: translateY(calc((1 - var(--on)) * -1rem));
-  transition: opacity 0.2s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.timeline__sign::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  height: calc(var(--feet) - var(--pill));
-  border-left: 3px solid var(--color-ink);
-}
-@media (prefers-reduced-motion: reduce) {
-  .timeline__sign, .timeline__tip { transition: none; }
-}
 .timeline__tips {
   display: grid;
 }
@@ -95,7 +36,10 @@
   transform: translateY(calc((1 - var(--here)) * 0.75rem));
   transition: opacity 0.2s, transform 0.25s;
 }
-/* Wide screens: the stage panel owns the left column, so the road sits to its right. */
+@media (prefers-reduced-motion: reduce) {
+  .timeline__tip { transition: none; }
+}
+/* Wide screens: the stage panel owns the left column, so tips sit to its right. */
 @media (min-width: 900px) {
   .timeline {
     width: min(52vw, 60rem);

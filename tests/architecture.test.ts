@@ -104,9 +104,9 @@ describe('architecture', () => {
     expect(violations).toEqual([]);
   });
 
-  it('imports three only under src/engine/actors', () => {
+  it('imports three only under src/engine/world', () => {
     const offenders = Object.entries(allSourcePaths)
-      .filter(([path]) => !path.startsWith('../src/engine/actors/'))
+      .filter(([path]) => !path.startsWith('../src/engine/world/'))
       .filter(([, source]) =>
         collectImportSpecifiers(source).some((spec) => spec === 'three' || spec.startsWith('three/')),
       )

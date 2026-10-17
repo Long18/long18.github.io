@@ -9,6 +9,7 @@ import { stackStage } from '../../../src/engine/stages/stack/stack-stage';
 import { coinSlot } from '../../../src/engine/stages/stack/stack-slot';
 import { stackVars } from '../../../src/engine/stages/stack/stack-vars';
 import { stageDataStack } from '../../../src/engine/stages/stage-data';
+import { stageCopy } from '../../../src/content/stage-copy';
 import type { StageContext } from '../../../src/engine/stages/stage-view';
 
 const fixture = buildSnapshot(snapshotFixture, 'en');
@@ -35,13 +36,14 @@ describe('stackVars', () => {
       expect(v[`--gave-${i}`]).toBe(1);
     }
   });
-  it('starts empty, walks and drops in order, and writes nothing for count 0', () => {
+  it('starts empty, walks and drops in order, and counts zero for count 0', () => {
     expect(stackVars(0, 4)['--carry-0']).toBe(0);
     const v = stackVars(0.3, 6);
     expect(v['--carry-0']).toBeGreaterThanOrEqual(v['--carry-5']!);
     expect(v['--drop-0']).toBeGreaterThanOrEqual(v['--drop-5']!);
     expect(v['--drop-5']).toBe(0);
-    expect(stackVars(1, 0)).toEqual({});
+    expect(stackVars(1, 0)).toEqual({ '--collected': 0 });
+    expect(stackVars(1, 4)['--collected']).toBe(4);
   });
   it('windows are monotonic in time and a coin drops only after it is carried', () => {
     for (let i = 0; i < 4; i += 1) {
@@ -71,28 +73,20 @@ describe('coinSlot', () => {
   });
 });
 
+// §14: the basin and coins are drawn by the world set; the DOM keeps the skills counter.
 describe('stack markup', () => {
-  it('has one named, pointer-only button per coin and a 0 / n counter', () => {
+  it('shows a counter of collected over total coins and no DOM coins', () => {
     const coins = stageDataStack(base).coins;
     expect(coins.length).toBeGreaterThan(0);
     const html = render(base);
-    for (const c of coins) expect(html).toContain(`aria-label="${c.name}"`);
-    expect(html.match(/<button/g)?.length).toBe(coins.length);
-    expect(html).toContain(`0 / ${coins.length}`);
-    expect(html).toContain('tabindex="-1"');
-  });
-  it('has no coin buttons without coin refs', () => {
-    const html = render({ ...base, stageContent: [] });
+    expect(html).toContain('stack__count');
+    expect(html).toContain(`/ ${coins.length}`);
+    expect(html).toContain(stageCopy(base, 'en', 'stack')['game-label']);
     expect(html).not.toContain('<button');
-    expect(html).toContain('0 / 0');
+    expect(html).not.toContain('data-actor-anchor');
   });
-});
-
-describe('carried coin and hit box', () => {
-  it('coins are sized from the row count and read the drop var (CSS zeroes the scale at 0)', () => {
-    const html = render(base);
-    expect(html).toContain('--rows:1');
-    expect(html).toContain('var(--drop-0, 1)');
+  it('counts zero coins without coin refs', () => {
+    expect(render({ ...base, stageContent: [] })).toContain('/ 0');
   });
 });
 
@@ -106,21 +100,12 @@ describe('stack flip', () => {
   it('counts only coins that render', () => {
     expect(flippedCount(new Set(['a', 'gone']), ['a', 'b'])).toBe(1);
   });
-  it('StackBoard starts at 0 flipped and counts every coin whatever its group', () => {
+  it('StackBoard counts every coin whatever its group', () => {
     const odd = { ...base, skills: base.skills.map((s, i) => (i === 0 ? { ...s, group: 'soft' as const } : s)) };
     const coins = stageDataStack(odd).coins.length;
     expect(coins).toBe(3);
     const html = renderToStaticMarkup(<StackBoard ctx={{ snapshot: odd, locale: 'en' } as StageContext} />);
-    expect(html).toContain('0 / 3');
-    expect(html.match(/<button/g)?.length).toBe(3);
-  });
-  it('draws a pool with anchors and no PNG walkers', () => {
-    const html = render(base);
-    expect(html).toContain('stack__pool');
-    expect(html).toContain('data-actor-anchor="pool"');
-    expect(html).toContain('data-actor-anchor="yard"');
-    expect(html).not.toContain('stack__walker');
-    expect(html).toContain('--drop-3');
+    expect(html).toContain('/ 3');
   });
   it('draws marks in ink, not brand colour', () => {
     expect(render(base)).not.toMatch(/fill="#[0-9A-Fa-f]{6}"/);

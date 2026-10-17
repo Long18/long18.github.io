@@ -1,10 +1,11 @@
-/* ---------- shipped stage: covers land on a shelf, the actors gather below ---------- */
+/* ---------- shipped stage: DOM counter; 3D shelf in the world set ---------- */
 .shipped {
   width: 100%;
   display: grid;
   justify-items: center;
   gap: var(--space-4);
   color: var(--color-ink);
+  padding-bottom: 6rem;
 }
 .shipped__counter {
   display: inline-flex;
@@ -19,50 +20,14 @@
 .shipped__count::before {
   content: counter(shipped);
 }
-.shipped__shelf {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-4);
-  max-width: 100%;
-  padding: 0 6px var(--space-2) 0; /* right room for the card shadow */
-  border-bottom: 4px solid var(--color-ink);
-}
-.shipped__slot {
-  position: relative;
-}
-.shipped__card {
-  display: grid;
-  place-items: center;
-  width: clamp(5.5rem, 18vw, 11rem);
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  padding: var(--space-2);
-  text-align: center;
-  font-weight: 700;
-  opacity: var(--c, 1); /* empty slot until the carrier hands the card over */
-  transition: opacity 0.1s;
-}
-.shipped__card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-@media (prefers-reduced-motion: reduce) {
-  .shipped__card { transition: none; }
-}
-@media (max-width: 600px) {
-  .shipped__shelf { gap: var(--space-2); }
-  .shipped__card { width: 4.75rem; }
-}
-/* room for the crowd actors (drawn by the actors layer, anchored here) */
-.shipped__crew {
-  /* the free area for the actors: clear of the text panel on the right (wide) */
-  width: max(18rem, calc(100% - 56rem));
-  height: clamp(5rem, 14vw, 7.5rem);
-}
 @media (max-width: 699px) {
-  /* the text panel sits below: reserve its room, like .stack */
-  .shipped { padding-bottom: 10rem; }
-  .shipped__crew { width: 100%; }
+  .shipped {
+    padding-bottom: 10rem;
+  }
+}
+/* The counter sits under the headline, in its safe zone, never over the 3D subject (Q10). */
+.shipped__counter {
+  position: absolute;
+  top: calc(16vh + 9.5rem);
+  left: 6vw;
 }

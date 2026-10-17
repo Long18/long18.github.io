@@ -23,7 +23,13 @@ const editable = (t: EventTarget | null) =>
  * Drag with inertia, wheel and pinch zoom on `frame`, WASD on the window while `frame` is shown.
  * Mutates `pan` in place; the stage's `update` steps the fling. Returns the detach function.
  */
-export function attachExploreInput(frame: HTMLElement, pan: Pan, bounds: Bounds, reducedMotion: boolean): () => void {
+export function attachExploreInput(
+  frame: HTMLElement,
+  pan: Pan,
+  bounds: Bounds,
+  reducedMotion: boolean,
+  onTap?: (clientX: number, clientY: number) => void,
+): () => void {
   const pts = new Map<number, { x: number; y: number }>();
   const fling = { vx: 0, vy: 0, at: 0 };
   let dragged = false;
@@ -70,7 +76,9 @@ export function attachExploreInput(frame: HTMLElement, pan: Pan, bounds: Bounds,
     prev.y = e.clientY;
   };
   const up = (e: PointerEvent) => {
+    const had = pts.has(e.pointerId);
     if (!pts.delete(e.pointerId)) return;
+    if (!dragged && had && onTap) onTap(e.clientX, e.clientY);
     if (!dragged) return;
     eatClick = true;
     if (pts.size === 0 && e.timeStamp - fling.at < FLING_WINDOW) {
