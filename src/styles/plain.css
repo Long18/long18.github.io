@@ -57,3 +57,21 @@ body:has(.plain:is(.works, .project)) {
   font-size: var(--text-title);
   font-weight: 800;
 }
+
+/* Skip link: hidden until focused, then the first thing on the page. */
+.plain__skip {
+  position: absolute;
+  left: var(--space-4, 1rem);
+  top: var(--space-4, 1rem);
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-paper, #f4f3ef);
+  color: var(--color-ink, #14140f);
+  transform: translateY(-200%);
+}
+.plain__skip:focus {
+  transform: none;
+}
+main#main:focus {
+  outline: none;
+}

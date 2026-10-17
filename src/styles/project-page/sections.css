@@ -117,7 +117,10 @@
   font-weight: 800;
   font-size: clamp(2.75rem, 7vw, 5rem);
   line-height: 1;
-  color: var(--color-accent);
+  width: fit-content;
+  /* Yellow fails contrast as text on paper (1.5:1); ink figure over a yellow highlighter keeps the accent. */
+  color: var(--ui-fg);
+  background: linear-gradient(transparent 62%, var(--color-accent) 62%);
 }
 
 .plain .stat__label {

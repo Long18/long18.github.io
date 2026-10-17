@@ -3,6 +3,7 @@ export type Locale = 'en' | 'vi';
 const en = {
   'hud.dock.comingSoon': 'Coming soon',
   'plain.experience': 'Experience',
+  'plain.skipToMain': 'Skip to main content',
   'hud.dock.cta': 'Get in touch',
   'hud.dock.mark.aria': 'Back to the start',
   'hud.dock.menu.about': 'About',
@@ -35,6 +36,7 @@ const en = {
 const vi: Record<keyof typeof en, string> = {
   'hud.dock.comingSoon': 'Sắp có',
   'plain.experience': 'Trải nghiệm',
+  'plain.skipToMain': 'Nhảy tới nội dung chính',
   'hud.dock.cta': 'Liên hệ',
   'hud.dock.mark.aria': 'Về đầu trang',
   'hud.dock.menu.about': 'Giới thiệu',

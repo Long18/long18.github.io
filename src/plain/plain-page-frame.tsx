@@ -34,12 +34,15 @@ export function PlainPageFrame({
   children: ReactNode;
 }) {
   return (
-    <main id="main" className={className ? `plain ${className}` : 'plain'}>
+    <>
+    <a className="plain__skip" href="#main">{translate(page.locale, 'plain.skipToMain')}</a>
+    <main id="main" tabIndex={-1} className={className ? `plain ${className}` : 'plain'}>
       {className === 'project' || className === 'works' ? null : <Nav page={page} />}
       {before}
       {level ? <p className="level label">{level}</p> : null}
       <h1>{title}</h1>
       {children}
     </main>
+    </>
   );
 }
