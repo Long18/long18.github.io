@@ -28,7 +28,8 @@ export function createProgressTween(
     const eased = displayed + (clamped - displayed) * alpha;
     displayed = Math.max(displayed, clampPercent(eased));
     displayed = Math.min(displayed, clamped);
-    if (clamped - displayed < 1e-6) displayed = clamped;
+    // The counter shows whole numbers: within half a unit it has arrived.
+    if (clamped - displayed < 0.5) displayed = clamped;
     return displayed;
   };
 

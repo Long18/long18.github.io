@@ -2,11 +2,20 @@ import { describe, expect, it } from 'vitest';
 
 import { Experience } from '../../../src/engine/core/experience';
 import { timelineLength } from '../../../src/engine/core/segments';
-import { easeToward, Scroll } from '../../../src/engine/core/scroll';
+import { easeToward, Scroll, snapEpsilonVh } from '../../../src/engine/core/scroll';
+import { BOOT_FONTS, BOOT_WORLD } from '../../../src/engine/core/loading/boot-unit-ids';
+
+/** The loader counts real work: the three critical boot units, not a timer. */
+function finishCritical(experience: Experience): void {
+  experience.apply({ type: 'loadDone', id: BOOT_FONTS });
+  experience.apply({ type: 'sceneReady' });
+  experience.apply({ type: 'loadDone', id: BOOT_WORLD });
+}
 
 describe('scroll', () => {
   it('eases toward the target and then stops', () => {
-    expect(easeToward(0, 100, 1000 / 60)).toBeCloseTo(7.5, 5);
+    expect(easeToward(0, 100, 1000 / 60, 1080)).toBeCloseTo(7.5, 5);
+    expect(snapEpsilonVh(1080)).toBeCloseTo(0.5 / 1080, 8);
     const scroll = new Scroll(100, 0);
     scroll.scrollBy(40);
     expect(scroll.step(1000 / 60)).toBe(true);
@@ -37,7 +46,8 @@ describe('experience snapshot', () => {
     expect(snapshot.gate).toBeNull();
     expect(snapshot.tier).toBe('high');
     expect(new Experience('low').snapshot().tier).toBe('low');
-    expect(timelineLength()).toBe(900);
+    expect(timelineLength()).toBe(800);
+    expect(timelineLength(true)).toBe(560);
   });
 
   it('holds the loader at zero until the scene is ready', () => {
@@ -45,19 +55,21 @@ describe('experience snapshot', () => {
     experience.step(5000);
     expect(experience.snapshot().phase).toBe('loading');
     expect(experience.snapshot().loadProgress).toBe(0);
-    experience.apply({ type: 'sceneReady' });
-    experience.step(1199);
+    finishCritical(experience);
+    experience.step(1000);
     expect(experience.snapshot().phase).toBe('loading');
-    experience.step(1);
+    experience.step(200);
     expect(experience.snapshot().phase).toBe('gate');
+    expect(experience.snapshot().loadProgress).toBe(1);
   });
 
   it('opens through the loader and the gate before the idle hint', () => {
     const experience = new Experience();
     expect(experience.snapshot().phase).toBe('loading');
-    experience.step(1199);
+    finishCritical(experience);
+    experience.step(1000);
     expect(experience.snapshot().phase).toBe('loading');
-    experience.step(1);
+    experience.step(200);
     expect(experience.snapshot().phase).toBe('gate');
     expect(experience.snapshot().gate?.shown).toBe(true);
     experience.apply({ type: 'holdStart' });
@@ -79,7 +91,7 @@ describe('experience snapshot', () => {
 
   it('opens the gate when the drawn circle closes', () => {
     const experience = new Experience('high', true);
-    experience.apply({ type: 'sceneReady' });
+    finishCritical(experience);
     experience.step(1200);
     expect(experience.snapshot().phase).toBe('gate');
     const steps = 36;

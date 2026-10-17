@@ -1,4 +1,5 @@
-const CANCEL_S = 0.4;
+const CANCEL_S = 0.25;
+const RESUME_MS = 500;
 
 export type HoldTimeline = {
   press: () => void;
@@ -31,6 +32,9 @@ export function createHold(options: HoldOptions): HoldTimeline {
   let cancelFrom = 0;
   let canceling = false;
   let atOneHookPending = false;
+  // -Infinity, not 0: a clock reading of 0 is a real release time (fake timers).
+  let releasedAt = Number.NEGATIVE_INFINITY;
+  let resumeMark = 0;
 
   const finishIfNeeded = (): void => {
     if (progress >= 1 && !completed) {
@@ -46,6 +50,8 @@ export function createHold(options: HoldOptions): HoldTimeline {
 
   const press = (): void => {
     if (completed) return;
+    const withinResume = Date.now() - releasedAt < RESUME_MS;
+    if (withinResume && resumeMark > 0 && progress <= 0) progress = resumeMark;
     pressed = true;
     canceling = false;
     cancelFrom = 0;
@@ -54,6 +60,7 @@ export function createHold(options: HoldOptions): HoldTimeline {
   const release = (): void => {
     if (completed || !pressed) return;
     pressed = false;
+    releasedAt = Date.now();
     if (progress >= 1) {
       finishIfNeeded();
       return;
@@ -63,8 +70,10 @@ export function createHold(options: HoldOptions): HoldTimeline {
       progress = 0;
       canceling = false;
       cancelFrom = 0;
+      resumeMark = 0;
       return;
     }
+    resumeMark = progress;
     cancelFrom = progress;
     canceling = cancelFrom > 0;
     if (!canceling) progress = 0;
@@ -85,6 +94,7 @@ export function createHold(options: HoldOptions): HoldTimeline {
         cancelFrom = 0;
       }
     }
+    if (Date.now() - releasedAt >= RESUME_MS) resumeMark = 0;
   };
 
   const reset = (): void => {
@@ -94,6 +104,8 @@ export function createHold(options: HoldOptions): HoldTimeline {
     cancelFrom = 0;
     canceling = false;
     atOneHookPending = false;
+    releasedAt = Number.NEGATIVE_INFINITY;
+    resumeMark = 0;
   };
 
   const consumeAtOneHook = (): boolean => {

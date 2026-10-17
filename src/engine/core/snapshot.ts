@@ -32,6 +32,8 @@ export type ExperienceSnapshot = {
   sceneTone: SceneTone;
 };
 
+export type LoadGroup = 'critical' | `stage:${string}` | `late:${string}`;
+
 export type Intent =
   | { type: 'scrollBy'; delta: number }
   | { type: 'holdStart' }
@@ -42,5 +44,7 @@ export type Intent =
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'sceneReady' }
+  | { type: 'loadAdd'; id: string; weight?: number; group?: LoadGroup }
+  | { type: 'loadDone'; id: string }
   | { type: 'strokeSample'; x: number; y: number; t: number }
   | { type: 'strokeEnd' };

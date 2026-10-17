@@ -73,7 +73,7 @@ const rawStages: StageContent[] = [
     id: 'timeline',
     kind: 'stage',
     tone: 'light',
-    lengthVh: 250,
+    lengthVh: 150,
     end: 'auto',
     title: { en: 'Timeline', vi: 'Timeline' },
     plainRoute: 'about',

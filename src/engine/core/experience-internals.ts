@@ -1,0 +1,75 @@
+import { createHold, type HoldTimeline } from './gates/hold';
+import type { LoadingDisplay } from './loading/loading-display';
+import type { CircleStroke } from './gates/circle-stroke';
+import { scrollBounds } from './scroll-bounds';
+import type { StageEnterHold } from './stage-enter-hold';
+import type { Scroll } from './scroll';
+import type { Phase } from './snapshot';
+
+const STAGE_HOLD_MS = 1500;
+
+export function syncExperienceScrollClamp(
+  scroll: Scroll,
+  narrow: boolean,
+  index: number,
+  explore: boolean,
+): void {
+  if (explore) {
+    scroll.clampTarget(scroll.position, scroll.position);
+    return;
+  }
+  const { min, max } = scrollBounds(index, narrow);
+  scroll.clampTarget(min, max);
+}
+
+export function onExperienceStageChanged(
+  index: number,
+  activeIndex: number,
+  enterHold: StageEnterHold,
+  stageHold: HoldTimeline | null,
+): { activeIndex: number; stageHold: HoldTimeline | null; gateShown: boolean } | null {
+  if (index === activeIndex) return null;
+  enterHold.enter(index);
+  stageHold?.reset();
+  return { activeIndex: index, stageHold: null, gateShown: false };
+}
+
+export function ensureStageEndHold(
+  endsWithHold: boolean,
+  stageHold: HoldTimeline | null,
+): HoldTimeline | null {
+  if (!endsWithHold) return null;
+  return stageHold ?? createHold({ duration: STAGE_HOLD_MS / 1000 });
+}
+
+export function passOpeningGate(
+  stroke: CircleStroke,
+  openingHold: HoldTimeline,
+): { phase: Phase; openingHolding: boolean; stillMs: number } {
+  stroke.reset();
+  openingHold.reset();
+  return { phase: 'running', openingHolding: false, stillMs: 0 };
+}
+export function tickBootDisplay(
+  display: LoadingDisplay,
+  dtSec: number,
+  stageId: string,
+): { before: number; after: number; bootGate: boolean } {
+  const before = display.loadProgress();
+  display.tick(dtSec, stageId);
+  return { before, after: display.loadProgress(), bootGate: display.bootGateOpen() };
+}
+
+/** Feeds one pointer sample to the opening-gate stroke; true when the circle is complete. */
+export function sampleGateStroke(stroke: CircleStroke, phase: Phase, x: number, y: number, t: number): boolean {
+  if (phase !== 'gate') return false;
+  stroke.sample(x, y, t);
+  return stroke.matches();
+}
+
+/** Ends the stroke; true when it completed the circle, otherwise the stroke restarts. */
+export function endGateStroke(stroke: CircleStroke, phase: Phase): boolean {
+  if (phase === 'gate' && stroke.matches()) return true;
+  stroke.reset();
+  return false;
+}

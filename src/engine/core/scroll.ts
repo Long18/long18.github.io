@@ -1,45 +1,80 @@
+const EASE_PER_FRAME = 0.075;
 const FRAME_MS = 1000 / 60;
-const KEEP = 0.925;
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Eases `position` toward `target`. 7.5% of the gap per frame at 60 Hz. */
-export function easeToward(position: number, target: number, dtMs: number): number {
+function easeFactor(dtMs: number): number {
+  if (dtMs <= 0) return 0;
+  return 1 - (1 - EASE_PER_FRAME) ** (dtMs / FRAME_MS);
+}
+
+export function snapEpsilonVh(viewportHeightPx: number): number {
+  if (viewportHeightPx <= 0) return 0.001;
+  return 0.5 / viewportHeightPx;
+}
+
+/** Eases `position` toward `target`. 7.5% of the gap per frame at 60 Hz (Q6). */
+export function easeToward(
+  position: number,
+  target: number,
+  dtMs: number,
+  viewportHeightPx = 1080,
+): number {
   if (position === target || dtMs <= 0) return position;
-  const blend = 1 - KEEP ** (dtMs / FRAME_MS);
-  const next = position + (target - position) * blend;
-  return Math.abs(target - next) < 0.001 ? target : next;
+  const next = position + (target - position) * easeFactor(dtMs);
+  const snap = snapEpsilonVh(viewportHeightPx);
+  return Math.abs(target - next) < snap ? target : next;
 }
 
 /** One virtual scroll position. Input moves the target; `step` eases toward it. */
 export class Scroll {
   position: number;
   target: number;
+  private maxLength: number;
+  private viewportHeightPx = 1080;
 
-  constructor(
-    readonly length: number,
-    start = 0,
-  ) {
-    const clamped = clamp(start, 0, length);
+  constructor(length: number, start = 0) {
+    this.maxLength = Math.max(0, length);
+    const clamped = clamp(start, 0, this.maxLength);
     this.position = clamped;
     this.target = clamped;
   }
 
+  setViewportHeight(px: number): void {
+    if (px > 0) this.viewportHeightPx = px;
+  }
+
+  setLength(length: number): void {
+    this.maxLength = Math.max(0, length);
+    this.position = clamp(this.position, 0, this.maxLength);
+    this.target = clamp(this.target, 0, this.maxLength);
+  }
+
+  clampTarget(min: number, max: number): void {
+    this.target = clamp(this.target, min, max);
+    this.position = clamp(this.position, min, max);
+  }
+
+  pullTargetTo(min: number): void {
+    if (this.target < min) this.target = min;
+    if (this.position < min) this.position = min;
+  }
+
   scrollBy(delta: number): void {
-    this.target = clamp(this.target + delta, 0, this.length);
+    this.target = clamp(this.target + delta, 0, this.maxLength);
   }
 
   jumpTo(position: number): void {
-    const next = clamp(position, 0, this.length);
+    const next = clamp(position, 0, this.maxLength);
     this.target = next;
     this.position = next;
   }
 
   step(dtMs: number): boolean {
     if (this.position === this.target) return false;
-    this.position = easeToward(this.position, this.target, dtMs);
-    return true;
+    this.position = easeToward(this.position, this.target, dtMs, this.viewportHeightPx);
+    return this.position !== this.target;
   }
 }

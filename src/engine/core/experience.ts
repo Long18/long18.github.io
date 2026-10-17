@@ -1,197 +1,200 @@
+import { createHold, type HoldTimeline } from './gates/hold';
+import { applyExperienceIntent } from './experience-apply';
+import { buildExperienceSnapshot } from './build-experience-snapshot';
+import { stepExperience } from './experience-step';
 import { createCircleStroke, type CircleStroke } from './gates/circle-stroke';
-import { locate, SEGMENTS, stageStart, timelineLength } from './segments';
+import { BOOT_STAGE_HOST } from './loading/boot-unit-ids';
+import { createExperienceBootLoading } from './loading/experience-boot-loading';
+import {
+  ensureStageEndHold,
+  onExperienceStageChanged,
+  endGateStroke,
+  passOpeningGate,
+  sampleGateStroke,
+  tickBootDisplay,
+  syncExperienceScrollClamp,
+} from './experience-internals';
+import { experienceResizeScroll } from './experience-resize';
+import { locate, timelineLength } from './segments';
+import { createStageEnterHold } from './stage-enter-hold';
 import { Scroll } from './scroll';
-import type { ExperienceSnapshot, GateSnapshot, Intent, Phase, QualityTier } from './snapshot';
+import { snapshotHold } from './snapshot-hold';
+import type { ExperienceSnapshot, Intent, Phase, QualityTier } from './snapshot';
 
-const LOAD_MS = 1200;
-const HOLD_MS = 1500;
-const HOLD_RETURN_MS = 400;
-const FIRST_IDLE_MS = 1500;
-const IDLE_MS = 3000;
-const SHOW_GATE = 0.95;
-const HIDE_GATE = 0.9;
+const OPENING_HOLD_MS = 1500;
+
+export type ExperienceOptions = {
+  fastVisit?: boolean;
+  narrow?: boolean;
+  viewportHeight?: number;
+};
 
 /** Empty timeline: scroll, gates, and the snapshot. No stage objects. */
 export class Experience {
   private readonly scroll: Scroll;
+  private readonly boot: ReturnType<typeof createExperienceBootLoading>;
+  private readonly enterHold = createStageEnterHold();
+  private readonly openingHold: HoldTimeline;
+  private stageHold: HoldTimeline | null = null;
+  private narrow: boolean;
+  private viewportHeightPx: number;
+  private activeIndex = 0;
   private soundOn = true;
   private paused = false;
-  private holding = false;
-  private holdProgress = 0;
+  private openingHolding = false;
+  private stageHolding = false;
   private gateShown = false;
   private stillMs = 0;
   private scrolled = false;
   private phase: Phase = 'loading';
-  private loadProgress = 0;
-  private sceneReady: boolean;
   private readonly stroke: CircleStroke = createCircleStroke();
   private readonly tier: QualityTier;
 
-  constructor(tier: QualityTier = 'high', holdUntilScene = false) {
-    this.scroll = new Scroll(timelineLength(), 0);
+  constructor(tier: QualityTier = 'high', options: ExperienceOptions | boolean = {}) {
+    const resolved: ExperienceOptions = typeof options === 'boolean' ? {} : options;
+    this.narrow = resolved.narrow ?? false;
+    this.viewportHeightPx = resolved.viewportHeight ?? 1080;
     this.tier = tier;
-    this.sceneReady = !holdUntilScene;
+    this.scroll = new Scroll(timelineLength(this.narrow), 0);
+    this.scroll.setViewportHeight(this.viewportHeightPx);
+    this.boot = createExperienceBootLoading(resolved.fastVisit ?? false);
+    this.openingHold = createHold({ duration: OPENING_HOLD_MS / 1000 });
+    this.activeIndex = locate(0, this.narrow).index;
+    this.enterHold.enter(this.activeIndex);
+  }
+
+  resize(opts: { narrow?: boolean; viewportHeight?: number }): boolean {
+    const vh = opts.viewportHeight;
+    const heightChanged = vh !== undefined && vh > 0 && vh !== this.viewportHeightPx;
+    if (heightChanged) {
+      this.viewportHeightPx = vh;
+      this.scroll.setViewportHeight(vh);
+    }
+    const nextNarrow = opts.narrow ?? this.narrow;
+    const narrowChanged = experienceResizeScroll({ scroll: this.scroll, narrow: this.narrow, nextNarrow });
+    this.narrow = nextNarrow;
+    return heightChanged || narrowChanged;
   }
 
   apply(intent: Intent): void {
-    switch (intent.type) {
-      case 'scrollBy':
-        this.scroll.scrollBy(intent.delta);
-        break;
-      case 'jumpTo':
-        this.scroll.jumpTo(stageStart(intent.stageId));
-        break;
-      case 'next': {
-        const { index } = locate(this.scroll.position);
-        const following = SEGMENTS[index + 1];
-        if (following) this.scroll.jumpTo(stageStart(following.id));
-        break;
-      }
-      case 'setSound':
-        this.soundOn = intent.on;
-        break;
-      case 'holdStart':
-        this.holding = true;
-        break;
-      case 'holdEnd':
-        this.holding = false;
-        break;
-      case 'pause':
-        this.paused = true;
-        break;
-      case 'resume':
-        this.paused = false;
-        break;
-      case 'sceneReady':
-        this.sceneReady = true;
-        break;
-      case 'strokeSample':
-        this.sampleStroke(intent.x, intent.y, intent.t);
-        break;
-      case 'strokeEnd':
-        this.finishStroke();
-        break;
-      default: {
-        const never: never = intent;
-        throw new Error(`Unknown intent: ${String(never)}`);
-      }
-    }
+    applyExperienceIntent(
+      {
+        phase: this.phase,
+        narrow: this.narrow,
+        gateShown: this.gateShown,
+        scroll: this.scroll,
+        openingHold: this.openingHold,
+        stageHold: this.stageHold,
+        setOpeningHolding: (on) => { this.openingHolding = on; },
+        setStageHolding: (on) => { this.stageHolding = on; },
+        ensureStageHold: () => this.ensureStageHold(),
+        scrollInputOpen: () => this.scrollInputOpen(),
+        syncScrollClamp: () => this.syncScrollClamp(),
+        onStageMaybeChanged: () => this.onStageMaybeChanged(),
+        setSound: (on) => { this.soundOn = on; },
+        setPaused: (on) => { this.paused = on; },
+        sceneReady: () => this.boot.done(BOOT_STAGE_HOST),
+        loadAdd: (id, weight, group) => this.boot.register(id, { weight, group }),
+        loadDone: (id) => this.boot.done(id),
+        strokeSample: (x, y, t) => {
+          if (sampleGateStroke(this.stroke, this.phase, x, y, t)) this.passGate();
+        },
+        strokeEnd: () => {
+          if (endGateStroke(this.stroke, this.phase)) this.passGate();
+        },
+      },
+      intent,
+    );
   }
 
   step(dtMs: number): boolean {
-    if (this.paused) return false;
-    if (this.phase === 'loading') {
-      if (!this.sceneReady) return false;
-      this.loadProgress = Math.min(1, this.loadProgress + dtMs / LOAD_MS);
-      if (this.loadProgress >= 1) this.phase = 'gate';
-      return true;
-    }
-    if (this.phase === 'gate') {
-      const before = this.holdProgress;
-      this.holdProgress = this.openingHold(dtMs);
-      if (this.holdProgress >= 1) {
-        this.phase = 'running';
-        this.holdProgress = 0;
-        this.holding = false;
-        this.stillMs = 0;
-      }
-      return before !== this.holdProgress || this.phase === 'running';
-    }
-    const hintBefore = this.hintKind();
-    const gateBefore = this.gateShown;
-    const holdBefore = this.holdProgress;
-    const moved = this.scroll.step(dtMs);
-    if (moved) {
-      this.stillMs = 0;
-      this.scrolled = true;
-    } else {
-      this.stillMs += dtMs;
-    }
-    this.gateShown = this.nextGateShown();
-    this.holdProgress = this.nextHold(dtMs);
-    return (
-      moved ||
-      hintBefore !== this.hintKind() ||
-      gateBefore !== this.gateShown ||
-      holdBefore !== this.holdProgress
+    return stepExperience(
+      {
+        phase: this.phase,
+        paused: this.paused,
+        narrow: this.narrow,
+        scroll: this.scroll,
+        enterHold: this.enterHold,
+        openingHold: this.openingHold,
+        activeIndex: this.activeIndex,
+        gateShown: this.gateShown,
+        stillMs: this.stillMs,
+        scrolled: this.scrolled,
+        stageHold: this.stageHold,
+        locateIndex: () => this.locate().index,
+        locateLocal: () => this.locate().localProgress,
+        locateExplore: () => this.locate().segment.end === 'explore',
+        locateStageId: () => this.locate().segment.id,
+        setPhase: (phase) => { this.phase = phase; },
+        setStillMs: (ms) => { this.stillMs = ms; },
+        setScrolled: (on) => { this.scrolled = on; },
+        setActiveIndex: (index) => { this.activeIndex = index; },
+        setGateShown: (on) => { this.gateShown = on; },
+        setStageHold: (hold) => { this.stageHold = hold; },
+        setStageHolding: (on) => { this.stageHolding = on; },
+        passGate: () => this.passGate(),
+        bootTick: (dtSec, stageId) => tickBootDisplay(this.boot.display, dtSec, stageId),
+      },
+      dtMs,
     );
   }
 
   snapshot(): ExperienceSnapshot {
-    const { segment, index, localProgress } = locate(this.scroll.position);
-    const total = timelineLength();
-    return {
+    const { segment, index, localProgress } = this.locate();
+    const { holdProgress, holding } = snapshotHold({
       phase: this.phase,
-      loadProgress: this.loadProgress,
+      gateShown: this.gateShown,
+      openingHold: this.openingHold,
+      stageHold: this.stageHold,
+      openingHolding: this.openingHolding,
+      stageHolding: this.stageHolding,
+    });
+    return buildExperienceSnapshot({
+      phase: this.phase,
+      narrow: this.narrow,
+      position: this.scroll.position,
+      loadProgress: this.boot.display.loadProgress() / 100,
       stageId: segment.id,
       stageIndex: index,
-      totalProgress: total === 0 ? 0 : this.scroll.position / total,
       localProgress,
-      gate: this.gateSnapshot(segment.cover),
-      handover: null,
-      hint: this.hintKind(),
+      sceneTone: segment.sceneTone,
+      gateShown: this.gateShown,
+      holdProgress,
+      holding,
+      cover: segment.cover,
+      stillMs: this.stillMs,
+      scrolled: this.scrolled,
       tier: this.tier,
       soundOn: this.soundOn,
-      sceneTone: segment.sceneTone,
-    };
+    });
   }
 
-  private sampleStroke(x: number, y: number, t: number): void {
-    if (this.phase !== 'gate') return;
-    this.stroke.sample(x, y, t);
-    if (this.stroke.matches()) this.passGate();
+  private locate() {
+    return locate(this.scroll.position, this.narrow);
   }
 
-  private finishStroke(): void {
-    if (this.phase === 'gate' && this.stroke.matches()) this.passGate();
-    else this.stroke.reset();
+  private scrollInputOpen(): boolean {
+    return this.phase === 'running' && this.locate().segment.end !== 'explore';
+  }
+
+  private syncScrollClamp(): void {
+    const { index, segment } = this.locate();
+    syncExperienceScrollClamp(this.scroll, this.narrow, index, segment.end === 'explore');
+  }
+
+  private onStageMaybeChanged(): void {
+    const { index } = this.locate();
+    const next = onExperienceStageChanged(index, this.activeIndex, this.enterHold, this.stageHold);
+    if (next) ({ activeIndex: this.activeIndex, stageHold: this.stageHold, gateShown: this.gateShown } = next);
+  }
+
+  private ensureStageHold(): HoldTimeline | null {
+    this.stageHold = ensureStageEndHold(this.locate().segment.end === 'hold', this.stageHold);
+    return this.stageHold;
   }
 
   private passGate(): void {
-    this.phase = 'running';
-    this.holdProgress = 0;
-    this.holding = false;
-    this.stillMs = 0;
-    this.stroke.reset();
-  }
-
-  private openingHold(dtMs: number): number {
-    if (this.holding) return Math.min(1, this.holdProgress + dtMs / HOLD_MS);
-    if (this.holdProgress <= 0) return 0;
-    return Math.max(0, this.holdProgress - dtMs / HOLD_RETURN_MS);
-  }
-
-  private hintKind(): 'scroll' | 'hold' | null {
-    if (this.phase !== 'running' || this.gateShown) return null;
-    const wait = this.scrolled ? IDLE_MS : FIRST_IDLE_MS;
-    if (this.stillMs < wait) return null;
-    return 'scroll';
-  }
-
-  private nextGateShown(): boolean {
-    const { segment, localProgress } = locate(this.scroll.position);
-    if (segment.end !== 'hold') return false;
-    if (this.gateShown) return localProgress >= HIDE_GATE;
-    return localProgress >= SHOW_GATE;
-  }
-
-  private nextHold(dtMs: number): number {
-    if (!this.gateShown) return 0;
-    if (this.holding) return Math.min(1, this.holdProgress + dtMs / HOLD_MS);
-    if (this.holdProgress <= 0 || this.holdProgress >= 1) return this.holdProgress;
-    return Math.max(0, this.holdProgress - dtMs / HOLD_RETURN_MS);
-  }
-
-  private gateSnapshot(cover: string | null): GateSnapshot | null {
-    if (this.phase === 'gate') {
-      return { shown: true, holdProgress: this.holdProgress, holding: this.holding, cover: 'paper' };
-    }
-    if (!this.gateShown) return null;
-    return {
-      shown: true,
-      holdProgress: this.holdProgress,
-      holding: this.holding,
-      cover,
-    };
+    ({ phase: this.phase, openingHolding: this.openingHolding, stillMs: this.stillMs } =
+      passOpeningGate(this.stroke, this.openingHold));
   }
 }
