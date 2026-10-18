@@ -30,6 +30,15 @@ Upload limits (D50, enforced in the admin later): image 8 MB; GIF or animated We
 
 Local migration: `supabase/migrations/20261123120000_project_sections.sql`. Schemas: `src/content/schema/project-section.ts`, `project-block.ts`, `project-media.ts`. The build-time snapshot nests `sections`, `cover`, and `hero` on each published project in `build-snapshot.ts` / `group-project-page.ts`.
 
+## Explore map (`explore_map`, `explore_map_pins`)
+
+| Table | Columns (summary) | Notes |
+|---|---|---|
+| `explore_map` | Singleton `id` (`main`), `zones`, `roads`, `props` (JSON), optional `model_path`, `published`, `updated_at` | Zones: `{ id, label i18n, color, polygon [[u,v]…] }` in 0…1 space; `roads` are polylines; `props` are `{ kind: tree\|house\|rock\|water, u, v, scale }` |
+| `explore_map_pins` | `project_id` (PK, FK → `project`), `u`, `v`, optional `zone_id` | One pin per project; public read when the map and project are published |
+
+Local migration: `supabase/migrations/20261125100000_explore_map.sql` (D28 — local only until owner approves remote apply). pgTAP: `supabase/tests/explore_map_rls.test.sql`. Zod: `src/content/schema/explore-map.ts`. Defaults: `src/content/explore-map-defaults.ts`. Seed + `src/content/snapshot/fixture.ts` share the same geometry; pin `(u,v)` uses golden-angle layout (`src/content/explore-map-pin-layout.ts`). Snapshot fields: `exploreMap`, `explorePins` in `build-snapshot.ts`.
+
 ## Stage strings and `stage_content`
 
 Approved stage UI copy lives in `site_text` with keys `stage.<stage-id>.<field>`, where `<stage-id>` matches `src/content/stages.ts` (`press-start`, `player`, `shipped`, `stack`, `timeline`, `explore`) and `<field>` is kebab-case from the Port stage docs (for example `stage.player.headline`). Values are i18n JSON `{ "en": "…", "vi": "…" }`.
@@ -41,7 +50,7 @@ Approved stage UI copy lives in `site_text` with keys `stage.<stage-id>.<field>`
 | `shipped` | `featured` | `project` | Three D40 featured projects, in order |
 | `stack` | `coins` | `skill` | Featured skills on the coin ring (W41; sixteen in the Port seed list) |
 | `timeline` | `entries` | `experience` | Work history lines, newest first |
-| `explore` | — | — | No rows; the stage lists all published projects |
+| `explore` | — | — | No `stage_content` rows; pins and map data drive the Explore stage |
 
 `src/content/snapshot/fixture.ts` mirrors the same keys and minimal `stage_content` for builds and tests without Supabase.
 

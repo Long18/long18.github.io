@@ -1,6 +1,6 @@
 # Loader
 
-Status: Draft (first-paint counter in `index.html`; asset groups return after M2)
+Status: Built (real critical boot units; repeat-visit fast path)
 
 Boot sequence, progress counter, and asset loading before the gate.
 
@@ -11,56 +11,69 @@ Boot sequence, progress counter, and asset loading before the gate.
 | Backdrop gradient and static `00` counter in `index.html` (inline CSS, `svh` counter) | Built |
 | Pre-rendered plain pages strip the counter (`scripts/prerender.mjs`) | Built |
 | React `HudLoader` hides the static counter and draws the live value | Built |
-| `experience-boot` in `critical` until `createSceneRuntime` finishes (`src/app-experience-mount.ts`) | Built |
+| Critical boot units until gate opens (`createExperienceBootLoading` in `src/engine/core/experience.ts`) | Built |
 
 ## 1. Scope
 
-Loading groups, weighted progress, tweened counter, wait cap, and upload queue per `docs/foundation/architecture.md`. HUD reads `loadProgress` and `phase === 'loading'` (including per-stage pins).
+Weighted progress, tweened counter, wait cap, and optional extra units per `docs/foundation/architecture.md`. HUD reads `loadProgress` and `phase === 'loading'` (including per-stage pins after the gate).
 
-## 2. Built in core
+## 2. Critical boot units (Wave 3)
+
+Registered in `createExperienceBootLoading` (`src/engine/core/loading/experience-boot-loading.ts`) on the `critical` group with default weight **1**:
+
+| Id | Constant | Marked done when |
+|---|---|---|
+| `boot:fonts` | `BOOT_FONTS` in `boot-unit-ids.ts` | `document.fonts.ready` (or immediately) in `src/app/boot-app.tsx` via `loadDone` |
+| `boot:stage-host` | `BOOT_STAGE_HOST` | `sceneReady` intent after first `StageHost` show |
+| `boot:world` | `BOOT_WORLD` | World canvas chunk mounted in `src/app/stage-host.tsx` |
+
+Empty groups count as 100%. Weighted progress is Σ(weight × contribution) / Σ(weight), mapped to 0–100 for `loadProgress` (`loading-state.ts`, `loading-display.ts`). The gate opens once `bootGateOpen()` is true (critical complete **or** **8000 ms** wait cap in `wait-cap.ts`) **and** the tweened counter has reached 100 (`stepExperience` in `experience-step.ts`), not on a fixed timer. About 1.2 s after the last critical unit on a first visit.
+
+Intents: `loadAdd` / `loadDone` on `Experience` for extra entries (stage assets, textures) with optional `group` and `weight`.
+
+## 3. Tween and display
 
 | Piece | Location | Notes |
 |---|---|---|
-| Groups | `src/engine/core/loading/loading-state.ts` | `critical`, `stage:<id>`, `late:<id>`; per-entry `weight` (default 1) |
-| Group progress | same | Empty group counts as 100% |
-| Stage ready | same | `stage:<id>` complete; `late:<id>` does not block |
-| Weighted progress | same | Σ(weight × contribution) / Σ(weight), 0–100 |
-| Progress tween | `src/engine/core/loading/progress-tween.ts` | Time constant **0.22 s**; monotonic 0→100 |
-| Wait cap | `src/engine/core/loading/wait-cap.ts` | **8000 ms**; opens when critical is done or time elapses |
-| Display | `src/engine/core/loading/loading-display.ts` | Tweened `loadProgress`; boot gate + stage pin for snapshot phase |
-| Asset fetch | `src/engine/assets/loader.ts` | `loadAsset(url, loading, { group, signal })` |
-| Asset URLs | `src/engine/assets/asset-urls.ts` | Logical ids → `public/models` and `public/art` paths under `BASE_URL` |
-| Models | `src/engine/assets/model-loader.ts` | `loadModel(id, …)`; one in-flight load per URL, `SkeletonUtils` clone per stage |
-| Textures | `src/engine/assets/texture-loader.ts` | `loadTexture(id, …)`; sRGB; GPU upload via queue when a renderer is bound |
-| Stage assets | `src/engine/render/stage-assets.ts` | Per-stage `ctx.assets` on the stage loading group |
-| Upload queue | `src/engine/assets/upload-queue.ts` | Idle scheduler injection; `flush()` before stage show |
+| Progress tween | `progress-tween.ts` | Time constant **0.22 s**; monotonic toward target; snaps once within half a unit |
+| Fast visit tween | `experience-boot-loading.ts` | **0.07 s** when `fastVisit` is true (reaches 99.5 in under 400 ms) |
+| Display | `loading-display.ts` | Tweened `loadProgress`; boot gate + stage pin for snapshot phase |
 
-## 3. Numbers
+## 4. Repeat visits
 
-- Wait cap: **8000 ms**
-- Tween time constant: **0.22 s** (frame-rate-independent exponential ease toward target)
-- Default entry weight: **1**; default group: **critical**
+`readFastVisit()` in `src/store/experience-store.ts` returns true when either:
 
-## Returning visitors
+- `sessionStorage` already has `portfolio.loaded:v1` (set when phase leaves `loading` via `markLoaded()`), or
+- Navigation is `reload` or `back_forward` **and** `transferSize === 0` with `decodedBodySize > 0` (served from HTTP cache).
 
-The last reached stage (past the opening gate) and whether sound is muted are stored in `sessionStorage` for the tab session (`src/session/visit-memory.ts`, key `portfolio.visit`). On a reload, `attachVisitSession` in `src/app-experience-mount.ts` restores mute through `setSound`, waits until loading finishes, then calls the existing `jumpTo` intent so the opening gate is skipped and the timeline lands on that stage. Plain mode and `?experience` / `?plain` on the home path are unchanged; a first visit with empty storage still goes through the loader and gate.
+`Experience` is constructed with `{ fastVisit: readFastVisit() }` for a shorter tween. First visits still run all three boot units; cached repeat loads target under **400 ms** per design §14 (owner has not benchmarked on device).
 
-## 4. DOM loader and gate
+## 5. DOM loader and gate
 
-`HudLoader` (`src/hud/hud-loader.tsx`) is a paper panel: five coins (`src/hud/loader-coins.tsx`, one lit per 20 percent via `coinsShown` in `src/hud/gate-meter.ts`) above the counter. When the phase leaves `loading`, `LoaderScribble` (`src/hud/loader-scribble.tsx`) draws one SVG path (`pathLength="1"`, dash offset animated in `src/styles/loader.css`, through `url(#ink-wobble)`), then the panel fades. Under reduced motion the panel is removed at once. `HudGate` (`src/hud/hud-gate.tsx`) is the hold pill (`.ink-pill`): a yellow fill whose width is `gateFill(holdProgress, holding)`, accessible name `stage.press-start.hold-label`; pointer, Space and Enter send `holdStart` / `holdEnd`. The press-start stage (`src/engine/stages/press-start/`) shows the profile name, role and the three characters; its `vars` ignore `t` because `stageFor` gives `t = 0` in the loading and gate phases.
+`HudLoader` (`src/hud/hud-loader.tsx`): five `InkCoin` marks (`src/hud/loader-coins.tsx`, one lit per 20% via `coinsShown` in `src/hud/gate-meter.ts`) above the counter. When phase leaves `loading`, `LoaderScribble` draws, then the panel fades. `HudGate` (`src/hud/hud-gate.tsx`) is the hold pill. Press-start shows name and role in the DOM; the world set draws the trio and fountain.
+
+## 6. Stage and asset loading (unchanged)
+
+| Piece | Location |
+|---|---|
+| Groups | `loading-state.ts` — `critical`, `stage:<id>`, `late:<id>` |
+| Asset fetch | `src/engine/assets/loader.ts` |
+| Models / textures | `model-loader.ts`, `texture-loader.ts` |
+| Stage assets | `src/engine/render/stage-assets.ts` |
+| Upload queue | `upload-queue.ts` |
+
+Returning tab session stage jump still uses `portfolio.visit` in `src/session/visit-memory.ts` (separate from `portfolio.loaded:v1`).
 
 ## Rules
 
-- Do not dispose a shared cached texture after a single stage teardown: consequence is a second stage still bound to the same GPU resource uses an already-disposed `Texture` and renders black or throws in WebGL.
-- Do not bind a caller `AbortSignal` to the global in-flight texture load: consequence is one stage abort fails loading for every other waiter on that URL.
-- Do not leave the stage upload queue running after the scene director disposes: consequence is idle `initTexture` callbacks touch a torn-down renderer.
+- Do not open the gate on `bootGateOpen()` alone: the counter freezes mid-count when the phase leaves `loading`.
 
-Scene directors must call `createStageAssetBinder(…).dispose()` from their own `dispose` (see `src/engine/render/scene-director.ts` — orchestrator-owned until wired).
+- Do not dispose a shared cached texture after a single stage teardown: a second stage still bound to the same GPU resource renders black or throws.
+- Do not bind a caller `AbortSignal` to the global in-flight texture load: one stage abort fails every waiter on that URL.
+- Do not leave the stage upload queue running after the scene director disposes.
 
 ## Known gaps
 
-- The circle-drawing gate input (`attach-gate-draw.ts`, `HudDraw`) is removed; the hold pill is the only gate input
-- Group weights are uniform (1); no per-milestone tuning yet
-- Atlas tiling and hidden warm-up render are not implemented
-- Offline / cache behaviour not designed (session resume is in-tab only)
-- Stage model/texture files are checked in CI via `tests/engine/assets/configured-public-assets.test.ts` (paths from `listConfiguredPublicAssetRelPaths()`)
+- Group weights beyond the three boot ids are still uniform (1); no per-milestone tuning yet.
+- Atlas tiling and hidden warm-up render are not implemented.
+- Offline / cache behaviour beyond the fast-visit heuristic is not fully designed.

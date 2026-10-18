@@ -180,6 +180,25 @@ Owner feedback: actors and panels overlap, stages feel empty with no focal point
 
 This supersedes §13's orthographic overlay and the DOM drawings in §8 for subjects; D35 records it.
 
+## 15. Experience quality rules (owner feedback 2026-11-25)
+
+The owner asked that the 3D work meet why.zero's experience standard, not just exist. These rules come from the reference research in Port `docs/research/reference-site/` (stages.md §4–§7, choreography.md §8) and bind every stage.
+
+| # | Rule |
+|---|---|
+| Q1 | A non-empty first screenful: every stage shows its subject and first line at `t = 0`; entering a stage holds the scroll until the first line has arrived or 1 s has passed |
+| Q2 | Text is triggered, then timed: a line arrives when `t` crosses its window and plays its arrival (out-expo, 0.8 s) on the clock, independent of scroll speed; exit 0.3 s |
+| Q3 | Scroll moves the camera or the depth, not only objects. Each component reads its own overlapping window `hv(t, a, b)`; no master timeline; avoid S-curves on whole-stage ranges |
+| Q4 | The pointer adds depth: a camera rig offsets with the pointer (small amplitude, eased) and falls to zero over the last 15% of a stage that ends in a hold |
+| Q5 | Scroll speed is a second channel: smoothed scroll speed stirs something (crowd sway, coin spin, road dust) without easing lag |
+| Q6 | Scroll feel: target eases at 7.5% per frame at 60 Hz (frame-rate independent), snaps within half a pixel, is clamped to the active stage, and lengths ×0.7 under 768 px |
+| Q7 | Holds appear at 95% and hide below 90%; releasing early reverses over a short fade; pressing again within 500 ms resumes; the hold drives the stage's visuals; the next transition starts from the hold's end state |
+| Q8 | Hide heavy work: the next stage's set is built while the current one plays; nothing builds at the moment of a transition |
+| Q9 | Cut only where the last frame of one stage matches the first of the next (Timeline end into Explore) |
+| Q10 | Safe zones: headline, panels and HUD own fixed regions; every camera frames its subject outside them at 1440 and 500; no actor, set object or card is ever behind text |
+| Q11 | One focal subject per stage, centred in the free area, at least a third of the free area's height |
+| Q12 | Explore is the call to action: full screen inside a 10 px inset frame, pins open a card with the project's facts and link, the guide points at it |
+
 ## Known gaps
 
 - Manifest rows for `public/art/dontlookup/**` need the author's name, the date of the email permission, its scope and the credit line from the owner.

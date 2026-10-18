@@ -273,6 +273,19 @@ Owner rule 2026-11-25: Cursor CLI workers implement after the plan is approved; 
 
 Each brief lists exact files, the rulings above, and the owner's seven points it answers.
 
+## 28. Wave 4: experience pass (Cursor CLI workers)
+
+Owner 2026-11-25: redo the 3D stages to why.zero's experience standard (spec §15), then prepare testing. Same worker rules as Wave 3.
+
+| Order | Bead | Scope |
+|---|---|---|
+| 1 | U1 Scroll and holds | Running core (`src/engine/core/experience.ts` and what it uses): Q1 first-line scroll hold, Q6 feel and ×0.7 narrow lengths, Q7 hold hysteresis, cancel fade and 500 ms resume |
+| 1 | U2 World channels | `src/engine/world/**`, `src/app/stage-host.tsx`: Q4 pointer rig on the camera with falloff, Q5 smoothed scroll speed passed to sets and casts, Q8 prewarm the next stage's set |
+| 2 | U3 Press-start + Player pass | Q1–Q3, Q5, Q10, Q11 on both sets, casts, cameras, text windows |
+| 2 | U4 Shipped + Stack pass | same rules |
+| 2 | U5 Timeline + Explore pass | same rules plus Q9 and Q12 |
+| 3 | U6 Test prep | `tests/e2e` smoke + a11y spec (restores bead `4cv`), `scripts/fidelity-shots.mjs` for the 3D stages, a manual checklist in `docs/operations/fidelity.md` mapping Q1–Q12 to checks |
+
 ## Known gaps
 
 - Manifest permission fields for `public/art/dontlookup/**` stay pending until the owner sends author, date, scope and credit.

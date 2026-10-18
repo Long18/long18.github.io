@@ -18,7 +18,11 @@ export default defineConfig({
     trace: 'on-first-retry',
     actionTimeout: 5_000,
     navigationTimeout: 15_000,
-    launchOptions: { timeout: 30_000 },
+    launchOptions: {
+      timeout: 30_000,
+      // Headless Chrome has no GPU here: software WebGL so the world canvas draws.
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    },
   },
   projects: [
     {

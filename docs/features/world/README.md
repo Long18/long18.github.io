@@ -1,0 +1,77 @@
+# World
+
+Status: Built (Wave 3; owner has not confirmed screenshots or unit tests on device)
+
+One persistent perspective `three` scene under the DOM stages (decision **D35**, design `docs/design/stages-redesign.md` §14). Headlines, panels, counters and info cards stay SVG/DOM; each stage's focal subject, jelly people and props live in world space on a paper ground plane.
+
+## 1. Contract
+
+`WorldSet` and `WorldSetFactory` in `src/engine/world/sets/world-set.ts`:
+
+| Piece | Role |
+|---|---|
+| `WorldSetContext` | `snapshot`, `tier` (`high` \| `medium` \| `low`), `reducedMotion` |
+| `WorldSet` | `root` (`Object3D`), `update(t, time, hold)`, `dispose()` |
+| `WorldSetFactory` | `{ stageId, build(ctx) }` — one default export per stage |
+
+`createSetHost` (`src/engine/world/sets/set-host.ts`) discovers every `src/engine/world/sets/<dir>/<name>-set.ts` via `import.meta.glob` and registers factories by `stageId`. No shared registry file: parallel work only adds a folder. On first `show(stageId)` the host builds the set, parents `root` under the world scene, and reuses it on later visits. Only one set is visible at a time; `dispose()` tears down every built set when the layer stops.
+
+Rule: geometry, materials and textures are created in `build`; `update` only mutates transforms, visibility and uniforms; nothing allocates per frame.
+
+## 2. Layer and canvas
+
+`createWorldLayer` in `src/engine/world/world-layer.ts` owns the renderer, the persistent scene (unlit paper ground with an ink-line `DataTexture` from `ground-texture.ts` plus a `ShadowMaterial` overlay, fog to paper, hemisphere + sun light from `world-lights.ts`, shadows on `medium`/`high`), jelly actor pool under `src/engine/world/actors/**`, and the set host.
+
+`src/app/world-canvas.tsx` lazy-loads the layer after first paint and marks critical boot unit `boot:world` done when mounted (`src/engine/core/loading/boot-unit-ids.ts`). `src/app/stage-host.tsx` sits the canvas under `.stage-host` (see `src/styles/scene.css`: fixed, below the DOM host, `aria-hidden`, `pointer-events: none`), passes each frame's `cast` poses and optional `cameraPath(t)` shot, and calls `setHost.update(t, time, hold)`.
+
+Architecture: `three` may import only under `src/engine/world/**` (`tests/architecture.test.ts`). `src/engine/core/**` stays free of `three`.
+
+## 3. Camera
+
+Pure helpers: `cameraAt` in `src/engine/world/camera-path.ts`, `CameraShot` in `camera-shot.ts`, default dollies in `default-shots.ts`. Each `StageView` may export `cameraPath(t)` returning position, target and fov; the host falls back to defaults when omitted. Press-start also syncs a slow ±8° orbit via `syncPressStartOrbit(time)` because orbit is time-based, not scroll-based.
+
+Explore is special: pan/zoom from `explore-pan.ts` drives `exploreCameraShot` and shares state through `explorePanBridgeRef` so the set, camera and input layer stay aligned.
+
+## Rules
+
+- Do not light the ground with a standard material: it reads grey against the paper fog and page; keep it unlit and take shadows from the overlay.
+- Do not build world textures from `document`: unit tests run without a DOM and the layer then throws on create.
+
+## 4. Actors and props
+
+Jelly people: `src/engine/world/actors/**` (types, `jointPose`, `walkPhase`, `buildJellyPerson`, `jelly-kit`). Casts return `world: { x, z }` on the ground plane; depth sorting is in camera space. Legacy CSS-pixel poses still raycast through `screen-to-ground.ts` when `world` is absent.
+
+Coins: `InkCoin` (`src/components/ink/ink-coin.tsx`) in the DOM; `COIN_MESH` / `build-coin-mesh.ts` and skill marks as `CanvasTexture` in world sets. Dontlookup `coin.png` is no longer used.
+
+## 5. Stage sets and casts
+
+| Stage | Set module | Camera | Cast highlights | DOM keeps |
+|---|---|---|---|---|
+| `press-start` | `sets/press-start/press-start-set.ts` (pedestal, coin fountain) | `press-start-camera.ts` | Trio on pedestal; crowd world poses | Name, role (`press-start-stage.tsx`) |
+| `player` | `sets/player/player-set.ts` (podium, ink-framed YRS board, 3D pop coins) | `player-camera.ts` | Walker and mates on the podium; bar from `t` | Empty host; copy in panels |
+| `shipped` | `sets/shipped/shipped-set.ts` (ink shelf, colour covers) | `shipped-cast.ts`, `shipped-camera.ts` | Carriers bring boards to shelf marks | Shipped counter (`--shipped`) |
+| `stack` | `sets/stack/stack-set.ts` (lathe basin, 3D skill coins) | `stack-cast.ts`, `stack-camera.ts` | Carriers drop coins into basin | Skills counter (`--collected`, landed not flipped) |
+| `timeline` | `sets/timeline/timeline-set.ts` (tube road, signposts) | `timeline-camera.ts` chase on road curve | Runner and spawns on `timeline-road-curve.ts` | Year meter and milestone tips |
+| `explore` | `sets/explore/explore-set.ts` (zones, roads, props, pins; optional GLB ground) | `explore-camera.ts` | Guide at map corner; points at open card | Input layer + `explore-marker-card.tsx` |
+
+Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` / `timelineStage` in `src/engine/stages/**`.
+
+## 6. Quality tiers
+
+| Tier | World |
+|---|---|
+| `high` / `medium` | Full crowd, ink outline on jellies and road hull, shadows on medium/high, DPR from quality manager |
+| `low` | Half crowd (every other `crowd` pose skipped), no outline pass, DPR 1, simpler explore meshes |
+| No WebGL | Layer never mounts; DOM text, counters and plain mode still work; no characters or 3D subjects |
+
+## 7. Tests (written, not run in Wave 3 workers)
+
+`tests/engine/world/**` (camera, screen-to-ground, world-layer with injectable renderer), `tests/engine/world/sets/*` layout/curve tests, stage cast tests updated for world coordinates.
+
+## Known gaps
+
+- Stack tap-to-flip was dropped with the DOM coin buttons; the counter tracks landed coins via `--collected` only (W6 ASK: owner may want flip state on a separate DOM control).
+- `press-start-stage.test.tsx` still expects `coin.png` marquee imgs; update when unit tests run.
+- Loader CSS may still target `img` for coins; W1 noted retargeting `.ink-coin` in `loader.css` / `press-start.css` / `player.css`.
+- No measured frame cost on a mid-range phone; no owner screenshots at 1440 px / 500 px for world sets.
+- Optional explore GLB and map migration are local-only until the owner approves remote apply (D28).
