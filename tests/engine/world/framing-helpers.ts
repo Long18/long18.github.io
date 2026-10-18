@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 
-import type { CameraShot } from '../../../src/engine/world/camera-shot';
+import { effectiveFov, type CameraShot } from '../../../src/engine/world/camera-shot';
 import { visibleBeats } from '../../../src/panels/beat-schedule';
 import { maxVisibleBeats, slotRect, titleRect } from '../../../src/panels/beat-slots';
 import { STAGE_BEATS } from '../../../src/panels/stage-text-beats';
@@ -63,7 +63,7 @@ export function assertClear(box: ProjectedBox, stage: string, t: number, w: numb
 }
 
 export function projectPoints(shot: CameraShot, w: number, h: number, points: readonly Vector3[]): ProjectedBox {
-  const camera = new PerspectiveCamera(shot.fov, w / h, 0.1, 200);
+  const camera = new PerspectiveCamera(effectiveFov(shot, w / h), w / h, 0.1, 200);
   camera.position.set(shot.position[0], shot.position[1], shot.position[2]);
   camera.lookAt(shot.target[0], shot.target[1], shot.target[2]);
   camera.updateProjectionMatrix();

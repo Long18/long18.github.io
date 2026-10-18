@@ -1,7 +1,9 @@
-import { describe, it } from 'vitest';
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
 
 import { createShippedCameraPath, shippedSubjectBounds } from '../../../src/engine/stages/shipped/shipped-camera';
-import { assertFramed, PROGRESS, projectSubjectBox, VIEWPORTS, worldBox } from './framing-helpers';
+import { SHELF, shelfBoardX } from '../../../src/engine/world/sets/shipped/shipped-shelf-layout';
+import { assertFramed, PROGRESS, projectPoints, projectSubjectBox, VIEWPORTS, worldBox } from './framing-helpers';
 
 describe('shipped framing (Q10, Q11, design 16)', () => {
   const path = createShippedCameraPath(3);
@@ -15,4 +17,14 @@ describe('shipped framing (Q10, Q11, design 16)', () => {
       }
     });
   }
+
+  it('draws a cover at least 170 px wide at 1440 so it is recognisable', () => {
+    const x = shelfBoardX(0, 3);
+    const y = SHELF.y + 0.06 + SHELF.boardH / 2;
+    const box = projectPoints(path(1), 1440, 900, [
+      new Vector3(x - SHELF.boardW / 2, y, SHELF.z),
+      new Vector3(x + SHELF.boardW / 2, y, SHELF.z),
+    ]);
+    expect(box.maxX - box.minX).toBeGreaterThanOrEqual(170);
+  });
 });

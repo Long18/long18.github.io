@@ -1,21 +1,21 @@
 /** World layout for the shipped shelf set (origin at shelf centre). */
 export const SHELF = {
-  y: 1.35,
+  y: 1.0,
   z: 0,
-  boardH: 0.95,
-  boardW: 0.72,
-  pitch: 1.05,
-  crowdZ: 2.1,
-  carryZ: 1.1,
-  entryX: -5.8,
+  boardH: 1.75,
+  boardW: 1.6,
+  pitch: 1.75,
+  crowdZ: 3.3,
+  carryZ: 1.2,
+  entryX: -5.2,
 } as const;
 
-const CROWD_PITCH = 0.74;
-const CROWD_STAGGER = 0.5;
+const CROWD_PITCH = 0.9;
+const CROWD_STAGGER = 0.35;
 
 /** Plank length: the boards plus a margin, so the shelf stays as wide as its content (not a fixed full-width bar). */
 export function shelfWidth(count: number): number {
-  return Math.max(3.4, (Math.max(1, count) - 1) * SHELF.pitch + SHELF.boardW + 1.3);
+  return Math.max(4.5, (Math.max(1, count) - 1) * SHELF.pitch + SHELF.boardW + 0.3);
 }
 
 /** Ground X for board `i` of `count`, evenly on the plank. */

@@ -6,7 +6,7 @@ import { buildJellyPerson, type JellyPerson } from './actors/build-jelly-person'
 import { createJellyKit, JELLY } from './actors/jelly-kit';
 import { applyJointPose, HAND_REACH, TURN } from './actors/jelly-person';
 import { jointPose } from './actors/joint-pose';
-import type { CameraShot } from './camera-shot';
+import { effectiveFov, type CameraShot } from './camera-shot';
 import { createGroundPlane, createGroundTexture, disposeGroundPlane } from './ground-texture';
 import { warmGpu } from './warm-gpu';
 import { screenToGround } from './screen-to-ground';
@@ -38,7 +38,7 @@ const webgl = (canvas: HTMLCanvasElement): WorldRenderer => {
 };
 
 const applyCamera = (camera: PerspectiveCamera, shot: CameraShot, aspect: number) => {
-  camera.fov = shot.fov;
+  camera.fov = effectiveFov(shot, aspect);
   camera.aspect = aspect;
   camera.position.set(shot.position[0], shot.position[1], shot.position[2]);
   camera.lookAt(shot.target[0], shot.target[1], shot.target[2]);

@@ -15,6 +15,7 @@ const copyShot = (from: CameraShot, to: CameraShot): CameraShot => {
   to.target[1] = from.target[1];
   to.target[2] = from.target[2];
   to.fov = from.fov;
+  to.fitAspect = from.fitAspect;
   return to;
 };
 
@@ -45,6 +46,7 @@ export function cameraAt(
     out.target[1] = lerp(a.shot.target[1], b.shot.target[1], u);
     out.target[2] = lerp(a.shot.target[2], b.shot.target[2], u);
     out.fov = lerp(a.shot.fov, b.shot.fov, u);
+    out.fitAspect = a.shot.fitAspect;
     return out;
   }
   return copyShot(last.shot, out);

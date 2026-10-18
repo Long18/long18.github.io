@@ -6,13 +6,15 @@ import { shippedMark } from './shipped-vars';
 
 const COLORS = ['yellow', 'blue', 'red'] as const;
 const AFTER = 0.16;
+/** Smaller than the default actor so the shelf and its boards stay the focal subject. */
+const CREW_SCALE = 0.65;
 const frac = (n: number) => n - Math.floor(n);
 const pose = (id: string, color: ActorPose['color']): ActorPose => ({
   id,
   color,
   x: 0,
   y: 0,
-  scale: 1,
+  scale: CREW_SCALE,
   facing: 1,
   action: 'idle',
   phase: 0,

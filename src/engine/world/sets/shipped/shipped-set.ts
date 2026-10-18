@@ -87,9 +87,9 @@ export default {
     const shelf = new Group();
     shelf.add(inkMesh(plank, PAPER, ramp, hull));
     shelf.position.y = SHELF.y;
-    for (const x of [-(width / 2 - 0.3), width / 2 - 0.3]) {
+    for (const x of [-(width / 2 - 0.15), width / 2 - 0.15]) {
       const legMesh = inkMesh(legGeo, PAPER, ramp, hull);
-      legMesh.position.set(x, SHELF.y / 2, 0.35);
+      legMesh.position.set(x, SHELF.y / 2, 0.4);
       shelf.add(legMesh);
     }
     root.add(shelf);
@@ -103,7 +103,7 @@ export default {
     for (let i = 0; i < projects.length; i += 1) {
       const g = new Group();
       g.position.set(shelfBoardX(i, projects.length), SHELF.y + SHELF.boardH / 2 + 0.06, SHELF.z);
-      g.rotation.y = 0.08;
+      g.rotation.y = 0.04;
       const frame = new Mesh(frameGeo, inkFrame);
       frame.position.z = -0.02;
       // Unlit white base: covers keep their original colours (§13); an ink base multiplied them to black.
@@ -143,7 +143,7 @@ export default {
           g.root.visible = t > shippedMark(i, count);
           if (!g.root.visible) continue;
           const land = Math.max(0, t - shippedMark(i, count));
-          g.root.rotation.z = 0.08 + speed * 0.03 * Math.sin(i + t * 12);
+          g.root.rotation.z = 0.025 + speed * 0.03 * Math.sin(i + t * 12);
           g.root.position.y = SHELF.y + SHELF.boardH / 2 + 0.06 + hold * 0.05 * land;
         }
       },

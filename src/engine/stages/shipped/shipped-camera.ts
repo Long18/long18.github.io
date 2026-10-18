@@ -14,16 +14,17 @@ import { shippedMark } from './shipped-vars';
  * | 0.92–1     | push-in toward shelf centre    | shelf fills frame    | crowd lean (hold gate)         | card + gate          |
  */
 
-const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 33 };
-const PITCH = 0.98;
-const LOOK_Y = 1.0;
-const LOOK_Z = 0.7;
+const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 22, fitAspect: 0.9 };
+const PITCH = 0.62;
+const LOOK_Y = 1.3;
+const LOOK_Z = 1.45;
+const DIST = 20.4;
 
 /** Shelf, boards and the crew in front of it (world units), for framing tests. */
 export function shippedSubjectBounds(count: number) {
   const n = Math.max(1, count);
-  const half = Math.max(shelfWidth(n) / 2, Math.abs(shippedCrowdX(0, n)) + 0.65);
-  return { x0: -half, x1: half, y0: 0, y1: SHELF.y + SHELF.boardH + 0.2, z0: SHELF.z - 0.6, z1: SHELF.crowdZ + 0.5 + 0.65 };
+  const half = Math.max(shelfWidth(n) / 2, Math.abs(shippedCrowdX(0, n)) + 0.4);
+  return { x0: -half, x1: half, y0: 0, y1: SHELF.y + SHELF.boardH + 0.2, z0: SHELF.z - 0.6, z1: SHELF.crowdZ + 0.35 + 0.4 };
 }
 
 /** Camera on a ring around the shelf centre: `dist` from the look point, pitched `PITCH` above the ground. */
@@ -36,7 +37,8 @@ const key = (t: number, dist: number, yaw: number, lookX: number): CameraKey => 
       LOOK_Z + Math.cos(yaw) * dist * Math.cos(PITCH),
     ],
     target: [lookX, LOOK_Y, LOOK_Z],
-    fov: 33,
+    fov: 22,
+    fitAspect: 0.9,
   },
 });
 
@@ -46,12 +48,12 @@ const key = (t: number, dist: number, yaw: number, lookX: number): CameraKey => 
  */
 export function createShippedCameraPath(count: number): (t: number) => CameraShot {
   const n = Math.max(1, count);
-  const keys: CameraKey[] = [key(0, 21.8, 0.26, 0)];
+  const keys: CameraKey[] = [key(0, DIST + 0.4, 0.02, 0)];
   for (let i = 0; i < n; i += 1) {
     const mark = shippedMark(i, n);
-    const yaw = 0.26 - 0.34 * mark;
-    keys.push(key(Math.min(0.9, mark), 21.5 - 0.6 * mark, yaw, (shelfBoardX(i, n)) * 0.12));
+    const yaw = 0.02 - 0.04 * mark;
+    keys.push(key(Math.min(0.9, mark), DIST + 0.3 - 0.5 * mark, yaw, shelfBoardX(i, n) * 0.02));
   }
-  keys.push(key(1, 20.8, -0.08, 0));
+  keys.push(key(1, DIST - 0.3, -0.01, 0));
   return (t: number) => cameraAt(keys, t, scratch);
 }
