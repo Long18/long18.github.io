@@ -9,5 +9,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), localOwnerPlugin()],
   build: {
     manifest: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three/')) return 'three';
+        },
+      },
+    },
   },
 });

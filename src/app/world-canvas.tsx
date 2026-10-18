@@ -30,6 +30,7 @@ export function WorldCanvas({ tier, onLayer }: { tier: QualityTier; onLayer: (la
               canvas.dataset.drawn = 'true';
             }
           };
+          layer.prewarm('press-start');
           onLayer(layer);
         })
         .catch(() => {

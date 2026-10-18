@@ -8,6 +8,7 @@ import { applyJointPose, HAND_REACH, TURN } from './actors/jelly-person';
 import { jointPose } from './actors/joint-pose';
 import type { CameraShot } from './camera-shot';
 import { createGroundPlane, createGroundTexture, disposeGroundPlane } from './ground-texture';
+import { warmGpu } from './warm-gpu';
 import { screenToGround } from './screen-to-ground';
 import { lightWorld } from './world-lights';
 import { createSetHost } from './sets/set-host';
@@ -110,7 +111,7 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
     jointPose(pose.action, pose.phase, joint);
     applyJointPose(person, joint, pose);
     const { x, z } = groundAt(pose);
-    person.root.position.set(x, 0, z);
+    person.root.position.set(x, pose.world?.y ?? 0, z);
     person.root.scale.setScalar(pose.scale * ACTOR_WORLD_HEIGHT);
     const material = kit.colors[pose.color];
     for (const mesh of person.skin) mesh.material = material;
@@ -147,7 +148,14 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
       for (const actor of pool) actor.person.root.visible = false;
     },
     prewarm(stageId: string) {
-      sets?.prewarm(stageId);
+      if (!sets) return;
+      const after = () => {
+        if (stopped || lost) return;
+        applyCamera(camera, scratch, canvas.clientWidth / canvas.clientHeight || 1);
+        const gl = renderer as WebGLRenderer;
+        if (typeof gl.compile === 'function') warmGpu(gl, scene, camera);
+      };
+      sets.prewarm(stageId, after);
     },
     frame(poses: readonly ActorPose[], shot: CameraShot, t = 0, time = 0, hold = 0, speed = 0) {
       if (stopped || lost) return;
