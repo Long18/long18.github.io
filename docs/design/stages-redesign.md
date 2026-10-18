@@ -199,6 +199,23 @@ The owner asked that the 3D work meet why.zero's experience standard, not just e
 | Q11 | One focal subject per stage, centred in the free area, at least a third of the free area's height |
 | Q12 | Explore is the call to action: full screen inside a 10 px inset frame, pins open a card with the project's facts and link, the guide points at it |
 
+## 16. Full-screen layout (owner decision 2026-11-25)
+
+Fixed DOM panels took about half the screen, so no camera could frame the 3D subject without overlap. The owner chose why.zero's layout: the scene owns the screen and text arrives in beats.
+
+| Topic | Decision |
+|---|---|
+| Scene | The world canvas fills the viewport on every stage; each camera frames its subject in the centre third with breathing room |
+| Stage title | Small: an `ink-label` kicker plus a short title in the top-left corner (max ~22% of width at 1440, one line at 500); no large headline block |
+| Body text | Beat lines, not panels: each line is a short phrase that arrives at its beat (§15 Q2), sits in one of four corner slots (top-left, top-right, bottom-left, bottom-right) chosen per beat so it never covers the subject, and leaves before the next beat in the same slot. At most two lines on screen |
+| Cards and lists | No permanent cards or lists over the scene. Facts the scene shows (milestones, project facts, skills) are labels in 3D (boards, signs, coins) or one transient beat card per beat. Full lists live on the plain pages, linked from the menu |
+| Counters | One small `ink-pill` counter per stage, in the title corner |
+| Explore | Map only, full screen in the 10 px frame; title collapses to the corner kicker; the pin card is the only panel and opens beside its pin |
+| Narrow (< 768 px) | Title top-left, beat lines bottom, one at a time; the scene centre sits in the middle 60% of the height |
+| Measure | A layout test asserts that, at 1440×900 and 500×900, every DOM box over the scene lies inside its slot and no slot intersects the subject's projected box |
+
+This supersedes the content-layer and panel placement in §5/§9 and the "Panels stay" lines in §14; D36 records it.
+
 ## Known gaps
 
 - Manifest rows for `public/art/dontlookup/**` need the author's name, the date of the email permission, its scope and the credit line from the owner.
