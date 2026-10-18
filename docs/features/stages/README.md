@@ -52,8 +52,31 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Contract | `src/engine/stages/stage-view.ts`, `stage-context.ts` |
 | Host | `src/engine/stages/dom-stage-host.ts`, `src/app/stage-host.tsx`, `src/app/stage-for.ts`, `src/styles/scene.css` |
 | Registry and placeholders | `src/engine/stages/stage-registry.ts`, `placeholder-stage.tsx` |
-| Stage text panels | `src/panels/**` |
+| Stage text (title corner and beat lines) | `src/panels/**`, `src/styles/content-layer.css`; see § 6a |
 | Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts`, `timeline-explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx` |
+
+## 6a. Stage text over the full-screen world (D36)
+
+The world canvas owns the screen; `StageLayer` draws only a title corner and beat lines (`docs/design/stages-redesign.md` §16). The permanent cards, milestone list and headline block are gone; project, milestone and skill lists are on the plain pages, reached from the dock menu (About, Projects, Resume, Earlier versions).
+
+| Piece | Path |
+|---|---|
+| View model: title, kicker, one counter, beats | `src/panels/stage-view-model.ts` (`stageView`) |
+| Title corner: `ink-label` kicker, short title, `ink-pill` counter; Explore keeps only the kicker | `src/panels/stage-title.tsx` |
+| Beat windows and slot per stage | `src/panels/stage-text-beats.ts` (`STAGE_BEATS`) |
+| Which beats show: one per slot, at most two (one under 768 px) | `src/panels/beat-schedule.ts` (`visibleBeats`) |
+| Slot and title rectangles (single source for the layer and the test) | `src/panels/beat-slots.ts` |
+| Arrival and exit: `in` then `out` for 0.3 s, instant under reduced motion | `src/panels/use-beat-phases.ts`, `stage-beats.tsx`, `content-layer.css` |
+| Explore: the List switch and list tiles | `src/panels/explore-layer.tsx`, `src/styles/explore-layer.css` |
+| Test | `tests/panels/beat-slots.test.ts`, `tests/panels/stage-view.test.ts` |
+
+Beat phrases are site text `stage.<id>.beat-1..n` (EN and VI) in `supabase/seed.sql` and `src/content/snapshot/fixture-stage-text.ts`; they reuse the existing copy split into short phrases. Slots: `tl`, `tr`, `bl`, `br` (22% of the width, 96 px high at 1440; under 768 px all four are one bottom slot above the dock).
+
+- Do not put a card, list or box over the scene: it covers the 3D subject; use a beat, a 3D label or the plain page.
+- Do not give two beats in the same slot overlapping windows: the later one replaces the earlier and the earlier vanishes.
+- Do not size a slot in CSS: `beat-slots.ts` is the one source the test measures.
+- Framing is measured by `tests/engine/world/framing-helpers.ts` (`blockedRects`, `assertFramed`): the viewport minus the HUD band, the dock, the title rect and the slots the stage's beats use at that progress, at 1440×900 and 500×900. Each stage's subject box must be inside the viewport, centred in the middle third, at least a third of the viewport high, and off those rects at 11 progress samples.
+- Do not frame a subject by its widest pose: at 500 px the box must be at most about 460 px wide and still a third of the height, so keep stage footprints compact (a shelf as wide as its boards, a V of three crowd members per side).
 
 ## 7. Covers
 
@@ -65,7 +88,7 @@ World set `press-start-set.ts`: pedestal, coin fountain, crowd layout. Cast `cre
 
 ## 9. Player
 
-World set `player-set.ts`: podium, ink-framed YRS board (`player-board.ts`), 3D pop coins driven by `playerVars` `--bar`. Cast `createPlayerCast()`; camera `playerCameraPath`. DOM: empty `.player` host (`aria-hidden`); copy and game label stay in panels. `player-data.ts` still supplies years for the board texture.
+World set `player-set.ts`: podium, ink-framed YRS board (`player-board.ts`), 3D pop coins driven by `playerVars` `--bar`. Cast `createPlayerCast()`; camera `playerCameraPath`. DOM: empty `.player` host (`aria-hidden`); title, counter and beats come from the panels layer. `player-data.ts` still supplies years for the board texture.
 
 ## 10. Shipped
 
@@ -73,11 +96,11 @@ World set `shipped-set.ts`: 3D shelf and colour project boards landing on `shipp
 
 ## 11. Stack
 
-World set `stack-set.ts`: lathe basin and 3D skill coins (`stack-coin-mesh.ts`, `COIN_MESH`). Cast `createStackCast(coins)`; camera `stackCameraPath`. DOM: `StackBoard` skills counter (`stack-vars.ts` `--collected` = landed coins, not flips). Tap-to-flip and DOM coin buttons were removed (world canvas is `pointer-events: none`). Keyboard users rely on plain page skills list.
+World set `stack-set.ts`: lathe basin and 3D skill coins (`stack-coin-mesh.ts`, `COIN_MESH`). Cast `createStackCast(coins)`; camera `stackCameraPath`. DOM: empty `.stack` host, the counter is the title-corner pill (`stack-vars.ts` `--collected` = landed coins, not flips). Tap-to-flip and DOM coin buttons were removed (world canvas is `pointer-events: none`). Keyboard users rely on plain page skills list.
 
 ## 12. Timeline
 
-World set `timeline-set.ts`: tube road `timeline-road-mesh.ts` on `timeline-road-curve.ts`, signposts at `signMark(i, n) = i / n` (W3: first milestone active at `t = 0`). Cast `createTimelineCast(n)` on the curve; chase camera `timelineCameraPath`. DOM: year meter and `.timeline__tip` cards only (`timeline-vars.ts` `--active`, `--year`). Segment length **150** vh (`src/content/stages.ts`). Panel list uses `timeline-current-rows.ts` with the same `activeYear` rule.
+World set `timeline-set.ts`: tube road `timeline-road-mesh.ts` on `timeline-road-curve.ts`, signposts at `signMark(i, n) = i / n` (W3: first milestone active at `t = 0`). Cast `createTimelineCast(n)` on the curve; chase camera `timelineCameraPath`. DOM: year meter and `.timeline__tip` cards only (`timeline-vars.ts` `--active`, `--year`). Segment length **150** vh (`src/content/stages.ts`). The counter pill shows the `activeYear` result.
 
 ## 13. Explore
 

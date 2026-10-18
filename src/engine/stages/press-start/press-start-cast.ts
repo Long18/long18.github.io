@@ -3,7 +3,7 @@ import { pressCrowdWorld, pressTrioWorld } from '../../world/sets/press-start/pr
 import { CROWD, CROWD_SCALE } from './press-start-crowd';
 
 const TRIO = ['yellow', 'blue', 'red'] as const;
-const TRIO_SCALE = 1.4;
+const TRIO_SCALE = 1.15;
 const frac = (n: number) => n - Math.floor(n);
 
 const pose = (id: string, color: ActorPose['color'], scale: number): ActorPose => ({

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 import { buildSnapshot } from '../../../src/content/snapshot/build-snapshot';
 import { snapshotFixture } from '../../../src/content/snapshot/fixture';
-import { stageCopy } from '../../../src/content/stage-copy';
 import { shippedStage } from '../../../src/engine/stages/shipped/shipped-stage';
 import { shippedVars } from '../../../src/engine/stages/shipped/shipped-vars';
 import type { StageContext } from '../../../src/engine/stages/stage-view';
@@ -58,10 +57,9 @@ describe('shippedStage', () => {
 
 // §14: the shelf and boards are drawn by the world set; the DOM keeps the shipped counter.
 describe('shipped markup', () => {
-  it('shows the counter and draws no cards, anchors or images', () => {
+  it('draws no counter, cards, anchors or images', () => {
     const html = render(base);
-    expect(html).toContain('shipped__count');
-    expect(html).toContain(stageCopy(base, 'en', 'shipped')['game-label']);
+    expect(html).not.toContain('shipped__count');
     expect(html).not.toContain('shipped__card');
     expect(html).not.toContain('data-actor-anchor');
     expect(html).not.toContain('.png');

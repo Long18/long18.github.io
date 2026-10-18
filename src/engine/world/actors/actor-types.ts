@@ -20,8 +20,8 @@ export type ActorPose = {
   crowd?: boolean;
   /** Yaw in radians toward the camera; default `TURN` (3/4 view). Near 1.2 reads as profile. */
   turn?: number;
-  /** World ground position; when omitted the layer maps CSS px through the camera. */
-  world?: { x: number; z: number };
+  /** World ground position; when omitted the layer maps CSS px through the camera. `y` is the floor under the feet (default 0). */
+  world?: { x: number; z: number; y?: number };
 };
 
 /** Rects of `data-actor-anchor` elements, in the stage section's CSS px. */

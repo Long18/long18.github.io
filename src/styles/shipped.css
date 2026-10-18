@@ -1,4 +1,4 @@
-/* ---------- shipped stage: DOM counter; 3D shelf in the world set ---------- */
+/* ---------- shipped stage: 3D shelf in the world set ---------- */
 .shipped {
   width: 100%;
   display: grid;
@@ -7,27 +7,8 @@
   color: var(--color-ink);
   padding-bottom: 6rem;
 }
-.shipped__counter {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.shipped__count {
-  font-family: var(--font-display);
-  font-weight: 800;
-  counter-set: shipped var(--shipped, 0);
-}
-.shipped__count::before {
-  content: counter(shipped);
-}
 @media (max-width: 699px) {
   .shipped {
     padding-bottom: 10rem;
   }
-}
-/* The counter sits under the headline, in its safe zone, never over the 3D subject (Q10). */
-.shipped__counter {
-  position: absolute;
-  top: calc(16vh + 9.5rem);
-  left: 6vw;
 }

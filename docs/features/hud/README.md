@@ -13,12 +13,12 @@ Sound, language, ruler, timeline, hold gate, hint, keys line, dock and menu over
 | Hint line | `src/hud/hud-hint.tsx` |
 | Keys line | `src/hud/hud-keys.tsx` |
 | Loader | `src/hud/hud-loader.tsx`, `src/hud/loader-coins.tsx`, `src/hud/loader-scribble.tsx` |
-| Dock and menu | `src/hud/hud-dock.tsx` |
+| Dock and menu (links to About, Projects, Resume, Earlier versions: the plain pages that carry the lists the scene no longer shows) | `src/hud/hud-dock.tsx` |
 | Ruler (wide) | `src/hud/hud-ruler.tsx` |
 | Timeline (narrow) | `src/hud/hud-timeline.tsx` |
 | Language, sound | `src/hud/hud-language.tsx`, `src/hud/hud-sound.tsx` |
 | Chrome styles | `src/styles/hud-top.css`, `hud-dock.css`, `hud-draw.css`, `hud-hint.css`, `press-start.css` |
-| Stage panels | `src/panels/stage-body.tsx`, `src/styles/content-layer.css`, `src/styles/explore-layer.css` |
+| Stage text (title corner, beats) | `src/panels/stage-layer.tsx`, `src/styles/content-layer.css`, `src/styles/explore-layer.css` (see `docs/features/stages/README.md` § 6a) |
 
 Every control is an `.ink-pill` or `.ink-card` from `src/styles/ink.css` (paper fill, 2px ink border, hard shadow, pressed state). Tips use the accent fill with an ink border. The keys line and the hint are `.ink-label` text. Nothing reads a `--hud-*` variable; layout insets are `--edge-x`, `--edge-y`, `--control-size`. Plain and admin pages read `--ui-*` surface tokens from `src/styles/tokens.css`.
 

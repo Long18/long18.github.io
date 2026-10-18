@@ -1,4 +1,5 @@
 import {
+  DoubleSide,
   Group,
   LatheGeometry,
   Mesh,
@@ -17,14 +18,17 @@ import { buildStackCoin } from './stack-coin-mesh';
 
 const PAPER = '#f4f3ef';
 
+/** A bowl: outer wall, lip, sloping inside wall and a flat floor (drawn double-sided). */
 function basinGeo(): LatheGeometry {
+  const R = BASIN.radius;
   const pts = [
     new Vector2(0, 0),
-    new Vector2(BASIN.radius, 0),
-    new Vector2(BASIN.radius * 0.92, BASIN.depth * 0.35),
-    new Vector2(BASIN.radius * 0.55, BASIN.depth),
-    new Vector2(BASIN.radius * 0.2, BASIN.depth * 0.95),
-    new Vector2(0, BASIN.depth * 0.85),
+    new Vector2(R * 0.95, 0),
+    new Vector2(R, 0.1),
+    new Vector2(R, BASIN.rim),
+    new Vector2(R - 0.2, BASIN.rim),
+    new Vector2(BASIN.floorRadius, BASIN.floor),
+    new Vector2(0, BASIN.floor),
   ];
   return new LatheGeometry(pts, 48);
 }
@@ -42,10 +46,12 @@ export default {
     jelly.eye.dispose();
     for (const m of Object.values(jelly.colors)) m.dispose();
     jelly.eyeMaterial.dispose();
+    jelly.hull?.forEach((g) => g.dispose());
+    jelly.armOutline?.dispose();
 
     const root = new Group();
     const geo = basinGeo();
-    const bowl = new Mesh(geo, new MeshToonMaterial({ color: PAPER, gradientMap: ramp }));
+    const bowl = new Mesh(geo, new MeshToonMaterial({ color: PAPER, gradientMap: ramp, side: DoubleSide }));
     if (jelly.outline) {
       const hull = new Mesh(geo, jelly.outline);
       hull.scale.setScalar(1 + JELLY.outline * 3);

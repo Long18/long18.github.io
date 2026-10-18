@@ -1,4 +1,3 @@
-import { stageCopy } from '../../../content/stage-copy';
 import type { ContentSnapshot } from '../../../content/snapshot/build-snapshot';
 import { projectCoverSrc } from '../project-cover-src';
 import { shippedProjects } from './shipped-projects';
@@ -7,7 +6,7 @@ import { createShippedCast } from './shipped-cast';
 import { createShippedCameraPath } from './shipped-camera';
 import { shippedVars } from './shipped-vars';
 
-/** Shipped counter in DOM; shelf and crew are drawn in the world set. */
+/** Shelf and crew are drawn in the world set; the counter lives in the title corner. */
 export const shippedStage = (snapshot: ContentSnapshot): StageView => {
   const covers = shippedProjects(snapshot).map(projectCoverSrc);
   const count = covers.length;
@@ -17,16 +16,6 @@ export const shippedStage = (snapshot: ContentSnapshot): StageView => {
     hold: (p) => ({ '--hold': p }),
     cast: createShippedCast(covers),
     cameraPath: createShippedCameraPath(count),
-    Component: ({ ctx }) => {
-      const copy = stageCopy(ctx.snapshot, ctx.locale, 'shipped');
-      return (
-        <div className="shipped">
-          <span className="shipped__counter ink-pill">
-            <span className="ink-label">{copy['game-label']}</span>
-            <span className="shipped__count" />
-          </span>
-        </div>
-      );
-    },
+    Component: () => <div className="shipped" />,
   };
 };

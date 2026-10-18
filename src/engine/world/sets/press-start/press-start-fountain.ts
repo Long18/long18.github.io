@@ -3,9 +3,9 @@ import { Group } from 'three';
 import type { WorldSetContext } from '../world-set';
 import { buildCoinMesh } from './build-coin-mesh';
 
-const N = 16;
-const SPREAD = 1.8;
-const H = 2.8;
+const N = 12;
+const SPREAD = 1.45;
+const H = 1.35;
 
 type Slot = { mesh: Group; phase: number; x: number; z: number };
 
@@ -17,16 +17,16 @@ export function buildPressFountain(ctx: WorldSetContext): {
 } {
   const root = new Group();
   root.name = 'fountain';
-  root.position.set(0, 0, -2.4);
+  root.position.set(0, 0.15, -3.35);
   const slots: Slot[] = [];
   const dispose: (() => void)[] = [];
   for (let i = 0; i < N; i += 1) {
     const mesh = buildCoinMesh();
     const phase = (i / N) * Math.PI * 2;
-    const x = Math.cos(phase) * SPREAD * (0.55 + (i % 3) * 0.15);
-    const z = Math.sin(phase) * SPREAD * 0.35;
-    mesh.position.set(x, 0, z);
-    mesh.rotation.y = phase;
+    const x = Math.cos(phase) * SPREAD * (0.5 + (i % 3) * 0.12);
+    const z = Math.sin(phase) * SPREAD * 0.28 - 0.15;
+    mesh.position.set(x, 0.2, z);
+    mesh.rotation.y = phase + Math.PI * 0.5;
     root.add(mesh);
     slots.push({ mesh, phase, x, z });
     dispose.push(mesh.userData.dispose as () => void);
@@ -36,9 +36,9 @@ export function buildPressFountain(ctx: WorldSetContext): {
     const spin = speed * 4.2;
     for (const s of slots) {
       const wave = still ? 0.5 : (Math.sin(time * 1.4 + s.phase) + 1) * 0.5;
-      s.mesh.position.y = wave * H;
-      s.mesh.rotation.x = still ? 0 : time * 0.6 + s.phase;
-      s.mesh.rotation.y = s.phase + (still ? 0 : spin);
+      s.mesh.position.y = 0.2 + wave * H;
+      s.mesh.rotation.x = Math.PI / 2;
+      s.mesh.rotation.y = s.phase + (still ? 0 : time * 0.5 + spin);
     }
   };
   return {

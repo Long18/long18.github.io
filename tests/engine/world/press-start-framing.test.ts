@@ -1,29 +1,16 @@
-import { Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, it } from 'vitest';
 
 import { pressStartCameraPath } from '../../../src/engine/stages/press-start/press-start-camera';
-import {
-  assertSubjectFramed,
-  freeAreaRect,
-  projectSubjectBox,
-} from './framing-helpers';
+import { assertFramed, PROGRESS, projectSubjectBox, VIEWPORTS, worldBox } from './framing-helpers';
 
-const SUBJECT = new Vector3(0.35, 1.05, 0);
-const HALF = new Vector3(2.4, 1.6, 2.1);
+// Pedestal, trio and the crowd arc around it.
+const { centre, half } = worldBox([-2.5, 0, -4.8], [2.5, 2.4, 1.3]);
 
-const VIEWPORTS = [
-  { w: 1440, h: 900 },
-  { w: 500, h: 900 },
-] as const;
-
-describe('press-start framing', () => {
+describe('press-start framing (Q10, Q11, design 16)', () => {
   for (const { w, h } of VIEWPORTS) {
-    it(`keeps the pedestal trio in the free area at ${w}x${h}`, () => {
-      const free = freeAreaRect(w, h);
-      for (const t of [0, 0.5, 1]) {
-        const shot = pressStartCameraPath(t);
-        const box = projectSubjectBox(shot, w, h, SUBJECT, HALF);
-        expect(() => assertSubjectFramed(box, free)).not.toThrow();
+    it(`keeps the pedestal trio and crowd in the free area at ${w}x${h}`, () => {
+      for (const t of PROGRESS) {
+        assertFramed(projectSubjectBox(pressStartCameraPath(t), w, h, centre, half), 'press-start', t, w, h);
       }
     });
   }

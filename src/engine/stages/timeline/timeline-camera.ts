@@ -10,11 +10,12 @@ import type { CameraShot } from '../../world/camera-shot';
 import { roadPoint, roadTangent } from '../../world/sets/timeline/timeline-road-curve';
 import { exploreHandoffShot, HANDOFF_VIEW } from '../explore/explore-handoff-shot';
 
-const BEHIND = 7;
-const LIFT = 4.5;
+const BEHIND = 7.4;
+const LIFT = 6.4;
 const LAG = 0.07;
-/** Nudge framing right so the road sits in the panel-free column on wide viewports (Q10). */
-const FRAME_SHIFT = 1.2;
+/** Chase sits left of the ribbon; target leads right so the road reads in the free column (Q10). */
+const FRAME_LEAD = 0;
+const FRAME_CAM = 0;
 const HANDOFF = 0.78;
 const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 38 };
 const hand: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 35 };
@@ -23,13 +24,13 @@ const chaseAt = (t: number): CameraShot => {
   const ahead = roadPoint(t);
   const base = roadPoint(Math.max(0, t - LAG));
   const tan = roadTangent(Math.max(0, t - LAG));
-  scratch.position[0] = base.x - tan.dx * BEHIND + FRAME_SHIFT * 0.9;
+  scratch.position[0] = base.x - tan.dx * BEHIND + FRAME_CAM;
   scratch.position[1] = LIFT + base.y;
   scratch.position[2] = base.z - tan.dz * BEHIND;
-  scratch.target[0] = ahead.x + FRAME_SHIFT;
-  scratch.target[1] = 1.1 + ahead.y;
+  scratch.target[0] = ahead.x + FRAME_LEAD;
+  scratch.target[1] = 0.9 + ahead.y;
   scratch.target[2] = ahead.z;
-  scratch.fov = 38;
+  scratch.fov = 40;
   return scratch;
 };
 

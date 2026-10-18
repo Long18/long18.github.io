@@ -1,34 +1,22 @@
-/* ---------- timeline stage: year meter and milestone tips; 3D set draws the road ---------- */
+/* ---------- timeline stage: milestone tips; 3D set draws the road ---------- */
 .timeline {
   display: grid;
   gap: var(--space-4);
   width: min(92vw, 60rem);
   color: var(--color-ink);
 }
-.timeline__meter {
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding-inline: var(--space-3);
-}
-.timeline__year {
-  font-family: var(--font-display);
-  font-weight: 800;
-  counter-set: year var(--year, 0);
-}
-.timeline__year::before {
-  content: counter(year);
-}
 .timeline__tips {
   display: grid;
+  justify-items: end;
 }
 /* All tips share one cell; only the one whose --i equals --active shows. */
 .timeline__tip {
   grid-area: 1 / 1;
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  width: fit-content;
+  max-width: min(92vw, 22rem);
+  padding: var(--space-2) var(--space-3);
   background: var(--color-accent);
   font-weight: 700;
   --here: clamp(0, 1 - max(var(--active, 0) - var(--i, 0), var(--i, 0) - var(--active, 0)), 1);
@@ -46,5 +34,11 @@
     margin-left: auto;
     margin-right: 4vw;
     justify-self: end;
+  }
+}
+/* Narrow screens: the runner owns the centre, so the tip rides under the title corner instead of over it (Q10). */
+@media (max-width: 899px) {
+  .timeline {
+    translate: 0 calc(12rem - 50vh);
   }
 }

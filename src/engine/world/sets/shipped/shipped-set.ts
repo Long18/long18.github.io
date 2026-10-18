@@ -18,7 +18,7 @@ import { shippedMark } from '../../../stages/shipped/shipped-vars';
 import { createJellyKit } from '../../actors/jelly-kit';
 import { JELLY } from '../../actors/jelly-kit';
 import type { WorldSet, WorldSetContext } from '../world-set';
-import { SHELF, shelfBoardX } from './shipped-shelf-layout';
+import { SHELF, shelfBoardX, shelfWidth } from './shipped-shelf-layout';
 
 const PAPER = '#f4f3ef';
 const INK = '#14140f';
@@ -76,21 +76,24 @@ export default {
     jelly.eye.dispose();
     for (const m of Object.values(jelly.colors)) m.dispose();
     jelly.eyeMaterial.dispose();
+    jelly.hull?.forEach((g) => g.dispose());
+    jelly.armOutline?.dispose();
 
     const root = new Group();
-    const plank = new BoxGeometry(7.2, 0.12, 1.1);
+    const projects = shippedProjects(ctx.snapshot);
+    const width = shelfWidth(projects.length);
+    const plank = new BoxGeometry(width, 0.12, 1.1);
     const legGeo = new BoxGeometry(0.14, SHELF.y, 0.14);
     const shelf = new Group();
     shelf.add(inkMesh(plank, PAPER, ramp, hull));
     shelf.position.y = SHELF.y;
-    for (const x of [-3.2, 3.2]) {
+    for (const x of [-(width / 2 - 0.3), width / 2 - 0.3]) {
       const legMesh = inkMesh(legGeo, PAPER, ramp, hull);
       legMesh.position.set(x, SHELF.y / 2, 0.35);
       shelf.add(legMesh);
     }
     root.add(shelf);
 
-    const projects = shippedProjects(ctx.snapshot);
     const frameGeo = new ShapeGeometry(roundedRect(SHELF.boardW, SHELF.boardH, 0.07), 6);
     const faceGeo = new PlaneGeometry(SHELF.boardW - 0.07, SHELF.boardH - 0.07);
     const inkFrame = new MeshToonMaterial({ color: INK, gradientMap: ramp });

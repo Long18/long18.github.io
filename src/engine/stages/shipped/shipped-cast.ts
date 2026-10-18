@@ -1,5 +1,5 @@
 import type { ActorPose } from '../../world/actors/actor-types';
-import { SHELF, shippedCrowdX, shelfBoardX } from '../../world/sets/shipped/shipped-shelf-layout';
+import { SHELF, shippedCrowdX, shippedCrowdZ, shippedLeanerX, shippedLeanerZ, shelfBoardX } from '../../world/sets/shipped/shipped-shelf-layout';
 import { walkPhase } from '../../world/actors/walk-phase';
 import { beatWindow } from '../beat-window';
 import { shippedMark } from './shipped-vars';
@@ -53,7 +53,7 @@ export function createShippedCast(covers: readonly (string | null)[]): (
       }
       const go = beatWindow(u, 0.5, 0.95);
       p.world!.x = goalX + (spot - goalX) * go;
-      p.world!.z = SHELF.carryZ + (SHELF.crowdZ - SHELF.carryZ) * go;
+      p.world!.z = SHELF.carryZ + (shippedCrowdZ(i, n) - SHELF.carryZ) * go;
       p.facing = spot < goalX ? -1 : 1;
       if (u < 0.2) {
         p.action = 'drop';
@@ -71,8 +71,8 @@ export function createShippedCast(covers: readonly (string | null)[]): (
     }
     for (let i = 0; i < 3; i += 1) {
       const p = crowd[i]!;
-      p.world!.x = shippedCrowdX(n + i, n);
-      p.world!.z = SHELF.crowdZ;
+      p.world!.x = shippedLeanerX(i, n);
+      p.world!.z = shippedLeanerZ(i, n);
       p.facing = i === 2 ? -1 : 1;
       p.action = hold > 0 ? 'lean' : speed > 0.02 ? 'wave' : 'idle';
       p.phase = hold > 0 ? hold : frac(time * 0.5 + i * 0.3 + speed * 1.4);

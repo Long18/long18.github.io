@@ -4,12 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { buildSnapshot } from '../../../src/content/snapshot/build-snapshot';
 import { snapshotFixture } from '../../../src/content/snapshot/fixture';
 import { flippedCount, toggleFlip } from '../../../src/engine/stages/stack/stack-flip';
-import { StackBoard } from '../../../src/engine/stages/stack/stack-board';
 import { stackStage } from '../../../src/engine/stages/stack/stack-stage';
 import { coinSlot } from '../../../src/engine/stages/stack/stack-slot';
 import { stackVars } from '../../../src/engine/stages/stack/stack-vars';
 import { stageDataStack } from '../../../src/engine/stages/stage-data';
-import { stageCopy } from '../../../src/content/stage-copy';
 import type { StageContext } from '../../../src/engine/stages/stage-view';
 
 const fixture = buildSnapshot(snapshotFixture, 'en');
@@ -75,18 +73,11 @@ describe('coinSlot', () => {
 
 // §14: the basin and coins are drawn by the world set; the DOM keeps the skills counter.
 describe('stack markup', () => {
-  it('shows a counter of collected over total coins and no DOM coins', () => {
-    const coins = stageDataStack(base).coins;
-    expect(coins.length).toBeGreaterThan(0);
+  it('draws no counter and no DOM coins', () => {
     const html = render(base);
-    expect(html).toContain('stack__count');
-    expect(html).toContain(`/ ${coins.length}`);
-    expect(html).toContain(stageCopy(base, 'en', 'stack')['game-label']);
+    expect(html).not.toContain('stack__count');
     expect(html).not.toContain('<button');
     expect(html).not.toContain('data-actor-anchor');
-  });
-  it('counts zero coins without coin refs', () => {
-    expect(render({ ...base, stageContent: [] })).toContain('/ 0');
   });
 });
 
@@ -100,12 +91,9 @@ describe('stack flip', () => {
   it('counts only coins that render', () => {
     expect(flippedCount(new Set(['a', 'gone']), ['a', 'b'])).toBe(1);
   });
-  it('StackBoard counts every coin whatever its group', () => {
+  it('counts every coin whatever its group', () => {
     const odd = { ...base, skills: base.skills.map((s, i) => (i === 0 ? { ...s, group: 'soft' as const } : s)) };
-    const coins = stageDataStack(odd).coins.length;
-    expect(coins).toBe(3);
-    const html = renderToStaticMarkup(<StackBoard ctx={{ snapshot: odd, locale: 'en' } as StageContext} />);
-    expect(html).toContain('/ 3');
+    expect(stageDataStack(odd).coins.length).toBe(3);
   });
   it('draws marks in ink, not brand colour', () => {
     expect(render(base)).not.toMatch(/fill="#[0-9A-Fa-f]{6}"/);

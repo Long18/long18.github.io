@@ -1,12 +1,12 @@
 import { cameraAt, type CameraKey } from '../../world/camera-path';
 import type { CameraShot } from '../../world/camera-shot';
-import { SHELF, shelfBoardX } from '../../world/sets/shipped/shipped-shelf-layout';
+import { SHELF, shelfBoardX, shelfWidth, shippedCrowdX } from '../../world/sets/shipped/shipped-shelf-layout';
 import { shippedMark } from './shipped-vars';
 
 /*
  * Beat sheet (local t, overlapping windows):
  * | t window   | camera                         | subject              | actors                         | text (panels)        |
- * | 0          | wide 3/4 left of shelf       | shelf + plank visible| crowd idle at entry            | headline + subtitle  |
+
  * | 0–0.25     | dolly toward board 0           | board 0 appears      | carrier 0 walk/carry/drop      | card 1 fields        |
  * | 0.25–0.5   | track board 1                  | board 1 lands        | carrier 1 sequence             | card 2 fields        |
  * | 0.5–0.75   | track board 2                  | board 2 lands        | carrier 2 sequence             | card 3 fields        |
@@ -14,55 +14,44 @@ import { shippedMark } from './shipped-vars';
  * | 0.92–1     | push-in toward shelf centre    | shelf fills frame    | crowd lean (hold gate)         | card + gate          |
  */
 
-const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 35 };
-const PANEL_BIAS_X = 0.55;
+const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 33 };
+const PITCH = 0.98;
+const LOOK_Y = 1.0;
+const LOOK_Z = 0.7;
 
-/** Focal board cluster for framing tests (world units). */
+/** Shelf, boards and the crew in front of it (world units), for framing tests. */
 export function shippedSubjectBounds(count: number) {
   const n = Math.max(1, count);
-  const mid = Math.floor((n - 1) / 2);
-  const cx = shelfBoardX(mid, n);
-  const w = SHELF.boardW * 1.05;
-  return {
-    x0: cx - w / 2,
-    x1: cx + w / 2,
-    y0: SHELF.y,
-    y1: SHELF.y + SHELF.boardH + 0.12,
-    z0: SHELF.z - 0.15,
-    z1: SHELF.z + 0.22,
-  };
+  const half = Math.max(shelfWidth(n) / 2, Math.abs(shippedCrowdX(0, n)) + 0.65);
+  return { x0: -half, x1: half, y0: 0, y1: SHELF.y + SHELF.boardH + 0.2, z0: SHELF.z - 0.6, z1: SHELF.crowdZ + 0.5 + 0.65 };
 }
 
-const look = (px: number, py: number, pz: number, tx: number, ty: number, fov: number): CameraKey['shot'] => ({
-  position: [px, py, pz],
-  target: [tx - PANEL_BIAS_X, ty, SHELF.z],
-  fov,
+/** Camera on a ring around the shelf centre: `dist` from the look point, pitched `PITCH` above the ground. */
+const key = (t: number, dist: number, yaw: number, lookX: number): CameraKey => ({
+  t,
+  shot: {
+    position: [
+      lookX + Math.sin(yaw) * dist * Math.cos(PITCH),
+      LOOK_Y + Math.sin(PITCH) * dist,
+      LOOK_Z + Math.cos(yaw) * dist * Math.cos(PITCH),
+    ],
+    target: [lookX, LOOK_Y, LOOK_Z],
+    fov: 33,
+  },
 });
 
-function cameraKeys(count: number): CameraKey[] {
+/**
+ * The shelf and the crew stay centred; the camera drifts from a side view to the front, nudging toward each
+ * board as it lands, and settles close for the hold.
+ */
+export function createShippedCameraPath(count: number): (t: number) => CameraShot {
   const n = Math.max(1, count);
-  const midX = (shelfBoardX(0, n) + shelfBoardX(n - 1, n)) / 2;
-  const keys: CameraKey[] = [{ t: 0, shot: look(midX - 2.2, 4.9, 9.8, midX, SHELF.y + 0.55, 32) }];
+  const keys: CameraKey[] = [key(0, 21.8, 0.26, 0)];
   for (let i = 0; i < n; i += 1) {
     const mark = shippedMark(i, n);
-    const bx = shelfBoardX(i, n);
-    const blend = (bx - midX) * 0.35;
-    keys.push({
-      t: Math.max(0.06, mark - 0.1),
-      shot: look(midX + blend - 1.8, 4.5, 8.6, midX + blend, SHELF.y + 0.52, 31),
-    });
-    keys.push({
-      t: Math.min(0.94, mark + 0.04),
-      shot: look(midX + blend - 1, 4.3, 8, midX + blend, SHELF.y + 0.5, 30),
-    });
+    const yaw = 0.26 - 0.34 * mark;
+    keys.push(key(Math.min(0.9, mark), 21.5 - 0.6 * mark, yaw, (shelfBoardX(i, n)) * 0.12));
   }
-  keys.push({ t: 0.92, shot: look(midX - 1.2, 3.9, 7.4, midX, SHELF.y + 0.48, 29) });
-  keys.push({ t: 1, shot: look(midX - 0.7, 3.5, 6.8, midX, SHELF.y + 0.46, 28) });
-  return keys;
-}
-
-/** Dollies along the shelf so each landing board is centred when it lands; push-in at the hold. */
-export function createShippedCameraPath(count: number): (t: number) => CameraShot {
-  const keys = cameraKeys(count);
+  keys.push(key(1, 20.8, -0.08, 0));
   return (t: number) => cameraAt(keys, t, scratch);
 }

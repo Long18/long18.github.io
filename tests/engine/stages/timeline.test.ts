@@ -62,9 +62,9 @@ describe('timelineData', () => {
 });
 
 describe('timeline markup', () => {
-  it('keeps the year meter and one tip per year; the 3D set draws road and signs', () => {
+  it('keeps one tip per year; the 3D set draws road and signs', () => {
     const html = render(base);
-    expect(html).toContain('timeline__meter');
+    expect(html).not.toContain('timeline__meter');
     expect(html.match(/timeline__tip /g)?.length).toBe(3);
     expect(html).not.toContain('timeline__road');
     expect(html).not.toContain('timeline__sign');

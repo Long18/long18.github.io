@@ -10,12 +10,27 @@ const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 38 };
  * | 0–1      | high 3/4 dolly in   | pedestal trio  | trio idle; red point| coin fountain   | name+role (t=0)   |
  * | 0–1      | slow yaw on time    | centred focal  | crowd wave cycles   | coins rise/spin | hold pill (HUD)   |
  */
+const FOCUS: [number, number, number] = [0, 1, -1.4];
 const KEYS = [
-  { t: 0, shot: { position: [-1.4, 7.8, 11.5] as [number, number, number], target: [0.55, 0.85, 0] as [number, number, number], fov: 38 } },
-  { t: 1, shot: { position: [-0.9, 7.2, 10.5] as [number, number, number], target: [0.55, 0.85, 0] as [number, number, number], fov: 36 } },
+  {
+    t: 0,
+    shot: {
+      position: [-1.4, 10, 14.4] as [number, number, number],
+      target: FOCUS,
+      fov: 40,
+    },
+  },
+  {
+    t: 1,
+    shot: {
+      position: [-1.1, 9.5, 13.7] as [number, number, number],
+      target: FOCUS,
+      fov: 38,
+    },
+  },
 ];
 
-/** High three-quarter view; subject sits slightly right of frame for the name on the left. */
+/** High three-quarter dolly; focal trio centred in the canvas free band (headline sits in DOM). */
 export function pressStartCameraPath(t: number): CameraShot {
   const shot = cameraAt(KEYS, t, scratch);
   const yaw = pressStartOrbitYaw();

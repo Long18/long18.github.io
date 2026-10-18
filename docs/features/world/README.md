@@ -35,6 +35,10 @@ Explore is special: pan/zoom from `explore-pan.ts` drives `exploreCameraShot` an
 ## Rules
 
 - Do not light the ground with a standard material: it reads grey against the paper fog and page; keep it unlit and take shadows from the overlay.
+- Do not draw an ink outline by scaling the mesh or by a separate rim mesh: capsule ends stretch into thick rings, rims z-fight faces into shards. Use `inkShell` (geometry pushed out along welded normals, drawn `BackSide`) for jellies and coins.
+- Do not let an arm hang against the body: its shell is swallowed and the line breaks into a "C". Arms splay outward (`JELLY.arm.splay`, rotation order `ZXY`) and arm ink is pulled slightly toward the camera in depth (`armOutline`).
+- Do not stand actors inside a prop: the floor or pedestal slices the leg shell into spikes. Pass the floor height as `pose.world.y` (the press-start trio stands on the pedestal top).
+- Do not place press-start trio slots closer than a trio body width (about 1.4): the bodies cut into each other and the outline between them disappears.
 - Do not build world textures from `document`: unit tests run without a DOM and the layer then throws on create.
 
 ## 4. Actors and props
@@ -49,9 +53,9 @@ Coins: `InkCoin` (`src/components/ink/ink-coin.tsx`) in the DOM; `COIN_MESH` / `
 |---|---|---|---|---|
 | `press-start` | `sets/press-start/press-start-set.ts` (pedestal, coin fountain) | `press-start-camera.ts` | Trio on pedestal; crowd world poses | Name, role (`press-start-stage.tsx`) |
 | `player` | `sets/player/player-set.ts` (podium, ink-framed YRS board, 3D pop coins) | `player-camera.ts` | Walker and mates on the podium; bar from `t` | Empty host; copy in panels |
-| `shipped` | `sets/shipped/shipped-set.ts` (ink shelf, colour covers) | `shipped-cast.ts`, `shipped-camera.ts` | Carriers bring boards to shelf marks | Shipped counter (`--shipped`) |
-| `stack` | `sets/stack/stack-set.ts` (lathe basin, 3D skill coins) | `stack-cast.ts`, `stack-camera.ts` | Carriers drop coins into basin | Skills counter (`--collected`, landed not flipped) |
-| `timeline` | `sets/timeline/timeline-set.ts` (tube road, signposts) | `timeline-camera.ts` chase on road curve | Runner and spawns on `timeline-road-curve.ts` | Year meter and milestone tips |
+| `shipped` | `sets/shipped/shipped-set.ts` (ink shelf as long as its boards, colour covers) | `shipped-cast.ts`, `shipped-camera.ts` | Carriers bring boards to shelf marks | Empty host; the counter is the title-corner pill |
+| `stack` | `sets/stack/stack-set.ts` (lathe bowl with a floor, coins heaped in flat layers) | `stack-cast.ts`, `stack-camera.ts` | Carriers drop coins into basin | Empty host; the counter is the title-corner pill |
+| `timeline` | `sets/timeline/timeline-set.ts` (tube road, signposts) | `timeline-camera.ts` chase on road curve | Runner and spawns on `timeline-road-curve.ts` | Milestone tips |
 | `explore` | `sets/explore/explore-set.ts` (zones, roads, props, pins; optional GLB ground) | `explore-camera.ts` | Guide at map corner; points at open card | Input layer + `explore-marker-card.tsx` |
 
 Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` / `timelineStage` in `src/engine/stages/**`.
@@ -68,8 +72,11 @@ Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` 
 
 `tests/engine/world/**` (camera, screen-to-ground, world-layer with injectable renderer), `tests/engine/world/sets/*` layout/curve tests, stage cast tests updated for world coordinates.
 
+- Cameras follow design §16: each frames its subject in the centre third at 1440 and 500, see `docs/features/stages/README.md` §6a for the measured rules. Do not leave a model's origin at its centre on the ground (the YRS board was half buried): lift it by its half height.
+
 ## Known gaps
 
+- Entry bundle must not pull `three`; stage views load in a separate chunk after first paint. Prewarm calls `renderer.compile` and `initTexture` on built sets (§15 Q8); use `?frameProbe=1` in dev for transition rAF ms via `window.__frameProbe`.
 - Stack tap-to-flip was dropped with the DOM coin buttons; the counter tracks landed coins via `--collected` only (W6 ASK: owner may want flip state on a separate DOM control).
 - `press-start-stage.test.tsx` still expects `coin.png` marquee imgs; update when unit tests run.
 - Loader CSS may still target `img` for coins; W1 noted retargeting `.ink-coin` in `loader.css` / `press-start.css` / `player.css`.

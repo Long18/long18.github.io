@@ -1,4 +1,4 @@
-/* ---------- stack stage: DOM counter; basin and coins in the world set ---------- */
+/* ---------- stack stage: basin and coins in the world set ---------- */
 .stack {
   display: grid;
   width: 100%;
@@ -7,28 +7,8 @@
   color: var(--color-ink);
   padding-bottom: 6rem;
 }
-.stack__counter {
-  display: inline-flex;
-  padding-inline: var(--space-3);
-  align-items: center;
-  gap: var(--space-2);
-}
-.stack__count {
-  font-family: var(--font-display);
-  font-weight: 800;
-  counter-set: collected var(--collected, 0);
-}
-.stack__count::before {
-  content: counter(collected);
-}
 @media (max-width: 699px) {
   .stack {
     padding-bottom: 9rem;
   }
-}
-/* The counter sits under the headline, in its safe zone, never over the 3D subject (Q10). */
-.stack__counter {
-  position: absolute;
-  top: calc(16vh + 9.5rem);
-  left: 6vw;
 }

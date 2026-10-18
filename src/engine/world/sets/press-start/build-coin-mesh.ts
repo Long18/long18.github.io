@@ -1,4 +1,5 @@
 import {
+  BackSide,
   CanvasTexture,
   CylinderGeometry,
   DataTexture,
@@ -10,6 +11,7 @@ import {
   RedFormat,
 } from 'three';
 
+import { inkShell } from '../../actors/ink-shell';
 import { COIN_MESH } from '../../props/coin-mesh-params';
 
 const PAPER = '#f4f3ef';
@@ -46,21 +48,23 @@ export function buildCoinMesh(): Group {
   const face = faceStamp();
   const { radius, thickness, rimWidth } = COIN_MESH;
   const disc = new CylinderGeometry(radius, radius, thickness, 24, 1);
-  const rim = new CylinderGeometry(radius + rimWidth, radius + rimWidth, thickness * 0.92, 24, 1);
+  // One inverted-hull shell on welded normals: the old separate rim band z-fought the face into black shards.
+  const shell = inkShell(disc, rimWidth * 0.75);
   const faceM = new MeshToonMaterial({ map: face, gradientMap: ramp });
   const rimM = new MeshBasicMaterial({ color: INK });
+  const shellM = new MeshBasicMaterial({ color: INK, side: BackSide });
   const paperM = new MeshToonMaterial({ color: PAPER, gradientMap: ramp });
   // One disc with per-group materials (side, top cap, bottom cap): two coincident discs z-fight into stripes.
   const body = new Mesh(disc, [rimM, faceM, paperM]);
   body.rotation.x = Math.PI / 2;
-  const band = new Mesh(rim, rimM);
-  band.rotation.x = Math.PI / 2;
+  body.add(new Mesh(shell, shellM));
   const root = new Group();
   root.name = 'coin';
-  root.add(body, band);
+  root.add(body);
   root.userData.dispose = () => {
     disc.dispose();
-    rim.dispose();
+    shell.dispose();
+    shellM.dispose();
     faceM.dispose();
     rimM.dispose();
     paperM.dispose();

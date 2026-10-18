@@ -49,26 +49,27 @@ export function buildStackCoin(name: string, outline: boolean) {
   jelly.arm.dispose();
   jelly.leg.dispose();
   jelly.eye.dispose();
+  jelly.hull?.forEach((g) => g.dispose());
   for (const m of Object.values(jelly.colors)) m.dispose();
   jelly.eyeMaterial.dispose();
 
   const root = new Group();
   const { radius, thickness, rimWidth } = COIN_MESH;
-  const disc = new CylinderGeometry(radius, radius, thickness, 32);
-  const rim = new CylinderGeometry(radius + rimWidth, radius + rimWidth, thickness * 0.92, 32);
-  const paper = new MeshToonMaterial({ color: PAPER, gradientMap: ramp, map: markTexture(name) });
+  const disc = new CylinderGeometry(radius, radius, thickness, 32, 1);
+  const lip = Math.max(0.025, rimWidth * 0.42);
+  const rim = new CylinderGeometry(radius + lip, radius + lip, thickness * 0.14, 32, 1);
+  const paper = new MeshToonMaterial({ color: PAPER, gradientMap: ramp });
   const ink = new MeshToonMaterial({ color: INK, gradientMap: ramp });
-  const body = new Mesh(disc, paper);
+  const face = new MeshToonMaterial({ color: PAPER, gradientMap: ramp, map: markTexture(name) });
+  const body = new Mesh(disc, [ink, face, paper]);
   const edge = new Mesh(rim, ink);
+  edge.position.y = thickness / 2 - 0.02;
   if (jelly.outline) {
     const hull = new Mesh(disc, jelly.outline);
-    hull.scale.setScalar(1 + JELLY.outline * 6);
+    hull.scale.setScalar(1 + JELLY.outline * 3.5);
     body.add(hull);
   }
-  body.rotation.x = Math.PI / 2;
-  edge.rotation.x = Math.PI / 2;
-  edge.position.z = 0.002;
-  root.add(edge, body);
+  root.add(body, edge);
   return {
     root,
     dispose() {
@@ -78,6 +79,7 @@ export function buildStackCoin(name: string, outline: boolean) {
       paper.dispose();
       ink.dispose();
       jelly.outline?.dispose();
+      jelly.armOutline?.dispose();
     },
   };
 }

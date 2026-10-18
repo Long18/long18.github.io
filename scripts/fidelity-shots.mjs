@@ -63,6 +63,8 @@ try {
   for (const width of [1440, 500]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const p = await ctx.newPage();
+    p.on('pageerror', (e) => console.log(width, 'PAGE ERROR', e.message));
+    p.on('console', (m) => m.type() === 'error' && console.log(width, 'CONSOLE ERROR', m.text().slice(0, 300)));
     await p.goto(`${base}/?experience`, { waitUntil: 'load' });
     await p.getByRole('button', { name: 'Accept all' }).click({ timeout: 3000 }).catch(() => {});
     await p.waitForSelector('.loader[data-open]', { state: 'attached', timeout: 30_000 });
@@ -98,11 +100,19 @@ try {
       console.log(width, stage.id, 'shown', await shown(p), 'ruler', (await ruler(p)).toFixed(3));
       await shot(stage.id);
       if (stage.id === 'explore') {
-        const box = await p.locator('.explore-map__input').boundingBox();
-        if (box) {
-          await p.mouse.click(box.x + box.width * 0.52, box.y + box.height * 0.48);
+        const pin = await p.evaluate(() => {
+          const el = document.querySelector('.explore-map__input');
+          const x = el?.getAttribute('data-fidelity-pin-x');
+          const y = el?.getAttribute('data-fidelity-pin-y');
+          return x && y ? { x: Number(x), y: Number(y) } : null;
+        });
+        if (pin && Number.isFinite(pin.x) && Number.isFinite(pin.y) && pin.x > 0 && pin.y > 0) {
+          await p.mouse.click(pin.x, pin.y);
+        } else console.log(width, 'explore pin: no projected coords, using map centre');
+        if (!pin || pin.x <= 0 || pin.y <= 0) {
+          const box = await p.locator('.explore-map__input').boundingBox();
+          if (box) await p.mouse.click(box.x + box.width * 0.52, box.y + box.height * 0.48);
         }
-        // shortcut: clicks a fixed point, which may miss every pin; upgrade by projecting a pin from the set.
         const card = await p.waitForSelector('.explore-map__card', { timeout: 15_000 }).catch(() => null);
         if (card) {
           await wait(p, 900);

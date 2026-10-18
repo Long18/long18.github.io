@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { explorePinUvFromIndex } from '../../../content/explore-map-pin-layout';
 import { stageCopy } from '../../../content/stage-copy';
 import { pickExplorePin } from '../../world/sets/explore/explore-pick';
 import { explorePinScreenPx } from '../../world/sets/explore/explore-pin-project';
@@ -79,6 +80,28 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
       exploreOpenPinRef.world = null;
     };
   }, [openId, ctx.snapshot.explorePins, shot, bounds]);
+
+  useEffect(() => {
+    const el = layer.current;
+    if (!el) return;
+    const fallback = explorePinUvFromIndex(0);
+    const pins = ctx.snapshot.explorePins;
+    let frame = 0;
+    const tick = () => {
+      if (bounds.w >= 1 && bounds.h >= 1) {
+        const pin = pins[0] ?? { u: fallback.u, v: fallback.v };
+        const world = uvToWorld(pin.u, pin.v);
+        const pt = explorePinScreenPx(world.x, world.z, shot, bounds);
+        if (Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
+          el.setAttribute('data-fidelity-pin-x', String(Math.round(pt.x)));
+          el.setAttribute('data-fidelity-pin-y', String(Math.round(pt.y)));
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [ctx.snapshot.explorePins, shot, bounds]);
 
   const project =
     openId && ctx.snapshot.projects.find((p) => p.id === openId && p.published);

@@ -12,8 +12,8 @@ import type { ExploreMaterials } from './explore-map-materials';
 import { uvToWorld } from './explore-map-uv';
 import { textureForUrl } from './explore-texture-cache';
 
-const POLE_H = 0.55;
-const HEAD_R = 0.22;
+const POLE_H = 0.95;
+const HEAD_R = 0.52;
 
 export type ExplorePin = {
   root: Group;

@@ -13,11 +13,23 @@ const focusZ = (PLAYER_PODIUM.z + PLAYER_BOARD.z) * 0.5;
  * | 0–0.6    | push on scroll         | podium focal      | mates trail, walk           | coins pop with bar | subtitle 0–0.85   |
  * | 0.8–1    | hold medium            | board readable    | mates cheer                 | coins visible      | card 0.3–1        |
  */
-const KEYS = [
-  { t: 0, shot: { position: [focusX + 0.6, 7.2, 15.5] as [number, number, number], target: [focusX, 1.15, focusZ] as [number, number, number], fov: 40 } },
-  { t: 0.55, shot: { position: [focusX + 0.35, 6.2, 11.5] as [number, number, number], target: [focusX, 1.08, focusZ] as [number, number, number], fov: 37 } },
-  { t: 1, shot: { position: [focusX + 0.25, 5.5, 9.2] as [number, number, number], target: [focusX, 1.02, focusZ] as [number, number, number], fov: 34 } },
-];
+const LOOK_Y = 0.95;
+const PITCH = 0.72;
+
+/** Camera on a ring around the group: `dist` from the look point, pitched `PITCH` rad above the ground plane. */
+const key = (t: number, dist: number, yaw: number, fov: number) => ({
+  t,
+  shot: {
+    position: [
+      focusX - 0.6 + Math.sin(yaw) * dist * Math.cos(PITCH),
+      LOOK_Y + dist * Math.sin(PITCH),
+      focusZ + Math.cos(yaw) * dist * Math.cos(PITCH),
+    ] as [number, number, number],
+    target: [focusX - 0.6, LOOK_Y, focusZ] as [number, number, number],
+    fov,
+  },
+});
+const KEYS = [key(0, 14.8, 0.34, 38), key(0.55, 14.3, 0.18, 38), key(1, 13.9, 0.06, 38)];
 
 /** Dollies and cranes from wide to medium over the hero and YRS board. */
 export function playerCameraPath(t: number): CameraShot {
