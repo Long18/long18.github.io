@@ -20,7 +20,6 @@ describe('published project order', () => {
       expect(bySlug.get('dopameme')?.started_on).toBe('2026-07');
       expect(bySlug.get('jewel-sort')?.started_on).toBe('2026-05');
       expect(bySlug.get('jewel-sort')?.ended_on).toBe('2026-09');
-      expect(bySlug.get('hexa-block-away')?.started_on).toBe('2025-11');
       expect(bySlug.get('decor-room')?.started_on).toBe('2025-09');
       expect(bySlug.get('tap-music')?.started_on).toBe('2025-09');
       expect(bySlug.get('tap-music')?.ended_on).toBe('2026-07');
@@ -34,6 +33,8 @@ describe('published project order', () => {
       expect((bySlug.get('cat-band')?.sort ?? 0) < (bySlug.get('singing-cats')?.sort ?? 0)).toBe(true);
       expect(bySlug.has('melody-match')).toBe(false);
       expect(bySlug.has('juicy-blast')).toBe(false);
+      // The owner removed hexa-block-away from production on 2026-11-24.
+      expect(bySlug.has('hexa-block-away')).toBe(false);
     }
   });
 });

@@ -23,6 +23,12 @@ CREATE TABLE public.explore_map_pins (
 ALTER TABLE public.explore_map ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.explore_map_pins ENABLE ROW LEVEL SECURITY;
 
+-- API roles (RLS still applies), same as the content tables
+GRANT SELECT ON public.explore_map TO anon, authenticated;
+GRANT SELECT ON public.explore_map_pins TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.explore_map TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.explore_map_pins TO authenticated;
+
 -- explore_map
 CREATE POLICY explore_map_public_select ON public.explore_map
   FOR SELECT TO anon, authenticated

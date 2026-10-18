@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import type { RawContentRows } from './build-snapshot';
+import { stageSiteText } from './fixture-stage-text';
 
 const CONTENT_TABLES = [
   'profile',
@@ -17,6 +18,8 @@ const CONTENT_TABLES = [
   'explore_map',
   'explore_map_pins',
 ] as const;
+
+const OPTIONAL_TABLES: ReadonlySet<string> = new Set(['explore_map', 'explore_map_pins']);
 
 export async function fetchRows(
   supabaseUrl: string,
@@ -41,10 +44,18 @@ export async function fetchRows(
 
   for (const table of CONTENT_TABLES) {
     const { data, error } = await supabase.from(table).select('*');
+    // The explore map tables ship in a migration applied remotely only on the owner's word; until then the build uses the default map.
+    if (error && OPTIONAL_TABLES.has(table) && error.code === 'PGRST205') continue;
     if (error) {
       throw new Error(`Failed to fetch ${table}: ${error.message}`);
     }
     rows[table] = data ?? [];
+  }
+
+  // shortcut: stage copy keys added in code but not yet published fall back to the fixture copy; publish them via the admin to override.
+  const published = new Set(rows.site_text.map((row) => (row as { key: string }).key));
+  for (const row of stageSiteText) {
+    if (!published.has(row.key)) rows.site_text.push(row as RawContentRows['site_text'][number]);
   }
 
   return rows;
