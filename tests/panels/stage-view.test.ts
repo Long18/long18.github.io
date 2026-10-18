@@ -9,11 +9,21 @@ import { listPages } from '../../src/plain/plain-page-list';
 describe('stage copy and plain pages', () => {
   const snapshot = buildSnapshot(snapshotFixture, 'en');
 
-  it('shows the second shipped card in the middle of the stage', () => {
-    const view = stageView(snapshot, '2', 0.5);
-    expect(view.kind).toBe('shipped');
-    if (view.kind !== 'shipped') return;
-    expect(view.card.title).toBe('Ice Breaking Battle');
+  it('gives each stage a corner title, a counter and beat phrases', () => {
+    const shipped = stageView(snapshot, '2', 0.5);
+    expect(shipped.kind).toBe('shipped');
+    expect(shipped.title).toBe('Shipped');
+    expect(shipped.counter?.label).toBe('SHIPPED');
+    expect(shipped.beats.map((beat) => beat.text)).toContain('Ice Breaking Battle');
+    const explore = stageView(snapshot, '5', 0);
+    expect(explore.counter).toBeNull();
+    expect(explore.beats).toEqual([]);
+    expect(explore.tiles.length).toBeGreaterThan(0);
+  });
+
+  it('counts the year the timeline road has reached', () => {
+    const view = stageView(snapshot, '4', 1);
+    expect(view.counter?.value).toMatch(/^\d{4}$/);
   });
 
   it('lists a plain page for every published project in both locales', () => {

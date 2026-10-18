@@ -5,12 +5,10 @@ import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { onExploreOpen } from '../engine/stages/explore/explore-map-events';
 import { translate } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
-import { StageHeadline } from './stage-headline';
+import { StageTitle } from './stage-title';
 import type { StageView } from './stage-view-model';
 
-type ExploreView = Extract<StageView, { kind: 'explore' }>;
-
-export function ExploreLayer({ view }: { view: ExploreView }) {
+export function ExploreLayer({ view }: { view: StageView }) {
   const locale = useExperienceStore((state) => state.locale);
   const [list, setList] = useState(false);
   useEffect(
@@ -23,7 +21,7 @@ export function ExploreLayer({ view }: { view: ExploreView }) {
   );
   return (
     <div className="content explore" data-view={list ? 'list' : 'city'}>
-      <StageHeadline view={view} />
+      <StageTitle view={view} />
       <div className="explore__bar">
         <button
           className="explore__view ink-pill ink-label"

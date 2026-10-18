@@ -1,3 +1,7 @@
+/*
+ * Layer 30: stage text over the full-screen world (design §16).
+ * A small title corner and beat lines in four corner slots; positions come from src/panels/beat-slots.ts.
+ */
 .layer--content {
   position: fixed;
   inset: 0;
@@ -8,144 +12,112 @@
 .content {
   position: absolute;
   inset: 0;
-  display: grid;
-  align-content: end;
-  justify-items: start;
-  gap: var(--space-3);
-  padding: calc(var(--edge-y) + var(--control-size) + var(--space-8)) var(--edge-x) 9.5rem;
   pointer-events: none;
 }
 
-.content[data-place='right'] {
-  justify-items: end;
-}
-
-.content[data-place='center'] {
-  align-content: center;
-  justify-items: center;
-}
-
-.scene__headline {
+.stage-title {
   position: absolute;
-  top: 16vh;
-  left: 6vw;
-  max-width: min(14ch, 80vw);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  pointer-events: none;
+}
+
+.stage-title__text {
+  min-width: 0;
+}
+
+.stage-title__kicker,
+.stage-title__name {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stage-title__kicker {
+  color: var(--color-ink-muted);
+}
+
+.stage-title__name {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.stage-title__counter {
+  flex: none;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  white-space: nowrap;
+}
+
+.beat {
+  position: absolute;
+  display: flex;
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: var(--text-display);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 0 0.5rem var(--color-paper);
   pointer-events: none;
 }
 
-.scene__headline em {
-  font-style: normal;
-  color: inherit;
-  background: linear-gradient(transparent 58%, var(--color-accent-soft) 58% 92%, transparent 92%);
+.beat[data-slot='tl'],
+.beat[data-slot='tr'] {
+  align-items: flex-start;
 }
 
-.scene__headline small {
-  display: block;
-  color: var(--color-ink-muted);
-  font-size: 0.42em;
-  line-height: 1.1;
-  letter-spacing: 0;
+.beat[data-slot='bl'],
+.beat[data-slot='br'] {
+  align-items: flex-end;
 }
 
-.card,
-.entry,
+.beat[data-slot='tr'],
+.beat[data-slot='br'] {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+/* Arrival is out-expo on the clock, so scroll speed never changes it (Q2). */
+.beat[data-phase='in'] {
+  animation: beat-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.beat[data-phase='out'] {
+  animation: beat-out 0.3s ease-out both;
+}
+
+@keyframes beat-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes beat-out {
+  to {
+    opacity: 0;
+  }
+}
+
 .tile,
 .explore__view {
   pointer-events: auto;
 }
 
-.card {
-  width: min(var(--panel-width), 100%);
-  padding: var(--space-5);
-}
-
-.card__eyebrow,
-.card__text,
-.entry__when,
-.entry__what span,
-.tile .ink-label {
-  color: var(--color-ink-muted);
-}
-
-.card__eyebrow,
-.card__title,
-.card__text {
-  margin: 0 0 var(--space-2);
-}
-
-.card__title,
-.entry__what strong,
 .tile strong {
   font-family: var(--font-display);
   font-weight: 700;
 }
 
-.card__title {
-  font-size: var(--text-title);
-  line-height: 1.1;
-}
-
-.card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  padding: 0.2rem 0.6rem;
-  border: var(--border-ink);
-  border-radius: var(--radius-pill);
-}
-
-.card__action {
-  display: block;
-  margin-top: var(--space-4);
-  min-height: var(--control-size);
-  line-height: var(--control-size);
-  background: var(--color-accent);
-  font-weight: 800;
-  text-align: center;
-  text-decoration: none;
-}
-
-.entries,
-.tiles {
-  width: min(34rem, 100%);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.entries {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.entry {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  gap: var(--space-4);
-  align-items: baseline;
-  padding: var(--space-3) var(--space-4);
-}
-
-.entry[aria-current='true'] {
-  background: var(--color-accent);
-}
-
-.entry__what strong,
-.entry__what span {
-  display: block;
+.tile .ink-label {
+  color: var(--color-ink-muted);
 }
 
 .tiles {
@@ -153,6 +125,9 @@
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   gap: var(--space-2);
   width: min(52rem, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .tile {
@@ -165,15 +140,14 @@
 }
 
 @media (max-width: 767px) {
-  .scene__headline {
-    top: max(12vh, 5.5rem);
+  .beat[data-slot] {
+    justify-content: flex-start;
+    text-align: left;
   }
-  .entry {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  /* Only the place being read shows, so the path above it stays in view. */
-  .entry:not([aria-current='true']) {
-    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beat[data-phase] {
+    animation: none;
   }
 }
