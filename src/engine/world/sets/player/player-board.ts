@@ -8,6 +8,7 @@ import {
   MeshToonMaterial,
   NearestFilter,
   RedFormat,
+  SRGBColorSpace,
 } from 'three';
 
 const PAPER = '#f4f3ef';
@@ -22,8 +23,8 @@ type Board = {
 };
 
 const drawFace = (label: string, years: number) => {
-  const w = 320;
-  const h = 400;
+  const w = 640;
+  const h = 800;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -31,16 +32,18 @@ const drawFace = (label: string, years: number) => {
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(8, 8, w - 16, h - 16);
+  ctx.lineWidth = 14;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
   ctx.fillStyle = INK;
-  ctx.font = '700 28px Nunito, system-ui, sans-serif';
+  ctx.font = '800 76px Nunito, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.fillText(label.toUpperCase(), w / 2, 36);
-  ctx.font = '800 120px Baloo 2, system-ui, sans-serif';
-  ctx.fillText(String(years), w / 2, 130);
+  ctx.fillText(label.toUpperCase(), w / 2, 90);
+  ctx.font = '800 380px "Baloo 2", system-ui, sans-serif';
+  ctx.fillText(String(years), w / 2, 220);
   const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   return tex;
 };

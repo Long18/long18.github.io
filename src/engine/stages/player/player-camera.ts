@@ -2,7 +2,7 @@ import { cameraAt } from '../../world/camera-path';
 import type { CameraShot } from '../../world/camera-shot';
 import { PLAYER_BOARD, PLAYER_PODIUM } from '../../world/sets/player/player-layout';
 
-const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 36 };
+const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 36, fitAspect: 1.0 };
 const focusX = (PLAYER_PODIUM.x + PLAYER_BOARD.x) * 0.5;
 const focusZ = (PLAYER_PODIUM.z + PLAYER_BOARD.z) * 0.5;
 
@@ -21,15 +21,16 @@ const key = (t: number, dist: number, yaw: number, fov: number) => ({
   t,
   shot: {
     position: [
-      focusX - 0.6 + Math.sin(yaw) * dist * Math.cos(PITCH),
+      focusX - 0.4 + Math.sin(yaw) * dist * Math.cos(PITCH),
       LOOK_Y + dist * Math.sin(PITCH),
       focusZ + Math.cos(yaw) * dist * Math.cos(PITCH),
     ] as [number, number, number],
-    target: [focusX - 0.6, LOOK_Y, focusZ] as [number, number, number],
+    target: [focusX - 0.4, LOOK_Y, focusZ] as [number, number, number],
     fov,
+    fitAspect: 1.0,
   },
 });
-const KEYS = [key(0, 14.8, 0.34, 38), key(0.55, 14.3, 0.18, 38), key(1, 13.9, 0.06, 38)];
+const KEYS = [key(0, 9.6, 0.34, 38), key(0.55, 9.2, 0.18, 38), key(1, 8.8, 0.06, 38)];
 
 /** Dollies and cranes from wide to medium over the hero and YRS board. */
 export function playerCameraPath(t: number): CameraShot {
