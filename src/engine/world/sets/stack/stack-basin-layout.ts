@@ -1,9 +1,9 @@
 /** Bowl in world units: `floor` is the top of the inside floor the coins rest on; `rim` the lip height. */
 export const BASIN = {
   radius: 2.1,
-  floor: 0.16,
-  floorRadius: 1.25,
-  rim: 0.62,
+  floor: 0.2,
+  floorRadius: 1.4,
+  rim: 0.95,
   dropY: 2.2,
 } as const;
 

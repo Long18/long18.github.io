@@ -1,9 +1,13 @@
 import {
+  CircleGeometry,
+  Color,
   DoubleSide,
+  Float32BufferAttribute,
   Group,
   LatheGeometry,
   Mesh,
-  MeshToonMaterial,
+  MeshBasicMaterial,
+  TorusGeometry,
   Vector2,
 } from 'three';
 
@@ -16,7 +20,9 @@ import type { WorldSet, WorldSetContext } from '../world-set';
 import { BASIN, basinCoinPose, stackSideX } from './stack-basin-layout';
 import { buildStackCoin } from './stack-coin-mesh';
 
-const PAPER = '#f4f3ef';
+const INK = '#14140f';
+/** Colour per lathe point, base to floor centre: pale lip, shading down the inner wall, darkest at the floor centre. */
+const SHADE = ['#e2e0d8', '#e2e0d8', '#ebe9e1', '#f3f2ec', '#f6f5f0', '#d4d1c6', '#b3afa3', '#a29e92'];
 
 /** A bowl: outer wall, lip, sloping inside wall and a flat floor (drawn double-sided). */
 function basinGeo(): LatheGeometry {
@@ -27,10 +33,19 @@ function basinGeo(): LatheGeometry {
     new Vector2(R, 0.1),
     new Vector2(R, BASIN.rim),
     new Vector2(R - 0.2, BASIN.rim),
+    new Vector2(R - 0.45, BASIN.rim - 0.12),
     new Vector2(BASIN.floorRadius, BASIN.floor),
     new Vector2(0, BASIN.floor),
   ];
-  return new LatheGeometry(pts, 48);
+  const geo = new LatheGeometry(pts, 64);
+  // Lathe vertices run point by point within each segment, so a colour per point shades the whole ring.
+  const colour = new Color();
+  const colors: number[] = [];
+  for (let i = 0; i <= 64; i += 1) {
+    for (const c of SHADE) colour.set(c).toArray(colors, colors.length);
+  }
+  geo.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  return geo;
 }
 
 export default {
@@ -38,7 +53,6 @@ export default {
   build(ctx: WorldSetContext): WorldSet {
     const low = ctx.tier === 'low';
     const jelly = createJellyKit(!low);
-    const ramp = jelly.colors.yellow.gradientMap;
     jelly.body.dispose();
     jelly.head.dispose();
     jelly.arm.dispose();
@@ -51,13 +65,31 @@ export default {
 
     const root = new Group();
     const geo = basinGeo();
-    const bowl = new Mesh(geo, new MeshToonMaterial({ color: PAPER, gradientMap: ramp, side: DoubleSide }));
+    const bowlMat = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+    const bowl = new Mesh(geo, bowlMat);
     if (jelly.outline) {
       const hull = new Mesh(geo, jelly.outline);
       hull.scale.setScalar(1 + JELLY.outline * 3);
       bowl.add(hull);
     }
-    root.add(bowl);
+    // Ink lines at the lip and where the wall meets the floor, plus a soft contact shadow on the ground.
+    const inkMat = new MeshBasicMaterial({ color: INK });
+    const lipGeo = new TorusGeometry(BASIN.radius - 0.1, 0.05, 6, 72);
+    const lip = new Mesh(lipGeo, inkMat);
+    lip.rotation.x = Math.PI / 2;
+    lip.position.y = BASIN.rim;
+    const footGeo = new TorusGeometry(BASIN.floorRadius, 0.025, 5, 64);
+    const foot = new Mesh(footGeo, inkMat);
+    foot.rotation.x = Math.PI / 2;
+    foot.position.y = BASIN.floor + 0.012;
+    const shadowGeo = new CircleGeometry(BASIN.radius * 1.22, 48);
+    const shadowMat = new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.16, depthWrite: false });
+    const shadow = new Mesh(shadowGeo, shadowMat);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.006;
+    bowl.add(lip, foot);
+    bowl.position.y = 0.02; // clear of the shadow disc so the base does not hatch against it
+    root.add(shadow, bowl);
 
     const coins = stageDataStack(ctx.snapshot).coins;
     const n = coins.length;
@@ -106,7 +138,10 @@ export default {
       },
       dispose() {
         geo.dispose();
-        (bowl.material as MeshToonMaterial).dispose();
+        bowlMat.dispose();
+        for (const g of [lipGeo, footGeo, shadowGeo]) g.dispose();
+        inkMat.dispose();
+        shadowMat.dispose();
         jelly.outline?.dispose();
         for (const p of piles) p.dispose();
         root.clear();
