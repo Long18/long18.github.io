@@ -3,6 +3,10 @@ import type { HoldTimeline } from './gates/hold';
 import { scrollBounds } from './scroll-bounds';
 import type { StageEnterHold } from './stage-enter-hold';
 import type { Scroll } from './scroll';
+import { SEGMENTS, segmentStarts } from './segments';
+
+/** An auto stage leaves at 99% of its length (the clamp stops 1e-9 short of its end). */
+export const AUTO_ADVANCE_AT = 0.99;
 
 export type RunningStepInput = {
   dtMs: number;
@@ -73,6 +77,13 @@ export function runExperienceRunningStep(input: RunningStepInput): RunningStepRe
     stageHold = null;
   }
   stageHold?.step(dtMs / 1000);
+
+  const following = SEGMENTS[index + 1];
+  const end = SEGMENTS[index]?.end;
+  const open = stageHold?.completed === true || (end === 'auto' && input.locateLocal() >= AUTO_ADVANCE_AT);
+  if (open && following && (end === 'hold' || end === 'auto')) {
+    scroll.release(segmentStarts(input.narrow)[index + 1] ?? scroll.target);
+  }
 
   return {
     moved,

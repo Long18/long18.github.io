@@ -32,6 +32,8 @@ export function easeToward(
 export class Scroll {
   position: number;
   target: number;
+  /** Set when a gate opens: the clamp lets the target reach here, then forgets it. */
+  releaseTo: number | null = null;
   private maxLength: number;
   private viewportHeightPx = 1080;
 
@@ -52,7 +54,14 @@ export class Scroll {
     this.target = clamp(this.target, 0, this.maxLength);
   }
 
+  release(to: number): void {
+    if (this.releaseTo !== null) return;
+    this.releaseTo = to;
+    this.target = to;
+  }
+
   clampTarget(min: number, max: number): void {
+    if (this.releaseTo !== null) max = Math.max(max, this.releaseTo);
     this.target = clamp(this.target, min, max);
     this.position = clamp(this.position, min, max);
   }
@@ -70,11 +79,13 @@ export class Scroll {
     const next = clamp(position, 0, this.maxLength);
     this.target = next;
     this.position = next;
+    this.releaseTo = null;
   }
 
   step(dtMs: number): boolean {
     if (this.position === this.target) return false;
     this.position = easeToward(this.position, this.target, dtMs, this.viewportHeightPx);
+    if (this.releaseTo !== null && this.position >= this.releaseTo) this.releaseTo = null;
     return this.position !== this.target;
   }
 }

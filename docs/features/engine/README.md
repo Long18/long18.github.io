@@ -38,6 +38,7 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 - Do not skip hold segment hooks when `hold.completed` without delivering `p = 1` once: stage tweens never reach their end pose otherwise.
 - Do not leave `gateHolding` set across hand-over when the key never released: the next gate snapshot keeps `holding` true until intent clears it.
 - Do not divide wheel or touch deltas by viewport height before `scrollBy`: Port moves target in viewport-height units with fixed multipliers; dividing by `innerHeight` makes scrolling feel stuck on tall viewports.
+- Do not clamp a `hold` or `auto` stage's scroll to its end without opening the clamp when its gate completes: the running `Experience` stayed stuck at the end of Shipped, Stack and Timeline. `Scroll.release` lets the target reach the next stage start once the stage hold completes, or an auto stage passes `AUTO_ADVANCE_AT`.
 
 ## Known gaps
 
