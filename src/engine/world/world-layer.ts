@@ -8,7 +8,7 @@ import { applyJointPose, HAND_REACH, TURN } from './actors/jelly-person';
 import { jointPose } from './actors/joint-pose';
 import { effectiveFov, type CameraShot } from './camera-shot';
 import { createGroundPlane, createGroundTexture, disposeGroundPlane } from './ground-texture';
-import { warmGpu } from './warm-gpu';
+import { createLateTextureWarmer, warmGpu } from './warm-gpu';
 import { screenToGround } from './screen-to-ground';
 import { lightWorld } from './world-lights';
 import { createSetHost } from './sets/set-host';
@@ -59,6 +59,10 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
   const kit = createJellyKit(!low);
   const props = createPropKit();
   const sets = opts.sets ? createSetHost(scene, { ...opts.sets, tier: opts.tier }) : null;
+  const lateTextures =
+    typeof (renderer as WebGLRenderer).initTexture === 'function'
+      ? createLateTextureWarmer(renderer as WebGLRenderer, scene)
+      : null;
   const pool: Actor[] = [];
   const joint = jointPose('idle', 0);
   const scratch: CameraShot = { position: [0, 9, 16], target: [0, 1, 0], fov: 35 };
@@ -164,6 +168,7 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
       const n = layout(poses);
       if (n === 0 && drawn === 0 && !sets) return;
       drawn = n;
+      lateTextures?.step();
       renderer.render(scene, camera);
     },
     resize,

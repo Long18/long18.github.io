@@ -77,6 +77,7 @@ Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` 
 - Do not stand actors closer than their body width (about 0.55 world units at scale 0.65): shipped crew clumped. The shipped crew is scaled to 0.65 so the shelf and boards stay the subject.
 - Do not draw a canvas font with an unquoted family that has a digit (`Baloo 2`): the whole `font` string is dropped and the old size stays. Quote it.
 - Do not place a set's signs on the camera's lane: the timeline signs stand at the road's left edge, and the camera aims ahead of the runner.
+- Do not leave textures that decode late (Explore covers) to the frame that first shows them: 25 uploads made one 230 ms frame at the Explore entry. `createLateTextureWarmer` uploads one per frame.
 
 ## Known gaps
 
