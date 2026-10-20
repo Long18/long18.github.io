@@ -21,7 +21,7 @@ const runnerPoints = (t: number): Vector3[] => {
 };
 
 const roadPoints = (t: number): Vector3[] =>
-  [t - 0.06, t, t + 0.06].map((u) => {
+  [t - 0.02, t, t + 0.1].map((u) => {
     const p = roadPoint(Math.min(1, Math.max(0, u)));
     return new Vector3(p.x, p.y + 0.2, p.z);
   });

@@ -5,6 +5,7 @@ import { signMark } from '../../../stages/timeline/timeline-vars';
 import { createJellyKit } from '../../actors/jelly-kit';
 import type { WorldSet, WorldSetContext } from '../world-set';
 import { buildRoadMesh } from './timeline-road-mesh';
+import { buildRoadsideMesh } from './timeline-roadside-mesh';
 import { buildSignMesh } from './timeline-sign-mesh';
 
 const factory = {
@@ -14,9 +15,10 @@ const factory = {
     const kit = createJellyKit(!low);
     const root = new Group();
     const parts: Array<{ dispose(): void }> = [kit];
-    const road = buildRoadMesh(kit, !low);
-    parts.push(road);
-    root.add(road.group);
+    const road = buildRoadMesh(kit);
+    const side = buildRoadsideMesh(kit);
+    parts.push(road, side);
+    root.add(road.group, side.group);
     const signs: Group[] = [];
     const { years } = timelineData(ctx.snapshot);
     const n = years.length;
@@ -30,7 +32,6 @@ const factory = {
       root,
       update(_t, _time, _hold, speed = 0) {
         const stir = speed * 0.05;
-        road.group.rotation.y = stir;
         signs.forEach((g, i) => {
           g.rotation.z = stir * (i % 2 ? -1 : 1);
         });
