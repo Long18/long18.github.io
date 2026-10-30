@@ -56,16 +56,30 @@ Coins: `InkCoin` (`src/components/ink/ink-coin.tsx`) in the DOM; `COIN_MESH` / `
 | `shipped` | `sets/shipped/shipped-set.ts` (ink shelf as long as its boards, colour covers) | `shipped-cast.ts`, `shipped-camera.ts` | Carriers bring boards to shelf marks | Empty host; the counter is the title-corner pill |
 | `stack` | `sets/stack/stack-set.ts` (lathe bowl with a floor, coins heaped in flat layers) | `stack-cast.ts`, `stack-camera.ts` | Carriers drop coins into basin | Empty host; the counter is the title-corner pill |
 | `timeline` | `sets/timeline/timeline-set.ts` (tube road, signposts) | `timeline-camera.ts` chase on road curve | Runner and spawns on `timeline-road-curve.ts` | Milestone tips |
-| `explore` | `sets/explore/explore-set.ts` (zones, roads, props, pins; optional GLB ground) | `explore-camera.ts` | Guide at map corner; points at open card | Input layer + `explore-marker-card.tsx` |
+| `explore` | `sets/explore/explore-set.ts` (code-built island, see below; optional GLB ground) | `explore-camera.ts` | Guide at map corner; points at open card | Input layer + `explore-marker-card.tsx` |
 
 Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` / `timelineStage` in `src/engine/stages/**`.
+
+### Explore island (code-built, no asset files)
+
+`explore-map-mesh.ts` builds everything once from `exploreMap` (zones, roads, props) and the pin positions; nothing is created per frame.
+
+- **Terrain** (`explore-terrain.ts`): a rounded, slightly wobbling landmass (extruded, bevelled, ink hull from `inkShell`) with a beach strip, on a sea plane with two shoreline rings. Each zone is a slab with an ink ring: hills are raised, a lake zone gets a pond hole (its water sits below the island top).
+- **Districts** (`explore-district-plan.ts`, pure and seeded by zone id): the kind comes from the id (village, meadow, lake, hills; unknown ids pick one by hash). Villages get houses, meadows tufts, flowers and a farm house, lakes lily pads and shore trees, hills three stepped mounds, pines and rocks; the coast gets trees, rocks and tufts. Props keep off road centre lines and pin feet (`explore-scatter.ts`); hand-placed `props` from the data join the matching kind.
+- **Instancing** (`explore-instances.ts`, `explore-districts-mesh.ts`): one `InstancedMesh` per prop kind plus an ink twin sharing its matrices. Default data: about 830 instances in 98 draw calls, plus 5 per pin. Tier `low` halves the instances and drops the ink twins and hulls (283 instances, 60 draw calls).
+- **Landmarks** (`explore-landmarks.ts`): windmill (sails turn with `time`), town hall with clock tower, lighthouse with dock and boat, a peak with a flag; one per zone, drawn 1.35 times life size.
+- **Roads** (`explore-road-mesh.ts`): ink-edged ribbons with a dashed centre line along the smoothed data polylines; `bridgeSpans` puts a plank bridge wherever a road crosses a pond.
+- **Pins** (`explore-pin-mesh.ts`, `explore-pin-scale.ts`): ink post and foot, an ink-rimmed round board tilted to face the camera, a category-colour ring (game red, web blue, app yellow, tool green) and the cover in its own colours (centre-cropped). `pinScaleAt` scales each pin every frame so its board is 60 px wide at 1440 and 45 px at 500 at any zoom; the pick target is a generous invisible cylinder. The open pin lifts, grows and shows a yellow halo (`exploreOpenPinRef`). Covers load through `explore-texture-cache.ts` and upload one per frame through the late-texture warmer.
+- **Camera** (`explore-camera.ts`): opens at zoom 1 with the whole island inside the 10 px frame and the title corner clear at 1440 and 500 (`tests/engine/world/sets/explore-pin-scale.test.ts`). Wide screens look down at 50 degrees, narrow ones at 66 degrees with the same eye distance, and `fitAspect` 1.25 keeps the island's width on portrait screens. Zoom runs 0.6 to 3, enough for one district to fill the screen.
+- **Card**: beside its pin on wide screens (flips to the left side past 55 % of the width), a compact sheet away from the pin on narrow ones.
+- A `model_path` GLB hides the terrain, districts and roads (pins stay, standing at the code map's heights); a load error leaves the code map visible.
 
 ## 6. Quality tiers
 
 | Tier | World |
 |---|---|
 | `high` / `medium` | Full crowd, ink outline on jellies and road hull, shadows on medium/high, DPR from quality manager |
-| `low` | Half crowd (every other `crowd` pose skipped), no outline pass, DPR 1, simpler explore meshes |
+| `low` | Half crowd (every other `crowd` pose skipped), no outline pass, DPR 1, explore island with half the props and no ink twins |
 | No WebGL | Layer never mounts; DOM text, counters and plain mode still work; no characters or 3D subjects |
 
 ## 7. Tests (written, not run in Wave 3 workers)
@@ -77,6 +91,11 @@ Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` 
 - Do not stand actors closer than their body width (about 0.55 world units at scale 0.65): shipped crew clumped. The shipped crew is scaled to 0.65 so the shelf and boards stay the subject.
 - Do not draw a canvas font with an unquoted family that has a digit (`Baloo 2`): the whole `font` string is dropped and the old size stays. Quote it.
 - Do not place a set's signs on the camera's lane: the timeline signs stand at the road's left edge, and the camera aims ahead of the runner.
+- Do not set `fov` or `aspect` on a `PerspectiveCamera` used only to project or pick without calling `updateProjectionMatrix()`: `explorePinScreenPx` and the pick ray used the default 50 degrees, so cards and clicks drifted from the pins.
+- Do not make the opening zoom bigger than the island: at zoom 1.3 the corners of the map were off screen. The island needs about 46 world units of width plus its shore; `exploreCameraShot` stands back 1.2 map widths at zoom 1.
+- Do not size pins in world units: the same board was 130 px at 500 and 34 px far away at 1440. Scale each pin to a screen size from its own depth (`pinScaleAt`).
+- Do not use fog on the Explore materials: at the camera's distance it washed the whole island to grey; they set `fog: false`.
+- Do not build an extruded `Shape` from (x, z) and rotate the mesh: the map came out mirrored against the pins. `groundShape` uses (x, -z) and the geometry is rotated before use.
 - Do not leave textures that decode late (Explore covers) to the frame that first shows them: 25 uploads made one 230 ms frame at the Explore entry. `createLateTextureWarmer` uploads one per frame.
 
 ## Known gaps
@@ -85,5 +104,6 @@ Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` 
 - Stack tap-to-flip was dropped with the DOM coin buttons; the counter tracks landed coins via `--collected` only (W6 ASK: owner may want flip state on a separate DOM control).
 - `press-start-stage.test.tsx` still expects `coin.png` marquee imgs; update when unit tests run.
 - Loader CSS may still target `img` for coins; W1 noted retargeting `.ink-coin` in `loader.css` / `press-start.css` / `player.css`.
-- No measured frame cost on a mid-range phone; no owner screenshots at 1440 px / 500 px for world sets.
+- No measured frame cost on a mid-range phone; no owner screenshots at 1440 px / 500 px for world sets. Explore island: about 250 draw calls on `high` (98 map plus 5 per pin for 31 pins), 29 k triangles in the map; measured by build counts in `tests/engine/world/sets/explore-map-cost.test.ts`, not by GPU time.
+- Explore island: at 500 px the 31 pins (45 px boards) touch each other around the ring; pin positions are data, so spreading them is an admin job. Roads and pins that cross a raised hills slab sit under or on it (roads draw at a fixed height). The narrow card hides the thumbnail and summary to stay compact.
 - Optional explore GLB and map migration are local-only until the owner approves remote apply (D28).

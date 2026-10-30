@@ -29,6 +29,7 @@ export function ExploreMarkerCard({ project, categoryLabel, screen, bounds, open
       className="explore-map__card ink-card"
       data-actor-anchor="card"
       data-low={low || undefined}
+      data-side={screen.x > bounds.w * 0.55 ? 'left' : 'right'}
       style={style}
     >
       {src ? <img className="ink-photo explore-map__thumb" src={src} alt="" draggable={false} /> : null}

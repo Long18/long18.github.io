@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+
+import { explorePinUvFromIndex } from '../../../../src/content/explore-map-pin-layout';
+import { exploreHandoffShot } from '../../../../src/engine/stages/explore/explore-handoff-shot';
+import { exploreCameraShot } from '../../../../src/engine/stages/explore/explore-camera';
+import { START_ZOOM } from '../../../../src/engine/stages/explore/explore-marker-spot';
+import { uvToWorld } from '../../../../src/engine/world/sets/explore/explore-map-uv';
+import { explorePinScreenPx } from '../../../../src/engine/world/sets/explore/explore-pin-project';
+import { BOARD_D, pinBoardY, pinScaleAt } from '../../../../src/engine/world/sets/explore/explore-pin-scale';
+import { islandOutline } from '../../../../src/engine/world/sets/explore/explore-terrain';
+import { defaultExploreMapRow } from '../../../../src/content/explore-map-defaults';
+import { offsetPolygon, type Pt } from '../../../../src/engine/world/sets/explore/explore-geometry';
+
+const blank = () => ({ position: [0, 0, 0] as [number, number, number], target: [0, 0, 0] as [number, number, number], fov: 0 });
+const FOOT = 0.55;
+
+/** On-screen diameter of the board of the pin at index i, projected through the real camera. */
+function boardPx(view: { w: number; h: number }, i: number, zoom = START_ZOOM) {
+  const shot = exploreCameraShot({ x: 0, y: 0, zoom, vx: 0, vy: 0 }, view, blank());
+  const { u, v } = explorePinUvFromIndex(i);
+  const { x, z } = uvToWorld(u, v);
+  const k = pinScaleAt(shot, view, x, FOOT, z);
+  const y = pinBoardY(FOOT, k);
+  const a = explorePinScreenPx(x - (k * BOARD_D) / 2, z, shot, view, y);
+  const b = explorePinScreenPx(x + (k * BOARD_D) / 2, z, shot, view, y);
+  return Math.hypot(b.x - a.x, b.y - a.y);
+}
+
+describe('pin board size at the opening shot', () => {
+  it('is at least 56 px at 1440 for every pin', () => {
+    for (let i = 0; i < 31; i += 1) expect(boardPx({ w: 1440, h: 900 }, i)).toBeGreaterThanOrEqual(56);
+  });
+  it('is at least 44 px at 500 for every pin', () => {
+    for (let i = 0; i < 31; i += 1) expect(boardPx({ w: 500, h: 900 }, i)).toBeGreaterThanOrEqual(44);
+  });
+  it('stays the same size when zoomed in, so a district keeps readable pins', () => {
+    const a = boardPx({ w: 1440, h: 900 }, 3, START_ZOOM);
+    expect(boardPx({ w: 1440, h: 900 }, 3, 2.2)).toBeCloseTo(a, 0);
+  });
+});
+
+describe('island framing at the opening shot (Q10, Q12)', () => {
+  const zones = defaultExploreMapRow.zones.map((z) => ({
+    poly: z.polygon.map((p) => {
+      const w = uvToWorld(p[0], p[1]);
+      return [w.x, w.z] as Pt;
+    }),
+  }));
+  const shore = offsetPolygon(islandOutline(zones), 1.1);
+  for (const view of [{ w: 1440, h: 900 }, { w: 500, h: 900 }]) {
+    it(`fits the shoreline inside the 10 px frame at ${view.w}`, () => {
+      const shot = exploreHandoffShot(view, blank());
+      for (const [x, z] of shore) {
+        const p = explorePinScreenPx(x, z, shot, view, 0);
+        expect(p.x).toBeGreaterThanOrEqual(10);
+        expect(p.x).toBeLessThanOrEqual(view.w - 10);
+        expect(p.y).toBeGreaterThanOrEqual(10);
+        expect(p.y).toBeLessThanOrEqual(view.h - 10);
+      }
+    });
+    it(`keeps the title corner clear at ${view.w}`, () => {
+      const shot = exploreHandoffShot(view, blank());
+      for (const [x, z] of shore) {
+        const p = explorePinScreenPx(x, z, shot, view, 0);
+        expect(p.x < view.w * 0.24 && p.y < view.h * 0.12).toBe(false);
+      }
+    });
+  }
+});

@@ -25,7 +25,7 @@ mkdirSync(OUT, { recursive: true });
 let server;
 let base = process.env.FIDELITY_URL;
 if (!base) {
-  const port = 4179;
+  const port = Number(process.env.SHOTS_PORT ?? 4179);
   // Own process group: killing only pnpm leaves the vite child listening on the port.
   server = spawn('pnpm', ['exec', 'vite', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore', detached: true });
   base = `http://localhost:${port}`;

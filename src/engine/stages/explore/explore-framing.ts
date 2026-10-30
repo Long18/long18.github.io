@@ -1,4 +1,4 @@
-import type { CameraShot } from '../../world/camera-shot';
+import { effectiveFov, type CameraShot } from '../../world/camera-shot';
 import { EXPLORE_MAP_SIZE } from '../../world/sets/explore/explore-map-uv';
 export type Viewport = { w: number; h: number };
 export type Rect = { left: number; top: number; right: number; bottom: number };
@@ -40,7 +40,7 @@ function project(shot: CameraShot, aspect: number, p: [number, number, number], 
   const cy = lx * uxn + ly * uyn + lz * uzn;
   const cz = lx * fx + ly * fy + lz * fz;
   if (cz <= 0.02) return { x: -1, y: -1 };
-  const tan = Math.tan((shot.fov * Math.PI) / 360);
+  const tan = Math.tan((effectiveFov(shot, aspect) * Math.PI) / 360);
   const ndcX = cx / (cz * tan * aspect);
   const ndcY = cy / (cz * tan);
   return { x: (ndcX + 1) * 0.5 * viewport.w, y: (1 - ndcY) * 0.5 * viewport.h };

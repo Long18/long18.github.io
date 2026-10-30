@@ -4,6 +4,7 @@ import { explorePinUvFromIndex } from '../../../content/explore-map-pin-layout';
 import { stageCopy } from '../../../content/stage-copy';
 import { pickExplorePin } from '../../world/sets/explore/explore-pick';
 import { explorePinScreenPx } from '../../world/sets/explore/explore-pin-project';
+import { pinBoardY, pinScaleAt, PIN_FOOT_GUESS } from '../../world/sets/explore/explore-pin-scale';
 import { uvToWorld } from '../../world/sets/explore/explore-map-uv';
 import type { StageContext } from '../stage-view';
 import { attachExploreInput } from './explore-input';
@@ -11,6 +12,14 @@ import { exploreOpenPinRef } from './explore-open-pin';
 import { ExploreMarkerCard } from './explore-marker-card';
 import { clampPan, type Pan } from './explore-pan';
 import { START_ZOOM } from './explore-marker-spot';
+
+type Shot = import('../../world/camera-shot').CameraShot;
+
+/** Screen px of a pin's board, where its card and the fidelity click aim. */
+function boardPx(x: number, z: number, shot: Shot, bounds: { w: number; h: number }) {
+  const k = pinScaleAt(shot, bounds, x, PIN_FOOT_GUESS, z);
+  return explorePinScreenPx(x, z, shot, bounds, pinBoardY(PIN_FOOT_GUESS, k));
+}
 
 type Props = { ctx: StageContext; pan: Pan; bounds: { w: number; h: number }; shot: import('../../world/camera-shot').CameraShot };
 
@@ -71,7 +80,7 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
     let frame = 0;
     const tick = () => {
       exploreOpenPinRef.world = world;
-      setScreen(explorePinScreenPx(world.x, world.z, shot, bounds));
+      setScreen(boardPx(world.x, world.z, shot, bounds));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -91,7 +100,7 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
       if (bounds.w >= 1 && bounds.h >= 1) {
         const pin = pins[0] ?? { u: fallback.u, v: fallback.v };
         const world = uvToWorld(pin.u, pin.v);
-        const pt = explorePinScreenPx(world.x, world.z, shot, bounds);
+        const pt = boardPx(world.x, world.z, shot, bounds);
         if (Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
           el.setAttribute('data-fidelity-pin-x', String(Math.round(pt.x)));
           el.setAttribute('data-fidelity-pin-y', String(Math.round(pt.y)));
@@ -107,12 +116,12 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
     openId && ctx.snapshot.projects.find((p) => p.id === openId && p.published);
   const category =
     project && ctx.snapshot.categories.find((c) => c.id === project.category_id)?.label;
-  const low = screen.y > bounds.h * 0.55;
+  const low = screen.y > bounds.h * 0.5;
   const openLabel = ctx.snapshot.siteText['stage.shipped.action'] ?? 'Open the project';
 
   return (
     <div className="explore-map" data-tier={ctx.tier}>
-      {copy.hint ? <span className="explore-map__hint ink-pill ink-label">{copy.hint}</span> : null}
+      {copy.hint && !project ? <span className="explore-map__hint ink-pill ink-label">{copy.hint}</span> : null}
       <div ref={layer} className="explore-map__input" />
       {project && category ? (
         <ExploreMarkerCard

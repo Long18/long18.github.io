@@ -49,6 +49,50 @@
   pointer-events: auto;
 }
 
+/* Narrow screens: a compact sheet in the half of the screen away from the pin, clear of the bottom bar (Q12). */
+@media (max-width: 767px) {
+  .explore-map__card {
+    left: 50%;
+    translate: -50% 0;
+    top: auto;
+    bottom: 5.75rem;
+    max-height: calc(100vh - 11rem);
+    overflow: auto;
+  }
+
+  .explore-map__card[data-low] {
+    top: 4.75rem;
+    bottom: auto;
+  }
+
+  .explore-map__thumb,
+  .explore-map__summary {
+    display: none;
+  }
+}
+
+/* Wide screens: the card opens beside its pin (Q12), clear of the pin and the bottom bar. */
+@media (min-width: 768px) {
+  .explore-map__card {
+    max-height: calc(100vh - 9rem);
+    overflow: auto;
+    top: clamp(4.5rem, calc(var(--py, 0.4) * 100vh - 3.5rem), calc(100vh - 29rem));
+  }
+
+  .explore-map__card[data-side='right'] {
+    left: calc(var(--px, 0.5) * 100vw + 2.6rem);
+  }
+
+  .explore-map__card[data-side='left'] {
+    left: calc(var(--px, 0.5) * 100vw - 2.6rem - var(--w));
+  }
+
+  .explore-map__card[data-low] {
+    top: clamp(4.5rem, calc(var(--py, 0.4) * 100vh - 3.5rem), calc(100vh - 29rem));
+    bottom: auto;
+  }
+}
+
 .explore-map__card[data-low] {
   top: auto;
   bottom: calc((1 - var(--py, 0.4)) * 100vh + 1.25rem);
@@ -103,4 +147,10 @@
 .explore-map__open:active {
   box-shadow: var(--shadow-hard-pressed);
   transform: translate(3px, 3px);
+}
+
+@media (min-width: 768px) {
+  .explore-map__thumb {
+    aspect-ratio: 21 / 9;
+  }
 }
