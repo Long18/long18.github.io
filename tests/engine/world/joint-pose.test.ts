@@ -5,9 +5,9 @@ import { walkPhase } from '../../../src/engine/world/actors/walk-phase';
 import type { ActorAction } from '../../../src/engine/world/actors/actor-types';
 
 const ACTIONS: ActorAction[] = [
-  'idle', 'walk', 'run', 'jump', 'carry', 'drop', 'cheer', 'wave', 'lean', 'point',
+  'idle', 'walk', 'run', 'jump', 'carry', 'drop', 'cheer', 'wave', 'lean', 'point', 'talk',
 ];
-const CYCLIC: ActorAction[] = ['idle', 'walk', 'run', 'carry', 'cheer', 'wave'];
+const CYCLIC: ActorAction[] = ['idle', 'walk', 'run', 'carry', 'cheer', 'wave', 'talk'];
 
 describe('jointPose', () => {
   it('is finite at phase 0, 0.5 and 1 for every action', () => {
@@ -53,6 +53,16 @@ describe('jointPose', () => {
   it('wave raises armR and point extends it forward', () => {
     expect(jointPose('wave', 0.25).armR).toBeGreaterThan(2);
     expect(jointPose('point', 1).armR).toBeCloseTo(1.3);
+  });
+
+  it('talk nods the head and gestures with the arms in turn', () => {
+    const heads = [0.1, 0.3, 0.6, 0.8].map((p) => jointPose('talk', p).headTilt);
+    expect(Math.max(...heads) - Math.min(...heads)).toBeGreaterThan(0.1);
+    const a = jointPose('talk', 0.25);
+    const b = jointPose('talk', 0.75);
+    expect(a.armR - b.armR).toBeGreaterThan(0.5);
+    expect(b.armL - a.armL).toBeGreaterThan(0.3);
+    expect(jointPose('talk', 0.25).legL).toBe(0);
   });
 
   it('writes into out and returns it', () => {

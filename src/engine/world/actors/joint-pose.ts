@@ -13,7 +13,7 @@ export type JointPose = {
 };
 
 const TAU = Math.PI * 2;
-const CYCLIC = new Set<ActorAction>(['idle', 'walk', 'run', 'carry', 'cheer', 'wave']);
+const CYCLIC = new Set<ActorAction>(['idle', 'walk', 'run', 'carry', 'cheer', 'wave', 'talk']);
 
 /** Pure pose for an action at `phase`; writes into `out` when given (no other allocation). Cyclic actions wrap, one-shots clamp to 0..1. */
 export function jointPose(
@@ -84,6 +84,15 @@ export function jointPose(
       out.armR = 2.6 + 0.4 * s;
       out.headTilt = 0.08 * s;
       break;
+    case 'talk': {
+      // Two nods and an alternating pair of small hand gestures per cycle.
+      out.bodyY = 0.012 * bob;
+      out.headTilt = 0.12 * Math.sin(p * TAU * 2);
+      out.bodyTilt = 0.04 * s;
+      out.armR = 0.9 + 0.55 * s;
+      out.armL = 0.35 - 0.3 * s;
+      break;
+    }
     case 'lean':
       out.bodyTilt = 0.35 * p;
       out.headTilt = 0.1 * p;

@@ -1,5 +1,5 @@
 export type ActorAction =
-  | 'idle' | 'walk' | 'run' | 'jump' | 'carry' | 'drop' | 'cheer' | 'wave' | 'lean' | 'point';
+  | 'idle' | 'walk' | 'run' | 'jump' | 'carry' | 'drop' | 'cheer' | 'wave' | 'lean' | 'point' | 'talk';
 
 export type ActorColor = 'yellow' | 'blue' | 'red';
 
@@ -12,7 +12,7 @@ export type ActorPose = {
   scale: number;
   facing: 1 | -1;
   action: ActorAction;
-  /** 0..1; cyclic for idle/walk/run/cheer/wave/carry, one-shot for jump/drop/lean/point. */
+  /** 0..1; cyclic for idle/walk/run/cheer/wave/carry/talk, one-shot for jump/drop/lean/point. */
   phase: number;
   prop?: { kind: 'card' | 'coin'; ref: string };
   opacity: number;
