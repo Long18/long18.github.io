@@ -9,10 +9,6 @@ import {
   type Object3D,
 } from 'three';
 
-import { defaultExploreMapRow } from '../../../../content/explore-map-defaults';
-import { explorePinUvFromIndex } from '../../../../content/explore-map-pin-layout';
-import type { ContentSnapshot } from '../../../../content/snapshot/build-snapshot';
-import type { ExploreMapPinRow } from '../../../../content/schema/explore-map';
 import { projectCoverSrc } from '../../../stages/project-cover-src';
 import { effectiveFov } from '../../camera-shot';
 import type { WorldSet, WorldSetContext } from '../world-set';
@@ -21,10 +17,15 @@ import { createExploreMaterials } from './explore-map-materials';
 import { exploreModelPublicUrl } from './explore-media-url';
 import { explorePanBridgeRef } from './explore-pan-bridge';
 import { exploreOpenPinRef } from '../../../stages/explore/explore-open-pin';
-import { buildExplorePin, disposePinGeometry, type ExplorePin } from './explore-pin-mesh';
-import { pinScaleAt } from './explore-pin-scale';
-import { exploreTilt, uvToWorld } from './explore-map-uv';
+import { buildExploreBuilding, disposeBuildingGeometry, type ExploreBuilding } from './explore-building';
+import { buildingKindFor } from './explore-building-geometry';
+import { exploreMapData } from './explore-map-data';
+import { buildMilestone, disposeMilestoneGeometry, PLATE_PX_NARROW, PLATE_PX_WIDE, PLATE_UP, PLATE_W, type ExploreMilestone } from './explore-milestone';
+import { pinScaleAt, screenScaleAt } from './explore-pin-scale';
+import { exploreTilt } from './explore-map-uv';
 import { ACCENT_FALLBACK, CATEGORY_ACCENT } from './explore-palette';
+import { exploreTown } from './explore-town';
+import { HARBOUR, HILLTOP } from './explore-road-curve';
 import { setExplorePicker } from './explore-pick';
 import { disposeTextureCache } from './explore-texture-cache';
 
@@ -32,26 +33,6 @@ const loader = new GLTFLoader();
 const ndc = new Vector2();
 const ray = new Raycaster();
 const pickCam = new PerspectiveCamera();
-
-function mapData(snapshot: ContentSnapshot) {
-  const row = snapshot.exploreMap;
-  return {
-    zones: row?.zones ?? defaultExploreMapRow.zones,
-    roads: row?.roads ?? defaultExploreMapRow.roads,
-    props: row?.props ?? defaultExploreMapRow.props,
-    model_path: row?.model_path ?? defaultExploreMapRow.model_path,
-  };
-}
-
-function pinRows(snapshot: ContentSnapshot): ExploreMapPinRow[] {
-  if (snapshot.explorePins.length > 0) return snapshot.explorePins;
-  const published = snapshot.projects.filter((p) => p.published).sort((a, b) => a.sort - b.sort);
-  return published.map((p, i) => ({
-    project_id: p.id,
-    ...explorePinUvFromIndex(i),
-    zone_id: null,
-  }));
-}
 
 function disposeTree(root: Object3D) {
   root.traverse((node) => {
@@ -73,27 +54,35 @@ function build(ctx: WorldSetContext): WorldSet {
   const ground = new Group();
   const pins = new Group();
   root.add(ground, pins);
-  const data = mapData(ctx.snapshot);
+  const data = exploreMapData(ctx.snapshot);
+  const town = exploreTown(ctx.snapshot);
   const projects = new Map(ctx.snapshot.projects.map((p) => [p.id, p]));
   const slugs = new Map(ctx.snapshot.categories.map((c) => [c.id, c.slug]));
-  const rows = pinRows(ctx.snapshot).filter((pin) => projects.get(pin.project_id)?.published);
-  const feet = rows.map((pin) => {
-    const { x, z } = uvToWorld(pin.u, pin.v);
-    return [x, z] as [number, number];
-  });
-  const map = buildCodeMap(ground, data.zones, data.roads, data.props, feet, mats, low);
+  // Props keep clear of buildings, year posts, the pier and the hilltop.
+  const feet: [number, number][] = [
+    ...town.spots.map((s) => [s.x, s.z] as [number, number]),
+    ...town.posts.map((p) => [p.x, p.z] as [number, number]),
+    [HILLTOP[0], HILLTOP[1]],
+    [HARBOUR[0] - 2, HARBOUR[1]],
+    [HARBOUR[0] - 2, HARBOUR[1] + 3],
+  ];
+  const map = buildCodeMap(ground, data.zones, [town.curve], data.props, feet, mats, low);
   const pickMeshes: Mesh[] = [];
-  const built: ExplorePin[] = [];
+  const built: ExploreBuilding[] = [];
   const footY: number[] = [];
-  for (const pin of rows) {
-    const project = projects.get(pin.project_id)!;
-    const accent = CATEGORY_ACCENT[slugs.get(project.category_id) ?? ''] ?? ACCENT_FALLBACK;
-    const one = buildExplorePin(pin.project_id, pin.u, pin.v, projectCoverSrc(project), accent, mats);
-    footY.push(map.groundAt(one.world.x, one.world.z));
+  for (const spot of town.spots) {
+    const project = projects.get(spot.id)!;
+    const slug = slugs.get(project.category_id) ?? '';
+    const accent = CATEGORY_ACCENT[slug] ?? ACCENT_FALLBACK;
+    const one = buildExploreBuilding(spot, buildingKindFor(slug), projectCoverSrc(project), accent, mats);
+    footY.push(map.groundAt(spot.x, spot.z));
     pins.add(one.root);
     pickMeshes.push(one.pick);
     built.push(one);
   }
+  const marks: ExploreMilestone[] = town.posts.map((post) => buildMilestone(post, mats));
+  const markY = marks.map((m) => map.groundAt(m.world.x, m.world.z));
+  marks.forEach((m) => pins.add(m.root));
   let modelAbort = false;
   const modelUrl = exploreModelPublicUrl(data.model_path);
   if (modelUrl) {
@@ -139,15 +128,24 @@ function build(ctx: WorldSetContext): WorldSet {
       const lift = speed * 0.04;
       const pitch = bridge ? exploreTilt(bridge.bounds.w) : 0;
       for (let i = 0; i < built.length; i += 1) {
-        const pin = built[i]!;
-        const { x, z } = pin.world;
+        const one = built[i]!;
+        const { x, z } = one.world;
         const goal = open && Math.abs(open.x - x) < 0.01 && Math.abs(open.z - z) < 0.01 ? 1 : 0;
-        pin.open += (goal - pin.open) * 0.3;
-        pin.halo.visible = pin.open > 0.5;
-        if (bridge) pin.board.rotation.x = -pitch;
+        one.open += (goal - one.open) * 0.3;
+        one.halo.visible = one.open > 0.5;
+        if (bridge) one.sign.rotation.x = -pitch;
         const k = bridge ? pinScaleAt(bridge.shot, bridge.bounds, x, footY[i]!, z) : 1;
-        pin.root.scale.setScalar(k * (1 + pin.open * 0.12));
-        pin.root.position.y = footY[i]! + lift + pin.open * 0.6 * k;
+        one.root.scale.setScalar(k);
+        one.body.scale.setScalar(Math.min(0.9 * Math.sqrt(k), 1.3) / k);
+        one.body.position.y = one.open * 0.3;
+        one.root.position.y = footY[i]! + lift;
+      }
+      for (let i = 0; i < marks.length; i += 1) {
+        const m = marks[i]!;
+        const px = bridge && bridge.bounds.w < 768 ? PLATE_PX_NARROW : PLATE_PX_WIDE;
+        if (bridge) m.plate.rotation.x = -pitch;
+        m.root.scale.setScalar(bridge ? screenScaleAt(bridge.shot, bridge.bounds, m.world.x, markY[i]!, m.world.z, px, PLATE_W, PLATE_UP) : 1);
+        m.root.position.y = markY[i]!;
       }
       for (const s of map.spin) s.rotation.z = time * 0.7;
     },
@@ -155,7 +153,9 @@ function build(ctx: WorldSetContext): WorldSet {
       modelAbort = true;
       setExplorePicker(null);
       disposeTextureCache();
-      disposePinGeometry();
+      disposeBuildingGeometry();
+      disposeMilestoneGeometry();
+      for (const m of marks) m.dispose();
       mats.dispose();
       disposeTree(root);
     },

@@ -9,6 +9,8 @@ export type ExploreMaterials = {
   road: MeshToonMaterial;
   /** White toon material for instanced props: colour comes from each instance. */
   tint: MeshToonMaterial;
+  /** Toon material that reads each vertex's colour (merged building bodies). */
+  body: MeshToonMaterial;
   /** Shared toon material for one flat colour. */
   toon(color: string): MeshToonMaterial;
   /** Shared unlit material for one flat colour (pin boards read the same under any light). */
@@ -41,8 +43,9 @@ export function createExploreMaterials(outline: boolean): ExploreMaterials {
     return m;
   };
   const paper = toon(PAPER);
-  const road = toon('#efe6d3');
+  const road = toon('#fffdf4');
   const tint = toon('#ffffff');
+  const body = new MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap: ramp, fog: false });
   const ink = new MeshBasicMaterial({ color: INK, fog: false });
   const hull = outline ? new MeshBasicMaterial({ color: INK, side: BackSide, fog: false }) : null;
   return {
@@ -51,12 +54,14 @@ export function createExploreMaterials(outline: boolean): ExploreMaterials {
     outline: hull,
     road,
     tint,
+    body,
     toon,
     flat,
     dispose() {
       for (const m of made.values()) m.dispose();
       for (const m of unlit.values()) m.dispose();
       ink.dispose();
+      body.dispose();
       hull?.dispose();
       ramp.dispose();
     },

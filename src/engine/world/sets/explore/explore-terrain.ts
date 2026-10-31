@@ -9,9 +9,11 @@ import { zoneKind, type ZoneKind } from './explore-district-plan';
 
 export const TOP = 0.45;
 export const WATER_Y = 0.1;
+/** Roads sit a hair above the highest district slab so they never sink into a zone they cross. */
+export const ROAD_Y = TOP + 0.15;
 const DEPTH = 0.95;
 const SHORE = 4.2;
-const SLAB_H: Record<ZoneKind, number> = { village: 0.1, meadow: 0.06, lake: 0.06, hills: 0.4 };
+const SLAB_H: Record<ZoneKind, number> = { village: 0.1, meadow: 0.06, lake: 0.06, hills: 0.12 };
 
 export type TerrainZone = { id: string; color: string; poly: Pt[]; pond: Pt[] | null };
 

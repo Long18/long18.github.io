@@ -9,15 +9,13 @@ import type { ExploreMaterials } from './explore-map-materials';
 import { uvToWorld } from './explore-map-uv';
 import { buildRoads } from './explore-road-mesh';
 import type { Avoid, Spot } from './explore-scatter';
-import { TOP, buildTerrain, type TerrainZone } from './explore-terrain';
+import { buildRoadEnds } from './explore-road-ends';
+import { ROAD_Y, buildTerrain, type TerrainZone } from './explore-terrain';
 
 type MapZone = Pick<ExploreMapZone, 'id' | 'color' | 'polygon'>;
 
-/** Roads sit a hair above the village slab so they never sink into a zone they cross. */
 /** Landmarks are drawn larger than life so they read at the opening zoom. */
 const LANDMARK_SCALE = 1.35;
-
-export const ROAD_Y = TOP + 0.13;
 
 export type CodeMap = {
   /** Height of the ground at (x, z): island top, a raised slab, or the pond surface. */
@@ -50,12 +48,12 @@ function dataProps(props: ExploreMapProp[]): { extras: Partial<PropSpots>; fixed
 
 /**
  * The code-built island: sea and rounded landmass, a district per zone (props from the zone's kind and id, seeded),
- * a landmark each, ink-edged roads with bridges. Built once; the tier only changes prop counts and outlines.
+ * a landmark each, the ink-edged time road (world-space polylines) with bridges and its two ends. Built once; the tier only changes prop counts and outlines.
  */
 export function buildCodeMap(
   root: Group,
   zones: MapZone[],
-  roads: [number, number][][],
+  roads: Pt[][],
   props: ExploreMapProp[],
   pinFeet: Pt[],
   mats: ExploreMaterials,
@@ -65,10 +63,9 @@ export function buildCodeMap(
     const poly = z.polygon.map(world);
     return { id: z.id, color: z.color, poly, pond: zoneKind(z.id) === 'lake' ? roundPolygon(pondPolygon(poly), 3.2, 6) : null };
   });
-  const roadsW = roads.map((r) => r.map(world));
   const terrain = buildTerrain(tz, mats);
   root.add(terrain.group);
-  const avoid: Avoid = { roads: roadsW, pins: pinFeet, roadClear: 1.25, pinClear: 1.5 };
+  const avoid: Avoid = { roads, pins: pinFeet, roadClear: 1.6, pinClear: 2.5 };
   const { extras, fixed } = dataProps(props);
   const plans = tz.map((z) =>
     planDistrict(z, avoid, low, fixed.filter((f) => pointInPolygon(f[0], f[1], z.poly)), z.pond),
@@ -88,6 +85,7 @@ export function buildCodeMap(
     root.add(mark.group);
     if (mark.spin) spin.push(mark.spin);
   });
-  root.add(buildRoads(roadsW, tz.flatMap((z) => (z.pond ? [z.pond] : [])), ROAD_Y, mats));
+  root.add(buildRoads(roads, tz.flatMap((z) => (z.pond ? [z.pond] : [])), ROAD_Y, mats));
+  root.add(buildRoadEnds(mats, terrain.groundAt));
   return { groundAt: terrain.groundAt, spin, plans };
 }

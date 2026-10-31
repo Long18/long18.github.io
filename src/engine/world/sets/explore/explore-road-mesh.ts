@@ -5,8 +5,8 @@ import type { ExploreMaterials } from './explore-map-materials';
 import { part } from './explore-part';
 import { WOOD } from './explore-palette';
 
-const EDGE = 0.66;
-const HALF = 0.5;
+const EDGE = 0.85;
+const HALF = 0.68;
 const DASH = 0.55;
 const GAP = 0.5;
 const DASH_HALF = 0.05;

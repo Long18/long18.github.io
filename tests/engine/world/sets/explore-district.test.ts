@@ -134,7 +134,7 @@ describe('terrain', () => {
       const p = zones.find((z) => z.id === id)!.poly;
       return [(p[0]![0] + p[2]![0]) / 2, (p[0]![1] + p[2]![1]) / 2] as const;
     };
-    expect(t.groundAt(...c('hills'))).toBeGreaterThan(TOP + 0.2);
+    expect(t.groundAt(...c('hills'))).toBeGreaterThan(TOP + 0.08);
     expect(t.groundAt(...c('lake'))).toBe(WATER_Y);
     expect(t.groundAt(-19, 0)).toBeCloseTo(TOP);
     expect(pointInPolygon(...c('lake'), pondPolygon(lake.poly))).toBe(true);
