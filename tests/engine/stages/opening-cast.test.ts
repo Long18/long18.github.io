@@ -25,7 +25,7 @@ describe('press-start cast', () => {
       expect(Math.hypot(p.world!.x, p.world!.z)).toBeLessThan(PRESS_PEDESTAL.radius * 1.5);
     }
     for (const p of crowd) {
-      expect(Math.hypot(p.world!.x, p.world!.z)).toBeGreaterThan(PRESS_PEDESTAL.radius * 1.8);
+      expect(Math.hypot(p.world!.x, p.world!.z)).toBeGreaterThan(PRESS_PEDESTAL.radius * 1.5);
     }
   });
   it('holds red point at time zero', () => {

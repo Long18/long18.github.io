@@ -1,17 +1,20 @@
 /** World layout for the press-start gate set (pedestal at origin). */
-export const PRESS_PEDESTAL = { radius: 1.35, height: 0.32 } as const;
+export const PRESS_PEDESTAL = { radius: 1.65, height: 0.32 } as const;
 
 /** Shallow triangle so the three bodies (about 1.4 wide at trio scale) never cut into each other. */
 const TRIO_SLOTS = [
-  { x: -1.05, z: 0.45 },
-  { x: 0, z: -0.55 },
-  { x: 1.05, z: 0.45 },
+  { x: -1.15, z: 0.4 },
+  { x: 0, z: -0.5 },
+  { x: 1.15, z: 0.4 },
 ] as const;
 
 /** Trio slots on the pedestal top (the cylinder is centred on the floor): yellow left, blue centre (back), red right. */
 export function pressTrioWorld(index: 0 | 1 | 2): { x: number; z: number; y: number } {
   return { ...TRIO_SLOTS[index], y: PRESS_PEDESTAL.height / 2 };
 }
+
+/** Ground radius of an actor's body per unit of scale (the bodies are round and wide); no two actors' circles may cross. */
+export const ACTOR_RADIUS = 0.62;
 
 export type PressActor = {
   id: string;
@@ -24,8 +27,8 @@ export type PressActor = {
   crowd: boolean;
 };
 
-const CROWD_SCALE = { sm: 0.62, md: 0.8 } as const;
-const TRIO_SCALE = 1.15;
+const CROWD_SCALE = { sm: 0.55, md: 0.58 } as const;
+const TRIO_SCALE = 0.92;
 const crowd = (id: number, color: PressActor['color'], size: keyof typeof CROWD_SCALE, x: number, z: number, flag = true): PressActor => ({
   id: `crowd-${id}`,
   color,
@@ -45,15 +48,15 @@ const trio = (i: 0 | 1 | 2): PressActor => ({
 
 /**
  * Cast order is the ActorPose order: six crowd members (pairs left, right and back, listed A0 B0 A1 B1 C0 C1),
- * then the trio. Every pair stands about 1.2 apart so they can face each other inside the 500 px frame.
+ * then the trio. Pairs A and B stand beside the pedestal (never behind the trio on screen), pair C far back flanking the fountain, so no body hides another.
  */
 export const PRESS_ACTORS: readonly PressActor[] = [
-  crowd(0, 'red', 'md', -2.35, -2.0),
-  crowd(1, 'blue', 'md', 2.35, -2.0),
-  crowd(2, 'yellow', 'md', -1.55, -2.85),
-  crowd(3, 'yellow', 'sm', 1.55, -2.85),
-  crowd(4, 'blue', 'sm', -0.85, -4.4, false),
-  crowd(5, 'red', 'md', 0.85, -4.4, false),
+  crowd(0, 'red', 'md', -3.4, -0.3),
+  crowd(1, 'blue', 'md', 3.4, -0.3),
+  crowd(2, 'yellow', 'sm', -2.55, -0.4),
+  crowd(3, 'yellow', 'sm', 2.55, -0.4),
+  crowd(4, 'blue', 'sm', -1.9, -6.2, false),
+  crowd(5, 'red', 'md', 1.9, -6.2, false),
   trio(0),
   trio(1),
   trio(2),

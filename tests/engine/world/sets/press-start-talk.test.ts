@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { PRESS_GROUPS } from '../../../../src/engine/world/sets/press-start/press-start-layout';
 import {
   BUBBLE_FACES,
+  BUBBLE_TYPING,
+  TYPING_S,
+  bubbleFaceAt,
   bubbleEnvelope,
   kickCoin,
   newTalkState,
@@ -105,5 +108,20 @@ describe('press-start conversation schedule', () => {
     expect(e.alpha).toBe(1);
     bubbleEnvelope(0.97, e);
     expect(e.alpha).toBe(0);
+  });
+});
+
+describe('typing beat', () => {
+  it('shows the dots for under 0.6 s, then the real face for the rest of the turn', () => {
+    expect(TYPING_S).toBeLessThan(0.6);
+    expect(bubbleFaceAt(0, 5)).toBe(BUBBLE_TYPING);
+    expect(bubbleFaceAt((TYPING_S - 0.01) / TALK_TURN, 5)).toBe(BUBBLE_TYPING);
+    expect(bubbleFaceAt((TYPING_S + 0.01) / TALK_TURN, 5)).toBe(5);
+    expect(bubbleFaceAt(0.9, 5)).toBe(5);
+  });
+  it('rotates every word face through the groups over a minute', () => {
+    const seen = new Set<number>();
+    for (let t = 0; t < 60; t += TALK_TURN) for (const g of [0, 1, 2, 3]) seen.add(talkState(g, t + 1).bubble);
+    for (let f = 0; f < BUBBLE_FACES; f += 1) expect(seen.has(f)).toBe(true);
   });
 });

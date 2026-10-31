@@ -8,7 +8,7 @@ const H = 136;
 const SCALE = 2;
 const FONT = '"Baloo 2", Nunito, system-ui, sans-serif';
 
-export type BubbleFace = { kind: 'gamepad' | 'coin' | 'bang' | 'what' } | { kind: 'word'; text: string };
+export type BubbleFace = { kind: 'gamepad' | 'coin' | 'bang' | 'what' | 'typing' } | { kind: 'word'; text: string };
 
 const body = (ctx: CanvasRenderingContext2D) => {
   ctx.lineJoin = 'round';
@@ -68,6 +68,15 @@ const coin = (ctx: CanvasRenderingContext2D) => {
   glyph(ctx, 'L', 48);
 };
 
+const typing = (ctx: CanvasRenderingContext2D) => {
+  ctx.fillStyle = INK;
+  for (const x of [-26, 0, 26]) {
+    ctx.beginPath();
+    ctx.arc(W / 2 + x, 56, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+};
+
 /** Draws one bubble (paper fill, ink outline, tail down) onto `canvas`, `SCALE` times the logical size. */
 export function paintBubble(canvas: HTMLCanvasElement, face: BubbleFace): void {
   canvas.width = W * SCALE;
@@ -79,6 +88,7 @@ export function paintBubble(canvas: HTMLCanvasElement, face: BubbleFace): void {
   if (face.kind === 'gamepad') gamepad(ctx);
   else if (face.kind === 'coin') coin(ctx);
   else if (face.kind === 'bang') glyph(ctx, '!', 78);
+  else if (face.kind === 'typing') typing(ctx);
   else if (face.kind === 'what') glyph(ctx, '?', 78);
   else if (face.kind === 'word') glyph(ctx, face.text, 42);
 }

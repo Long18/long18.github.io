@@ -1,20 +1,26 @@
 import { BufferGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type CanvasTexture } from 'three';
 
 import { stageCopy } from '../../../../content/stage-copy';
+import { stageSiteText } from '../../../../content/snapshot/fixture-stage-text';
 import type { ContentSnapshot } from '../../../../content/snapshot/build-snapshot';
 import { BUBBLE_ASPECT, makeBubbleTexture, paintBubble, type BubbleFace } from './press-start-bubble-art';
 import { PRESS_ACTORS, PRESS_GROUPS } from './press-start-layout';
-import { BUBBLE_BANG, BUBBLE_FACES, bubbleEnvelope, newTalkState, talkState } from './press-start-talk';
+import { BUBBLE_BANG, BUBBLE_FACES, bubbleEnvelope, bubbleFaceAt, newTalkState, talkState } from './press-start-talk';
 
 const BUBBLE_H = 1.0;
 const HOLD_FROM = 0.12;
 const env = { scale: 0, alpha: 0 };
 const st = newTalkState();
 
+/** Icons, the six words (published copy, else the fixture copy that CI fills in), then the typing dots. */
 const faces = (snapshot: ContentSnapshot): BubbleFace[] => {
   const copy = stageCopy(snapshot, snapshot.locale, 'press-start');
-  const words = [1, 2, 3, 4, 5, 6].map((n): BubbleFace => ({ kind: 'word', text: copy[`bubble-${n}`] ?? '...' }));
-  return [{ kind: 'gamepad' }, { kind: 'coin' }, { kind: 'bang' }, { kind: 'what' }, ...words];
+  const words = [1, 2, 3, 4, 5, 6].map((n): BubbleFace => {
+    const key = `bubble-${n}`;
+    const fixture = stageSiteText.find((r) => r.key === `stage.press-start.${key}`)?.value;
+    return { kind: 'word', text: copy[key] ?? fixture?.[snapshot.locale] ?? key };
+  });
+  return [{ kind: 'gamepad' }, { kind: 'coin' }, { kind: 'bang' }, { kind: 'what' }, ...words, { kind: 'typing' }];
 };
 
 /** One ink speech bubble per conversation group; each face is drawn to a texture once, on first use. */
@@ -22,7 +28,7 @@ export function buildPressBubbles(snapshot: ContentSnapshot, reduced: boolean, h
   const root = new Group();
   root.name = 'bubbles';
   const art = faces(snapshot);
-  const textures: (CanvasTexture | undefined)[] = new Array(BUBBLE_FACES).fill(undefined);
+  const textures: (CanvasTexture | undefined)[] = new Array(BUBBLE_FACES + 1).fill(undefined);
   const texture = (i: number) => (textures[i] ??= makeBubbleTexture(art[i]!));
   const geometry: BufferGeometry = new PlaneGeometry(BUBBLE_H * BUBBLE_ASPECT, BUBBLE_H).translate(0, BUBBLE_H / 2, 0);
   const meshes = PRESS_GROUPS.map((_g, g) => {
@@ -66,7 +72,7 @@ export function buildPressBubbles(snapshot: ContentSnapshot, reduced: boolean, h
         } else bubbleEnvelope(reduced ? 0.5 : st.p, env);
         mesh.visible = env.alpha > 0.01 && env.scale > 0.01;
         if (!mesh.visible) return;
-        const face = holding ? BUBBLE_BANG : st.bubble;
+        const face = holding ? BUBBLE_BANG : reduced ? st.bubble : bubbleFaceAt(st.p, st.bubble);
         if (mesh.userData.face !== face) {
           mesh.userData.face = face;
           const m = mesh.material as MeshBasicMaterial;

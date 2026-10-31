@@ -22,7 +22,7 @@ export const filmViewFor = (aspect: number): FilmView => ({
 
 const LIFT = 0.9;
 /** Portrait screens see less sideways, so every shot widens its fov by up to this many degrees. */
-const PORTRAIT_FOV = 6;
+const PORTRAIT_FOV = 17;
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 
 const wide = (v: FilmView): CameraShot => ({
@@ -70,8 +70,8 @@ export function filmKeys(v: FilmView): readonly FilmKey[] {
       { t: 2.2, focus: 0, shot: zoom(-1, 0, v) },
       { t: 5, focus: 0, shot: zoom(-1, 1, v) },
       { t: 7.4, focus: -1, shot: w },
-      { t: 9.4, focus: -1, shot: orbit(w, 0.2) },
-      { t: 12, focus: -1, shot: orbit(w, -0.2) },
+      { t: 9.4, focus: -1, shot: orbit(w, 0.12) },
+      { t: 12, focus: -1, shot: orbit(w, -0.12) },
       { t: 14.2, focus: 1, shot: zoom(1, 0, v) },
       { t: 16.4, focus: 1, shot: zoom(1, 1, v) },
       { t: FILM_PERIOD, focus: -1, shot: w },
@@ -86,7 +86,7 @@ const holds = new WeakMap<FilmView, CameraShot>();
 export const holdShot = (v: FilmView): CameraShot => {
   let h = holds.get(v);
   if (!h) {
-    h = { position: [0, 9 - LIFT * v.lift, 13], target: [0, 1 - LIFT * v.lift, -1.3], fov: 37 + PORTRAIT_FOV * v.lift };
+    h = { position: [0, 9 - LIFT * v.lift, 13 + 1.3 * v.lift], target: [0, 1 - LIFT * v.lift, -1.3], fov: 37 + PORTRAIT_FOV * v.lift };
     holds.set(v, h);
   }
   return h;

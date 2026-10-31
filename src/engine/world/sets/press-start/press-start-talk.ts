@@ -6,6 +6,12 @@ export const TALK_TURN = 2.4;
 /** Bubble faces: 0 gamepad, 1 coin, 2 "!", 3 "?", 4..9 the words `bubble-1..6`. */
 export const BUBBLE_FACES = 10;
 export const BUBBLE_BANG = 2;
+/** Face index of the "typing" dots, shown for the first `TYPING_S` seconds of a turn before the word or icon. */
+export const BUBBLE_TYPING = BUBBLE_FACES;
+export const TYPING_S = 0.5;
+
+/** The face a bubble wears `p` (0..1) into a turn whose face is `bubble`: typing dots first, then the real one. */
+export const bubbleFaceAt = (p: number, bubble: number): number => (p * TALK_TURN < TYPING_S ? BUBBLE_TYPING : bubble);
 
 export type Reaction = 'none' | 'jump' | 'cheer' | 'kick';
 export type TalkState = {

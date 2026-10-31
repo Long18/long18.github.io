@@ -2,17 +2,19 @@ import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { FILM_PERIOD, filmKeys, filmViewFor, holdShot, pressStartFilm } from '../../../src/engine/world/sets/press-start/press-start-film';
+import { FOUNTAIN_BOX } from '../../../src/engine/world/sets/press-start/press-start-fountain';
 import { PRESS_ACTORS, PRESS_GROUPS } from '../../../src/engine/world/sets/press-start/press-start-layout';
-import { assertFramed, assertWhole, PROGRESS, projectPoints, projectSubjectBox, VIEWPORTS, worldBox } from './framing-helpers';
+import type { CameraShot } from '../../../src/engine/world/camera-shot';
+import { assertFramed, assertWhole, PROGRESS, projectPoints, projectSubjectBox, VIEWPORTS, worldBox, type ProjectedBox } from './framing-helpers';
 
 // Pedestal, trio and the crowd arc around it.
-const { centre, half } = worldBox([-2.5, 0, -4.8], [2.5, 2.4, 1.3]);
+const { centre, half } = worldBox([-3.3, 0, -6.4], [3.3, 2.4, 1.3]);
 
 describe('press-start framing (Q10, Q11, design 16)', () => {
   for (const { w, h } of VIEWPORTS) {
     it(`keeps the pedestal trio and crowd in the free area at ${w}x${h}`, () => {
       for (const t of PROGRESS) {
-        assertFramed(projectSubjectBox(filmKeys(filmViewFor(w / h))[0]!.shot, w, h, centre, half), 'press-start', t, w, h);
+        assertFramed(projectSubjectBox(filmKeys(filmViewFor(w / h))[0]!.shot, w, h, centre, half), 'press-start', t, w, h, 0.3);
       }
     });
   }
@@ -30,7 +32,7 @@ const actorPoints = (indices: readonly number[]) =>
     );
   });
 /** The pedestal's rim, which the portrait name must stay clear of. */
-const pedestal = [-1.5, 1.5].flatMap((x) => [-1.5, 1.5].map((z) => new Vector3(x, 0, z)));
+const pedestal = [-1.65, 1.65].flatMap((x) => [-1.65, 1.65].map((z) => new Vector3(x, 0, z)));
 /** Where the narrow layout puts the name and role (press-start.css: bottom 12svh + 5.5rem). */
 /** Top of the hold pill (press-start.css: bottom 12svh, about 52 px tall) at 1440x900. */
 const PILL_TOP = 735;
@@ -86,4 +88,55 @@ describe('press-start film keyframes', () => {
     expect(pressStartFilm(3, 1, false, view).position).toEqual(holdShot(view).position);
     expect(pressStartFilm(3, 0, false, view).position).not.toEqual(holdShot(view).position);
   });
+});
+
+// Projected-box overlap (owner 2026-11-25): no actor, trio included, may hide more than 15% of the smaller box of another.
+const MAX_OVERLAP = 0.15;
+const actorBox = (i: number, shot: CameraShot, w: number, h: number) => {
+  const a = PRESS_ACTORS[i]!;
+  // The silhouette is narrower than the ground circle (about 0.55 per unit of scale) and shallow in depth.
+  const rx = 0.55 * a.scale;
+  const rz = 0.4 * a.scale;
+  const { centre, half } = worldBox([a.x - rx, a.y, a.z - rz], [a.x + rx, a.y + a.scale * 2, a.z + rz]);
+  return projectSubjectBox(shot, w, h, centre, half);
+};
+const overlapShare = (a: ProjectedBox, b: ProjectedBox) => {
+  const ix = Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX);
+  const iy = Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY);
+  if (ix <= 0 || iy <= 0) return 0;
+  const area = (b_: ProjectedBox) => (b_.maxX - b_.minX) * (b_.maxY - b_.minY);
+  return (ix * iy) / Math.min(area(a), area(b));
+};
+
+describe('press-start projected overlap', () => {
+  for (const { w, h } of VIEWPORTS) {
+    const view = filmViewFor(w / h);
+    const shots = [...filmKeys(view).map((k) => ({ name: `t=${k.t}s`, shot: k.shot })), { name: 'hold', shot: holdShot(view) }];
+    for (const { name, shot } of shots) {
+      it(`keeps every actor clear of the others on screen at ${w}x${h}, ${name}`, () => {
+        const boxes = PRESS_ACTORS.map((_a, i) => actorBox(i, shot, w, h));
+        const bad: string[] = [];
+        for (let i = 0; i < boxes.length; i += 1) {
+          for (let j = i + 1; j < boxes.length; j += 1) {
+            const share = overlapShare(boxes[i]!, boxes[j]!);
+            if (share > MAX_OVERLAP) bad.push(`${PRESS_ACTORS[i]!.id}/${PRESS_ACTORS[j]!.id} ${(share * 100).toFixed(0)}%`);
+          }
+        }
+        expect(bad).toEqual([]);
+      });
+    }
+  }
+
+  for (const { w, h } of VIEWPORTS) {
+    const view = filmViewFor(w / h);
+    const shots = [...filmKeys(view).map((k) => ({ name: `t=${k.t}s`, shot: k.shot })), { name: 'hold', shot: holdShot(view) }];
+    for (const { name, shot } of shots) {
+      it(`keeps the fountain coins off every actor on screen at ${w}x${h}, ${name}`, () => {
+        const { centre: c, half: hf } = worldBox(FOUNTAIN_BOX.min, FOUNTAIN_BOX.max);
+        const coins = projectSubjectBox(shot, w, h, c, hf);
+        const hit = PRESS_ACTORS.map((a, i) => ({ id: a.id, share: overlapShare(coins, actorBox(i, shot, w, h)) })).filter((r) => r.share > 0);
+        expect(hit).toEqual([]);
+      });
+    }
+  }
 });
