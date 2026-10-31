@@ -1,5 +1,6 @@
 import { stageCopy } from '../content/stage-copy';
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
+import { newestFirst } from '../engine/stages/explore/explore-order';
 import { playerData } from '../engine/stages/player/player-data';
 import { shippedProjects } from '../engine/stages/shipped/shipped-projects';
 import { stageDataStack } from '../engine/stages/stage-data';
@@ -67,9 +68,7 @@ export function stageView(snapshot: ContentSnapshot, segmentId: string, localPro
     allLabel: copy['first-chip'] ?? '',
     tiles:
       kind === 'explore'
-        ? snapshot.projects
-            .filter((project) => project.published)
-            .map((project) => ({
+        ? newestFirst(snapshot.projects.filter((project) => project.published)).map((project) => ({
               slug: project.slug,
               title: project.title,
               label: snapshot.categories.find((category) => category.id === project.category_id)?.label ?? '',

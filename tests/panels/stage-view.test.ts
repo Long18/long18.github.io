@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildSnapshot } from '../../src/content/snapshot/build-snapshot';
+import { loadSnapshot } from '../../src/content/snapshot/load-snapshot';
 import { snapshotFixture } from '../../src/content/snapshot/fixture';
 import { bedFrequency } from '../../src/engine/audio/stage-bed';
 import { stageView } from '../../src/panels/stage-view-model';
@@ -36,5 +37,11 @@ describe('stage copy and plain pages', () => {
   it('gives each stage its own bed note', () => {
     expect(bedFrequency('3')).not.toBe(bedFrequency('1'));
     expect(bedFrequency('missing')).toBe(bedFrequency('1'));
+  });
+
+  it('lists Explore tiles newest first, the road read backwards', () => {
+    const real = loadSnapshot('en');
+    const years = stageView(real, '5', 0).tiles.map((tile) => real.projects.find((p) => p.slug === tile.slug)!.started_on);
+    expect([...years].sort().reverse()).toEqual(years);
   });
 });
