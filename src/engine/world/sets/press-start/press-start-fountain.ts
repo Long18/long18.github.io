@@ -13,6 +13,9 @@ type Slot = { mesh: Group; phase: number; x: number; z: number };
 export function buildPressFountain(ctx: WorldSetContext): {
   root: Group;
   tick(time: number, speed?: number): void;
+  /** World position of coin `i` (after the last tick). */
+  coinAt(i: number, out: { x: number; y: number; z: number }): void;
+  count: number;
   dispose(): void;
 } {
   const root = new Group();
@@ -37,13 +40,20 @@ export function buildPressFountain(ctx: WorldSetContext): {
     for (const s of slots) {
       const wave = still ? 0.5 : (Math.sin(time * 1.4 + s.phase) + 1) * 0.5;
       s.mesh.position.y = 0.2 + wave * H;
-      s.mesh.rotation.x = Math.PI / 2;
+      s.mesh.rotation.x = -0.4; // the body already stands upright; tilt the face up toward the high camera
       s.mesh.rotation.y = s.phase + (still ? 0 : time * 0.5 + spin);
     }
   };
   return {
     root,
     tick,
+    count: N,
+    coinAt(i, out) {
+      const m = slots[i % N]!.mesh.position;
+      out.x = root.position.x + m.x;
+      out.y = root.position.y + m.y;
+      out.z = root.position.z + m.z;
+    },
     dispose() {
       for (const fn of dispose) fn();
     },

@@ -84,7 +84,7 @@ Beat phrases are site text `stage.<id>.beat-1..n` (EN and VI) in `supabase/seed.
 
 ## 8. Press-start
 
-World set `press-start-set.ts`: pedestal, coin fountain, crowd layout. Cast `createPressStartCast()` uses world `{ x, z }`; camera `pressStartCameraPath` plus slow orbit via `syncPressStartOrbit(time)`. DOM `press-start-stage.tsx`: profile `headline` and `subtitle` only. Without WebGL: name and role still show; no trio or fountain.
+World set `press-start-set.ts`: pedestal, coin fountain, crowd layout. Cast `createPressStartCast()` uses world `{ x, z }`; camera `pressStartCameraPath` follows the time-based film written by the set (`syncPressStartFilm`); crowd pairs talk in turns with speech bubbles (see `docs/features/world/README.md`, press-start gate). DOM `press-start-stage.tsx`: profile `headline` and `subtitle` only. Without WebGL: name and role still show; no trio or fountain.
 
 ## 9. Player
 

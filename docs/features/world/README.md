@@ -28,7 +28,7 @@ Architecture: `three` may import only under `src/engine/world/**` (`tests/archit
 
 ## 3. Camera
 
-Pure helpers: `cameraAt` in `src/engine/world/camera-path.ts`, `CameraShot` in `camera-shot.ts`, default dollies in `default-shots.ts`. Each `StageView` may export `cameraPath(t)` returning position, target and fov; the host falls back to defaults when omitted. Press-start also syncs a slow ±8° orbit via `syncPressStartOrbit(time)` because orbit is time-based, not scroll-based.
+Pure helpers: `cameraAt` in `src/engine/world/camera-path.ts`, `CameraShot` in `camera-shot.ts`, default dollies in `default-shots.ts`. Each `StageView` may export `cameraPath(t)` returning position, target and fov; the host falls back to defaults when omitted. Press-start is a looping film on clock time (the gate holds `t = 0`): the set writes the shot with `syncPressStartFilm(time, hold, reduced, aspect)` and `pressStartCameraPath` returns it, see the press-start gate section below.
 
 Explore is special: pan/zoom from `explore-pan.ts` drives `exploreCameraShot` and shares state through `explorePanBridgeRef` so the set, camera and input layer stay aligned.
 
@@ -51,7 +51,7 @@ Coins: `InkCoin` (`src/components/ink/ink-coin.tsx`) in the DOM; `COIN_MESH` / `
 
 | Stage | Set module | Camera | Cast highlights | DOM keeps |
 |---|---|---|---|---|
-| `press-start` | `sets/press-start/press-start-set.ts` (pedestal, coin fountain) | `press-start-camera.ts` | Trio on pedestal; crowd world poses | Name, role (`press-start-stage.tsx`) |
+| `press-start` | `sets/press-start/press-start-set.ts` (pedestal, coin fountain, bubbles, effects) | `press-start-camera.ts` reads `press-start-film.ts` | Trio on pedestal; three crowd pairs talk in turns | Name, role (`press-start-stage.tsx`) |
 | `player` | `sets/player/player-set.ts` (podium, ink-framed YRS board, 3D pop coins) | `player-camera.ts` | Walker and mates on the podium; bar from `t` | Empty host; copy in panels |
 | `shipped` | `sets/shipped/shipped-set.ts` (ink shelf as long as its boards, colour covers) | `shipped-cast.ts`, `shipped-camera.ts` | Carriers bring boards to shelf marks | Empty host; the counter is the title-corner pill |
 | `stack` | `sets/stack/stack-set.ts` (lathe bowl with a floor, coins heaped in flat layers) | `stack-cast.ts`, `stack-camera.ts` | Carriers drop coins into basin | Empty host; the counter is the title-corner pill |
@@ -59,6 +59,21 @@ Coins: `InkCoin` (`src/components/ink/ink-coin.tsx`) in the DOM; `COIN_MESH` / `
 | `explore` | `sets/explore/explore-set.ts` (code-built island, see below; optional GLB ground) | `explore-camera.ts` | Guide at map corner; points at open card | Input layer + `explore-marker-card.tsx` |
 
 Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` / `timelineStage` in `src/engine/stages/**`.
+
+### Press-start gate (alive)
+
+The gate is a small piece of theatre on `time`, not on scroll. Owner brief: after the models load they must not just stand there.
+
+- **Conversations** (`press-start-talk.ts`, pure): `PRESS_GROUPS` in `press-start-layout.ts` pairs the cast (A left, B right, C behind the fountain, D the yellow and blue on the pedestal; red keeps pointing). `talkState(group, time)` gives speaker, listener, bubble face, reaction and `quiet` from `time` alone (turns of 2.4 s, groups staggered). The speaker plays `talk` (head nods, small alternating hand gestures in `joint-pose.ts`); the listener idles, then in the turn tail jumps, cheers, or the speaker kicks a coin to the listener on a short arc (`press-start-kick.ts`). C and D take turns being quiet so their bubbles do not stack. The cast (`press-start-cast.ts`) and the set both call the same functions, so nothing is passed between them.
+- **Bubbles** (`press-start-bubbles.ts`, `press-start-bubble-art.ts`): one ink bubble (paper fill, ink outline, tail) per group, facing the camera, over the speaker. Each face is drawn once to a 2x `CanvasTexture` (gamepad, coin, `!`, `?`, or one of `stage.press-start.bubble-1..6` from content) and repainted when `document.fonts` is ready. Pop-in overshoots, fade-out ends before the next turn.
+- **Camera** (`press-start-film.ts`): an 18 s loop on `time`: wide, push in on pair A, wide, a slow orbit, push in on pair B, wide; smooth between keys, first and last key equal. `filmViewFor(aspect)` pushes harder on landscape and lifts the subject on portrait so the pedestal clears the name (500 px) and the hold pill (1440 px). The pointer rig still applies on top.
+- **Effects** (`src/engine/world/effects/point-pool.ts`, `sprite-textures.ts`, `press-start-effects.ts`): pooled `Points` for dust where a jump lands, glints on the fountain coins and the confetti burst; fixed arrays, nothing allocated per frame.
+- **Hold** (`hold` 0..1): above 0.12 everyone turns toward the camera and every bubble shows `!`; the camera eases to `holdShot`; from 0.8 all cheer, from 0.92 all jump, and confetti bursts at 0.85.
+- **Reduced motion**: time is 0, so the cast stands in a still pose (one talker per pair), bubbles are static, the camera stays on the wide shot, no particles.
+- **Tier low**: crowd pair B is hidden (crowd flags are listed A B A B so the layer's every-other rule removes only B; its bubble and coin go too), no glints, fewer confetti.
+- Do not flag both members of a crowd pair in an order that alternates them (`A0 A1 B0 B1`): the low tier hides every second flagged actor and every pair loses its partner.
+- Do not read `time` for the camera inside `cameraPath(t)`: it only gets scroll progress, which is 0 at the gate. The set writes the shot each frame instead.
+- Do not make the zoom keys tighter without running `tests/engine/world/press-start-framing.test.ts`: the trio, the focus pair and their bubbles must stay inside the HUD and dock bands at 1440 and 500.
 
 ### Explore island (code-built, no asset files)
 

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   PRESS_PEDESTAL,
-  pressCrowdWorld,
+  PRESS_ACTORS,
+  PRESS_GROUPS,
+  PRESS_YAW,
   pressTrioWorld,
 } from '../../../../src/engine/world/sets/press-start/press-start-layout';
 
@@ -25,30 +27,29 @@ describe('press-start layout', () => {
       }
     }
   });
-  it('places the crowd outside the pedestal radius', () => {
-    const left = pressCrowdWorld('left', 0, 0);
-    const right = pressCrowdWorld('right', 1, 1);
-    expect(Math.hypot(left.x, left.z)).toBeGreaterThan(PRESS_PEDESTAL.radius * 2);
-    expect(Math.hypot(right.x, right.z)).toBeGreaterThan(PRESS_PEDESTAL.radius * 2);
-    // The arc flanks the pedestal: one side per half of the frame.
-    expect(left.x).toBeLessThan(-PRESS_PEDESTAL.radius);
-    expect(right.x).toBeGreaterThan(PRESS_PEDESTAL.radius);
+  it('keeps the crowd outside the pedestal, with pairs close enough to talk', () => {
+    for (const a of PRESS_ACTORS.slice(0, 6)) expect(Math.hypot(a.x, a.z)).toBeGreaterThan(PRESS_PEDESTAL.radius * 2);
+    for (const [i, j] of PRESS_GROUPS.slice(0, 3)) {
+      const d = Math.hypot(PRESS_ACTORS[i].x - PRESS_ACTORS[j].x, PRESS_ACTORS[i].z - PRESS_ACTORS[j].z);
+      expect(d).toBeGreaterThan(0.85);
+      expect(d).toBeLessThan(1.8);
+    }
   });
-  it('spaces crowd ranks on the arc without overlapping slots', () => {
-    const leftRanks = [0, 1, 2, 3, 4].map((r) => pressCrowdWorld('left', r, r % 2));
-    const rightRanks = [0, 1, 2, 3, 4].map((r) => pressCrowdWorld('right', r, r % 2));
-    const minGap = 0.85;
-    const dist = (a: { x: number; z: number }, b: { x: number; z: number }) =>
-      Math.hypot(a.x - b.x, a.z - b.z);
-    for (let i = 0; i < leftRanks.length; i += 1) {
-      for (let j = i + 1; j < leftRanks.length; j += 1) {
-        expect(dist(leftRanks[i], leftRanks[j])).toBeGreaterThan(minGap);
+  it('never overlaps two actors', () => {
+    for (let i = 0; i < PRESS_ACTORS.length; i += 1) {
+      for (let j = i + 1; j < PRESS_ACTORS.length; j += 1) {
+        const a = PRESS_ACTORS[i];
+        const b = PRESS_ACTORS[j];
+        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(0.85);
       }
     }
-    for (let i = 0; i < rightRanks.length; i += 1) {
-      for (let j = i + 1; j < rightRanks.length; j += 1) {
-        expect(dist(rightRanks[i], rightRanks[j])).toBeGreaterThan(minGap);
-      }
-    }
+  });
+  it('faces crowd partners toward each other', () => {
+    expect(PRESS_YAW[0]).toBeGreaterThan(0);
+    expect(PRESS_YAW[2]).toBeLessThan(0);
+  });
+  it('keeps a low-tier pair intact: the flagged order hides only the B pair', () => {
+    const hidden = PRESS_ACTORS.filter((a) => a.crowd).filter((_a, i) => (i + 1) % 2 === 0);
+    expect(hidden.map((a) => a.id)).toEqual(['crowd-1', 'crowd-3']);
   });
 });

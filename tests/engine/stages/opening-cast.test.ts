@@ -12,7 +12,7 @@ describe('press-start cast', () => {
     expect(poses).toHaveLength(CROWD.length + 3);
     expect(poses.every((p) => p.world)).toBe(true);
     expect(poses.find((p) => p.id === 'trio-red')?.action).toBe('point');
-    expect(poses.filter((p) => p.action === 'wave').length).toBeGreaterThan(0);
+    expect(poses.filter((p) => p.action === 'talk').length).toBeGreaterThan(0);
   });
   it('returns the same array every call', () => {
     expect(pressStartStage.cast!(0, {}, 0)).toBe(pressStartStage.cast!(0, {}, 9));
