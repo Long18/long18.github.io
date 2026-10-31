@@ -12,7 +12,7 @@ const PLATE_H = 0.75;
 const POST_H = 0.55;
 export const PLATE_UP = POST_H + PLATE_H / 2;
 export const PLATE_PX_WIDE = 48;
-export const PLATE_PX_NARROW = 40;
+export const PLATE_PX_NARROW = 32;
 
 const shared = {
   frame: new BoxGeometry(PLATE_W + 0.12, PLATE_H + 0.12, 0.06),

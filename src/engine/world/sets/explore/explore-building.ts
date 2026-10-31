@@ -14,6 +14,8 @@ export type ExploreBuilding = {
   body: Group;
   /** Tilted sign group; the set re-pitches it to face the camera. */
   sign: Group;
+  /** The two sign legs; hidden with the sign. */
+  legs: Group;
   /** Yellow halo, shown while the building's card is open. */
   halo: Group;
   pick: Mesh;
@@ -21,6 +23,8 @@ export type ExploreBuilding = {
   world: { x: number; z: number };
   /** 0..1 open amount the set eases each frame. */
   open: number;
+  /** Eased sign size factor from the narrow-screen declutter (1 = full board). */
+  lod: number;
 };
 
 const FRAME = 0.16;
@@ -111,7 +115,7 @@ export function buildExploreBuilding(
     const cached = textureForUrl(coverUrl, apply);
     if (cached) apply(cached);
   }
-  return { root, body, sign, halo, pick, projectId: spot.id, world: { x: spot.x, z: spot.z }, open: 0 };
+  return { root, body, sign, legs, halo, pick, projectId: spot.id, world: { x: spot.x, z: spot.z }, open: 0, lod: 1 };
 }
 
 /** Releases the geometry every building shares; call once when the set goes. */

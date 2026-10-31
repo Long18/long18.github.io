@@ -22,6 +22,8 @@ import { buildingKindFor } from './explore-building-geometry';
 import { exploreMapData } from './explore-map-data';
 import { buildMilestone, disposeMilestoneGeometry, PLATE_PX_NARROW, PLATE_PX_WIDE, PLATE_UP, PLATE_W, type ExploreMilestone } from './explore-milestone';
 import { pinScaleAt, screenScaleAt } from './explore-pin-scale';
+import { narrowSignGoal } from './explore-sign-goal';
+import { SIGN_FULL } from './explore-sign-lod';
 import { exploreTilt } from './explore-map-uv';
 import { ACCENT_FALLBACK, CATEGORY_ACCENT } from './explore-palette';
 import { exploreTown } from './explore-town';
@@ -83,6 +85,10 @@ function build(ctx: WorldSetContext): WorldSet {
   const marks: ExploreMilestone[] = town.posts.map((post) => buildMilestone(post, mats));
   const markY = marks.map((m) => map.groundAt(m.world.x, m.world.z));
   marks.forEach((m) => pins.add(m.root));
+  // Newest first: the recent stretch keeps its full boards when signs crowd on a narrow screen.
+  const priority = built.map((_, i) => built.length - 1 - i);
+  const sig = new Array<number>(10).fill(Number.NaN);
+  let lodGoal: number[] = built.map(() => SIGN_FULL);
   let modelAbort = false;
   const modelUrl = exploreModelPublicUrl(data.model_path);
   if (modelUrl) {
@@ -127,6 +133,20 @@ function build(ctx: WorldSetContext): WorldSet {
       const open = exploreOpenPinRef.world;
       const lift = speed * 0.04;
       const pitch = bridge ? exploreTilt(bridge.bounds.w) : 0;
+      if (bridge) {
+        const { shot, bounds } = bridge;
+        const narrow = bounds.w < 768;
+        const openIdx = open ? built.findIndex((b) => Math.abs(open.x - b.world.x) < 0.01 && Math.abs(open.z - b.world.z) < 0.01) : -1;
+        const now = [...shot.position, ...shot.target, bounds.w, bounds.h, openIdx];
+        if (now.some((v, j) => v !== sig[j])) {
+          now.forEach((v, j) => (sig[j] = v));
+          if (!narrow) lodGoal = built.map(() => SIGN_FULL);
+          else {
+            const feet = (list: { world: { x: number; z: number } }[], ys: number[]) => list.map((o, i) => ({ x: o.world.x, z: o.world.z, y: ys[i]! }));
+            lodGoal = narrowSignGoal(shot, bounds, feet(built, footY), feet(marks, markY), priority, openIdx);
+          }
+        }
+      }
       for (let i = 0; i < built.length; i += 1) {
         const one = built[i]!;
         const { x, z } = one.world;
@@ -136,7 +156,12 @@ function build(ctx: WorldSetContext): WorldSet {
         if (bridge) one.sign.rotation.x = -pitch;
         const k = bridge ? pinScaleAt(bridge.shot, bridge.bounds, x, footY[i]!, z) : 1;
         one.root.scale.setScalar(k);
-        one.body.scale.setScalar(Math.min(0.9 * Math.sqrt(k), 1.3) / k);
+        one.lod += (lodGoal[i]! - one.lod) * 0.35;
+        const shown = one.lod > 0.05;
+        one.sign.visible = shown;
+        one.legs.visible = shown && one.lod > 0.6;
+        one.sign.scale.setScalar(Math.max(0.01, one.lod));
+        one.body.scale.setScalar((Math.min(0.9 * Math.sqrt(k), 1.3) * (bridge && bridge.bounds.w < 768 ? 0.6 : 1)) / k);
         one.body.position.y = one.open * 0.3;
         one.root.position.y = footY[i]! + lift;
       }

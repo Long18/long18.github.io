@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { explorePinUvFromIndex } from '../../../content/explore-map-pin-layout';
 import { stageCopy } from '../../../content/stage-copy';
 import { pickExplorePin } from '../../world/sets/explore/explore-pick';
 import { explorePinScreenPx } from '../../world/sets/explore/explore-pin-project';
-import { pinBoardY, pinScaleAt, PIN_FOOT_GUESS } from '../../world/sets/explore/explore-pin-scale';
-import { uvToWorld } from '../../world/sets/explore/explore-map-uv';
+import { pinBoardY, pinScaleAt, PIN_FOOT_GUESS, SIGN_Z } from '../../world/sets/explore/explore-pin-scale';
+import { exploreTown } from '../../world/sets/explore/explore-town';
 import type { StageContext } from '../stage-view';
 import { attachExploreInput } from './explore-input';
 import { exploreOpenPinRef } from './explore-open-pin';
@@ -15,10 +14,10 @@ import { START_ZOOM } from './explore-marker-spot';
 
 type Shot = import('../../world/camera-shot').CameraShot;
 
-/** Screen px of a pin's board, where its card and the fidelity click aim. */
+/** Screen px of a building's sign (it stands `SIGN_Z` in front), where its card and the fidelity click aim. */
 function boardPx(x: number, z: number, shot: Shot, bounds: { w: number; h: number }) {
   const k = pinScaleAt(shot, bounds, x, PIN_FOOT_GUESS, z);
-  return explorePinScreenPx(x, z, shot, bounds, pinBoardY(PIN_FOOT_GUESS, k));
+  return explorePinScreenPx(x, z + SIGN_Z * k, shot, bounds, pinBoardY(PIN_FOOT_GUESS, k));
 }
 
 type Props = { ctx: StageContext; pan: Pan; bounds: { w: number; h: number }; shot: import('../../world/camera-shot').CameraShot };
@@ -72,10 +71,8 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
       exploreOpenPinRef.world = null;
       return;
     }
-    const pin = ctx.snapshot.explorePins.find((p) => p.project_id === openId);
-    const u = pin?.u ?? 0.5;
-    const v = pin?.v ?? 0.5;
-    const world = uvToWorld(u, v);
+    const spot = exploreTown(ctx.snapshot).byId.get(openId);
+    const world = { x: spot?.x ?? 0, z: spot?.z ?? 0 };
     exploreOpenPinRef.world = world;
     let frame = 0;
     const tick = () => {
@@ -88,19 +85,17 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
       cancelAnimationFrame(frame);
       exploreOpenPinRef.world = null;
     };
-  }, [openId, ctx.snapshot.explorePins, shot, bounds]);
+  }, [openId, ctx.snapshot, shot, bounds]);
 
   useEffect(() => {
     const el = layer.current;
     if (!el) return;
-    const fallback = explorePinUvFromIndex(0);
-    const pins = ctx.snapshot.explorePins;
+    const { spots } = exploreTown(ctx.snapshot);
     let frame = 0;
     const tick = () => {
       if (bounds.w >= 1 && bounds.h >= 1) {
-        const pin = pins[0] ?? { u: fallback.u, v: fallback.v };
-        const world = uvToWorld(pin.u, pin.v);
-        const pt = boardPx(world.x, world.z, shot, bounds);
+        const spot = spots[Math.floor(spots.length / 2)] ?? { x: 0, z: 0 };
+        const pt = boardPx(spot.x, spot.z, shot, bounds);
         if (Number.isFinite(pt.x) && Number.isFinite(pt.y)) {
           el.setAttribute('data-fidelity-pin-x', String(Math.round(pt.x)));
           el.setAttribute('data-fidelity-pin-y', String(Math.round(pt.y)));
@@ -110,7 +105,7 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [ctx.snapshot.explorePins, shot, bounds]);
+  }, [ctx.snapshot, shot, bounds]);
 
   const project =
     openId && ctx.snapshot.projects.find((p) => p.id === openId && p.published);

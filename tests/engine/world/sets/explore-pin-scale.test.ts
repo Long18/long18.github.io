@@ -7,7 +7,8 @@ import { START_ZOOM } from '../../../../src/engine/stages/explore/explore-marker
 import { exploreTown } from '../../../../src/engine/world/sets/explore/explore-town';
 import { uvToWorld } from '../../../../src/engine/world/sets/explore/explore-map-uv';
 import { explorePinScreenPx } from '../../../../src/engine/world/sets/explore/explore-pin-project';
-import { BOARD_D, SIGN_Z, pinBoardY, pinScaleAt } from '../../../../src/engine/world/sets/explore/explore-pin-scale';
+import { declutterSigns, overlapShare } from '../../../../src/engine/world/sets/explore/explore-sign-lod';
+import { BOARD_D, SIGN_H, SIGN_Z, boardTargetPx, pinBoardY, pinScaleAt } from '../../../../src/engine/world/sets/explore/explore-pin-scale';
 import { islandOutline } from '../../../../src/engine/world/sets/explore/explore-terrain';
 import { defaultExploreMapRow } from '../../../../src/content/explore-map-defaults';
 import { offsetPolygon, type Pt } from '../../../../src/engine/world/sets/explore/explore-geometry';
@@ -67,4 +68,24 @@ describe('island framing at the opening shot (Q10, Q12)', () => {
       }
     });
   }
+});
+
+describe('narrow declutter at the 500×900 opening shot', () => {
+  it('leaves no two visible sign rects overlapping more than 10 % of the smaller', () => {
+    const view = { w: 500, h: 900 };
+    const shot = exploreHandoffShot(view, blank());
+    const wpx = boardTargetPx(view.w);
+    const rects = spots.map((s) => {
+      const k = pinScaleAt(shot, view, s.x, FOOT, s.z);
+      const c = explorePinScreenPx(s.x, s.z + SIGN_Z * k, shot, view, pinBoardY(FOOT, k));
+      return { x: c.x, y: c.y, w: wpx, h: (wpx * SIGN_H) / BOARD_D };
+    });
+    const f = declutterSigns(rects, rects.map((_, i) => rects.length - 1 - i));
+    const shown = rects.map((r, i) => ({ ...r, w: r.w * f[i]!, h: r.h * f[i]! })).filter((r) => r.w > 0);
+    expect(shown.length).toBeGreaterThan(spots.length / 2);
+    for (let a = 0; a < shown.length; a += 1) for (let b = a + 1; b < shown.length; b += 1) expect(overlapShare(shown[a]!, shown[b]!)).toBeLessThanOrEqual(0.1);
+  });
+  it('keeps the first-priority sign a full board and hides the one it covers', () => {
+    expect(declutterSigns([{ x: 0, y: 0, w: 45, h: 28 }, { x: 5, y: 0, w: 45, h: 28 }], [1, 0])).toEqual([0, 1]);
+  });
 });

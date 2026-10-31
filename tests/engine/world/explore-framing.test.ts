@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { explorePinUvFromIndex } from '../../../src/content/explore-map-pin-layout';
 import { exploreHandoffShot } from '../../../src/engine/stages/explore/explore-handoff-shot';
 import { exploreFreeArea, exploreSubjectBox } from '../../../src/engine/stages/explore/explore-framing';
 import { explorePinScreenPx } from '../../../src/engine/world/sets/explore/explore-pin-project';
-import { uvToWorld } from '../../../src/engine/world/sets/explore/explore-map-uv';
+import { curveAt, timeRoadCurve } from '../../../src/engine/world/sets/explore/explore-road-curve';
 
 const focalInside = (box: { left: number; top: number; right: number; bottom: number }, zone: typeof box) => {
   const cx = (box.left + box.right) / 2;
@@ -27,10 +26,9 @@ describe('explore framing (Q10, Q11)', () => {
       const subject = exploreSubjectBox(shot, viewport);
       expect(focalInside(subject, zone)).toBe(true);
       expect(tallEnough(subject, zone)).toBe(true);
-      const pin = uvToWorld(explorePinUvFromIndex(0).u, explorePinUvFromIndex(0).v);
+      const harbour = curveAt(timeRoadCurve([]), 0.6);
       if (viewport.w >= 900) {
-        const guide = { x: pin.x - 2.8, z: pin.z - 2.4 };
-        const gp = explorePinScreenPx(guide.x, guide.z, shot, viewport);
+        const gp = explorePinScreenPx(harbour.x, harbour.z, shot, viewport);
         expect(gp.x).toBeGreaterThanOrEqual(zone.left);
         expect(gp.x).toBeLessThanOrEqual(zone.right);
         expect(gp.y).toBeGreaterThanOrEqual(zone.top);
