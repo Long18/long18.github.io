@@ -15,6 +15,7 @@ describe('stage copy and plain pages', () => {
     expect(shipped.kind).toBe('shipped');
     expect(shipped.title).toBe('Shipped');
     expect(shipped.counter?.label).toBe('SHIPPED');
+    expect(shipped.allProjects).toBe('See all projects');
     expect(shipped.beats.map((beat) => beat.text)).toContain('Ice Breaking Battle');
     const explore = stageView(snapshot, '5', 0);
     expect(explore.counter).toBeNull();

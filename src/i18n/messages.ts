@@ -25,12 +25,13 @@ const en = {
   'hud.language.other.vi': 'EN',
   'hud.loader.aria': 'Loading',
   'hud.loader.unit': 'loading',
+  'hud.loader.hint': 'tap to drop a friend',
   'hud.region.aria': 'Interface controls',
   'hud.ruler.aria': 'Stages',
   'hud.sound.label': 'Sound',
   'hud.stage.label': 'LV {stage}',
   'explore.list': 'List',
-  'explore.map': 'Map',
+  'shipped.allProjects': 'See all projects',
 } as const;
 
 const vi: Record<keyof typeof en, string> = {
@@ -58,12 +59,13 @@ const vi: Record<keyof typeof en, string> = {
   'hud.language.other.vi': 'EN',
   'hud.loader.aria': 'Đang tải',
   'hud.loader.unit': 'đang tải',
+  'hud.loader.hint': 'chạm để thả một bạn',
   'hud.region.aria': 'Điều khiển giao diện',
   'hud.ruler.aria': 'Các màn',
   'hud.sound.label': 'Âm thanh',
   'hud.stage.label': 'LV {stage}',
   'explore.list': 'Danh sách',
-  'explore.map': 'Bản đồ',
+  'shipped.allProjects': 'Xem tất cả project',
 };
 
 export type MessageKey = keyof typeof en;

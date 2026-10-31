@@ -1,3 +1,4 @@
+import { translate } from '../i18n/messages';
 import { stageCopy } from '../content/stage-copy';
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
 import { newestFirst } from '../engine/stages/explore/explore-order';
@@ -24,6 +25,8 @@ export type StageView = {
   counter: StageCounter | null;
   beats: BeatItem[];
   allLabel: string;
+  /** Shipped: the button that opens the projects page. */
+  allProjects: string;
   tiles: ExploreTile[];
 };
 
@@ -66,6 +69,7 @@ export function stageView(snapshot: ContentSnapshot, segmentId: string, localPro
     counter: counterFor(kind, snapshot, copy['game-label'] ?? '', localProgress),
     beats,
     allLabel: copy['first-chip'] ?? '',
+    allProjects: copy['all-projects'] || translate(snapshot.locale, 'shipped.allProjects'),
     tiles:
       kind === 'explore'
         ? newestFirst(snapshot.projects.filter((project) => project.published)).map((project) => ({

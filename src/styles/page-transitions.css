@@ -1,0 +1,74 @@
+/* Page changes: a paper slide and fade, and the project cover flying to the hero (docs/features/fallback-mode). */
+@view-transition {
+  navigation: auto;
+}
+
+.project__hero {
+  view-transition-name: project-cover;
+}
+
+::view-transition {
+  background: var(--color-paper);
+}
+
+::view-transition-old(root) {
+  animation: page-out 240ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 380ms 120ms ease both;
+}
+
+::view-transition-group(project-cover) {
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-old(project-cover),
+::view-transition-new(project-cover) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* No View Transitions: the new page just fades in. */
+@supports not (view-transition-name: none) {
+  body {
+    animation: page-fade 300ms ease both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  body {
+    animation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

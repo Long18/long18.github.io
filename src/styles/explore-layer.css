@@ -10,40 +10,19 @@
 }
 
 .explore__view {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   min-height: var(--control-size);
   padding: 0 var(--space-4);
 }
 
-/* List cards use the yellow tip style the map card uses. */
-.content.explore .tile {
-  background: var(--color-accent);
-}
-
-.content.explore .tile .ink-label {
-  color: var(--color-ink);
-}
-
-.content.explore .tile:active {
-  box-shadow: var(--shadow-hard-pressed);
-  transform: translate(3px, 3px);
-}
-
-.content.explore[data-view='city'] .tiles {
-  display: none;
-}
-
-.content.explore[data-view='list'] .tiles {
+/* The same list is on /projects/; here the links stay for keyboard and screen readers only. */
+.content.explore .tiles {
   position: absolute;
-  z-index: 1;
-  inset: calc(var(--edge-y) + var(--control-size) * 2 + var(--space-8)) var(--edge-x) 9.5rem;
-  width: min(52rem, 100%);
-  margin: 0 auto;
-  overflow: auto;
-}
-
-.content.explore[data-view='list']::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: color-mix(in oklch, var(--color-paper) 90%, transparent);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

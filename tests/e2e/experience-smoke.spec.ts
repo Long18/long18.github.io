@@ -58,7 +58,7 @@ async function worldCanvasHasPixels(page: Page): Promise<boolean> {
 test.describe('experience smoke', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('gate, stages, world canvas, explore list card', async ({ page }) => {
+  test('gate, stages, world canvas, explore list link', async ({ page }) => {
     test.setTimeout(180_000);
     const consoleErrors = trackConsoleErrors(page);
 
@@ -84,10 +84,7 @@ test.describe('experience smoke', () => {
 
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
 
-    await page.getByRole('button', { name: 'List' }).click();
-    const tile = page.locator('.content.explore .tile.ink-card').first();
-    await expect(tile).toBeVisible({ timeout: 15_000 });
-    await expect(tile.locator('strong')).not.toBeEmpty();
-    await expect(tile).toHaveAttribute('href', /.+/);
+    await page.getByRole('link', { name: 'List' }).click();
+    await expect(page).toHaveURL(/\/projects\/$/);
   });
 });

@@ -110,8 +110,19 @@ INSERT INTO public.site_text (key, value) VALUES ('stage.player.card-label', '{"
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.statement', '{"en": "Game Engineer in Ho Chi Minh City. Also a bit of everything, including some vIbEcOdE.", "vi": "Game Engineer ở TP. Hồ Chí Minh. Cũng làm đủ nghề, có cả tí vIbEcOdE."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.game-label', '{"en": "YRS", "vi": "NĂM"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.beat-1', '{"en": "Game Engineer in Ho Chi Minh City.", "vi": "Game Engineer ở TP. Hồ Chí Minh."}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-beat-1', '{"en": "Meet the player.", "vi": "Gặp người chơi."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.beat-2', '{"en": "Also a bit of everything.", "vi": "Cũng làm đủ nghề."}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-beat-2', '{"en": "Level means years in the job.", "vi": "Cấp độ là số năm đi làm."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.beat-3', '{"en": "Including some vIbEcOdE.", "vi": "Có cả tí vIbEcOdE."}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-beat-3', '{"en": "Stats: games shipped, skills, studio.", "vi": "Chỉ số: game đã ship, kỹ năng, studio."}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-beat-4', '{"en": "Top skills orbit as equipment.", "vi": "Kỹ năng chính xoay quanh như trang bị."}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-class', '{"en": "Class", "vi": "Lớp"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-base', '{"en": "Base", "vi": "Căn cứ"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-level', '{"en": "LV", "vi": "LV"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-xp', '{"en": "XP", "vi": "XP"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-shipped', '{"en": "Games shipped", "vi": "Game đã ship"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-skills', '{"en": "Skills", "vi": "Kỹ năng"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.player.profile-studio', '{"en": "Studio", "vi": "Studio"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.beat-1', '{"en": "Heroic Defense", "vi": "Heroic Defense"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.beat-2', '{"en": "Mobile tower defense I shipped.", "vi": "Game tower defense mobile mình ship."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.beat-3', '{"en": "Ice Breaking Battle", "vi": "Ice Breaking Battle"}'::jsonb);
@@ -136,6 +147,7 @@ INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.card-3-title', 
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.card-3-summary', '{"en": "Match-tile music game at Amanotes. Newest one I work on.", "vi": "Game match-tile nhạc ở Amanotes. Mới nhất mình đang làm."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.eyebrow', '{"en": "Game · Featured · N of 3", "vi": "Game · Featured · N / 3"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.action', '{"en": "Open the project", "vi": "Mở project"}'::jsonb);
+INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.all-projects', '{"en": "See all projects", "vi": "Xem tất cả project"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.shipped.game-label', '{"en": "SHIPPED", "vi": "ĐÃ RA MẮT"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.stack.game-label', '{"en": "SKILLS", "vi": "KỸ NĂNG"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.stack.headline', '{"en": "Stack", "vi": "Stack"}'::jsonb);

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import '../styles/explore-layer.css';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { onExploreOpen } from '../engine/stages/explore/explore-map-events';
+import { pagePath } from '../app/page-transition';
+import { usePageNavigate } from '../app/use-page-navigate';
 import { translate } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
 import { StageTitle } from './stage-title';
@@ -10,27 +12,33 @@ import type { StageView } from './stage-view-model';
 
 export function ExploreLayer({ view }: { view: StageView }) {
   const locale = useExperienceStore((state) => state.locale);
-  const [list, setList] = useState(false);
+  const go = usePageNavigate();
+  const projects = pagePath(locale, '/projects/');
   useEffect(
     () =>
       onExploreOpen(({ id }) => {
         const slug = loadSnapshot(locale).projects.find((project) => project.id === id)?.slug;
-        if (slug) window.location.assign(`/projects/${slug}/`);
+        if (slug) go(pagePath(locale, `/projects/${slug}/`));
       }),
+    // go is a fresh closure each render; it only wraps the router's navigate
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [locale],
   );
   return (
-    <div className="content explore" data-view={list ? 'list' : 'city'}>
+    <div className="content explore">
       <StageTitle view={view} />
       <div className="explore__bar">
-        <button
+        <a
           className="explore__view ink-pill ink-label"
-          type="button"
-          aria-pressed={list}
-          onClick={() => setList((open) => !open)}
+          href={projects}
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+            event.preventDefault();
+            go(projects);
+          }}
         >
-          {translate(locale, list ? 'explore.map' : 'explore.list')}
-        </button>
+          {translate(locale, 'explore.list')}
+        </a>
       </div>
       <ul className="tiles" aria-label={view.allLabel}>
         {view.tiles.map((tile) => (

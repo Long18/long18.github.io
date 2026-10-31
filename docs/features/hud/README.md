@@ -18,6 +18,7 @@ Sound, language, ruler, timeline, hold gate, hint, keys line, dock and menu over
 | Timeline (narrow) | `src/hud/hud-timeline.tsx` |
 | Language, sound | `src/hud/hud-language.tsx`, `src/hud/hud-sound.tsx` |
 | Chrome styles | `src/styles/hud-top.css`, `hud-dock.css`, `hud-draw.css`, `hud-hint.css`, `press-start.css` |
+| Shipped's "See all projects" pill (`stage-title.tsx`, key `stage.shipped.all-projects`) and Explore's List control both navigate to the locale's `/projects/` through `src/app/use-page-navigate.ts`; there is no list overlay in the experience (the project links stay in the DOM for keyboard and screen readers) | `src/panels/stage-title.tsx`, `src/panels/explore-layer.tsx` |
 | Stage text (title corner, beats) | `src/panels/stage-layer.tsx`, `src/styles/content-layer.css`, `src/styles/explore-layer.css` (see `docs/features/stages/README.md` § 6a) |
 
 Every control is an `.ink-pill` or `.ink-card` from `src/styles/ink.css` (paper fill, 2px ink border, hard shadow, pressed state). Tips use the accent fill with an ink border. The keys line and the hint are `.ink-label` text. Nothing reads a `--hud-*` variable; layout insets are `--edge-x`, `--edge-y`, `--control-size`. Plain and admin pages read `--ui-*` surface tokens from `src/styles/tokens.css`.

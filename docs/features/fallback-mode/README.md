@@ -31,7 +31,9 @@ Listed in `docs/foundation/project-structure.md`.
 | Stage → plain route map on content stages | Built |
 | Ink look: plain, works and project pages use `.ink-card`, `.ink-pill` and `.ink-photo` (images keep their colours in the ink frame) | Built |
 | Game numbers (`src/plain/plain-stats.tsx`): years, shipped and skills on the about page, labels from the stage copy | Built |
+| Page changes (`src/app/page-transition.ts`, `use-page-navigate.ts`, `page-swap.ts`, `src/styles/page-transitions.css`): View Transitions between the experience, plain pages and projects; the cover named `project-cover` flies to `.project__hero`; reduced motion is instant, no support means a fade. Rule: do not name two elements `project-cover` in one page, the transition is skipped (`page-swap.ts` clears the hero's name first) | Built |
 
 ## Known gaps
 
+- Cross-document transitions (full page loads between plain pages) animate only in browsers with `@view-transition` support (Chrome and Edge); elsewhere the new page fades in. The experience's own sign and shipped-shelf covers are not DOM, so those routes use the paper slide, not the cover flight.
 - Dedicated `plain.*` SEO title/description keys are not in i18n; prerender derives them from snapshot fields and existing plain headings.
