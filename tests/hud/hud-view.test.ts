@@ -12,8 +12,8 @@ describe('hud view', () => {
   });
 
   it('formats the loader the way the backdrop counter does', () => {
-    expect(formatLoadCount(0)).toBe('00');
-    expect(formatLoadCount(0.08)).toBe('08');
+    expect(formatLoadCount(0)).toBe('000');
+    expect(formatLoadCount(0.08)).toBe('008');
     expect(formatLoadCount(1)).toBe('100');
   });
 

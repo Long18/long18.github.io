@@ -7,6 +7,8 @@ One row per animated surface. Columns: surface, trigger, duration token, reduced
 | Surface | Trigger | Duration | Reduced motion |
 |---|---|---|---|
 | Stage beat lines | Stage enter and exit | `--duration-beat-in`, `--duration-slow` | End state at once |
+| Loader word and unit line | Loading, and again when it ends | `scrambleTo` 1.1 s (0.6 s on exit), `revealLines` | End text, no tween |
+| Loader curtain | Phase leaves `loading` | `--duration-curtain` after `--duration-slow` | Panel hidden at once |
 | Project cover flight | Page change | `--duration-fly` | Instant |
 | Page change slide | Page change | `--duration-page-out`, `--duration-page-in` | Instant |
 

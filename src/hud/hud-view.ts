@@ -12,7 +12,7 @@ export function hudDataState(phase: Phase, menuOpen: boolean): HudDataState {
 
 export function formatLoadCount(progress: number): string {
   const value = Math.round(Math.min(1, Math.max(0, progress)) * 100);
-  return value < 100 ? String(value).padStart(2, '0') : '100';
+  return String(value).padStart(3, '0');
 }
 
 /** Same ruler window the prototype writes each frame from the static major marks. */

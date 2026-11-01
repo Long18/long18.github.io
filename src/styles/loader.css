@@ -1,4 +1,4 @@
-/* ---------- loader: coins count in, an ink scribble opens the gate ---------- */
+/* ---------- loader: a word scrambles in, coins count, a paper curtain lifts off ---------- */
 .loader {
   position: fixed;
   inset: 0;
@@ -7,7 +7,19 @@
   place-items: center;
   background: var(--color-paper);
   pointer-events: auto;
-  transition: background-color 0.5s var(--ease-out);
+  transition: background-color var(--duration-slow) var(--ease-out);
+}
+/* the curtain's lower edge: a paper arc that trails the panel as it lifts */
+.loader::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -10%;
+  right: -10%;
+  height: 16svh;
+  background: var(--color-paper);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  pointer-events: none;
 }
 .loader__hint {
   display: none;
@@ -18,6 +30,14 @@
   gap: var(--space-4);
   font-family: var(--font-display);
   color: var(--color-ink);
+}
+.loader__word {
+  min-height: 1em;
+  font-size: clamp(3.5rem, 15vw, 11rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
 }
 .loader__coins {
   display: flex;
@@ -39,7 +59,7 @@
   transform: none;
 }
 .loader__count {
-  font-size: clamp(4rem, 16svh, 9rem);
+  font-size: clamp(2.5rem, 9svh, 5rem);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -52,45 +72,26 @@
   text-transform: uppercase;
   color: var(--color-ink-muted);
 }
-.loader__scribble {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.loader__scribble path {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 14; /* viewBox units: pathLength normalises only without non-scaling-stroke */
-  stroke-linejoin: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  filter: url(#ink-wobble);
-}
+/* Open: paper covers the world for a beat, then the whole panel lifts away. */
 .loader[data-open] {
   pointer-events: none;
-  animation: loader-out 0.3s var(--ease-out) 0.7s forwards;
-}
-.loader[data-open] .loader__scribble path {
-  animation: loader-draw 0.7s var(--ease-in-out) forwards;
-}
-@keyframes loader-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes loader-out {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
+  transform: translateY(calc(-100% - 16svh));
+  visibility: hidden;
+  transition:
+    background-color var(--duration-slow) var(--ease-out),
+    transform var(--duration-curtain) var(--ease-expo) var(--duration-slow),
+    visibility 0s linear calc(var(--duration-curtain) + var(--duration-slow));
 }
 /* The world is ready: the paper turns clear, the counter moves to the corner and a tap drops a jelly person. */
 html[data-loader-game] .loader:not([data-open]) {
   background: transparent;
   place-items: end start;
   touch-action: manipulation;
+}
+html[data-loader-game] .loader:not([data-open])::after,
+html[data-loader-game] .loader:not([data-open]) .loader__word,
+html[data-loader-game] .loader:not([data-open]) .loader__unit {
+  display: none;
 }
 html[data-loader-game] .loader:not([data-open]) .loader__body {
   justify-items: start;

@@ -48,6 +48,7 @@ describe("tokens.css motion", () => {
       "--duration-page-in",
       "--duration-fly",
       "--duration-beat-in",
+      "--duration-curtain",
       "--font-mono",
     ]) {
       expect(tokens).toContain(`${name}:`);

@@ -8,7 +8,7 @@ Boot sequence, progress counter, and asset loading before the gate.
 
 | Piece | State |
 |---|---|
-| Backdrop gradient and static `00` counter in `index.html` (inline CSS, `svh` counter) | Built |
+| Backdrop gradient and static `000` counter (three digits, `formatLoadCount`) in `index.html` (inline CSS, `svh` counter) | Built |
 | Pre-rendered plain pages strip the counter (`scripts/prerender.mjs`) | Built |
 | React `HudLoader` hides the static counter and draws the live value | Built |
 | Critical boot units until gate opens (`createExperienceBootLoading` in `src/engine/core/experience.ts`) | Built |
@@ -50,7 +50,7 @@ Intents: `loadAdd` / `loadDone` on `Experience` for extra entries (stage assets,
 
 ## 5. DOM loader and gate
 
-`HudLoader` (`src/hud/hud-loader.tsx`): five `InkCoin` marks (`src/hud/loader-coins.tsx`, one lit per 20% via `coinsShown` in `src/hud/gate-meter.ts`) above the counter. When phase leaves `loading`, `LoaderScribble` draws, then the panel fades. `HudGate` (`src/hud/hud-gate.tsx`) is the hold pill. Press-start shows name and role in the DOM; the world set draws the trio and fountain.
+`HudLoader` (`src/hud/hud-loader.tsx`): five `InkCoin` marks (`src/hud/loader-coins.tsx`, one lit per 20% via `coinsShown` in `src/hud/gate-meter.ts`) above a three-digit counter. `LoaderWord` (`src/hud/loader-word.tsx`) scrambles the word `hud.loader.word` in (`scrambleTo`) and raises the unit line through a mask (`revealLines`); both replay when loading ends. When phase leaves `loading`, the paper covers the world for `--duration-slow`, then the whole panel lifts off over `--duration-curtain` with a paper arc trailing its lower edge (CSS transform, no scribble). Reduced motion hides the panel at once and shows the end state. In the drop game the word, unit line and arc are hidden. `HudGate` (`src/hud/hud-gate.tsx`) is the hold pill. Press-start shows name and role in the DOM; the world set draws the trio and fountain.
 
 ### Drop game (while loading)
 

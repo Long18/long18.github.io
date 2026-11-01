@@ -117,6 +117,7 @@
   --duration-page-in: 380ms; /* page change: new page arrives */
   --duration-fly: 720ms; /* project cover flying to the hero */
   --duration-beat-in: 800ms; /* a stage beat arriving */
+  --duration-curtain: 1100ms; /* a curtain lifting off the screen */
 }
 
 @media (prefers-reduced-motion: reduce) {
