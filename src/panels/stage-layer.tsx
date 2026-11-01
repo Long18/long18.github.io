@@ -2,6 +2,7 @@ import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { useExperienceStore } from '../store/experience-store';
 import { ExploreLayer } from './explore-layer';
 import { StageBeats } from './stage-beats';
+import { StageCurtain } from './stage-curtain';
 import { StageTitle } from './stage-title';
 import { stageView } from './stage-view-model';
 import '../styles/content-layer.css';
@@ -15,15 +16,18 @@ export function StageLayer() {
   const view = stageView(loadSnapshot(locale), stageId, localProgress);
 
   return (
-    <div className="layer layer--content" data-stage={stageId}>
-      {view.kind === 'explore' ? (
-        <ExploreLayer view={view} />
-      ) : (
-        <>
-          <StageTitle key={stageId} view={view} />
-          <StageBeats beats={view.beats} t={localProgress} />
-        </>
-      )}
-    </div>
+    <>
+      <StageCurtain key={stageId} stageId={stageId} title={view.title} />
+      <div className="layer layer--content" data-stage={stageId}>
+        {view.kind === 'explore' ? (
+          <ExploreLayer view={view} />
+        ) : (
+          <>
+            <StageTitle key={stageId} view={view} />
+            <StageBeats beats={view.beats} t={localProgress} />
+          </>
+        )}
+      </div>
+    </>
   );
 }
