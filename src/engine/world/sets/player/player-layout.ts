@@ -1,9 +1,11 @@
 import { beatWindow } from '../../../stages/beat-window';
 
 export const PLAYER_PODIUM = { x: 0.35, z: 0.05 } as const;
-export const PLAYER_BOARD = { x: 1.85, z: -0.2 } as const;
+export const PLAYER_BOARD = { x: 2.2, z: -0.2 } as const;
 /** The board is modelled around its own centre (2.05 tall); lifted by this much it stands on the ground. */
 export const PLAYER_BOARD_LIFT = 1.025;
+/** The profile board is drawn larger than the old YRS board so its stats read at phone width. */
+export const PLAYER_BOARD_SCALE = 1.2;
 const WALK_IN = { fromX: -2.3, fromZ: 0.75, endT: 0.6 } as const;
 
 /** Hero walk-in along the ground as local progress rises. */

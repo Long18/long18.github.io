@@ -1,4 +1,5 @@
 import type { ActorLayout, ActorPose } from '../../world/actors/actor-types';
+import { TURN } from '../../world/actors/jelly-person';
 import { walkPhase } from '../../world/actors/walk-phase';
 import { beatWindow } from '../beat-window';
 import { playerHeroWorld, playerMateWorld } from '../../world/sets/player/player-layout';
@@ -42,6 +43,8 @@ export function createPlayerCast(): (
     walker.action = arrived ? 'idle' : 'walk';
     walker.phase = arrived ? frac(time * 0.5) : walkPhase((hero.x + 5) / HERO_SCALE);
     walker.facing = 1;
+    // Slow turntable on the podium once it has walked in.
+    walker.turn = arrived ? TURN + time * 0.5 : TURN;
     mates.forEach((p, i) => {
       p.world = playerMateWorld(i, t, MATES[i].lag);
       p.scale = MATE_SCALE;

@@ -52,13 +52,23 @@ Coins: `InkCoin` (`src/components/ink/ink-coin.tsx`) in the DOM; `COIN_MESH` / `
 | Stage | Set module | Camera | Cast highlights | DOM keeps |
 |---|---|---|---|---|
 | `press-start` | `sets/press-start/press-start-set.ts` (pedestal, coin fountain, bubbles, effects) | `press-start-camera.ts` reads `press-start-film.ts` | Trio on pedestal; three crowd pairs talk in turns | Name, role (`press-start-stage.tsx`) |
-| `player` | `sets/player/player-set.ts` (podium, ink-framed YRS board, 3D pop coins) | `player-camera.ts` | Walker and mates on the podium; bar from `t` | Empty host; copy in panels |
+| `player` | `sets/player/player-set.ts` (podium, ink-framed profile board, orbiting skill coins) | `player-camera.ts` | Hero turns slowly on the podium; mates cheer at level-up | Empty host; copy in panels |
 | `shipped` | `sets/shipped/shipped-set.ts` (ink shelf as long as its boards, colour covers) | `shipped-cast.ts`, `shipped-camera.ts` | Carriers bring boards to shelf marks | Empty host; the counter is the title-corner pill |
 | `stack` | `sets/stack/stack-set.ts` (lathe bowl with a floor, coins heaped in flat layers) | `stack-cast.ts`, `stack-camera.ts` | Carriers drop coins into basin | Empty host; the counter is the title-corner pill |
 | `timeline` | `sets/timeline/timeline-set.ts` (tube road, signposts) | `timeline-camera.ts` chase on road curve | Runner and spawns on `timeline-road-curve.ts` | Milestone tips |
 | `explore` | `sets/explore/explore-set.ts` (code-built island, see below; optional GLB ground) | `explore-camera.ts` | Guide at map corner; points at open card | Input layer + `explore-marker-card.tsx` |
 
 Factory pattern for data-dependent stages matches `shippedStage` / `stackStage` / `timelineStage` in `src/engine/stages/**`.
+
+### Player profile screen
+
+Stage 1 reads as a game profile. `player-board.ts` paints a 2x `CanvasTexture` (`player-board-face.ts`, repainted once `document.fonts.ready` resolves): name, class (`profile.role`), base (`profile.location`), `LV` = years from `playerData`, and three stats from `playerProfile` in `player-data.ts` (published game-category projects, skill rows, company of the latest experience row). A 3D XP bar over the painted track fills with `t` from 0.5. The top skills (`stageDataStack` coins, else featured skills, at most `ORBIT_MAX`) circle the hero as `buildStackCoin` coins (`player-orbit.ts`, pose in `player-orbit-pose.ts`). Labels are `stage.player.profile-*` site_text (fixture copy fills a key that is not yet published); the four beat lines are `stage.player.profile-beat-1..4`, so older published `beat-*` rows do not leak in. `player-framing.test.ts` checks board, hero, coin ring and mates at every keyframe at 1440 and 500.
+
+- Do not give a board label a hardcoded string: it must come from `stage.player.profile-*`, or it stays English in Vietnamese mode.
+- Do not draw the board canvas before fonts load and leave it: it keeps the fallback font; repaint on `document.fonts.ready`.
+- Do not put the coin ring wider than the gap to the board: coins clip through the board face.
+
+Known gap: the class line shows `profile.role` ("Game Developer" in the seed), not "Game Engineer"; the owner edits the profile row.
 
 ### Press-start gate (alive)
 

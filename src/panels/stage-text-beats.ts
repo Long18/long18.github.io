@@ -11,9 +11,10 @@ export type StageTextBeat = {
 /** Beats per content id. Same-slot beats never overlap in time; explore has none (map only). */
 export const STAGE_BEATS: Readonly<Record<string, readonly StageTextBeat[]>> = {
   player: [
-    { field: 'beat-1', start: 0, end: 0.4, slot: 'tl' },
-    { field: 'beat-2', start: 0.35, end: 0.72, slot: 'br' },
-    { field: 'beat-3', start: 0.68, end: 1, slot: 'tl' },
+    { field: 'profile-beat-1', start: 0, end: 0.3, slot: 'tl' },
+    { field: 'profile-beat-2', start: 0.28, end: 0.55, slot: 'br' },
+    { field: 'profile-beat-3', start: 0.52, end: 0.78, slot: 'tl' },
+    { field: 'profile-beat-4', start: 0.74, end: 1, slot: 'br' },
   ],
   shipped: [
     { field: 'beat-1', start: 0, end: 0.36, slot: 'tl' },
