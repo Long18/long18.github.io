@@ -3,6 +3,7 @@ import { BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeomet
 import type { ExploreMaterials } from './explore-map-materials';
 import { INK, PAPER } from './explore-palette';
 import type { YearPost } from './explore-time-road-layout';
+import { DISPLAY_FAMILY } from '../../display-font';
 
 export type ExploreMilestone = { root: Group; plate: Group; world: { x: number; z: number }; dispose(): void };
 
@@ -29,7 +30,7 @@ function yearTexture(year: string): CanvasTexture {
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, 256, 128);
     ctx.fillStyle = INK;
-    ctx.font = '900 88px "Baloo 2", system-ui, sans-serif';
+    ctx.font = `900 88px ${DISPLAY_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(year, 128, 68);

@@ -54,3 +54,17 @@ describe("tokens.css motion", () => {
     }
   });
 });
+
+describe("display font", () => {
+  const tokens: string = readFileSync("src/styles/tokens.css", "utf8");
+  const fonts: string = readFileSync("src/styles/fonts.css", "utf8");
+  it("is Fraunces in tokens, @font-face and the canvas stack", () => {
+    expect(tokens).toMatch(/--font-display:\s*'Fraunces Variable'/);
+    expect(fonts.match(/font-family: 'Fraunces Variable'/g)).toHaveLength(3);
+    expect(readFileSync("src/engine/world/display-font.ts", "utf8")).toContain('"Fraunces Variable"');
+  });
+  it("ships its licence and no Hobeaux file", () => {
+    expect(readFileSync("public/fonts/LICENSE-fraunces.txt", "utf8")).toContain("SIL Open Font License");
+    expect(readdirSync("public/fonts").filter((f: string) => /hobeaux/i.test(f))).toEqual([]);
+  });
+});

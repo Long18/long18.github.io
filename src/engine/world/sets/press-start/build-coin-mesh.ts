@@ -13,6 +13,7 @@ import {
 
 import { inkShell } from '../../actors/ink-shell';
 import { COIN_MESH } from '../../props/coin-mesh-params';
+import { DISPLAY_FAMILY } from '../../display-font';
 
 const PAPER = '#f4f3ef';
 const INK = '#14140f';
@@ -29,7 +30,7 @@ const faceStamp = () => {
   ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = INK;
-  ctx.font = '800 72px Baloo 2, system-ui, sans-serif';
+  ctx.font = `800 72px ${DISPLAY_FAMILY}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('L', size / 2, size / 2 + 4);

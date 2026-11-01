@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
+import { DISPLAY_FAMILY } from '../../display-font';
 
 const PAPER = '#f4f3ef';
 const INK = '#14140f';
@@ -6,7 +7,7 @@ const ACCENT = '#f2c31a';
 const W = 192;
 const H = 136;
 const SCALE = 2;
-const FONT = '"Baloo 2", Nunito, system-ui, sans-serif';
+const FONT = `${DISPLAY_FAMILY}, Nunito, system-ui, sans-serif`;
 
 export type BubbleFace = { kind: 'gamepad' | 'coin' | 'bang' | 'what' | 'typing' } | { kind: 'word'; text: string };
 

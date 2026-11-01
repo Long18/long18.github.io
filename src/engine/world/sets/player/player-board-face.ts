@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
+import { DISPLAY_FAMILY } from '../../display-font';
 
 const PAPER = '#f4f3ef';
 const INK = '#14140f';
@@ -35,7 +36,7 @@ export function paintBoardFace(canvas: HTMLCanvasElement, text: BoardText): void
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const nunito = (px: number) => `800 ${px}px Nunito, system-ui, sans-serif`;
-  const baloo = (px: number) => `800 ${px}px "Baloo 2", system-ui, sans-serif`;
+  const baloo = (px: number) => `800 ${px}px ${DISPLAY_FAMILY}`;
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, FACE_W, FACE_H);
   ctx.strokeStyle = INK;

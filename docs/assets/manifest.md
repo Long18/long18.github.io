@@ -6,7 +6,7 @@ Every file under `public/assets/` that ships with v4 is listed here with its lic
 
 | Asset | Path | Licence | Use |
 |---|---|---|---|
-| Baloo 2 Variable | `public/fonts/` (latin, latin-ext, vietnamese `.woff2`; `LICENSE-baloo-2.txt`) | SIL OFL 1.1 — `public/fonts/LICENSE-baloo-2.txt` | Subsets: latin, latin-ext, vietnamese. `--font-display` in `src/styles/tokens.css`; headings and display type |
+| Fraunces Variable | `public/fonts/` (latin, latin-ext, vietnamese `.woff2`; `LICENSE-fraunces.txt`) | SIL OFL 1.1 — `public/fonts/LICENSE-fraunces.txt` | Subsets: latin, latin-ext, vietnamese. `--font-display` in `src/styles/tokens.css` and `DISPLAY_FAMILY` for canvas text; headings and display type. Stand-in for Hobeaux, which only exists as a Demo/Trial file and does not ship |
 | Nunito Variable | `public/fonts/` (latin, latin-ext, vietnamese `.woff2`; `LICENSE-nunito.txt`) | SIL OFL 1.1 — `public/fonts/LICENSE-nunito.txt` | Subsets: latin, latin-ext, vietnamese. `--font-ui`, `--font-label` in `src/styles/tokens.css`; body, HUD and UI text |
 | dontlookup Pay card | `public/art/dontlookup/pay.jpg`; source `https://www.dontlookup.app/assets/pay.jpg` | Used with the author's permission (email, details pending from owner); permission date: pending; permission record: pending | DOM stages (D33) |
 | dontlookup Lens cursor | `public/art/dontlookup/cursor_lens.png`; source `https://www.dontlookup.app/assets/cursor_lens.png` | Used with the author's permission (email, details pending from owner); permission date: pending; permission record: pending | DOM stages (D33) |

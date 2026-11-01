@@ -25,7 +25,7 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 
 | Token | Face |
 |---|---|
-| `--font-display` | Baloo 2 |
+| `--font-display` | Fraunces (stand-in for Hobeaux until a full licence exists) |
 | `--font-ui` | Nunito |
 | `--font-label` | Nunito 800, uppercase, tracked |
 

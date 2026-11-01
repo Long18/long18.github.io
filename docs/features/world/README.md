@@ -121,7 +121,7 @@ The gate is a small piece of theatre on `time`, not on scroll. Owner brief: afte
 - Cameras follow design §16: each frames its subject in the centre third at 1440 and 500, see `docs/features/stages/README.md` §6a for the measured rules. Do not leave a model's origin at its centre on the ground (the YRS board was half buried): lift it by its half height.
 - Do not size a set so the 500 px view fits it and the 1440 px view inherits that zoom: boards shrank to 60 px. A `CameraShot` may carry `fitAspect`; below that aspect `effectiveFov` widens the vertical fov, so wide screens keep the tight shot (shipped, player use it).
 - Do not stand actors closer than their body width (about 0.55 world units at scale 0.65): shipped crew clumped. The shipped crew is scaled to 0.65 so the shelf and boards stay the subject.
-- Do not draw a canvas font with an unquoted family that has a digit (`Baloo 2`): the whole `font` string is dropped and the old size stays. Quote it.
+- Do not draw a canvas font with an unquoted family that has a digit (`Baloo 2`, `Fraunces Variable`): the whole `font` string is dropped and the old size stays. Quote it.
 - Do not place a set's signs on the camera's lane: the timeline signs stand at the road's left edge, and the camera aims ahead of the runner.
 - Do not set `fov` or `aspect` on a `PerspectiveCamera` used only to project or pick without calling `updateProjectionMatrix()`: `explorePinScreenPx` and the pick ray used the default 50 degrees, so cards and clicks drifted from the pins.
 - Do not make the opening zoom bigger than the island: at zoom 1.3 the corners of the map were off screen. The island needs about 46 world units of width plus its shore; `exploreCameraShot` stands back 1.2 map widths at zoom 1.

@@ -42,7 +42,7 @@ export function buildPressBubbles(snapshot: ContentSnapshot, reduced: boolean, h
     return mesh;
   });
   let gone = false;
-  // Baloo/Nunito may arrive after the first draw: repaint what exists once the fonts are ready.
+  // Fraunces/Nunito may arrive after the first draw: repaint what exists once the fonts are ready.
   void document.fonts?.ready.then(() => {
     if (gone) return;
     textures.forEach((tex, i) => {

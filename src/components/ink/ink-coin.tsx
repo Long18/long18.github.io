@@ -54,7 +54,7 @@ export function InkCoin({ mark, size = '2.5rem', className, style }: Props) {
             textAnchor="middle"
             dominantBaseline="middle"
             fill="var(--color-ink, #1a1a1a)"
-            fontFamily="var(--font-display, Baloo 2, system-ui, sans-serif)"
+            fontFamily="var(--font-display)"
             fontWeight="800"
             fontSize="18"
           >
