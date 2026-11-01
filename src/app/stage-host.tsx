@@ -11,6 +11,7 @@ import type { WorldLayer } from '../engine/world/world-layer';
 import { useExperienceStore } from '../store/experience-store';
 import { createFrameProbe } from './create-frame-probe';
 import { createAnchorWatch } from './create-anchor-watch';
+import { createHandoverDriver } from './handover-step';
 import { stageBaseShot } from './stage-base-shot';
 import { trackPointer } from './track-pointer';
 import { nextStageViewId } from './next-stage-view-id';
@@ -107,7 +108,7 @@ export function StageHost() {
       let prevTotal = store().snapshot.totalProgress;
       let scrollSpeed = 0;
       let stageIdleFrames = 0;
-      const frameProbe = createFrameProbe();
+      const frameProbe = createFrameProbe(), handover = createHandoverDriver(reducedMotion);
       const rigShot: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 35 };
       const tick = (now: number) => {
         const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
@@ -157,6 +158,7 @@ export function StageHost() {
           const baseShot = stageBaseShot(cam, defaultCameraKeys[stage.id], t);
           const influence = pointerInfluence(stage.id, t, reducedMotion, coarsePointer);
           applyRig(baseShot, pointerEase, influence, rigShot);
+          handover.frame(snap, dt, rigShot);
           world.layer.frame(poses, rigShot, t, time, hold ?? 0, scrollSpeed);
         }
         frameProbe.sample(stage.id, dt);
@@ -165,6 +167,7 @@ export function StageHost() {
       frame = requestAnimationFrame(tick);
       stopLoop = () => {
         gone = true;
+        handover.reset();
         watchAnchors(null);
         cancelAnimationFrame(frame);
         window.removeEventListener('resize', onResize);

@@ -20,7 +20,7 @@ export function StageLayer() {
         <ExploreLayer view={view} />
       ) : (
         <>
-          <StageTitle view={view} />
+          <StageTitle key={stageId} view={view} />
           <StageBeats beats={view.beats} t={localProgress} />
         </>
       )}
