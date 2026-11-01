@@ -26,7 +26,6 @@
   margin: 0;
   pointer-events: none;
   translate: 0 calc(var(--drift, 0) * var(--depth-y, 0px));
-  animation: reveal-in var(--duration-arrive) var(--ease-expo) both;
 }
 
 .stage-title__text {
@@ -101,28 +100,9 @@
   text-align: right;
 }
 
-/* Arrival is out-expo on the clock, so scroll speed never changes it (Q2). */
-.beat[data-phase='in'] {
-  animation: beat-in var(--duration-beat-in) var(--ease-expo) both;
-}
-
+/* Arrival is BeatText (revealLines, out-expo on the clock), so scroll speed never changes it (Q2); only the exit is CSS. */
 .beat[data-phase='out'] {
   animation: beat-out var(--duration-slow) var(--ease-out) both;
-}
-
-@keyframes beat-in {
-  from {
-    opacity: 0;
-    transform: translateY(1rem);
-  }
-}
-
-/* Reveal on enter: a stage's title corner rises into place when it mounts. */
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    margin-top: 1.25rem;
-  }
 }
 
 @keyframes beat-out {

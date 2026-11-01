@@ -6,7 +6,8 @@ One row per animated surface. Columns: surface, trigger, duration token, reduced
 
 | Surface | Trigger | Duration | Reduced motion |
 |---|---|---|---|
-| Stage beat lines | Stage enter and exit | `--duration-beat-in`, `--duration-slow` | End state at once |
+| Stage beat lines | Beat window opens and closes | `revealLines` 0.9 s per line (0.1 s stagger) in, `--duration-slow` fade out | End state at once |
+| Stage title corner | Stage mounts | kicker `scrambleTo` 0.7 s, name `revealLines`, counter `revealImage` from the left | End state at once |
 | Loader word and unit line | Loading, and again when it ends | `scrambleTo` 1.1 s (0.6 s on exit), `revealLines` | End text, no tween |
 | Loader curtain | Phase leaves `loading` | `--duration-curtain` after `--duration-slow` | Panel hidden at once |
 | Project cover flight | Page change | `--duration-fly` | Instant |

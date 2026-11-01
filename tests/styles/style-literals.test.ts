@@ -47,7 +47,6 @@ describe("tokens.css motion", () => {
       "--duration-page-out",
       "--duration-page-in",
       "--duration-fly",
-      "--duration-beat-in",
       "--duration-curtain",
       "--font-mono",
     ]) {

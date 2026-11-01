@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { depthOffset, DEPTH_K } from './depth-offset';
 import { maxVisibleBeats, slotRect } from './beat-slots';
 import { visibleBeats } from './beat-schedule';
+import { BeatText } from './beat-text';
 import { useBeatPhases } from './use-beat-phases';
 import { useViewport } from './use-viewport';
 import type { BeatItem } from './stage-view-model';
@@ -29,7 +30,7 @@ export function StageBeats({ beats, t }: { beats: BeatItem[]; t: number }) {
               '--depth-y': `${depthOffset(rect.top + rect.height / 2, height, DEPTH_K[beat.slot])}px`,
             } as CSSProperties}
           >
-            <span>{beat.text}</span>
+            <BeatText text={beat.text} />
           </p>
         );
       })}

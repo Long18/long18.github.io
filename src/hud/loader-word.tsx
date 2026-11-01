@@ -20,7 +20,7 @@ export function LoaderWord({ text, unit, open }: LoaderWordProps) {
 
   return (
     <>
-      <span ref={word} className="loader__word" aria-hidden="true">
+      <span key={text} ref={word} className="loader__word" aria-hidden="true">
         {text}
       </span>
       <span ref={line} className="loader__unit">
