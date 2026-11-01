@@ -52,6 +52,23 @@ Intents: `loadAdd` / `loadDone` on `Experience` for extra entries (stage assets,
 
 `HudLoader` (`src/hud/hud-loader.tsx`): five `InkCoin` marks (`src/hud/loader-coins.tsx`, one lit per 20% via `coinsShown` in `src/hud/gate-meter.ts`) above the counter. When phase leaves `loading`, `LoaderScribble` draws, then the panel fades. `HudGate` (`src/hud/hud-gate.tsx`) is the hold pill. Press-start shows name and role in the DOM; the world set draws the trio and fountain.
 
+### Drop game (while loading)
+
+Owner brief: a bit of game-like interaction while loading. `WorldCanvas` requests the world chunk at mount (no longer after a frame). Once the world has drawn its first frame and `GAME_DELAY_MS` (450 ms) has passed, and the phase is still `loading`, it sets `html[data-loader-game]`: `loader.css` turns the paper clear, moves the coins and `%` counter to the bottom-left corner and shows a hint (`hud.loader.hint`). Until then only the counter shows, as before.
+
+| Piece | Location |
+|---|---|
+| Tap handling (window `pointerdown`, only in phase `loading`), fixed-step loop | `src/engine/world/loader-game/loader-game-input.ts` |
+| Pooled bodies (12), colour cycle yellow, blue, red, ring replacement | `loader-drops.ts` |
+| Pure step: gravity, ground bounce, keep-out circles, circle separation | `loader-physics.ts` |
+| Pure ray vs bounding sphere pick | `loader-pick.ts` |
+| Soft synthesised squeak (own `AudioContext`, only when `soundOn`) | `loader-squeak.ts` |
+
+A tap on a person makes it hop and squeak; a tap elsewhere drops a new one above the tapped ground x. When loading ends the people stay and stand with the press-start crowd (see the world README). Reduced motion: no game and the loader stays opaque. Known gaps: the squeak has its own audio context, not the stage bed's; a drop landing off-screen on narrow viewports is not steered back into view.
+
+- Do not allocate in `stepDrops` or the loader frame: bodies and poses are pooled at creation.
+- Do not show the clear loader before the world has drawn: the paper must hide the unbuilt set.
+
 ## 6. Stage and asset loading (unchanged)
 
 | Piece | Location |

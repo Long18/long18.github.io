@@ -7,6 +7,10 @@
   place-items: center;
   background: var(--color-paper);
   pointer-events: auto;
+  transition: background-color 0.5s var(--ease-out);
+}
+.loader__hint {
+  display: none;
 }
 .loader__body {
   display: grid;
@@ -81,6 +85,37 @@
     opacity: 0;
     visibility: hidden;
   }
+}
+/* The world is ready: the paper turns clear, the counter moves to the corner and a tap drops a jelly person. */
+html[data-loader-game] .loader:not([data-open]) {
+  background: transparent;
+  place-items: end start;
+  touch-action: manipulation;
+}
+html[data-loader-game] .loader:not([data-open]) .loader__body {
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+html[data-loader-game] .loader:not([data-open]) .loader__count {
+  font-size: clamp(2.5rem, 9svh, 4.5rem);
+}
+html[data-loader-game] .loader:not([data-open]) .loader__coins img {
+  width: clamp(1.25rem, 3.5vw, 1.75rem);
+}
+html[data-loader-game] .loader:not([data-open]) .loader__hint {
+  display: block;
+  position: absolute;
+  top: var(--space-4);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
 }
 @media (prefers-reduced-motion: reduce) {
   .loader[data-open] {

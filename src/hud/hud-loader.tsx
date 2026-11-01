@@ -27,6 +27,9 @@ export function HudLoader({ locale }: HudLoaderProps) {
         <span className="loader__count">{formatLoadCount(loadProgress)}</span>
         <span className="loader__unit">{translate(locale, 'hud.loader.unit')}</span>
       </div>
+      <span className="loader__hint" aria-hidden="true">
+        {translate(locale, 'hud.loader.hint')}
+      </span>
       <LoaderScribble />
     </div>
   );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createPressStartCast } from '../../../src/engine/stages/press-start/press-start-cast';
+import { createLoaderDrops } from '../../../src/engine/world/loader-game/loader-drops';
 import { PRESS_GROUPS } from '../../../src/engine/world/sets/press-start/press-start-layout';
 
 describe('press-start cast', () => {
@@ -38,5 +39,21 @@ describe('press-start cast', () => {
   it('flags only crowd actors and keeps the low-tier pair B at positions 1 and 3', () => {
     const poses = run(1);
     expect(poses.filter((p) => p.crowd).map((p) => p.id)).toEqual(['crowd-0', 'crowd-1', 'crowd-2', 'crowd-3']);
+  });
+});
+
+describe('press-start cast with dropped people', () => {
+  it('appends them after the nine, from the pool, with the colour cycle, and none when nothing dropped', () => {
+    const drops = createLoaderDrops();
+    const cast = createPressStartCast(drops);
+    expect(cast(0, {}, 1, 0, 0)).toHaveLength(9);
+    for (let i = 0; i < 4; i += 1) drops.drop(4);
+    const poses = cast(0, {}, 1, 0, 0);
+    expect(poses).toHaveLength(13);
+    expect(poses.slice(9).map((p) => p.color)).toEqual(['yellow', 'blue', 'red', 'yellow']);
+    expect(poses[9]!.world!.y).toBeGreaterThan(0);
+    expect(poses.slice(9).every((p) => !p.crowd)).toBe(true);
+    for (let i = 0; i < 600; i += 1) drops.step(1 / 60);
+    expect(cast(0, {}, 1, 1, 0).slice(9).every((p) => p.action === 'jump')).toBe(true);
   });
 });

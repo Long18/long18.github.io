@@ -3,6 +3,7 @@ import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { createPropKit, type PropSlot } from './actors/actor-props';
 import type { ActorPose } from './actors/actor-types';
 import { buildJellyPerson, type JellyPerson } from './actors/build-jelly-person';
+import { cameraRay, type WorldRay } from './loader-game/camera-ray';
 import { createJellyKit, JELLY } from './actors/jelly-kit';
 import { applyJointPose, HAND_REACH, TURN } from './actors/jelly-person';
 import { jointPose } from './actors/joint-pose';
@@ -172,6 +173,8 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
       renderer.render(scene, camera);
     },
     resize,
+    /** World ray through a viewport point, for picking actors. */
+    pointerRay: (x: number, y: number, out: WorldRay) => cameraRay(camera, canvas, x, y, out),
     stop() {
       if (stopped) return;
       stopped = true;
