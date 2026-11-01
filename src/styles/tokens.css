@@ -39,6 +39,7 @@
   --font-display: 'Baloo 2 Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --font-ui: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --font-label: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --text-caption: 0.6875rem; /* 11px */
   --text-label: 0.75rem; /* 12px */
@@ -111,6 +112,11 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* beats and reveals arriving */
+  --duration-page-out: 240ms; /* page change: old page leaves */
+  --duration-page-in: 380ms; /* page change: new page arrives */
+  --duration-fly: 720ms; /* project cover flying to the hero */
+  --duration-beat-in: 800ms; /* a stage beat arriving */
 }
 
 @media (prefers-reduced-motion: reduce) {

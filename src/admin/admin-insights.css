@@ -86,7 +86,7 @@
   padding: var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--color-paper-sunk);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: var(--text-label);
   line-height: 1.9;
   white-space: pre-line;

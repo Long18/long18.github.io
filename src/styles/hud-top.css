@@ -82,8 +82,8 @@
   height: 3.75rem;
   translate: -50% 0;
   pointer-events: auto;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8% 92%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 8% 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 8% 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, black 8% 92%, transparent 100%);
 }
 .ruler__track {
   position: absolute;

@@ -26,7 +26,7 @@
   margin: 0;
   pointer-events: none;
   translate: 0 calc(var(--drift, 0) * var(--depth-y, 0px));
-  animation: reveal-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: reveal-in var(--duration-arrive) var(--ease-expo) both;
 }
 
 .stage-title__text {
@@ -103,11 +103,11 @@
 
 /* Arrival is out-expo on the clock, so scroll speed never changes it (Q2). */
 .beat[data-phase='in'] {
-  animation: beat-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: beat-in var(--duration-beat-in) var(--ease-expo) both;
 }
 
 .beat[data-phase='out'] {
-  animation: beat-out 0.3s ease-out both;
+  animation: beat-out var(--duration-slow) var(--ease-out) both;
 }
 
 @keyframes beat-in {

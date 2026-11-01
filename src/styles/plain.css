@@ -65,8 +65,8 @@ body:has(.plain:is(.works, .project)) {
   top: var(--space-4, 1rem);
   z-index: 10;
   padding: 0.5rem 0.75rem;
-  background: var(--color-paper, #f4f3ef);
-  color: var(--color-ink, #14140f);
+  background: var(--color-paper);
+  color: var(--color-ink);
   transform: translateY(-200%);
 }
 .plain__skip:focus {

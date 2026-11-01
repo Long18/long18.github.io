@@ -12,16 +12,16 @@
 }
 
 ::view-transition-old(root) {
-  animation: page-out 240ms ease both;
+  animation: page-out var(--duration-page-out) ease both;
 }
 
 ::view-transition-new(root) {
-  animation: page-in 380ms 120ms ease both;
+  animation: page-in var(--duration-page-in) 120ms ease both;
 }
 
 ::view-transition-group(project-cover) {
-  animation-duration: 720ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-duration: var(--duration-fly);
+  animation-timing-function: var(--ease-in-out);
 }
 
 ::view-transition-old(project-cover),

@@ -31,7 +31,7 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 
 ## 3. Motion and space
 
-Durations: 150, 200, 300, 600 ms (0 under reduced motion). Spacing on a 4 px scale. One breakpoint at 768 px. Stacking via `--z-*` only.
+Durations: 150, 200, 300, 600 ms (0 under reduced motion); page change `--duration-page-out`/`-in`/`-fly`, beat `--duration-beat-in`; curves `--ease-out`, `--ease-in-out`, `--ease-expo`. Rule, enforced by `tests/styles/style-literals.test.ts`: a hex or rgb colour, a `cubic-bezier` or a font family appears only in `tokens.css` (and `fonts.css` for `@font-face`); every other stylesheet reads a token. 3D world colours in `src/engine/world/**` are scene data, outside this rule. Spacing on a 4 px scale. One breakpoint at 768 px. Stacking via `--z-*` only.
 
 ## Known gaps
 
