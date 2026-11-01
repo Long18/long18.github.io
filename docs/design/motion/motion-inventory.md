@@ -1,13 +1,17 @@
 # Motion inventory
 
-Status: Planned
+Status: Draft
 
 One row per animated surface. Columns: surface, trigger, duration token, reduced-motion behaviour.
 
 | Surface | Trigger | Duration | Reduced motion |
 |---|---|---|---|
-| — | — | — | — |
+| Stage beat lines | Stage enter and exit | `--duration-beat-in`, `--duration-slow` | End state at once |
+| Project cover flight | Page change | `--duration-fly` | Instant |
+| Page change slide | Page change | `--duration-page-out`, `--duration-page-in` | Instant |
+
+Helpers for the next rows live in `src/motion/` (D38): `revealLines` (line mask rise), `scrambleTo` (title scramble), `revealImage` (clip-path open with settle), `flipTransform` (cover flight box maths). Each surface that uses one is added here when it lands.
 
 ## Known gaps
 
-- No surfaces listed yet; fill during M2–M5.
+- Loader, stage curtain, text reveals and Explore hover rows follow with beads S3 to S7.

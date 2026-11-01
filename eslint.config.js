@@ -4,7 +4,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 const coreBoundaryMessage =
-  'engine/core must stay pure: no three, React, Howler, or DOM APIs';
+  'engine/core must stay pure: no three, React, Howler, GSAP, or DOM APIs';
 
 export default tseslint.config(
   {
@@ -50,10 +50,11 @@ export default tseslint.config(
             { name: 'react-dom/client', message: coreBoundaryMessage },
             { name: 'three', message: coreBoundaryMessage },
             { name: 'howler', message: coreBoundaryMessage },
+            { name: 'gsap', message: coreBoundaryMessage },
           ],
           patterns: [
             {
-              group: ['react', 'react/*', 'react-dom', 'react-dom/*', 'three', 'three/*', 'howler'],
+              group: ['react', 'react/*', 'react-dom', 'react-dom/*', 'three', 'three/*', 'howler', 'gsap', 'gsap/*'],
               message: coreBoundaryMessage,
             },
           ],

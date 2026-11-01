@@ -113,4 +113,14 @@ describe('architecture', () => {
       .map(([path]) => path);
     expect(offenders).toEqual([]);
   });
+
+  it('imports gsap only under src/motion', () => {
+    const offenders = Object.entries(allSourcePaths)
+      .filter(([path]) => !path.startsWith('../src/motion/'))
+      .filter(([, source]) =>
+        collectImportSpecifiers(source).some((spec) => spec === 'gsap' || spec.startsWith('gsap/')),
+      )
+      .map(([path]) => path);
+    expect(offenders).toEqual([]);
+  });
 });
