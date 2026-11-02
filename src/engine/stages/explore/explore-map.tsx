@@ -8,6 +8,7 @@ import { exploreTown } from '../../world/sets/explore/explore-town';
 import type { StageContext } from '../stage-view';
 import { attachExploreInput } from './explore-input';
 import { exploreOpenPinRef } from './explore-open-pin';
+import { ExploreCursorChip } from './explore-cursor-chip';
 import { ExploreMarkerCard } from './explore-marker-card';
 import { clampPan, type Pan } from './explore-pan';
 import { START_ZOOM } from './explore-marker-spot';
@@ -26,6 +27,7 @@ type Props = { ctx: StageContext; pan: Pan; bounds: { w: number; h: number }; sh
 export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
   const layer = useRef<HTMLDivElement>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [hoverId, setHoverId] = useState<string | null>(null);
   const [screen, setScreen] = useState({ x: 0, y: 0 });
   const copy = stageCopy(ctx.snapshot, ctx.locale, 'explore');
   const { reducedMotion } = ctx;
@@ -41,6 +43,37 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
     },
     [bounds.h, bounds.w],
   );
+
+  // The pin under the pointer, picked once per frame while no button is down (a drag pans, it does not hover).
+  useEffect(() => {
+    const el = layer.current;
+    if (!el) return;
+    let frame = 0;
+    let at: { x: number; y: number } | null = null;
+    const tick = () => {
+      frame = 0;
+      if (!at) return;
+      const w = Math.max(1, bounds.w);
+      const h = Math.max(1, bounds.h);
+      setHoverId(pickExplorePin((at.x / w) * 2 - 1, -((at.y / h) * 2 - 1)) ?? null);
+    };
+    const move = (event: PointerEvent) => {
+      if (event.buttons !== 0) return setHoverId(null);
+      at = { x: event.clientX, y: event.clientY };
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const leave = () => {
+      at = null;
+      setHoverId(null);
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', leave);
+    };
+  }, [bounds]);
 
   // eslint-disable-next-line react-hooks/immutability -- bounds is a shared ref with exploreStage.update
   useEffect(() => {
@@ -111,13 +144,16 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
     openId && ctx.snapshot.projects.find((p) => p.id === openId && p.published);
   const category =
     project && ctx.snapshot.categories.find((c) => c.id === project.category_id)?.label;
+  const chipTitle =
+    hoverId && hoverId !== openId ? (ctx.snapshot.projects.find((p) => p.id === hoverId && p.published)?.title ?? null) : null;
   const low = screen.y > bounds.h * 0.5;
   const openLabel = ctx.snapshot.siteText['stage.shipped.action'] ?? 'Open the project';
 
   return (
     <div className="explore-map" data-tier={ctx.tier}>
       {copy.hint && !project ? <span className="explore-map__hint ink-pill ink-label">{copy.hint}</span> : null}
-      <div ref={layer} className="explore-map__input" />
+      <div ref={layer} className="explore-map__input" data-hover={hoverId ? '' : undefined} />
+      <ExploreCursorChip title={chipTitle} />
       {project && category ? (
         <ExploreMarkerCard
           project={project}

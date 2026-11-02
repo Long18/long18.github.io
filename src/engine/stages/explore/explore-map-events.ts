@@ -1,4 +1,8 @@
-export type ExploreMapOpenDetail = { id: string };
+export type ExploreMapOpenDetail = {
+  id: string;
+  /** The card's thumbnail: it flies to the project page's hero as the shared `project-cover`. */
+  cover?: HTMLElement | null;
+};
 
 const OPEN = 'portfolio:explore-open';
 

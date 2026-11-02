@@ -16,9 +16,9 @@ export function ExploreLayer({ view }: { view: StageView }) {
   const projects = pagePath(locale, '/projects/');
   useEffect(
     () =>
-      onExploreOpen(({ id }) => {
+      onExploreOpen(({ id, cover }) => {
         const slug = loadSnapshot(locale).projects.find((project) => project.id === id)?.slug;
-        if (slug) go(pagePath(locale, `/projects/${slug}/`));
+        if (slug) go(pagePath(locale, `/projects/${slug}/`), cover);
       }),
     // go is a fresh closure each render; it only wraps the router's navigate
     // eslint-disable-next-line react-hooks/exhaustive-deps

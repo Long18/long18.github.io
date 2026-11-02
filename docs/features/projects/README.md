@@ -58,5 +58,5 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Grid tilt and hover video preview are not built. Works labels for the sheet and deck still live outside `src/i18n/messages.ts`.
 - Works labels live in `src/plain/works/works-labels.ts` and still need to move to `src/i18n/messages.ts`.
 - Map camera still follows the stage path; pan/zoom nudge map groups rather than replacing director camera (full Port map camera is a follow-up).
-- “Open the project” hero flight from the map card is not built.
+- The map card's thumbnail flies to the project hero: `emitExploreOpen` carries the `.explore-map__thumb` element (`explore-map-events.ts`), `ExploreLayer` passes it to `usePageNavigate`, and `runTransition` names it `project-cover` for the View Transition. Not yet checked by eye or in an e2e run; a card without a cover image falls back to the paper slide.
 - Share action on the quick-look card (Web Share API) is not implemented.

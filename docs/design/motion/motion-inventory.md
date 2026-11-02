@@ -10,6 +10,8 @@ One row per animated surface. Columns: surface, trigger, duration token, reduced
 | Stage title corner | Stage mounts | kicker `scrambleTo` 0.7 s, name `revealLines`, counter `revealImage` from the left | End state at once |
 | Loader word and unit line | Loading, and again when it ends | `scrambleTo` 1.1 s (0.6 s on exit), `revealLines` | End text, no tween |
 | Beat skew | Scroll speed | `--scroll-velocity` (-1..1) times 3 degrees | Not written |
+| Explore cursor chip | Pointer over a pin | `followPointer` 0.35 s expo lag, title `scrambleTo` 0.5 s | Jumps to the pointer, text at once |
+| Explore card to project hero | Open the project | `--duration-fly` (View Transition `project-cover`) | Instant |
 | Stage curtain | A stage arrives after a paper handover | title `scrambleTo` 0.7 s on the veil, gone after 1.4 s; opacity follows `--cover-veil` | Hidden |
 | Loader curtain | Phase leaves `loading` | `--duration-curtain` after `--duration-slow` | Panel hidden at once |
 | Project cover flight | Page change | `--duration-fly` | Instant |

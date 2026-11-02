@@ -113,6 +113,8 @@ All six stages export `cast` and `cameraPath`. `StageHost` calls `worldLayer.sho
 - Do not feed `walkPhase` an unscaled distance for a scaled actor: the legs skate.
 - Do not allocate a pose per frame: pass one `out` object to `jointPose`.
 
+- Explore names the pin under the pointer: `ExploreMap` picks it once per frame while no button is down (`pickExplorePin`), `ExploreCursorChip` trails the pointer with `followPointer` (expo lag 0.35 s) and scrambles the project title in with `scrambleTo`. The map's cursor becomes a pointer over a pin; touch devices (`hover: none`) get no chip.
+
 ## Known gaps
 
 - Content question: Timeline subtitle "2021 to today" vs first sign year 2018 — copy unchanged until the owner decides.

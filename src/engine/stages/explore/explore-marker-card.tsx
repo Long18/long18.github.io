@@ -49,7 +49,12 @@ export function ExploreMarkerCard({ project, categoryLabel, screen, bounds, open
         </ul>
       ) : null}
       {project.summary ? <p className="explore-map__summary">{project.summary}</p> : null}
-      <button type="button" className="ink-pill explore-map__open" onClick={() => emitExploreOpen({ id: project.id })}>
+      <button type="button" className="ink-pill explore-map__open" onClick={(event) =>
+          emitExploreOpen({
+            id: project.id,
+            cover: event.currentTarget.closest('.explore-map__card')?.querySelector<HTMLElement>('.explore-map__thumb'),
+          })
+        }>
         {openLabel}
       </button>
     </div>

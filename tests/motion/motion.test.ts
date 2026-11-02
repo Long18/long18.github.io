@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CURVES } from "../../src/motion/ease";
+import { followPointer } from "../../src/motion/follow-pointer";
 import { flipTransform } from "../../src/motion/flip-rect";
 import { prefersReducedMotion } from "../../src/motion/reduced";
 import { revealImage } from "../../src/motion/reveal-image";
@@ -58,5 +59,16 @@ describe("reduced motion", () => {
     const el = {} as HTMLElement;
     expect(() => revealLines(el)()).not.toThrow();
     expect(() => revealImage(el)()).not.toThrow();
+  });
+});
+
+describe("followPointer", () => {
+  it("jumps the element under reduced motion", () => {
+    reduce(true);
+    const el = { style: { transform: "" } } as unknown as HTMLElement;
+    const follower = followPointer(el, { x: 10, y: 20 });
+    follower.move(100, 200);
+    expect(el.style.transform).toBe("translate(110px, 220px)");
+    expect(() => follower.stop()).not.toThrow();
   });
 });
