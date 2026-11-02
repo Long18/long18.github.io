@@ -1,3 +1,4 @@
+import { velocityVar } from '../engine/core/scroll-velocity';
 import type { ExperienceSnapshot } from '../engine/core/snapshot';
 import { applyVars } from '../engine/stages/dom-stage-host';
 import { createMotion, MOTION_REST, motionVars, stepMotion } from '../engine/stages/covers/handover-motion';
@@ -12,9 +13,9 @@ export function createHandoverDriver(reducedMotion: boolean, style: CSSStyleDecl
     frame(snap: ExperienceSnapshot, dt: number, shot: CameraShot): void {
       if (reducedMotion) return;
       const input = { running: snap.phase === 'running', index: snap.stageIndex, local: snap.localProgress, hold: snap.gate?.holdProgress ?? 0 };
-      applyVars(style, motionVars(stepMotion(motion, input, dt)));
+      applyVars(style, { ...motionVars(stepMotion(motion, input, dt)), '--scroll-velocity': velocityVar(snap.scrollVelocity) });
       handoverShot(shot, motion);
     },
-    reset: (): void => applyVars(style, MOTION_REST),
+    reset: (): void => applyVars(style, { ...MOTION_REST, '--scroll-velocity': 0 }),
   };
 }

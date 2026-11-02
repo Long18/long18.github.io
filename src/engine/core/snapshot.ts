@@ -30,6 +30,8 @@ export type ExperienceSnapshot = {
   tier: QualityTier;
   soundOn: boolean;
   sceneTone: SceneTone;
+  /** Smoothed scroll speed in vh per second, signed (see scroll-velocity.ts). */
+  scrollVelocity: number;
 };
 
 export type LoadGroup = 'critical' | `stage:${string}` | `late:${string}`;

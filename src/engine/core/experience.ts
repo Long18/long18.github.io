@@ -1,4 +1,5 @@
 import { createHold, type HoldTimeline } from './gates/hold';
+import { stepVelocity } from './scroll-velocity';
 import { applyExperienceIntent } from './experience-apply';
 import { buildExperienceSnapshot } from './build-experience-snapshot';
 import { stepExperience } from './experience-step';
@@ -45,6 +46,7 @@ export class Experience {
   private stageHolding = false;
   private gateShown = false;
   private stillMs = 0;
+  private velocity = 0;
   private scrolled = false;
   private phase: Phase = 'loading';
   private readonly stroke: CircleStroke = createCircleStroke();
@@ -108,6 +110,13 @@ export class Experience {
   }
 
   step(dtMs: number): boolean {
+    const before = this.scroll.position;
+    const moving = this.stepFrame(dtMs);
+    this.velocity = stepVelocity(this.velocity, this.scroll.position - before, dtMs);
+    return moving;
+  }
+
+  private stepFrame(dtMs: number): boolean {
     return stepExperience(
       {
         phase: this.phase,
@@ -166,6 +175,7 @@ export class Experience {
       scrolled: this.scrolled,
       tier: this.tier,
       soundOn: this.soundOn,
+      scrollVelocity: this.velocity,
     });
   }
 
@@ -174,7 +184,7 @@ export class Experience {
   }
 
   private scrollInputOpen(): boolean {
-    return this.phase === 'running' && this.locate().segment.end !== 'explore';
+    return this.phase === 'running' && !this.stageHolding && this.locate().segment.end !== 'explore';
   }
 
   private syncScrollClamp(): void {

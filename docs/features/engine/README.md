@@ -28,6 +28,12 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 
 `createIdleHintCue` in `idle-hint-cue.ts` drives snapshot `hint`: hidden while scroll position moves, then after `firstSettleSec` (1.5 s) before the first scroll or `settleSec` (3 s) after. Loading and jumping phases pin loading; an active hand-over or a visible hold gate clears the hint. Segment optional `hold`, `holdCancel`, and `holdLook` run from the hold timeline in `stage-advance.ts`; `stage-segment.ts` forwards them from `StageView`.
 
+## Scroll velocity and held input
+
+`Experience` keeps a smoothed scroll speed (`stepVelocity` in `src/engine/core/scroll-velocity.ts`, 0.1 per 60 Hz frame as in why.zero) and publishes it as `scrollVelocity` (vh per second, signed). `createHandoverDriver` (`src/app/handover-step.ts`) writes `velocityVar(...)`, a value from -1 to 1, as `--scroll-velocity` on `:root`; `.beat` skews by it in `content-layer.css`. Nothing is written under reduced motion. While a stage hold is pressed (`stageHolding`), `scrollBy` is ignored, so a held gate cannot be scrolled away from, as in why.zero's `setHeld`.
+
+- Do not let `scrollBy` move the target while a stage hold is pressed: the visitor could scroll back out of the stage mid-hold and the hold ring kept filling.
+
 ## Opening gate stroke
 
 `createCircleStroke` in `gates/circle-stroke.ts` accepts a drawn circle (Port `loader.md` §3.2). Intents `strokeSample` / `strokeEnd` apply on the `press-start` segment only; the snapshot exposes `gate.strokeProgress`, `strokeNearComplete`, and related fields for the HUD ring. Hold on Space/Enter is unchanged.

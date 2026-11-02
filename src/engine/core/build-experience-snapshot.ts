@@ -19,6 +19,7 @@ export function buildExperienceSnapshot(fields: {
   scrolled: boolean;
   tier: QualityTier;
   soundOn: boolean;
+  scrollVelocity: number;
 }): ExperienceSnapshot {
   const total = timelineLength(fields.narrow);
   const gate: GateSnapshot | null = gateSnapshotForPhase(
@@ -41,5 +42,6 @@ export function buildExperienceSnapshot(fields: {
     tier: fields.tier,
     soundOn: fields.soundOn,
     sceneTone: fields.sceneTone,
+    scrollVelocity: fields.scrollVelocity,
   };
 }

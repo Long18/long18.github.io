@@ -82,6 +82,8 @@
   pointer-events: none;
   /* Depth parallax: --depth-y is -(centre - viewport centre) * k in px, scaled by the handover's --drift. */
   translate: 0 calc(var(--drift, 0) * var(--depth-y, 0px));
+  /* Scroll speed bends the words (--scroll-velocity is -1..1 from the engine; reduced motion never writes it). */
+  transform: skewY(calc(var(--scroll-velocity, 0) * -3deg));
 }
 
 .beat[data-slot='tl'],
