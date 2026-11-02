@@ -45,7 +45,6 @@ describe("tokens.css motion", () => {
     for (const name of [
       "--ease-expo",
       "--duration-page-out",
-      "--duration-page-in",
       "--duration-fly",
       "--duration-curtain",
       "--font-mono",

@@ -114,7 +114,6 @@
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* beats and reveals arriving */
   --duration-page-out: 240ms; /* page change: old page leaves */
-  --duration-page-in: 380ms; /* page change: new page arrives */
   --duration-fly: 720ms; /* project cover flying to the hero */
   --duration-curtain: 1100ms; /* a curtain lifting off the screen */
 }

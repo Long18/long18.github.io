@@ -35,5 +35,5 @@ Listed in `docs/foundation/project-structure.md`.
 
 ## Known gaps
 
-- Cross-document transitions (full page loads between plain pages) animate only in browsers with `@view-transition` support (Chrome and Edge); elsewhere the new page fades in. The experience's own sign and shipped-shelf covers are not DOM, so those routes use the paper slide, not the cover flight.
+- Cross-document transitions (full page loads between plain pages) animate only in browsers with `@view-transition` support (Chrome and Edge); elsewhere the new page fades in. The experience's own sign and shipped-shelf covers are not DOM, so those routes use the curtain wipe, not the cover flight.
 - Dedicated `plain.*` SEO title/description keys are not in i18n; prerender derives them from snapshot fields and existing plain headings.

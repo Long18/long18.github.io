@@ -16,7 +16,7 @@
 }
 
 ::view-transition-new(root) {
-  animation: page-in var(--duration-page-in) 120ms ease both;
+  animation: page-in var(--duration-fly) var(--ease-expo) 120ms both;
 }
 
 ::view-transition-group(project-cover) {
@@ -32,15 +32,18 @@
 
 @keyframes page-out {
   to {
-    opacity: 0;
-    transform: translateX(-1.5rem);
+    opacity: 0.4;
+    transform: scale(0.97);
   }
 }
 
+/* The new page opens from the bottom edge like a curtain lifting. */
 @keyframes page-in {
   from {
-    opacity: 0;
-    transform: translateX(1.5rem);
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 

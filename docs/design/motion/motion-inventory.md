@@ -15,7 +15,9 @@ One row per animated surface. Columns: surface, trigger, duration token, reduced
 | Stage curtain | A stage arrives after a paper handover | title `scrambleTo` 0.7 s on the veil, gone after 1.4 s; opacity follows `--cover-veil` | Hidden |
 | Loader curtain | Phase leaves `loading` | `--duration-curtain` after `--duration-slow` | Panel hidden at once |
 | Project cover flight | Page change | `--duration-fly` | Instant |
-| Page change slide | Page change | `--duration-page-out`, `--duration-page-in` | Instant |
+| Page change curtain | Page change | old page dims over `--duration-page-out`; new page opens bottom to top (clip-path) over `--duration-fly` with `--ease-expo` | Instant |
+| Plain page title | Page mounts | `revealImage` clip from the bottom, 0.9 s, no zoom (`PlainPageFrame`) | End state |
+| Project figure picture | Figure scrolls into view | `revealImage` 1 s with the figure's fade (`useArrival`) | End state |
 
 Helpers for the next rows live in `src/motion/` (D38): `revealLines` (line mask rise), `scrambleTo` (title scramble), `revealImage` (clip-path open with settle), `flipTransform` (cover flight box maths). Each surface that uses one is added here when it lands.
 
