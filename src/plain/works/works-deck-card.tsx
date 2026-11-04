@@ -27,6 +27,7 @@ export function WorksDeckCard({
       className={flipped ? 'deck__card is-flipped' : 'deck__card'}
       data-category={item.categorySlug}
       data-number={item.number}
+      data-title={project.title}
       data-depth={depth}
       style={{ zIndex: z }}
       inert={depth !== '0'}

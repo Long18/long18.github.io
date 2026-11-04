@@ -8,7 +8,7 @@ import { exploreTown } from '../../world/sets/explore/explore-town';
 import type { StageContext } from '../stage-view';
 import { attachExploreInput } from './explore-input';
 import { exploreOpenPinRef } from './explore-open-pin';
-import { ExploreCursorChip } from './explore-cursor-chip';
+import { CursorChip } from '../../../components/ink/cursor-chip';
 import { ExploreMarkerCard } from './explore-marker-card';
 import { clampPan, type Pan } from './explore-pan';
 import { START_ZOOM } from './explore-marker-spot';
@@ -153,7 +153,7 @@ export function ExploreMap({ ctx, pan, bounds, shot }: Props) {
     <div className="explore-map" data-tier={ctx.tier}>
       {copy.hint && !project ? <span className="explore-map__hint ink-pill ink-label">{copy.hint}</span> : null}
       <div ref={layer} className="explore-map__input" data-hover={hoverId ? '' : undefined} />
-      <ExploreCursorChip title={chipTitle} />
+      <CursorChip title={chipTitle} />
       {project && category ? (
         <ExploreMarkerCard
           project={project}

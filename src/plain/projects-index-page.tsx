@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { useWorksReveal } from './works/use-works-reveal';
+import { WorksCursor } from './works/works-cursor';
 import { stageCopy } from '../content/stage-copy';
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
 import { translate } from '../i18n/messages';
@@ -72,6 +74,7 @@ export function ProjectsIndexPage({
     window.history.replaceState(window.history.state, '', href);
   };
   const layoutLabel = worksLabel(locale, query.layout);
+  useWorksReveal(`${query.layout}:${active?.slug ?? 'all'}`);
   return (
     <PlainPageFrame
       title={worksLabel(locale, 'worksTitle')}
@@ -125,6 +128,7 @@ export function ProjectsIndexPage({
       {query.layout === 'deck' ? (
         <WorksDeck key={active?.slug ?? 'all'} items={shown} text={text} locale={locale} label={layoutLabel} />
       ) : null}
+      <WorksCursor />
       <WorksSheet
         item={look}
         text={text}

@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { PlainDocument } from './plain-document';
+import { useProjectFlight } from './use-project-flight';
 import { matchPlainPage } from './plain-page-list';
 import '../styles/plain.css';
 
 export function PlainScreen({ pathname }: { pathname: string }) {
   const page = matchPlainPage(pathname, loadSnapshot('en'));
+  useProjectFlight();
   useEffect(() => {
     const backdrop = document.getElementById('fp-backdrop');
     if (backdrop) backdrop.hidden = true;

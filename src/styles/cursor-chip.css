@@ -1,0 +1,26 @@
+/* The chip trails the pointer (moved by followPointer) and shows only over something it can name. */
+.cursor-chip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  padding: var(--space-1) var(--space-3);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.85;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-base) var(--ease-out);
+}
+
+.cursor-chip[data-on] {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: none) {
+  .cursor-chip {
+    display: none;
+  }
+}

@@ -49,6 +49,8 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 
 - Sections and every block kind are editable in `/admin` (`src/admin/sections/**`); **media**, **gallery** and **embed** blocks use the shared media field (`src/admin/media/**`).
 
+- Opening a project from any plain page (the list in every layout, About, ...) is a router navigation inside a View Transition: `useProjectFlight` (`src/plain/use-project-flight.ts`, mounted in `PlainScreen`) catches clicks on `/projects/<slug>/` links, takes the picture of the card the link sits in (`closest('article, li')` then `.frame`), names it `project-cover` through `usePageNavigate` and scrolls the new page to the top inside the transition. Before this, the list's link did not contain the picture, so `page-swap.ts` found no cover and only the page slide played. Modifier clicks and new-tab links stay normal. The list also names the card under the pointer in a `CursorChip` (`data-title` on each card) and opens each card's picture like a mask when it scrolls into view (`useWorksReveal`).
+
 ## Known gaps
 
 - The pre-built `/projects/` page ignores `?cat=` and `?layout=` until JavaScript runs.

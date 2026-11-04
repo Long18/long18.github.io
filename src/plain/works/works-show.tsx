@@ -15,7 +15,7 @@ export function WorksShow({ item, text }: { item: WorksItem; text: WorksText }) 
   const { project } = item;
   const media = project.cover ?? project.hero;
   return (
-    <article className="show" data-category={item.categorySlug} data-number={item.number}>
+    <article className="show" data-category={item.categorySlug} data-number={item.number} data-title={project.title}>
       <header className="show__head">
         <p className="level level--flush label">
           <b>{item.number}</b>

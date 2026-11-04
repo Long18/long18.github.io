@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 
-import { followPointer, scrambleTo } from '../../../motion';
+import '../../styles/cursor-chip.css';
+import { followPointer, scrambleTo } from '../../motion';
 
-/** A pill that trails the pointer and names the pin under it (auge /works cursor chip). Hidden while `title` is null. */
-export function ExploreCursorChip({ title }: { title: string | null }) {
+/** A pill that trails the pointer and names what is under it (auge /works cursor chip). Hidden while `title` is null. */
+export function CursorChip({ title }: { title: string | null }) {
   const chip = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLSpanElement>(null);
 
@@ -26,7 +27,7 @@ export function ExploreCursorChip({ title }: { title: string | null }) {
   }, [title]);
 
   return (
-    <div ref={chip} className="explore-map__chip ink-pill ink-label" data-on={title ? '' : undefined} aria-hidden="true">
+    <div ref={chip} className="cursor-chip ink-pill ink-label" data-on={title ? '' : undefined} aria-hidden="true">
       <span key={title ?? ''} ref={text}>
         {title}
       </span>

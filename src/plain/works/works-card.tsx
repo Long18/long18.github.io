@@ -18,7 +18,7 @@ export function WorksCard({
 }) {
   const { project } = item;
   return (
-    <li data-category={item.categorySlug} data-number={item.number}>
+    <li data-category={item.categorySlug} data-number={item.number} data-title={project.title}>
       <article className="card ink-card">
         <MediaFrame media={project.cover ?? project.hero} soon={text.soon} still>
           <span className="badge ink-card label">{item.number}</span>
