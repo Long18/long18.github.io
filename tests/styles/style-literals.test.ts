@@ -67,3 +67,17 @@ describe("display font", () => {
     expect(readdirSync("public/fonts").filter((f: string) => /hobeaux/i.test(f))).toEqual([]);
   });
 });
+
+describe("inline styles", () => {
+  function walkTsx(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((e: { isDirectory(): boolean; name: string }) =>
+      e.isDirectory() ? walkTsx(`${dir}/${e.name}`) : e.name.endsWith(".tsx") ? [`${dir}/${e.name}`] : [],
+    );
+  }
+  it("name font families through tokens in the admin, plain and panel components", () => {
+    const offenders = ["src/admin", "src/plain", "src/panels", "src/hud"]
+      .flatMap(walkTsx)
+      .filter((path) => /fontFamily:\s*['"`](?!var\()/.test(readFileSync(path, "utf8") as string));
+    expect(offenders).toEqual([]);
+  });
+});

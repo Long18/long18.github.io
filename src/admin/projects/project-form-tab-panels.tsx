@@ -102,7 +102,7 @@ export function ProjectFormBasicsPanel({
         <Field label={projectsText.fields.metrics} error={metricsError ?? errors.metrics}>
           <textarea
             className="textarea"
-            style={{ minHeight: '8rem', fontFamily: 'monospace' }}
+            style={{ minHeight: '8rem', fontFamily: 'var(--font-mono)' }}
             value={metricsText}
             onChange={(e) => onMetricsText(e.target.value)}
           />
