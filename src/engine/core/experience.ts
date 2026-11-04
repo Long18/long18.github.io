@@ -1,5 +1,4 @@
 import { createHold, type HoldTimeline } from './gates/hold';
-import { stepVelocity } from './scroll-velocity';
 import { applyExperienceIntent } from './experience-apply';
 import { buildExperienceSnapshot } from './build-experience-snapshot';
 import { stepExperience } from './experience-step';
@@ -46,7 +45,6 @@ export class Experience {
   private stageHolding = false;
   private gateShown = false;
   private stillMs = 0;
-  private velocity = 0;
   private scrolled = false;
   private phase: Phase = 'loading';
   private readonly stroke: CircleStroke = createCircleStroke();
@@ -90,7 +88,7 @@ export class Experience {
         setOpeningHolding: (on) => { this.openingHolding = on; },
         setStageHolding: (on) => { this.stageHolding = on; },
         ensureStageHold: () => this.ensureStageHold(),
-        scrollInputOpen: () => this.scrollInputOpen(),
+        scrollInputOpen: () => this.phase === 'running' && !this.stageHolding && this.locate().segment.end !== 'explore',
         syncScrollClamp: () => this.syncScrollClamp(),
         onStageMaybeChanged: () => this.onStageMaybeChanged(),
         setSound: (on) => { this.soundOn = on; },
@@ -110,13 +108,6 @@ export class Experience {
   }
 
   step(dtMs: number): boolean {
-    const before = this.scroll.position;
-    const moving = this.stepFrame(dtMs);
-    this.velocity = stepVelocity(this.velocity, this.scroll.position - before, dtMs);
-    return moving;
-  }
-
-  private stepFrame(dtMs: number): boolean {
     return stepExperience(
       {
         phase: this.phase,
@@ -175,16 +166,12 @@ export class Experience {
       scrolled: this.scrolled,
       tier: this.tier,
       soundOn: this.soundOn,
-      scrollVelocity: this.velocity,
+      scrollVelocity: this.scroll.velocity,
     });
   }
 
   private locate() {
     return locate(this.scroll.position, this.narrow);
-  }
-
-  private scrollInputOpen(): boolean {
-    return this.phase === 'running' && !this.stageHolding && this.locate().segment.end !== 'explore';
   }
 
   private syncScrollClamp(): void {

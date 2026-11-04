@@ -1,6 +1,8 @@
 const EASE_PER_FRAME = 0.075;
 const FRAME_MS = 1000 / 60;
 
+import { stepVelocity } from './scroll-velocity';
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -34,6 +36,8 @@ export class Scroll {
   target: number;
   /** Set when a gate opens: the clamp lets the target reach here, then forgets it. */
   releaseTo: number | null = null;
+  /** Smoothed speed in vh per second, updated by every `step` (see scroll-velocity.ts). */
+  velocity = 0;
   private maxLength: number;
   private viewportHeightPx = 1080;
 
@@ -83,8 +87,10 @@ export class Scroll {
   }
 
   step(dtMs: number): boolean {
-    if (this.position === this.target) return false;
+    const before = this.position;
     this.position = easeToward(this.position, this.target, dtMs, this.viewportHeightPx);
+    this.velocity = stepVelocity(this.velocity, this.position - before, dtMs);
+    if (this.position === this.target && before === this.target) return false;
     if (this.releaseTo !== null && this.position >= this.releaseTo) this.releaseTo = null;
     return this.position !== this.target;
   }
