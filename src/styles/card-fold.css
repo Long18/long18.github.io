@@ -1,0 +1,72 @@
+/* Leaflet: a tall picture folded in 2 or 3 panels; each hangs off the one before and swings open from behind it. */
+.floor__face--front.is-leaflet {
+  overflow: visible;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backface-visibility: visible;
+  transform-style: preserve-3d;
+}
+
+.is-leaflet .floor__cover {
+  overflow: visible;
+  transform-style: preserve-3d;
+}
+
+.fold,
+.fold__panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.fold__panel > .fold__panel {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  transform-origin: left center;
+  transform: translateZ(-1px) rotateY(-180deg); /* folded: behind the panel before it */
+  transition:
+    transform var(--duration-arrive) var(--ease-expo),
+    visibility 0s linear var(--duration-arrive);
+  transition-delay: calc(var(--duration-arrive) * 0.5);
+  visibility: hidden;
+}
+
+.fold__panel > .fold__panel > .fold__panel {
+  transition-delay: calc(var(--duration-arrive) * 0.9); /* the third panel waits for the second */
+}
+
+.fold.is-open .fold__panel > .fold__panel {
+  transform: none;
+  visibility: visible;
+  transition-property: transform, visibility;
+  transition-duration: var(--duration-arrive), 0s;
+}
+
+.fold__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: var(--border-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-hard);
+  backface-visibility: hidden;
+}
+
+.fold__face--back {
+  background: var(--color-paper-sunk);
+  transform: rotateY(180deg);
+}
+
+.fold__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--panels) * 100%);
+  object-fit: cover;
+  transform: translateY(calc(var(--slice) * -100% / var(--panels)));
+}

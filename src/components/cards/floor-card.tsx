@@ -1,9 +1,8 @@
 import type { CSSProperties } from 'react';
 
-import { MediaFrame } from '../project/media-frame';
+import type { CardItem, CardLabels } from './card-item';
+import type { Suit } from './floor-math';
 import { SuitMark } from './suit-mark';
-import type { Suit } from './works-floor-math';
-import type { WorksItem, WorksText } from './works-item';
 
 /** The rank and suit printed in two opposite corners, like a playing card. */
 export function CardIndex({ rank, suit }: { rank: string; suit: Suit }) {
@@ -21,54 +20,57 @@ export function CardIndex({ rank, suit }: { rank: string; suit: Suit }) {
   );
 }
 
+/** The project's picture, or the "Coming soon" poster. `eager`: a lazy picture on a 3D card is never reported visible. */
+export function CardPicture({ item, soon, alt }: { item: CardItem; soon: string; alt: string }) {
+  return item.cover ? (
+    <img className="ink-photo floor__img" src={item.cover.src} alt={alt} loading="eager" decoding="async" draggable={false} />
+  ) : (
+    <div className="floor__soon ink-label">{soon}</div>
+  );
+}
+
 /** One card lying on the floor: the project's still on the face, the wordmark on the back (seen while the cards stand up on entry). */
 export function FloorCard({
   item,
   rank,
   suit,
   mark,
-  text,
+  labels,
   fold,
-  foldLabel,
-  lookLabel,
   cellKey,
   style,
   intro,
   open,
   onPick,
 }: {
-  item: WorksItem;
+  item: CardItem;
   rank: string;
   suit: Suit;
   mark: string;
-  text: WorksText;
+  labels: CardLabels;
   fold: 1 | 2 | 3;
-  foldLabel: string;
-  lookLabel: string;
   cellKey: string;
   style: CSSProperties;
   intro: boolean;
   open: boolean;
   onPick: (element: HTMLElement) => void;
 }) {
-  const { project } = item;
   return (
     <article
       className={intro ? 'floor__cell floor__cell--intro' : 'floor__cell'}
       data-key={cellKey}
       data-category={item.categorySlug}
-      data-number={item.number}
-      data-title={project.title}
+      data-title={item.title}
       data-open={open ? '' : undefined}
       style={style}
     >
       <div className="floor__card">
         <div className="floor__face floor__face--front">
-          <MediaFrame media={project.cover ?? project.hero} soon={text.soon} still eager />
+          <CardPicture item={item} soon={labels.soon} alt="" />
           <CardIndex rank={rank} suit={suit} />
           {fold > 1 ? (
-            <span className="floor__fold label">
-              {foldLabel} ×{fold}
+            <span className="floor__fold ink-label">
+              {labels.fold} ×{fold}
             </span>
           ) : null}
         </div>
@@ -79,7 +81,7 @@ export function FloorCard({
       <button
         className="floor__pick"
         type="button"
-        aria-label={`${lookLabel}: ${project.title}`}
+        aria-label={`${labels.look}: ${item.title}`}
         onClick={(event) => onPick(event.currentTarget.closest('article') as HTMLElement)}
       />
     </article>

@@ -9,10 +9,10 @@ export function isProjectDetailPath(pathname: string): boolean {
   return DETAIL.test(pathname);
 }
 
-/** The picture of the card a link belongs to: the shared element that flies to the project's hero. */
+/** The picture of the card a link belongs to: the shared element that flies to the project's hero (`.frame`, or `data-cover` on a card that has no frame, like the card floor's). */
 function coverOf(anchor: Element): HTMLElement | null {
   const card = anchor.closest('article, li');
-  return card?.querySelector<HTMLElement>('.frame') ?? anchor.querySelector<HTMLElement>('.frame');
+  return card?.querySelector<HTMLElement>('[data-cover], .frame') ?? anchor.querySelector<HTMLElement>('.frame');
 }
 
 /**

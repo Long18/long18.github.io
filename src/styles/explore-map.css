@@ -11,6 +11,10 @@
   background: transparent;
 }
 
+.explore-map--cards {
+  background: var(--color-paper-sunk);
+}
+
 .explore-map__input {
   position: absolute;
   inset: 0;

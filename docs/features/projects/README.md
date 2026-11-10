@@ -16,13 +16,14 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 | Plain index and project pages | `src/plain/projects-index-page.tsx`, `src/plain/project-page.tsx`, `src/plain/project/**` |
 | Shared helpers | `src/plain/project-links.tsx`, `src/plain/project-years.ts` |
 | Project page styles | `src/styles/project-page.css`, `src/styles/project-page/**` |
-| Works styles | `src/styles/works.css`, `src/styles/works-layouts.css`, `src/styles/works-deck.css`, `src/styles/works-floor.css`, `src/styles/works-floor-open.css` |
+| Works styles | `src/styles/works.css`, `src/styles/works-layouts.css`, `src/styles/works-deck.css`, `src/styles/card-floor.css`, `card-face.css`, `card-floor-open.css`, `card-fold.css` (the shared card floor) |
 
 ## 3. Explore (Stage 5)
 
 - Data comes from the build-time content snapshot (published projects and categories only).
 - Category chips mirror the spec (All, then one chip per published category that has projects).
-- Map (default): `explore-map-*` engine modules plus `ExploreMapUi` (pad, hover label, List/Map toggle) and `ExploreMapCard` (`embedded` `ExploreCard` beside the marker on wide viewports).
+- Cards (default, D40): the card floor from `src/components/cards/` (`explore-cards.tsx`, `explore-card-items.ts`), newest project first, in the map's inked frame. A **Map / Cards** pill beside List (`explore-mode.ts`, `use-explore-mode.ts`) switches to the map; the world set stops drawing the town while cards show. "Open the project" emits `onExploreOpen` with the opened card's picture, so the panel runs the same `project-cover` flight as the map's marker card.
+- Map: `explore-map-*` engine modules plus `ExploreMapUi` (pad, hover label, List/Map toggle) and `ExploreMapCard` (`embedded` `ExploreCard` beside the marker on wide viewports).
 - List: `ExploreGrid` on wide viewports; `ExploreDeck` below 48rem; `ExploreCard` dialog with Close/Escape.
 
 ## Plain project page
@@ -42,8 +43,8 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Toolbar: category chips with counts, layout switch (Showcase, Grid, Deck, Cards) via query params (`?layout=grid&cat=web&deck=1`).
 - Default pre-render is Showcase. In the app, filters and layouts switch in place and update the query. Each control is still a link.
 - Deck is one stack. Prev, Next, arrow keys, and a swipe step the top card. Flip turns it over. A category change returns to the first card.
-- Cards (D39): playing cards on a tilted, endless floor (`works-floor.tsx`; geometry and the pure maths in `works-floor-math.ts`, tested). Drag, a sideways swipe or the arrow keys pan with inertia (`use-floor-pan.ts`; a vertical scroll still scrolls the page). Only the cells around the view are in the DOM; moving the middle cell is the only React state, the rest is a transform on the floor. A card carries a rank (position in the list, A to K) and a suit (category order). Before the page is interactive, and without JavaScript, the layout is a plain list of project links. Picking a card opens a modal dialog: the card flies to the middle and stands up to face you, with the Deck's controls (previous, next, flip, open, close; arrow keys step, Escape closes). "Open" is an ordinary project link, so `useProjectFlight` takes the card's picture as `project-cover` and flies it to the project's hero, the same as Next project.
-- Cards, folded pictures: a still taller than about 5:11 folds. `foldPanels` (aspect 0.55 or wider = no fold; otherwise round(5/7 / ratio) clamped to 2 or 3) splits it into that many panels, each its own slice of the picture; the opened card unfolds like a leaflet (`works-fold.tsx`), and the details side re-folds it.
+- Cards (D39): the plain version of the Explorer's card floor (D40). `CardFloor` and its parts live in `src/components/cards/` (shared; geometry and the pure maths in `floor-math.ts`, tested); `src/plain/works/works-floor.tsx` feeds it the Works items. Drag, a sideways swipe or the arrow keys pan with inertia (`use-floor-pan.ts`; a vertical scroll still scrolls the page). Only the cells around the view are in the DOM; moving the middle cell is the only React state, the rest is a transform on the floor. A card carries a rank (position in the list, A to K) and a suit (category order). Before the page is interactive, and without JavaScript, the layout is a plain list of project links. Picking a card opens a modal dialog: the card flies to the middle and stands up to face you, with the Deck's controls (previous, next, flip, open, close; arrow keys step, Escape closes). "Open" is an ordinary project link, so `useProjectFlight` takes the card's picture (`data-cover`) as `project-cover` and flies it to the project's hero, the same as Next project.
+- Cards, folded pictures: a still taller than about 5:11 folds. `foldPanels` (aspect 0.55 or wider = no fold; otherwise round(5/7 / ratio) clamped to 2 or 3) splits it into that many panels, each its own slice of the picture; the opened card unfolds like a leaflet (`fold.tsx`), and the details side re-folds it.
 - Grid: the picture opens a quick-look sheet with the project's facts and link. Escape, the close button, and the backdrop dismiss it.
 - Styles: `src/styles/works.css` imports the layout sheets.
 

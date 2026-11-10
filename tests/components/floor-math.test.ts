@@ -11,7 +11,7 @@ import {
   suitOf,
   toFloor,
   visibleCells,
-} from '../../src/plain/works/works-floor-math';
+} from '../../src/components/cards/floor-math';
 
 describe('works floor: drag to pan', () => {
   it('turns a straight screen drag into a floor move of the same sign along the drag', () => {

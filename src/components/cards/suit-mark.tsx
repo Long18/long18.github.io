@@ -1,4 +1,4 @@
-import type { Suit } from './works-floor-math';
+import type { Suit } from './floor-math';
 
 // Drawn as shapes, not glyphs: a glyph would depend on whichever font the visitor's system falls back to.
 const SHAPES: Record<Suit, string> = {

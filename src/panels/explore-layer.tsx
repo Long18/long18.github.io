@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import '../styles/explore-layer.css';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { onExploreOpen } from '../engine/stages/explore/explore-map-events';
+import { setExploreMode } from '../engine/stages/explore/explore-mode';
+import { useExploreMode } from '../engine/stages/explore/use-explore-mode';
 import { pagePath } from '../app/page-transition';
 import { usePageNavigate } from '../app/use-page-navigate';
 import { translate } from '../i18n/messages';
@@ -14,6 +16,7 @@ export function ExploreLayer({ view }: { view: StageView }) {
   const locale = useExperienceStore((state) => state.locale);
   const go = usePageNavigate();
   const projects = pagePath(locale, '/projects/');
+  const mode = useExploreMode();
   useEffect(
     () =>
       onExploreOpen(({ id, cover }) => {
@@ -28,6 +31,14 @@ export function ExploreLayer({ view }: { view: StageView }) {
     <div className="content explore">
       <StageTitle view={view} />
       <div className="explore__bar">
+        <button
+          className="explore__view ink-pill ink-label"
+          type="button"
+          aria-pressed={mode === 'map'}
+          onClick={() => setExploreMode(mode === 'map' ? 'cards' : 'map')}
+        >
+          {translate(locale, mode === 'map' ? 'explore.cards' : 'explore.map')}
+        </button>
         <a
           className="explore__view ink-pill ink-label"
           href={projects}

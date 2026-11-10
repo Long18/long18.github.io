@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import { prefersReducedMotion } from '../../motion';
-import { CELL_H, CELL_W, SPIN, TILT, toFloor } from './works-floor-math';
+import { CELL_H, CELL_W, SPIN, TILT, toFloor } from './floor-math';
 
 export type FloorPan = { x: number; y: number; vx: number; vy: number; down: boolean; moved: number };
 
 const KEY_STEP = 170; // px of screen travel for one arrow press
 
 /**
- * Drag, sideways trackpad swipe and arrow keys pan the floor, with inertia. The frame loop runs only while something
- * moves; the grid cell under the middle of the view is the only React state, so cards mount as they come into range.
+ * Drag, trackpad and arrow keys pan the floor, with inertia. The frame loop runs only while something moves; the grid
+ * cell under the middle of the view is the only React state, so cards mount as they come into range.
+ * In a page (`screen` false) only a sideways swipe pans, so a vertical scroll still scrolls the page past the floor.
+ * Filling the screen (`screen` true, the Explorer) it owns the wheel and touch (the story scroll listens on `window`,
+ * so they stop here) and, like the map, answers WASD and left/right on the window; up/down still scroll the story.
  */
-export function useFloorPan(locked: RefObject<boolean>, enabled: boolean) {
+export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen: boolean) {
   const stage = useRef<HTMLDivElement>(null);
   const plane = useRef<HTMLDivElement>(null);
   const pan = useRef<FloorPan>({ x: 0, y: 0, vx: 0, vy: 0, down: false, moved: 0 });
@@ -93,13 +96,21 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean) {
     };
     // Only a mostly-sideways swipe pans; a vertical scroll still scrolls the page past the floor.
     const wheel = (event: WheelEvent) => {
-      if (locked.current || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if (screen) event.stopPropagation();
+      if (locked.current) return event.preventDefault();
+      if (!screen && Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
-      push(event.deltaX, 0, 0.2);
+      push(event.deltaX, screen ? event.deltaY : 0, 0.04); // a notch moves about two cards, a trackpad flick glides a little
     };
+    const touch = (event: TouchEvent) => event.stopPropagation();
+    const editable = (target: EventTarget | null) =>
+      target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null;
     const keys = (event: KeyboardEvent) => {
-      if (locked.current || event.metaKey || event.ctrlKey || event.altKey) return;
-      const move = { ArrowLeft: [-KEY_STEP, 0], ArrowRight: [KEY_STEP, 0], ArrowUp: [0, -KEY_STEP], ArrowDown: [0, KEY_STEP] }[event.key];
+      if (locked.current || event.metaKey || event.ctrlKey || event.altKey || editable(event.target) || el.closest('[hidden]')) return;
+      const table: Record<string, number[]> = screen
+        ? { a: [-KEY_STEP, 0], d: [KEY_STEP, 0], w: [0, -KEY_STEP], s: [0, KEY_STEP], arrowleft: [-KEY_STEP, 0], arrowright: [KEY_STEP, 0] }
+        : { arrowleft: [-KEY_STEP, 0], arrowright: [KEY_STEP, 0], arrowup: [0, -KEY_STEP], arrowdown: [0, KEY_STEP] };
+      const move = table[event.key.toLowerCase()];
       if (!move) return;
       event.preventDefault();
       push(move[0], move[1], 0.1);
@@ -110,7 +121,12 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean) {
     addEventListener('pointerup', up);
     addEventListener('pointercancel', up);
     el.addEventListener('wheel', wheel, { passive: false });
-    el.addEventListener('keydown', keys);
+    const keyTarget: HTMLElement | Window = screen ? window : el;
+    keyTarget.addEventListener('keydown', keys as EventListener);
+    if (screen) {
+      el.addEventListener('touchstart', touch);
+      el.addEventListener('touchmove', touch);
+    }
     draw();
     return () => {
       cancelAnimationFrame(frame);
@@ -119,9 +135,11 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean) {
       removeEventListener('pointerup', up);
       removeEventListener('pointercancel', up);
       el.removeEventListener('wheel', wheel);
-      el.removeEventListener('keydown', keys);
+      keyTarget.removeEventListener('keydown', keys as EventListener);
+      el.removeEventListener('touchstart', touch);
+      el.removeEventListener('touchmove', touch);
     };
-  }, [locked, enabled]);
+  }, [locked, enabled, screen]);
 
   return { stage, plane, pan, centre };
 }

@@ -1,0 +1,138 @@
+/* Card floor: playing cards on a tilted, endless floor. Geometry (tilt, spin, card size) lives in cards/floor-math.ts.
+   data-fit="frame" is a framed box inside a page; data-fit="screen" fills its parent (the Explorer). */
+.floor {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.floor[data-fit='screen'] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+  pointer-events: auto;
+}
+
+.floor__plain {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.floor__year,
+.floor__hint {
+  color: var(--ui-fg-muted);
+}
+
+.floor__stage {
+  position: relative;
+  height: clamp(24rem, 76svh, 52rem);
+  overflow: hidden;
+  border: var(--border-ink);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper-sunk);
+  box-shadow: var(--shadow-hard);
+  perspective: var(--floor-perspective);
+  touch-action: none; /* a drag pans the floor; in a page, the toolbar above and the hint below are where a swipe scrolls */
+  cursor: grab;
+  user-select: none;
+}
+
+.floor[data-fit='screen'] .floor__stage {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.floor__stage:active {
+  cursor: grabbing;
+}
+
+.floor__stage:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: calc(var(--space-1) * -1);
+}
+
+.floor__origin {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.floor__plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.floor__cell {
+  position: absolute;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0; /* hinged on the far edge: the entry stands the cards up on it */
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.floor__cell:hover,
+.floor__cell:focus-within {
+  transform: translateZ(28px);
+}
+
+.floor__cell[data-open] {
+  visibility: hidden;
+}
+
+/* Entry: cards stand with their backs to you, then fall flat in a wave, nearest first (delay per card). */
+.floor__cell--intro {
+  animation: floor-stand var(--duration-arrive) var(--ease-expo) backwards;
+}
+
+@keyframes floor-stand {
+  0% {
+    transform: rotateX(100deg);
+  }
+  55% {
+    transform: rotateX(28deg);
+  }
+  80% {
+    transform: rotateX(-6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.floor__card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.floor__hint {
+  min-height: 1.2em;
+  margin: 0;
+}
+
+/* On the Explorer the hint is a pill above the bottom bar, like the map's. */
+.floor[data-fit='screen'] .floor__hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--edge-y) + var(--space-4));
+  z-index: 2;
+  min-height: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-ink);
+  pointer-events: none;
+  translate: -50% 0;
+}

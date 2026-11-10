@@ -53,7 +53,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Host | `src/engine/stages/dom-stage-host.ts`, `src/app/stage-host.tsx`, `src/app/stage-for.ts`, `src/styles/scene.css` |
 | Registry and placeholders | `src/engine/stages/stage-registry.ts`, `placeholder-stage.tsx` |
 | Stage text (title corner and beat lines) | `src/panels/**`, `src/styles/content-layer.css`; see § 6a |
-| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts`, `timeline-explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx` |
+| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts`, `timeline-explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx`, `explore-cards.test.ts` |
 
 ## 6a. Stage text over the full-screen world (D36)
 
@@ -67,7 +67,7 @@ The world canvas owns the screen; `StageLayer` draws only a title corner and bea
 | Which beats show: one per slot, at most two (one under 768 px) | `src/panels/beat-schedule.ts` (`visibleBeats`) |
 | Slot and title rectangles (single source for the layer and the test) | `src/panels/beat-slots.ts` |
 | Arrival and exit: `in` then `out` for 0.3 s, instant under reduced motion | `src/panels/use-beat-phases.ts`, `stage-beats.tsx`, `content-layer.css` |
-| Explore: the List switch and list tiles | `src/panels/explore-layer.tsx`, `src/styles/explore-layer.css` |
+| Explore: the Map/Cards pill, the List switch and list tiles | `src/panels/explore-layer.tsx`, `src/styles/explore-layer.css` |
 | Test | `tests/panels/beat-slots.test.ts`, `tests/panels/stage-view.test.ts` |
 
 Beat phrases are site text `stage.<id>.beat-1..n` (EN and VI) in `supabase/seed.sql` and `src/content/snapshot/fixture-stage-text.ts`; they reuse the existing copy split into short phrases. Slots: `tl`, `tr`, `bl`, `br` (22% of the width, 96 px high at 1440; under 768 px all four are one bottom slot above the dock).
@@ -104,7 +104,9 @@ World set `timeline-set.ts`: tube road `timeline-road-mesh.ts` on `timeline-road
 
 ## 13. Explore
 
-World set `explore-set.ts`: zones, roads, props and pins from snapshot `exploreMap` / `explorePins`; optional GLB replaces the code ground. Full-viewport `explore-map.tsx` input layer; pan shared via `explorePanBridgeRef` with `explore-input.ts` (drag, pinch, wheel, WASD arrows). DOM `explore-marker-card.tsx`: yellow tip with title, category, year, role, stack chips, link. Cast `createExploreCast()` guide points at `exploreOpenPinRef`. List/grid path unchanged in `src/panels/explore-layer.tsx`. Map data: `docs/features/content/README.md` § Explore map.
+Stage 5 opens on the card floor (D40): `explore-view.tsx` renders `explore-cards.tsx` (the shared `CardFloor` from `src/components/cards/`, fed by `explore-card-items.ts`) or, after the Map pill, the map below. `explore-mode.ts` holds the choice (plain state, no React; `use-explore-mode.ts` is the hook), and `explore-set.ts` sets `root.visible` from it so the town is not drawn under the cards. The floor wears the map's inked frame (`.explore-map--cards`) and keeps the map's input rules: wheel and touch stop at the floor (the story scroll listens on `window`), WASD and left/right pan, up/down still scroll the story. The stage is mounted once and only hidden, so the floor replays its entry (cards stand, then fall in a wave) each time it comes back into view.
+
+Map: World set `explore-set.ts`: zones, roads, props and pins from snapshot `exploreMap` / `explorePins`; optional GLB replaces the code ground. Full-viewport `explore-map.tsx` input layer; pan shared via `explorePanBridgeRef` with `explore-input.ts` (drag, pinch, wheel, WASD arrows). DOM `explore-marker-card.tsx`: yellow tip with title, category, year, role, stack chips, link. Cast `createExploreCast()` guide points at `exploreOpenPinRef`. List/grid path unchanged in `src/panels/explore-layer.tsx`. Map data: `docs/features/content/README.md` § Explore map.
 
 ## 14. World integration
 

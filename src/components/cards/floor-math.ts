@@ -30,6 +30,12 @@ export function cellHash(x: number, y: number): number {
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
+/** Step through a list with wrap-around; an empty list stays at 0. */
+export const stepIndex = (at: number, by: number, count: number): number => (count ? mod(at + by, count) : 0);
+
+/** Controls label, e.g. `3 / 12`. */
+export const positionLabel = (at: number, count: number): string => (count ? `${at + 1} / ${count}` : '0 / 0');
+
 /** Which project lies in a cell. The steps are coprime to the usual counts, so neighbours differ. */
 export function itemIndex(x: number, y: number, count: number): number {
   return count ? mod(x * 5 + y * 11, count) : 0;

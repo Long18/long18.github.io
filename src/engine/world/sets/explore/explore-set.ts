@@ -16,6 +16,7 @@ import { buildCodeMap } from './explore-map-mesh';
 import { createExploreMaterials } from './explore-map-materials';
 import { exploreModelPublicUrl } from './explore-media-url';
 import { explorePanBridgeRef } from './explore-pan-bridge';
+import { exploreMode } from '../../../stages/explore/explore-mode';
 import { exploreOpenPinRef } from '../../../stages/explore/explore-open-pin';
 import { buildExploreBuilding, disposeBuildingGeometry, type ExploreBuilding } from './explore-building';
 import { buildingKindFor } from './explore-building-geometry';
@@ -129,6 +130,8 @@ function build(ctx: WorldSetContext): WorldSet {
   return {
     root,
     update(_t, time, _hold, speed = 0) {
+      root.visible = exploreMode.current === 'map'; // the card floor covers the town: do not draw it
+      if (!root.visible) return;
       const bridge = explorePanBridgeRef.current;
       const open = exploreOpenPinRef.world;
       const lift = speed * 0.04;

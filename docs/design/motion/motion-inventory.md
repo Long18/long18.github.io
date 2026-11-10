@@ -19,10 +19,10 @@ One row per animated surface. Columns: surface, trigger, duration token, reduced
 | Stage curtain | A stage arrives after a paper handover | title `scrambleTo` 0.7 s on the veil, gone after 1.4 s; opacity follows `--cover-veil` | Hidden |
 | Loader curtain | Phase leaves `loading` | `--duration-curtain` after `--duration-slow` | Panel hidden at once |
 | Project cover flight | Page change | `--duration-fly` | Instant |
-| Works floor entry (Cards) | Layout opens | cards stand on their far edge, then fall flat in a wave nearest first: `--duration-arrive` per card, ~3 s in all, only the nearer cards | Cards lie flat at once |
-| Works floor pan (Cards) | Drag, sideways swipe, arrow keys | inertia decays 0.93 per 60fps frame; a card lifts 28 px on hover over `--duration-slow` | No glide after a flick; hover lift stays (`--duration-slow` is 0) |
-| Works card open (Cards) | Pick a card; Close, Escape or the backdrop | card flies to the middle and stands up (`--duration-fly`), pills fade in at 60% of it; flip `--duration-arrive` | Instant |
-| Works folded picture (Cards) | Opened card has a tall picture | panels swing open one after another over `--duration-arrive` (second after 50%, third after 90%) | Unfolded at once |
+| Card floor entry (Works Cards, Explorer) | Layout opens; the Explorer replays it each time Stage 5 comes back into view | cards stand on their far edge, then fall flat in a wave nearest first: `--duration-arrive` per card, ~3 s in all, only the nearer cards | Cards lie flat at once |
+| Card floor pan | Drag, sideways swipe, arrow keys | inertia decays 0.93 per 60fps frame; a card lifts 28 px on hover over `--duration-slow` | No glide after a flick; hover lift stays (`--duration-slow` is 0) |
+| Card floor: card open | Pick a card; Close, Escape or the backdrop | card flies to the middle and stands up (`--duration-fly`), pills fade in at 60% of it; flip `--duration-arrive` | Instant |
+| Card floor: folded picture | Opened card has a tall picture | panels swing open one after another over `--duration-arrive` (second after 50%, third after 90%) | Unfolded at once |
 | Page change curtain | Page change | old page dims over `--duration-page-out`; new page opens bottom to top (clip-path) over `--duration-fly` with `--ease-expo` | Instant |
 | Plain page title | Page mounts | `revealImage` clip from the bottom, 0.9 s, no zoom (`PlainPageFrame`) | End state |
 | Project figure picture | Figure scrolls into view | `revealImage` 1 s with the figure's fade (`useArrival`) | End state |
