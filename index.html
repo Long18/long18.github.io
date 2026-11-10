@@ -8,7 +8,16 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>Portfolio v4</title>
+    <script>
+      /* A repeat visit skips the loader screen, so its static counter must not show either (store/experience-store.ts). */
+      try {
+        if (sessionStorage.getItem('portfolio.loaded:v1')) document.documentElement.dataset.fast = '';
+      } catch (e) {}
+    </script>
     <style>
+      html[data-fast] #fp-backdrop__counter {
+        display: none;
+      }
       html,
       body {
         margin: 0;

@@ -15,6 +15,9 @@ export function PlainScreen({ pathname }: { pathname: string }) {
     document.documentElement.dataset.scene = 'light';
     return () => {
       if (backdrop) backdrop.hidden = false;
+      // The static counter stays off; BootApp shows it again only while its own loading phase runs.
+      const counter = document.getElementById('fp-backdrop__counter');
+      if (counter) counter.hidden = true;
     };
   }, []);
   if (!page) return null;

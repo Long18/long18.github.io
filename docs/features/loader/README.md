@@ -84,6 +84,7 @@ Returning tab session stage jump still uses `portfolio.visit` in `src/session/vi
 ## Rules
 
 - Do not open the gate on `bootGateOpen()` alone: the counter freezes mid-count when the phase leaves `loading`.
+- Do not draw the loader screen on a repeat visit: coming back from a project (the back link or the back button) flashed `00`, the word and the curtain for a few frames. `fastVisit` (exported by `src/store/experience-store.ts`) makes `HudLoader` render nothing, an inline script in `index.html` sets `html[data-fast]` from the same session flag so the static counter stays off, and `PlainScreen` leaves the static counter hidden when it unmounts (BootApp shows it only during its own loading phase).
 
 - Do not dispose a shared cached texture after a single stage teardown: a second stage still bound to the same GPU resource renders black or throws.
 - Do not bind a caller `AbortSignal` to the global in-flight texture load: one stage abort fails every waiter on that URL.

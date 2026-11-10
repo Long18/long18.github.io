@@ -1,6 +1,6 @@
 import type { Locale } from '../i18n/messages';
 import { translate } from '../i18n/messages';
-import { useExperienceStore } from '../store/experience-store';
+import { fastVisit, useExperienceStore } from '../store/experience-store';
 import { formatLoadCount } from './hud-view';
 import { LoaderCoins } from './loader-coins';
 import { LoaderWord } from './loader-word';
@@ -13,6 +13,8 @@ export function HudLoader({ locale }: HudLoaderProps) {
   const phase = useExperienceStore((state) => state.snapshot.phase);
   const value = Math.round(loadProgress * 100);
   const open = phase !== 'loading';
+  // Coming back to the experience (back button, repeat visit): no loading screen to flash for a few frames.
+  if (fastVisit) return null;
 
   return (
     <div className="loader" data-open={open ? '' : undefined}>

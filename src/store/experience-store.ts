@@ -60,8 +60,11 @@ function readViewportHeight(): number {
   return Math.max(1, window.innerHeight);
 }
 
+/** A repeat visit or a cached reload: the loader screen is skipped, not just shortened. */
+export const fastVisit = readFastVisit();
+
 const engine = new Experience(bootTier(), {
-  fastVisit: readFastVisit(),
+  fastVisit,
   narrow: readNarrow(),
   viewportHeight: readViewportHeight(),
 });
