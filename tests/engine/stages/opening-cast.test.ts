@@ -4,7 +4,7 @@ import { CROWD } from '../../../src/engine/stages/press-start/press-start-crowd'
 import { pressStartStage } from '../../../src/engine/stages/press-start/press-start-stage';
 import { playerStage } from '../../../src/engine/stages/player/player-stage';
 import { PRESS_PEDESTAL } from '../../../src/engine/world/sets/press-start/press-start-layout';
-import { PLAYER_PODIUM } from '../../../src/engine/world/sets/player/player-layout';
+import { playerHandProgress } from '../../../src/engine/world/sets/player/player-layout';
 
 describe('press-start cast', () => {
   it('casts the trio and the crowd with world positions, red pointing', () => {
@@ -35,22 +35,16 @@ describe('press-start cast', () => {
   });
 });
 
-describe('player cast', () => {
-  const at = (t: number) => playerStage.cast!(t, {}, 2);
-  const walker = (t: number) => at(t).find((p) => p.id === 'walker')!;
-  it('walks the hero toward the podium, then idles', () => {
-    expect(walker(0.3).action).toBe('walk');
-    expect(walker(0.3).world!.x).toBeLessThan(walker(0.6).world!.x);
-    expect(walker(1).world!.x).toBeCloseTo(PLAYER_PODIUM.x, 5);
-    expect(walker(0.8).action).toBe('idle');
+describe('player stage (Zero hand, D41)', () => {
+  it('has no jelly cast: the hand and the coins live in the world set', () => {
+    expect(playerStage.cast).toBeUndefined();
   });
-  it('has the mates cheer at the end', () => {
-    const mates = at(1).filter((p) => p.id !== 'walker');
-    expect(mates).toHaveLength(2);
-    expect(mates.every((p) => p.action === 'cheer')).toBe(true);
-    expect(at(0.5).filter((p) => p.action === 'cheer')).toHaveLength(0);
-  });
-  it('returns the same array every call', () => {
-    expect(at(0.2)).toBe(at(0.9));
+  it('plays the hand clip over the walk-in window and holds the end pose after it', () => {
+    expect(playerHandProgress(0)).toBe(0);
+    expect(playerHandProgress(0.3)).toBeGreaterThan(0);
+    expect(playerHandProgress(0.3)).toBeLessThan(1);
+    expect(playerHandProgress(0.6)).toBe(1);
+    expect(playerHandProgress(1)).toBe(1);
+    expect(playerHandProgress(0.2)).toBeLessThan(playerHandProgress(0.4)); // scrolling back lowers it again
   });
 });

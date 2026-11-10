@@ -24,3 +24,5 @@ export function playerMateWorld(index: number, t: number, lag: number): { x: num
   const baseZ = WALK_IN.fromZ + (PLAYER_PODIUM.z - WALK_IN.fromZ) * w;
   return { x: baseX - (1.15 + index * 0.95) * (0.4 + w * 0.3), z: baseZ + 0.35 + index * 0.18 };
 }
+/** The hand's clip plays over the walk-in window, so it lands as the board starts to paint. */
+export const playerHandProgress = (t: number): number => beatWindow(t, 0, WALK_IN.endT);

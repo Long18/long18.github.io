@@ -88,7 +88,7 @@ World set `press-start-set.ts`: pedestal, coin fountain, crowd layout. Cast `cre
 
 ## 9. Player
 
-World set `player-set.ts`: podium, ink-framed YRS board (`player-board.ts`), 3D pop coins driven by `playerVars` `--bar`. Cast `createPlayerCast()`; camera `playerCameraPath`. DOM: empty `.player` host (`aria-hidden`); title, counter and beats come from the panels layer. `player-data.ts` still supplies years for the board texture.
+World set `player-set.ts` (D41): Zero University's hand (`player-hand.ts`, `public/assets/zero/models/fancy_hand_2.glb`, Draco, matcap) replaces the hero and the podium. Its 18.6 s clip is scrubbed by `playerHandProgress(t)` over the first 60% of the stage, so scrolling back plays it backwards; the hand is built empty and filled when the file arrives, and its skinned mesh is never frustum-culled (its bind-pose bounds sit far from where the animation ends). The ink-framed profile board (`player-board.ts`, text from the content snapshot) and the ring of skill coins (`player-orbit.ts`) stay. No jelly cast: `playerStage.cast` is unset. Camera `playerCameraPath`. DOM: empty `.player` host (`aria-hidden`); title, counter and beats come from the panels layer. `player-podium.ts`, `player-cast.ts` and the jelly hero layout are unused now and kept until the owner confirms the Zero look.
 
 ## 10. Shipped
 

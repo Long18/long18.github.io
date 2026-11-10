@@ -8,8 +8,8 @@ import { beatWindow } from '../../../stages/beat-window';
 import { buildPlayerBoard } from './player-board';
 import type { BoardText } from './player-board-face';
 import { buildPlayerOrbit } from './player-orbit';
-import { buildPlayerPodium } from './player-podium';
-import { PLAYER_BOARD, PLAYER_BOARD_LIFT, PLAYER_BOARD_SCALE, PLAYER_PODIUM } from './player-layout';
+import { buildPlayerHand } from './player-hand';
+import { PLAYER_BOARD, PLAYER_BOARD_LIFT, PLAYER_BOARD_SCALE, PLAYER_PODIUM, playerHandProgress } from './player-layout';
 
 const factory: WorldSetFactory = {
   stageId: 'player',
@@ -36,22 +36,23 @@ const factory: WorldSetFactory = {
     const board = buildPlayerBoard(text);
     board.root.scale.setScalar(PLAYER_BOARD_SCALE);
     board.root.position.set(PLAYER_BOARD.x, PLAYER_BOARD_LIFT * PLAYER_BOARD_SCALE, PLAYER_BOARD.z);
-    const podium = buildPlayerPodium();
-    podium.position.set(PLAYER_PODIUM.x, 0, PLAYER_PODIUM.z);
+    const hand = buildPlayerHand(); // Zero's hand replaces the hero and podium (D41)
+    hand.root.position.set(PLAYER_PODIUM.x, 1.1, PLAYER_PODIUM.z);
     const orbit = buildPlayerOrbit(profile.orbit, ctx.tier !== 'low');
-    root.add(podium, board.root, orbit.root);
+    root.add(hand.root, board.root, orbit.root);
     let alive = true;
     // Canvas text is drawn with fallback fonts until the web fonts load; repaint once they have.
     void document.fonts?.ready.then(() => alive && board.paint(text, true));
     return {
       root,
       update(t, time) {
+        hand.progress(playerHandProgress(t));
         board.fill(beatWindow(t, 0.5, 1));
         orbit.tick(t, time);
       },
       dispose() {
         alive = false;
-        (podium.userData.dispose as () => void)();
+        hand.dispose();
         board.dispose();
         orbit.dispose();
       },
