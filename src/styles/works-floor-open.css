@@ -1,0 +1,199 @@
+/* The picked card: flown to the middle of the screen, standing up to face you (a modal dialog). */
+.plain .floor__veil {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.plain .floor__veil::backdrop {
+  background: color-mix(in oklch, var(--color-paper) 72%, transparent);
+  opacity: 0;
+  transition: opacity var(--fly) var(--ease-out);
+}
+
+.plain .floor__veil[data-phase='open']::backdrop {
+  opacity: 1;
+}
+
+.plain .floor__sheet {
+  display: contents;
+}
+
+.plain .floor__open {
+  position: absolute;
+  left: 50%;
+  transform-style: preserve-3d;
+  transition:
+    transform var(--fly) var(--ease-expo),
+    opacity var(--fly) var(--ease-out);
+  cursor: pointer;
+}
+
+.plain .floor__veil[data-phase='fade'] .floor__open {
+  opacity: 0;
+}
+
+.plain .floor__open-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform var(--duration-arrive) var(--ease-out);
+}
+
+.plain .floor__open.is-flipped .floor__open-inner {
+  transform: rotateY(180deg);
+}
+
+.plain .floor__face--detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  font-size: var(--text-caption);
+  line-height: 1.3;
+  transform: rotateY(180deg);
+}
+
+.plain .floor__face--detail h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.plain .floor__face--detail p,
+.plain .floor__face--detail ul {
+  margin: 0;
+  color: var(--ui-fg-muted);
+}
+
+.plain .floor__face--detail ul {
+  padding-left: 1.1em;
+}
+
+/* Dock: the Deck's pills under a one-line state, anchored to the bottom and shown once the card has landed. */
+.plain .floor__dock {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-6);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.plain .floor__veil[data-phase='open'] .floor__dock {
+  opacity: 1;
+  transition-delay: calc(var(--fly) * 0.6);
+}
+
+.plain .floor__state {
+  margin: 0;
+  text-align: center;
+}
+
+.plain .floor__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.plain .floor__position {
+  min-width: 5rem;
+  text-align: center;
+}
+
+/* Leaflet: a tall picture folded in 2 or 3 panels; each hangs off the one before and swings open from behind it. */
+.plain .floor__face--front.is-leaflet {
+  overflow: visible;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backface-visibility: visible;
+  transform-style: preserve-3d;
+}
+
+.plain .floor__leaflet {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform-style: preserve-3d;
+}
+
+.plain .fold,
+.plain .fold__panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.plain .fold__panel > .fold__panel {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  transform-origin: left center;
+  transform: translateZ(-1px) rotateY(-180deg); /* folded: behind the panel before it */
+  transition:
+    transform var(--duration-arrive) var(--ease-expo),
+    visibility 0s linear var(--duration-arrive);
+  transition-delay: calc(var(--duration-arrive) * 0.5);
+  visibility: hidden;
+}
+
+.plain .fold__panel > .fold__panel > .fold__panel {
+  transition-delay: calc(var(--duration-arrive) * 0.9); /* the third panel waits for the second */
+}
+
+.plain .fold.is-open .fold__panel > .fold__panel {
+  transform: none;
+  visibility: visible;
+  transition-property: transform, visibility;
+  transition-duration: var(--duration-arrive), 0s;
+}
+
+.plain .fold__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: var(--border-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-hard);
+  backface-visibility: hidden;
+}
+
+.plain .fold__face--back {
+  background: var(--color-paper-sunk);
+  transform: rotateY(180deg);
+}
+
+.plain .fold__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--panels) * 100%);
+  object-fit: cover;
+  transform: translateY(calc(var(--slice) * -100% / var(--panels)));
+}

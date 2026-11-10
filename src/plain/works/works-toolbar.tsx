@@ -1,4 +1,4 @@
-import { Copy, LayoutGrid, PanelTop } from 'runeicons-react';
+import { Copy, Layers2, LayoutGrid, PanelTop } from 'runeicons-react';
 import type { MouseEvent } from 'react';
 
 import { WORKS_LAYOUTS, worksHref, type WorksQuery } from './works-query';
@@ -7,7 +7,7 @@ import { PillIcon } from './pill-icon';
 
 export type WorksChip = { slug: string | null; label: string; count: number };
 
-const LAYOUT_ICON = { showcase: PanelTop, grid: LayoutGrid, deck: Copy } as const;
+const LAYOUT_ICON = { showcase: PanelTop, grid: LayoutGrid, deck: Copy, cards: Layers2 } as const;
 
 /** Category and layout pills. Each is a real link (works without JavaScript); with JavaScript the page switches in place. */
 export function WorksToolbar({

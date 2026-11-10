@@ -12,6 +12,7 @@ import { projectYear, publishedProjects } from './project/project-facts';
 import { WorksCard } from './works/works-card';
 import { worksClientLabel } from './works/works-client-labels';
 import { WorksDeck } from './works/works-deck';
+import { WorksFloor } from './works/works-floor';
 import { worksTags, type WorksItem, type WorksText } from './works/works-item';
 import { worksLabel } from './works/works-labels';
 import { parseWorksQuery, type WorksQuery } from './works/works-query';
@@ -127,6 +128,17 @@ export function ProjectsIndexPage({
       ) : null}
       {query.layout === 'deck' ? (
         <WorksDeck key={active?.slug ?? 'all'} items={shown} text={text} locale={locale} label={layoutLabel} />
+      ) : null}
+      {query.layout === 'cards' ? (
+        <WorksFloor
+          key={active?.slug ?? 'all'}
+          items={shown}
+          text={text}
+          locale={locale}
+          label={layoutLabel}
+          mark={translate(locale, 'hud.loader.word')}
+          categoryOrder={categories.map((category) => category.slug)}
+        />
       ) : null}
       <WorksCursor />
       <WorksSheet

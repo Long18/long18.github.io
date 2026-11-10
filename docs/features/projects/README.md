@@ -1,6 +1,6 @@
 # Projects
 
-Status: In progress (plain Works index and project page follow the Port prototypes: toolbar, three layouts, facts, numbered sections, collage, row and columns galleries)
+Status: In progress (plain Works index and project page follow the Port prototypes: toolbar, four layouts, facts, numbered sections, collage, row and columns galleries)
 
 Works index layouts and per-project pages with media viewer.
 
@@ -16,7 +16,7 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 | Plain index and project pages | `src/plain/projects-index-page.tsx`, `src/plain/project-page.tsx`, `src/plain/project/**` |
 | Shared helpers | `src/plain/project-links.tsx`, `src/plain/project-years.ts` |
 | Project page styles | `src/styles/project-page.css`, `src/styles/project-page/**` |
-| Works styles | `src/styles/works.css`, `src/styles/works-layouts.css`, `src/styles/works-deck.css` |
+| Works styles | `src/styles/works.css`, `src/styles/works-layouts.css`, `src/styles/works-deck.css`, `src/styles/works-floor.css`, `src/styles/works-floor-open.css` |
 
 ## 3. Explore (Stage 5)
 
@@ -39,9 +39,11 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 ## Plain Works index
 
 - Path: `src/plain/projects-index-page.tsx` with layouts under `src/plain/works/`.
-- Toolbar: category chips with counts, layout switch (Showcase, Grid, Deck) via query params (`?layout=grid&cat=web&deck=1`).
+- Toolbar: category chips with counts, layout switch (Showcase, Grid, Deck, Cards) via query params (`?layout=grid&cat=web&deck=1`).
 - Default pre-render is Showcase. In the app, filters and layouts switch in place and update the query. Each control is still a link.
 - Deck is one stack. Prev, Next, arrow keys, and a swipe step the top card. Flip turns it over. A category change returns to the first card.
+- Cards (D39): playing cards on a tilted, endless floor (`works-floor.tsx`; geometry and the pure maths in `works-floor-math.ts`, tested). Drag, a sideways swipe or the arrow keys pan with inertia (`use-floor-pan.ts`; a vertical scroll still scrolls the page). Only the cells around the view are in the DOM; moving the middle cell is the only React state, the rest is a transform on the floor. A card carries a rank (position in the list, A to K) and a suit (category order). Before the page is interactive, and without JavaScript, the layout is a plain list of project links. Picking a card opens a modal dialog: the card flies to the middle and stands up to face you, with the Deck's controls (previous, next, flip, open, close; arrow keys step, Escape closes). "Open" is an ordinary project link, so `useProjectFlight` takes the card's picture as `project-cover` and flies it to the project's hero, the same as Next project.
+- Cards, folded pictures: a still taller than about 5:11 folds. `foldPanels` (aspect 0.55 or wider = no fold; otherwise round(5/7 / ratio) clamped to 2 or 3) splits it into that many panels, each its own slice of the picture; the opened card unfolds like a leaflet (`works-fold.tsx`), and the details side re-folds it.
 - Grid: the picture opens a quick-look sheet with the project's facts and link. Escape, the close button, and the backdrop dismiss it.
 - Styles: `src/styles/works.css` imports the layout sheets.
 
@@ -53,6 +55,7 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 
 ## Known gaps
 
+- Cards: only a still picture folds; a video or GIF cover stays one panel. The floor takes drags, so on a touch screen a swipe that starts on it pans the floor and does not scroll the page (the toolbar above and the hint below do scroll). The image-heavy first paint loads about 30 covers at once (`eager`, because lazy loading never reports a 3D card as visible).
 - The pre-built `/projects/` page ignores `?cat=` and `?layout=` until JavaScript runs.
 - A gallery is a sequence of moments, as on the Port project pages. Two or three images are a collage, four a row, five or six columns. A longer run cycles collage, one wide drifting image, row, columns, one wide drifting image, and ends on whatever fits the rest. A stored `carousel` arrangement is laid out the same way, and the admin no longer offers it. `auto` speed follows that arrangement. A landscape picture (hero, gallery or lone figure) gets a frame of its own shape, held between 4:3 and 21:9, so it is not cropped (`figureShape` in `src/plain/project/media-steps.ts`). Only a landscape picture bleeds to both screen edges. A lone tall screenshot stands centred at its own shape, at most 72% of the screen high. In a gallery a tall screenshot keeps the gallery frame, as in Port. On phones the collage is staggered without overlap so no caption is covered. Do not let `.frame`'s `max-width: 100%` reach `.bleed`: the bleed then stops at the right gutter.
 - Do not run the next-project flight as a hand-made overlay: the old one (a cloned cover growing by `left/top/width/height` over 900 ms under a fading veil, then `flushSync` rendering the whole next page, then a scroll jump and a 600 ms veil lift) stuttered at the swap. The next project now goes through `usePageNavigate`: the transition callback renders the page, scrolls to the top and waits for the new hero picture (`heroReady` in `src/app/hero-ready.ts`, 1.5 s at most), so the cover lands on a drawn hero. Two elements named `project-cover` skip the transition, hence the hero's name is set to `none` before it starts. The next project reuses this page's DOM, so both names must be taken off inside the transition callback (`runTransition` clears the cover's name, `usePageNavigate` clears the hero's inline `none`) or the new state holds two `project-cover` elements, or none on the hero, and the cover cross-fades instead of flying.

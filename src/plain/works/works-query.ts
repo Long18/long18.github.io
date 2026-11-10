@@ -1,4 +1,4 @@
-export const WORKS_LAYOUTS = ['showcase', 'grid', 'deck'] as const;
+export const WORKS_LAYOUTS = ['showcase', 'grid', 'deck', 'cards'] as const;
 
 export type WorksLayout = (typeof WORKS_LAYOUTS)[number];
 

@@ -16,6 +16,7 @@ export function MediaFrame({
   soon,
   className,
   still = false,
+  eager = false,
   locale,
   drift,
   style,
@@ -26,6 +27,8 @@ export function MediaFrame({
   className?: string;
   /** Show only a still (poster or image), e.g. on cards. */
   still?: boolean;
+  /** Load at once. Cards on a 3D floor are never reported as visible by lazy loading, so they would stay blank. */
+  eager?: boolean;
   /** Project page: opens in the media viewer, loops get Play and Pause, embeds wait for a press. */
   locale?: 'en' | 'vi';
   /** Named speed on a full-bleed still: the image drifts inside the frame. */
@@ -58,7 +61,7 @@ export function MediaFrame({
       </a>
     );
   } else if (moving && still) {
-    body = media.poster_path ? <img className="ink-photo" src={media.poster_path} alt={media.alt} loading="lazy" /> : null;
+    body = media.poster_path ? <img className="ink-photo" src={media.poster_path} alt={media.alt} loading={eager ? 'eager' : 'lazy'} /> : null;
   } else if (media.kind === 'animation' && locale) {
     body = <GifLoop media={media} locale={locale} />;
   } else if (moving && loop && locale) {
@@ -86,7 +89,7 @@ export function MediaFrame({
         alt={media.alt}
         width={media.width ?? undefined}
         height={media.height ?? undefined}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
         data-speed={drift}
       />
     );
