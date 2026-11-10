@@ -1,4 +1,4 @@
-/* Drift, arrival and next-project flight (Port galleries.md §3–4, rule 22). Script-only states. */
+/* Drift and arrival (Port galleries.md §3–4). Script-only states; the next-project flight is a View Transition. */
 /* Port's `.js [data-arrive]`: hidden from first paint only when scripts run, so the page stays complete without them. */
 @media (scripting: enabled) {
   [data-arrive] {
@@ -15,38 +15,6 @@
     opacity: 1;
     translate: none;
   }
-}
-.flight {
-  position: fixed;
-  z-index: 50;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  pointer-events: none;
-}
-.flight > .frame,
-.flight > img,
-.flight .frame > img,
-.flight .frame > video {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  border: 0;
-  object-fit: cover;
-}
-html.is-switching {
-  overflow: hidden;
-  cursor: progress;
-}
-.flight-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 49;
-  background: var(--color-paper);
-  opacity: 0;
-  transition: opacity var(--duration-theme);
-}
-.flight-veil.is-on {
-  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-speed] {

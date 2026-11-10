@@ -39,4 +39,25 @@ describe('runTransition', () => {
     await Promise.resolve();
     expect(names.has('view-transition-name')).toBe(false);
   });
+
+  it('takes the name off the cover once the page has updated, before the transition ends', async () => {
+    const names = new Map<string, string>();
+    const cover = {
+      style: { setProperty: (k: string, v: string) => names.set(k, v), removeProperty: (k: string) => names.delete(k) },
+    } as unknown as HTMLElement;
+    let finish!: () => void;
+    const finished = new Promise<void>((resolve) => (finish = resolve));
+    let callback!: () => void | Promise<void>;
+    const doc = {
+      startViewTransition: vi.fn((update: () => void | Promise<void>) => {
+        callback = update;
+        return { finished };
+      }),
+    };
+    runTransition(() => undefined, doc, false, cover);
+    expect(names.get('view-transition-name')).toBe('project-cover');
+    await callback();
+    expect(names.has('view-transition-name')).toBe(false);
+    finish();
+  });
 });

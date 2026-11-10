@@ -12,7 +12,7 @@ import { projectYear, publishedProjects } from './project/project-facts';
 import { WorksCard } from './works/works-card';
 import { worksClientLabel } from './works/works-client-labels';
 import { WorksDeck } from './works/works-deck';
-import type { WorksItem, WorksText } from './works/works-item';
+import { worksTags, type WorksItem, type WorksText } from './works/works-item';
 import { worksLabel } from './works/works-labels';
 import { parseWorksQuery, type WorksQuery } from './works/works-query';
 import { WorksSheet } from './works/works-sheet';
@@ -55,7 +55,7 @@ export function ProjectsIndexPage({
       categorySlug: category?.slug ?? '',
       year: projectYear(project),
       role: project.role || soon,
-      tags: [category?.label ?? '', project.engine].filter(Boolean),
+      tags: worksTags(category?.label, project.engine),
     };
   });
   const shown = active ? items.filter((item) => item.categorySlug === active.slug) : items;

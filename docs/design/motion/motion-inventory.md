@@ -11,6 +11,7 @@ One row per animated surface. Columns: surface, trigger, duration token, reduced
 | Loader word and unit line | Loading, and again when it ends | `scrambleTo` 1.1 s (0.6 s on exit), `revealLines` | End text, no tween |
 | Beat skew | Scroll speed | `--scroll-velocity` (-1..1) times 3 degrees | Not written |
 | Explore cursor chip | Pointer over a pin | `followPointer` 0.35 s expo lag, title `scrambleTo` 0.5 s | Jumps to the pointer, text at once |
+| Next project | Click Next on a project page | `--duration-fly` View Transition `project-cover`, waits for the hero picture (1.5 s cap) | Instant |
 | Works card to project hero | Click a project link on any plain page | `--duration-fly` View Transition `project-cover` | Instant |
 | Works cursor chip | Pointer over a card | `followPointer` 0.35 s lag, title `scrambleTo` 0.5 s | Jumps, text at once |
 | Works card picture | Card scrolls into view | `revealImage` 1 s | End state |
