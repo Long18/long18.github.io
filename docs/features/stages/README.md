@@ -88,7 +88,7 @@ World set `press-start-set.ts`: pedestal, coin fountain, crowd layout. Cast `cre
 
 ## 9. Player
 
-World set `player-set.ts` (D41): Zero University's hand (`player-hand.ts`, `public/assets/zero/models/fancy_hand_2.glb`, Draco, matcap) replaces the hero and the podium. Its 18.6 s clip is scrubbed by `playerHandProgress(t)` over the first 60% of the stage, so scrolling back plays it backwards; the hand is built empty and filled when the file arrives, and its skinned mesh is never frustum-culled (its bind-pose bounds sit far from where the animation ends). The ink-framed profile board (`player-board.ts`, text from the content snapshot) and the ring of skill coins (`player-orbit.ts`) stay. No jelly cast: `playerStage.cast` is unset. Camera `playerCameraPath`. DOM: empty `.player` host (`aria-hidden`); title, counter and beats come from the panels layer. `player-podium.ts`, `player-cast.ts` and the jelly hero layout are unused now and kept until the owner confirms the Zero look.
+World set `player-set.ts` (D41): Zero University's hand (`player-hand.ts`, `public/assets/zero/models/fancy_hand_2.glb`, Draco, matcap) replaces the hero and the podium. Its 18.6 s clip is scrubbed by `playerHandProgress(t)` over the first 60% of the stage, so scrolling back plays it backwards; the hand is built empty and filled when the file arrives, and its skinned mesh is never frustum-culled (its bind-pose bounds sit far from where the animation ends). The scene is a mint field (a sphere and a plane in the set) with only the hand and the ring of skill coins (`player-orbit.ts`) in it: the profile board is no longer shown (the concept follows Zero's hero; `player-board.ts` is unused). No jelly cast: `playerStage.cast` is unset. Camera `playerCameraPath`. DOM: empty `.player` host (`aria-hidden`); title, counter and beats come from the panels layer. `player-podium.ts`, `player-cast.ts` and the jelly hero layout are unused now and kept until the owner confirms the Zero look.
 
 ## 10. Shipped
 
@@ -126,3 +126,5 @@ All six stages export `cast` and `cameraPath`. `StageHost` calls `worldLayer.sho
 - Without WebGL, counters and text remain; no 3D subjects or characters.
 - Covers unscreenshotted; Shipped 4+ cards layout unscreenshotted at 1440/500.
 - Owner acceptance pending for Wave 3 fidelity shots and unit test run.
+
+The sequence of the Zero University page that these stages copy is in [zero-reference.md](zero-reference.md).

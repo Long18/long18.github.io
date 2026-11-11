@@ -1,7 +1,7 @@
 import { beatWindow } from '../../../stages/beat-window';
 import { PLAYER_PODIUM } from './player-layout';
 
-export const ORBIT = { radius: 0.9, y: 1.0, bob: 0.08, coin: 0.5, rate: 0.7 } as const;
+export const ORBIT = { radius: 0.55, y: 1.8, bob: 0.08, coin: 0.4, rate: 0.7 } as const;
 
 /** World pose of orbiting coin `i` of `n`: the ring opens from the hero as `t` rises and turns with `time`. */
 export function orbitPose(i: number, n: number, t: number, time: number) {
