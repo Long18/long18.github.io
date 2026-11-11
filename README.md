@@ -16,7 +16,7 @@ Governance and foundation docs are in place. The Vite application is not scaffol
 | [`docs/foundation/architecture.md`](docs/foundation/architecture.md) | Layers and import rules |
 | [`docs/roadmap.md`](docs/roadmap.md) | Milestones |
 
-Tasks: `bd ready`. Skills: `.agents/skills/` (`commit`, `beads`).
+Skills: `.agents/skills/` (`commit`).
 
 ## Commands (after M1)
 
@@ -31,7 +31,6 @@ Today:
 ```bash
 node scripts/check-docs.mjs
 node scripts/check-commits.mjs
-bd ready
 ```
 
 ## Host and data

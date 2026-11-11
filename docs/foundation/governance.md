@@ -16,12 +16,12 @@ How this repository is ruled.
 
 ## 2. Workflow
 
-1. `bd ready` → claim → read the feature README.
+1. Take the task the owner names → read the feature README.
 2. Tests, then code, then named checks.
 3. Update feature docs, decisions, and status in the same change.
 4. Stop and ask when the specification is ambiguous.
 5. No new packages outside the task unless the task says so.
-6. `bd close` when done.
+6. Report done when the definition of done is met.
 
 ## 3. Knowledge
 
@@ -33,8 +33,8 @@ How this repository is ruled.
 ## 4. Agent cost
 
 - Orchestrator plans and reviews metrics.
-- Workers execute one bead with a non-thinking model and return the report shape in `CLAUDE.md`.
-- Prefer many small beads over one large one.
+- Workers execute one task with a non-thinking model and return the report shape in `CLAUDE.md`.
+- Prefer many small tasks over one large one.
 
 ## Known gaps
 

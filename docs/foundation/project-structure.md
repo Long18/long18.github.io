@@ -39,7 +39,6 @@ long18.github.io/
 │   └── archive/               earlier site generations
 ├── assets-src/                source art; not bundled
 ├── supabase/                  migrations/, seed/, functions/
-├── .beads/
 ├── tests/                     mirrors src/, plus architecture/ and e2e/
 └── scripts/                   verify, check-docs, check-commits, snapshot
 ```

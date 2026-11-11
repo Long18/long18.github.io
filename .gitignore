@@ -113,11 +113,6 @@ public/assets/videos/CryptoQuest.v4.mp4
 CLAUDE.local.md
 .claude/settings.local.json
 
-# Beads / Dolt files (added by bd init)
-.dolt/
-*.db
-.beads-credential-key
-.beads/proxieddb/
 supabase/.seed-batches/
 *.gate.lock*
 
@@ -125,7 +120,7 @@ supabase/.seed-batches/
 .omc/
 .serena/
 
-# Cursor local (hooks/rules from bd setup)
+# Cursor local
 .cursor/
 
 # Playwright output
