@@ -5,6 +5,7 @@ import {
   MeshMatcapMaterial,
   SRGBColorSpace,
   TextureLoader,
+  Quaternion,
   Vector3,
   type AnimationAction,
   type Bone,
@@ -14,7 +15,9 @@ import {
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
 import { disposeTree } from '../../props/dispose-tree';
 
-const HAND_HEIGHT = 1.3; // world units, finger tips to wrist, at the end of the entry
+const HAND_HEIGHT = 1.7; // world units, finger tips to wrist, at the end of the entry
+/** Where the hand points at the end: up, leaning a little towards the camera, like Zero's hero. */
+const REACH = new Vector3(0.25, 1, 0.5).normalize();
 
 /**
  * Zero's hero hand (`fancy_hand_2.glb`, matcap-shaded): its 18.6 s clip brings the forearm in and opens the hand.
@@ -27,6 +30,7 @@ export function buildPlayerHand() {
   const matcap = new TextureLoader().load(zeroUrl('textures/matcap-hand.webp'));
   matcap.colorSpace = SRGBColorSpace;
   const material = new MeshMatcapMaterial({ matcap });
+  const pivot = new Group();
   let mixer: AnimationMixer | null = null;
   let action: AnimationAction | null = null;
   let duration = 0;
@@ -61,7 +65,13 @@ export function buildPlayerHand() {
     const k = HAND_HEIGHT / Math.max(size.x, size.y, size.z);
     gltf.scene.scale.setScalar(k);
     gltf.scene.position.copy(box.getCenter(new Vector3()).multiplyScalar(-k));
-    root.add(gltf.scene);
+    // The clip's own pose is arbitrary: turn the hand so forearm -> palm points along REACH, about its own centre.
+    const at = (name: string) => gltf.scene.getObjectByName(name)?.getWorldPosition(new Vector3());
+    const palm = at('DEF-palm02L');
+    const fore = at('DEF-forearmL');
+    if (palm && fore) pivot.quaternion.copy(new Quaternion().setFromUnitVectors(palm.sub(fore).normalize(), REACH));
+    pivot.add(gltf.scene);
+    root.add(pivot);
     progress(pending);
   });
 
