@@ -36,6 +36,10 @@
   --shadow-card: 0 24px 60px -12px oklch(0 0 0 / 0.35), 0 8px 24px oklch(0 0 0 / 0.16);
 
   /* Type */
+  --zero-green-0: #d3f0e4; /* Zero University loading field, light to deep (docs/features/stages/zero-reference.md) */
+  --zero-green-1: #4a9a82;
+  --zero-green-2: #2d6d5b;
+  --zero-green-3: #1f5446;
   --font-display: 'Fraunces Variable', ui-serif, Georgia, serif; /* swap for Hobeaux once the full licence exists (docs/assets/manifest.md) */
   --font-ui: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --font-label: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;

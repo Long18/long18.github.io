@@ -1,128 +1,36 @@
-/* ---------- loader: a word scrambles in, coins count, a paper curtain lifts off ---------- */
+/* ---------- loader: Zero's deep green field with a white counter, fading out when the world is ready ---------- */
 .loader {
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
   display: grid;
-  place-items: center;
-  background: var(--color-paper);
+  place-items: end start;
+  background: radial-gradient(ellipse 90% 70% at 50% 100%, var(--zero-green-0) 0%, var(--zero-green-1) 38%, var(--zero-green-2) 68%, var(--zero-green-3) 100%);
   pointer-events: auto;
-  transition: background-color var(--duration-slow) var(--ease-out);
-}
-/* the curtain's lower edge: a paper arc that trails the panel as it lifts */
-.loader::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: -10%;
-  right: -10%;
-  height: 16svh;
-  background: var(--color-paper);
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  pointer-events: none;
-}
-.loader__hint {
-  display: none;
+  transition: opacity var(--duration-slow) var(--ease-out);
 }
 .loader__body {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-  font-family: var(--font-display);
-  color: var(--color-ink);
+  padding: var(--space-4);
+  font-family: var(--font-ui);
+  color: var(--color-paper);
 }
-.loader__word {
-  min-height: 1em;
-  font-size: clamp(3.5rem, 15vw, 11rem);
+.loader__count {
+  font-size: clamp(3rem, 13svh, 6rem);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-.loader__coins {
-  display: flex;
-  gap: var(--space-3);
-}
-.loader__coins img {
-  width: clamp(2.5rem, 9vw, 4.5rem);
-  height: auto;
-  opacity: 0.18;
-  filter: grayscale(1);
-  transform: scale(0.85);
-  transition:
-    opacity var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
-}
-.loader__coins img[data-on] {
-  opacity: 1;
-  filter: none;
-  transform: none;
-}
-.loader__count {
-  font-size: clamp(2.5rem, 9svh, 5rem);
-  font-weight: 800;
-  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.loader__unit {
-  font-family: var(--font-label);
-  font-size: var(--text-label);
-  font-weight: 800;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
-/* Open: paper covers the world for a beat, then the whole panel lifts away. */
 .loader[data-open] {
+  opacity: 0;
   pointer-events: none;
-  transform: translateY(calc(-100% - 16svh));
   visibility: hidden;
   transition:
-    background-color var(--duration-slow) var(--ease-out),
-    transform var(--duration-curtain) var(--ease-expo) var(--duration-slow),
-    visibility 0s linear calc(var(--duration-curtain) + var(--duration-slow));
-}
-/* The world is ready: the paper turns clear, the counter moves to the corner and a tap drops a jelly person. */
-html[data-loader-game] .loader:not([data-open]) {
-  background: transparent;
-  place-items: end start;
-  touch-action: manipulation;
-}
-html[data-loader-game] .loader:not([data-open])::after,
-html[data-loader-game] .loader:not([data-open]) .loader__word,
-html[data-loader-game] .loader:not([data-open]) .loader__unit {
-  display: none;
-}
-html[data-loader-game] .loader:not([data-open]) .loader__body {
-  justify-items: start;
-  gap: var(--space-2);
-  padding: var(--space-4);
-}
-html[data-loader-game] .loader:not([data-open]) .loader__count {
-  font-size: clamp(2.5rem, 9svh, 4.5rem);
-}
-html[data-loader-game] .loader:not([data-open]) .loader__coins img {
-  width: clamp(1.25rem, 3.5vw, 1.75rem);
-}
-html[data-loader-game] .loader:not([data-open]) .loader__hint {
-  display: block;
-  position: absolute;
-  top: var(--space-4);
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-family: var(--font-label);
-  font-size: var(--text-label);
-  font-weight: 800;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
+    opacity var(--duration-slow) var(--ease-out),
+    visibility 0s linear var(--duration-slow);
 }
 @media (prefers-reduced-motion: reduce) {
   .loader[data-open] {
     display: none;
-  }
-  .loader__coins img {
-    transition: none;
   }
 }

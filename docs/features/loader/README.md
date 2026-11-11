@@ -4,6 +4,8 @@ Status: Built (real critical boot units; repeat-visit fast path)
 
 Boot sequence, progress counter, and asset loading before the gate.
 
+The loading screen copies Zero University (D41): a deep green field and a white counter in the lower left that runs from 99 down to 0 (`hud-loader.tsx`, `loader.css`, colours `--zero-green-*`). The word, the coins and the loader mini-game of the earlier design are gone; `index.html` still paints its own first-paint counter until it is aligned.
+
 ## First paint
 
 | Piece | State |
