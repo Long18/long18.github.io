@@ -54,3 +54,17 @@
 .hud-xp__unit {
   opacity: 0.6;
 }
+
+/* ---------- stage 1 text in Zero's hero style: large script lines, no corner title ---------- */
+.layer--content[data-stage='1'] .stage-title {
+  display: none;
+}
+.layer--content[data-stage='1'] .beat {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.75rem, 4.5vw, 3.5rem);
+  line-height: 1;
+  color: var(--zero-green-2);
+  text-shadow: none;
+}

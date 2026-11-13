@@ -3,7 +3,7 @@ import type { CameraShot } from '../../world/camera-shot';
 import { PLAYER_PODIUM } from '../../world/sets/player/player-layout';
 
 const scratch: CameraShot = { position: [0, 0, 0], target: [0, 0, 0], fov: 36, fitAspect: 1.0 };
-const focusX = PLAYER_PODIUM.x + 0.5; // the camera aims at the hand
+const focusX = PLAYER_PODIUM.x - 0.5; // aims left of the hand, so the hand reaches in from the right
 const focusZ = PLAYER_PODIUM.z;
 
 /*
@@ -30,7 +30,7 @@ const key = (t: number, dist: number, yaw: number, fov: number) => ({
     fitAspect: 1.0,
   },
 });
-const KEYS = [key(0, 3.6, 0.2, 38), key(0.55, 3.6, 0.1, 38), key(1, 3.6, 0, 38)];
+const KEYS = [key(0, 4.6, 0.2, 38), key(0.55, 4.6, 0.1, 38), key(1, 4.6, 0, 38)];
 
 /** Dollies and cranes from wide to medium over the hero and YRS board. */
 export function playerCameraPath(t: number): CameraShot {

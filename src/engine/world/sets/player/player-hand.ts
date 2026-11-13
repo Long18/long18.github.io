@@ -17,7 +17,7 @@ import { disposeTree } from '../../props/dispose-tree';
 
 const HAND_HEIGHT = 1.7; // world units, finger tips to wrist, at the end of the entry
 /** Where the hand points at the end: up, leaning a little towards the camera, like Zero's hero. */
-const REACH = new Vector3(0.25, 1, 0.5).normalize();
+const REACH = new Vector3(-0.9, 0.45, 0.2).normalize();
 
 /**
  * Zero's hero hand (`fancy_hand_2.glb`, matcap-shaded): its 18.6 s clip brings the forearm in and opens the hand.
