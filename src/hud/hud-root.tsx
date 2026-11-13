@@ -9,7 +9,9 @@ import { HudLoader } from './hud-loader';
 import { HudRuler } from './hud-ruler';
 import { HudSound } from './hud-sound';
 import { HudTimeline } from './hud-timeline';
+import { HudXp } from './hud-xp';
 import { ZeroGate } from './zero-gate';
+import { ZeroTitle } from './zero-title';
 import { hudDataState } from './hud-view';
 import { translate } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
@@ -50,6 +52,8 @@ export function HudRoot() {
         <HudGate locale={locale} />
         <HudHint locale={locale} />
         <HudDock locale={locale} />
+        <ZeroTitle locale={locale} />
+        <HudXp />
         <ZeroGate locale={locale} />
         <HudLoader locale={locale} />
         <HudKeys locale={locale} state={state} gateShown={gateShown} />

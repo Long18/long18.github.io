@@ -67,6 +67,16 @@
 .zgate[data-open] .zgate__burst {
   animation: zgate-burst 1.4s var(--ease-out);
 }
+/* The star video is a bright mark on black: screen blending keeps only the light. */
+.zgate__star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(60vh, 80vw);
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
 @keyframes zgate-spin {
   to {
     transform: rotate(360deg);

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { translate, type Locale } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
+import { zeroUrl } from '../engine/world/zero/zero-assets';
 import { startFrost } from './zero-frost';
 
 /** Zero's opening gate: frost over the screen, a label, and a pointer that wipes the ice; a drawn circle opens the page. */
@@ -28,6 +29,7 @@ export function ZeroGate({ locale }: { locale: Locale }) {
         {translate(locale, 'hud.gate.draw')}
       </p>
       <span className="zgate__burst" aria-hidden="true" />
+      {open ? <video className="zgate__star" src={zeroUrl('videos/star_animation_720.mp4')} autoPlay muted playsInline aria-hidden="true" /> : null}
     </div>
   );
 }

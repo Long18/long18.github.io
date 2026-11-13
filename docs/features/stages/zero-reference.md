@@ -48,7 +48,7 @@ Copy: the words above are Zero's. The owner's own copy replaces them (D41); keep
 ## Known gaps
 
 - Quote attributions on the clippings and the `73%` line were read from small type. The minimum hold time was not measured (about 2 s observed at gate 1). Exact timings of the intro are not recorded.
-- Built so far: beat 0 (loading counter, steps of one rather than three) and beat 1 (frost, label, demo comet, circle gate through the core's existing stroke test). Not built: the hand under the ice, the pointer dot, the burst video, the XP count, sounds, and everything from beat 2.
+- Built so far: beat 0 (loading counter, steps of one rather than three) and beat 1 (frost, label, demo comet, circle gate through the core's existing stroke test). Beat 2 is built in part: the star video burst, the XP pill counting 0 to 100, and a script title "Hi, I am William" (placeholder copy until the owner supplies it) that lifts away as the scroll starts. Not built: the hand under the ice, the pointer dot, sounds, Zero's HUD look (the old pills and stage text still show), and everything from beat 3.
 
 ## Measurements (headless Chrome, software GL, about 14 fps; times run about 1.5x slower than a GPU machine)
 
