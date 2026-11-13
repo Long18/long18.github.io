@@ -13,6 +13,7 @@ import './styles/hud-draw.css';
 import './styles/hud-hint.css';
 import './styles/hud-dock.css';
 import './styles/loader.css';
+import './styles/zero-gate.css';
 import './styles/press-start.css';
 import './styles/player.css';
 import './styles/shipped.css';

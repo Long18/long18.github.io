@@ -1,0 +1,33 @@
+import { useEffect, useRef } from 'react';
+
+import { translate, type Locale } from '../i18n/messages';
+import { useExperienceStore } from '../store/experience-store';
+import { startFrost } from './zero-frost';
+
+/** Zero's opening gate: frost over the screen, a label, and a pointer that wipes the ice; a drawn circle opens the page. */
+export function ZeroGate({ locale }: { locale: Locale }) {
+  const phase = useExperienceStore((state) => state.snapshot.phase);
+  const send = useExperienceStore((state) => state.send);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const shown = phase !== 'loading';
+  const open = shown && phase !== 'gate';
+
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || open) return;
+    return startFrost(el, send);
+  }, [shown, open, send]);
+
+  if (phase === 'loading') return null;
+  return (
+    <div className="zgate" data-open={open ? '' : undefined}>
+      <div className="zgate__under" aria-hidden="true" />
+      <canvas ref={canvas} className="zgate__frost" aria-hidden="true" />
+      <div className="zgate__ring" aria-hidden="true" />
+      <p className="zgate__label" role="status">
+        {translate(locale, 'hud.gate.draw')}
+      </p>
+      <span className="zgate__burst" aria-hidden="true" />
+    </div>
+  );
+}

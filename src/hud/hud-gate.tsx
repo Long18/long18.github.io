@@ -26,6 +26,7 @@ export function HudGate({ locale }: HudGateProps) {
       : { label: translate(locale, 'hud.gate.holdContinue'), aria: translate(locale, 'hud.gate.ariaContinue') };
   }, [locale, atStart]);
 
+  if (atStart) return null; // the opening gate is the drawn circle (ZeroGate)
   return (
     <div className="gate" data-holding={gate?.holding ? 'true' : undefined} style={{ '--hold': fill } as CSSProperties}>
       <button

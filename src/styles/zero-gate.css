@@ -1,0 +1,90 @@
+/* ---------- Zero's opening gate: ice over the page, a label, a ring that shows what to draw ---------- */
+.zgate {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  touch-action: none;
+  transition: opacity 1.4s var(--ease-out);
+}
+.zgate[data-open] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 1.4s var(--ease-out),
+    visibility 0s linear 1.4s;
+}
+.zgate__under {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 126vw 143vh at 50% 130%, var(--zero-green-0) 16%, var(--zero-green-1) 57%, var(--zero-green-3) 100%);
+}
+.zgate__frost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.zgate__label {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  text-transform: uppercase;
+  color: var(--color-paper);
+  pointer-events: none;
+}
+/* The demo comet: a bright arc sweeps round a ring every two seconds until the player starts drawing. */
+.zgate__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40vh;
+  height: 40vh;
+  margin: -20vh 0 0 -20vh;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, color-mix(in srgb, var(--color-paper) 85%, transparent) 0deg, transparent 40deg, transparent 360deg);
+  mask: radial-gradient(circle, transparent 18.7vh, black 19.4vh 20.6vh, transparent 21.3vh);
+  animation: zgate-spin 2s linear infinite;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.zgate[data-drawing] .zgate__ring {
+  opacity: 0;
+}
+.zgate__burst {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, var(--color-paper) 0, color-mix(in srgb, var(--color-paper) 60%, transparent) 30%, transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+}
+.zgate[data-open] .zgate__burst {
+  animation: zgate-burst 1.4s var(--ease-out);
+}
+@keyframes zgate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes zgate-burst {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zgate__ring {
+    animation: none;
+  }
+}

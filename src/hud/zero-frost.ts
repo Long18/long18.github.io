@@ -1,0 +1,83 @@
+import type { Intent } from '../engine/core/snapshot';
+import { zeroUrl } from '../engine/world/zero/zero-assets';
+
+const FOG = '#3d7f6b';
+const RADIUS = 46;
+
+/** Paints the frost texture and wipes a fading trail wherever the pointer goes; samples a held stroke for the circle gate. */
+export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => void): () => void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = (canvas.width = Math.round(canvas.clientWidth * dpr));
+  const h = (canvas.height = Math.round(canvas.clientHeight * dpr));
+  const image = new Image();
+  image.src = zeroUrl('textures/frost.webp');
+  const paint = () => {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = FOG;
+    ctx.fillRect(0, 0, w, h);
+    const scale = Math.max(w / image.width, h / image.height);
+    ctx.globalAlpha = 0.5;
+    ctx.globalCompositeOperation = 'screen';
+    ctx.drawImage(image, (w - image.width * scale) / 2, (h - image.height * scale) / 2, image.width * scale, image.height * scale);
+    ctx.globalAlpha = 1;
+  };
+  image.onload = paint;
+  paint();
+
+  let down = false;
+  let last: { x: number; y: number } | null = null;
+  let frame = 0;
+  let pending: { x: number; y: number } | null = null;
+  const wipe = (x: number, y: number) => {
+    ctx.globalCompositeOperation = 'destination-out';
+    const from = last ?? { x, y };
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / (RADIUS * 0.3)));
+    for (let i = 1; i <= steps; i += 1) {
+      const px = (from.x + ((x - from.x) * i) / steps) * dpr;
+      const py = (from.y + ((y - from.y) * i) / steps) * dpr;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, RADIUS * dpr);
+      g.addColorStop(0, 'rgba(0,0,0,0.5)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(px - RADIUS * dpr, py - RADIUS * dpr, RADIUS * 2 * dpr, RADIUS * 2 * dpr);
+    }
+    last = { x, y };
+  };
+  // One stroke sample per frame in normalised device coordinates, like the original gate.
+  const tick = () => {
+    frame = requestAnimationFrame(tick);
+    if (!down || !pending) return;
+    send({ type: 'strokeSample', x: (pending.x / canvas.clientWidth) * 2 - 1, y: -((pending.y / canvas.clientHeight) * 2 - 1), t: performance.now() });
+  };
+  frame = requestAnimationFrame(tick);
+  const at = (e: PointerEvent) => ({ x: e.clientX, y: e.clientY });
+  const onMove = (e: PointerEvent) => {
+    pending = at(e);
+    wipe(pending.x, pending.y);
+  };
+  const onDown = (e: PointerEvent) => {
+    down = true;
+    canvas.parentElement?.setAttribute('data-drawing', '');
+    pending = at(e);
+    last = null;
+  };
+  const onUp = () => {
+    canvas.parentElement?.removeAttribute('data-drawing');
+    if (down) send({ type: 'strokeEnd' });
+    down = false;
+    last = null;
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerdown', onDown);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+  };
+}

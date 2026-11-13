@@ -14,7 +14,7 @@ The owner asked for a 1:1 copy of the order, look, gestures and sound of `why.ze
 | 3 | Title | Serif script wordmark "You Believed" on white with a mint vignette | scroll |
 | 4 | Hero | Green hand reaching in from the right, app marks on discs orbiting it; serif script copy "College would land You [a job]" | pointer parallax, scroll |
 | 5 | A Job | A second, human hand enters from the right; a garden with columns, water, god rays and falling pink petals; `JOB` set in serif | `TAP` / `HOLD` gate: scrolling stops until the pointer is held |
-| 6+ | Money, University, clouds, explorer | not yet reviewed in this file | |
+| 6+ | see "Beats after the first hold" below | | |
 
 ## Rules for the copy
 
@@ -22,7 +22,47 @@ The owner asked for a 1:1 copy of the order, look, gestures and sound of `why.ze
 - The HUD (XP pill, ruler, dock, hint) is the same in every beat after the burst.
 - Review the remaining beats the same way before building them: record, list, then build.
 
+## Beats after the first hold (wheel pixels from the start after the circle; headless, 300 px steps)
+
+| Px | Beat | Shows | Gesture |
+|---|---|---|---|
+| 3,900 | Gate 1 | white ring, label `TAP` / `HOLD`, scrolling locked | press and hold at the ring about 2 s; XP 100 to 200 |
+| 4,200-5,100 | Red hall | script `That's Bullsh*t`, a raised human hand, red light curtains; ruler near -75 BZ | scroll |
+| 5,400-9,300 | Glass shatter | glass breaks, shards carry stats: `43%`, `50%` (drop in grad hiring), `Worst since 1988`, `73%`, `25%`, `70%`; hand stays centred; ends with the hand and loose shards | scroll |
+| 9,600-11,400 | Money | a grey hand on a giant 100 bill (XP 300); green bills fall over faded chalkboard formulas and burn with embers; script `University sells` | scroll |
+| 12,000-12,300 | Paper | script `Paper`, glowing mint on black-green | scroll |
+| 12,600-15,000 | Companies want someone who can do the Job | paper shredded into strips, diplomas and newspaper clippings floating in 3D with hiring-leader quotes; words `but Companies`, `want Someone`, `who can do the`, `Job` | scroll |
+| 15,300-15,600 | Disconnect | `see the Disconnect`, ripped strips, blurred fragments | scroll |
+| 15,900-16,800 | Why we exist, gate 2 | `and that's Why`, `we had to Exist`; ring `TAP HOLD` at about 16,500 with an orbiting dashed circle; XP 400 | press and hold (about 3 s) |
+| 17,400-19,500 | Clouds, Introducing | white screen, clouds part to an aerial city; `Introducing`, large wordmark `zero`, `where WORK gets Real` | scroll |
+| 20,100-24,300 | Cloud copy | `Real projects from companies`, `Real tools that teams use everyday`, `Real skills that employers need`, `GET Hired into`, `world's most in-demand Careers` | scroll |
+| 24,600-25,200 | City | isometric aerial city with company towers | scroll |
+| 25,500-25,800 | Explorer and call to action | free-explore map, joystick bottom-left, zoom buttons bottom-right; the Join Beta pill becomes an email field; ground text `JOIN THE WAITLIST`; ruler hides; XP 500; the wheel stops working | explore |
+
+Ruler: about -100 BZ at the start, -75 at 4,200, -50 at 9,500, -25 at 17,500, 0 at 25,500; it slides about 16 px per 300 px of wheel. No separate tunnel or chalkboard beat exists; the formulas are a faint backdrop behind the money.
+
+Reversibility: scrolling back up reverses motion and visuals inside a segment. Both gates and the final explorer are one-way: after gate 1 you cannot return to the garden, after gate 2 you cannot return to "we had to Exist". XP from a hold is permanent.
+
+Copy: the words above are Zero's. The owner's own copy replaces them (D41); keep the same beat order and word breaks.
+
 ## Known gaps
 
-- Beats 6 and later (money, University, clouds, explorer), the sounds and the exact timings are not recorded yet.
-- No beat is built from this file yet.
+- Quote attributions on the clippings and the `73%` line were read from small type. The minimum hold time was not measured (about 2 s observed at gate 1). Exact timings of the intro are not recorded.
+- Built so far: beat 0 (loading counter, steps of one rather than three) and beat 1 (frost, label, demo comet, circle gate through the core's existing stroke test). Not built: the hand under the ice, the pointer dot, the burst video, the XP count, sounds, and everything from beat 2.
+
+## Measurements (headless Chrome, software GL, about 14 fps; times run about 1.5x slower than a GPU machine)
+
+Loader and gate:
+
+- First paint: body `rgb(28,72,57)`, a fixed radial gradient (`ellipse 126.7vw 143.4vh at 50% 130%`, stops `#d4f6eb` 15.9%, `#b3ded1` 26.2%, `#91c7b7` 36.5%, `#70af9c` 46.8%, `#4e9782` 57.1%, `#356f5e` 78.6%, `#1c4839` 100%), a white bold counter bottom-left (about 126px at 760px tall).
+- The counter steps `99 - floor(progress*33)*3`: 99, 96, ... 3, then 0; at the end it slides up, becomes the white logo, and slides off.
+- Frost: `frost.webp` plus `frost_normal.webp`; the pointer wipes a dot with a decaying trail out of the ice (trail fade 0.97, head fade 0.95).
+- Label `DRAW A ZERO`: mono 20px, white, shimmer gradient (9 s loop), centred. A demo comet runs round a ring (40vh wide, 2 s sweep, 2 s pause) until the player draws.
+- Circle test (normalised device coordinates, one sample per frame): at least 20 samples, mean radius at least 0.02, radius spread (std/mean) at most 0.35, swept angle at least 5.76 rad, an open arc is accepted. Ellipses pass.
+- On success: `fx_loader` whoosh, a star video burst, the ice clears, XP counts 0 to 100 after about 5.5 s (`fx_xp-topup`), then "You Believed" (a texture in `texts.ktx2`), the SCROLL hint and the ruler at about +9.5 s.
+
+HUD (after the burst): XP pill top right (glass, 109x44, star icon, count, `XP`; each award counts +100 over 2 s with a white flash and a gold ring); audio button top left (40px glass circle, wave icon); ruler top centre (300x60, ticks 12px apart, labels `-100 BZ` ... `0 BZ`); `SCROLL` pill (bottom 102px, dot bobbing 2 s); dock at the bottom (green logo circle, dark `Join Beta` pill 320x48, white menu circle); `Beta is open to everyone. Start now` pill above the dock. The cursor is a hand drawn from `cursors_atlas.webp`.
+
+Fonts: Supply Sans (text), PP Supply Mono (labels), STK Bureau Serif and a script face for the titles (the script titles are textures). Zero's fonts are not ours; keep the project's own fonts until the owner supplies licences.
+
+Sound (Howler, armed by the first pointerdown): `amb_stage1` bed (0.55, loop), `fx_loader-drag` while drawing (volume and rate follow pointer speed), `fx_loader` on the circle, `fx_xp-topup` on every +100 XP, `fx_hand-entry` at the first scroll of the hero, `fx_hold-button` while holding (hold takes about 3 s), `amb_stage2-3` crossfade, `fx_glass-shatter` (gate 1 to 2), `fx_tunnel` (gate 3 to 4), `amb_stage4-5` / `amb_stage5`, `fx_money-burn` (0.05, loop), `fx_whoosh` and `fx_click` for the HUD.
