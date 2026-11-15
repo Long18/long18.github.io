@@ -33,7 +33,7 @@ test.describe('scroll through', () => {
       const before = await currentStage(page);
       if (before) reached.add(before);
       // A hold stage ends only by holding Space; once the hold completes the stage must change.
-      if (before === 'shipped' || before === 'stack') {
+      if (before === 'player' || before === 'stack') {
         await page.keyboard.down(' ');
         await page.waitForTimeout(2_500);
         await page.keyboard.up(' ');
