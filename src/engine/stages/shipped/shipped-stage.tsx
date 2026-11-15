@@ -2,7 +2,6 @@ import type { ContentSnapshot } from '../../../content/snapshot/build-snapshot';
 import { projectCoverSrc } from '../project-cover-src';
 import { shippedProjects } from './shipped-projects';
 import type { StageView } from '../stage-view';
-import { createShippedCast } from './shipped-cast';
 import { createShippedCameraPath } from './shipped-camera';
 import { shippedVars } from './shipped-vars';
 
@@ -14,8 +13,7 @@ export const shippedStage = (snapshot: ContentSnapshot): StageView => {
     id: 'shipped',
     vars: (t) => shippedVars(t, count),
     hold: (p) => ({ '--hold': p }),
-    cast: createShippedCast(covers),
-    cameraPath: createShippedCameraPath(count),
+    cameraPath: createShippedCameraPath(),
     Component: () => <div className="shipped" />,
   };
 };

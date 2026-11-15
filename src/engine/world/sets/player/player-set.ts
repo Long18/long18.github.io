@@ -6,7 +6,7 @@ import { buildPlayerOrbit } from './player-orbit';
 import { beatWindow } from '../../../stages/beat-window';
 import { buildPlayerGarden } from './player-garden';
 import { buildPlayerHand } from './player-hand';
-import { buildHumanHand } from './player-human-hand';
+import { buildHumanHand } from '../../props/zero-human-hand';
 import { PLAYER_PODIUM, playerHandProgress } from './player-layout';
 
 const factory: WorldSetFactory = {

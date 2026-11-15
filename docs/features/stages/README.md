@@ -53,7 +53,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Host | `src/engine/stages/dom-stage-host.ts`, `src/app/stage-host.tsx`, `src/app/stage-for.ts`, `src/styles/scene.css` |
 | Registry and placeholders | `src/engine/stages/stage-registry.ts`, `placeholder-stage.tsx` |
 | Stage text (title corner and beat lines) | `src/panels/**`, `src/styles/content-layer.css`; see § 6a |
-| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts`, `timeline-explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx`, `explore-cards.test.ts` |
+| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `stack-cast.test.ts`, `timeline.test.ts`, `timeline-explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx`, `explore-cards.test.ts` |
 
 ## 6a. Stage text over the full-screen world (D36)
 
@@ -92,7 +92,7 @@ World set `player-set.ts` (D41): Zero University's hand (`player-hand.ts`, `publ
 
 ## 10. Shipped
 
-World set `shipped-set.ts`: 3D shelf and colour project boards landing on `shippedMark`. Cast `createShippedCast(covers)` with world poses; camera `shippedCameraPath`; `hold(p)` leans crowd via cast phase. DOM: `shipped-stage.tsx` counter only (`--shipped` CSS counter). Factory `shippedStage(snapshot)` closes over featured project covers.
+World set `shipped-set.ts` (D41): Zero's red hall. A deep red field wraps the world, a raised human arm (`human_hand_2.glb`, built by `props/zero-human-hand.ts`, plain skin tone) rises over the first 30% of the stage, and a pane of glass (`stage2_glass-shatter.glb`, about ninety cells, one 300-channel clip) in front of it breaks between 30% and 75%; both clips are scrubbed by the scroll, so scrolling back mends the glass. The shelf, the boards and the jelly crew are gone (`shipped-cast.ts` and `shipped-shelf-layout.ts` removed). Camera `createShippedCameraPath()`. DOM: `shipped-stage.tsx` keeps the counter; the stage text is set as script lines in light ink. Not yet built: the stat numbers riding the shards, the refraction edges, the loose shards drifting in the background.
 
 ## 11. Stack
 
