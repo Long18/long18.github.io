@@ -75,11 +75,11 @@ describe('timeline markup', () => {
     expect(html).not.toContain('<img');
     expect(html).not.toContain('data-actor-anchor');
   });
-  it('exposes a chase camera path', () => {
+  it('looks down at the city from above the clouds', () => {
     const view = timelineStage(base);
     const shot = view.cameraPath!(0.5);
     expect(shot.position[1]).toBeGreaterThan(2);
-    expect(shot.target[2]).toBeLessThan(0);
+    expect(shot.target[1]).toBeLessThan(shot.position[1]);
   });
   it('omits tips and meter with no rows', () => {
     const html = render({ ...base, experience: [] });

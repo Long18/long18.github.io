@@ -4,7 +4,6 @@ import type { ContentSnapshot } from '../../../content/snapshot/build-snapshot';
 import type { StageView } from '../stage-view';
 import { timelineCameraPath } from './timeline-camera';
 import { timelineData } from './timeline-snapshot-data';
-import { createTimelineCast } from './timeline-cast';
 import { timelineVars } from './timeline-vars';
 
 const at = (i: number): CSSProperties => ({ '--i': i } as CSSProperties);
@@ -15,7 +14,6 @@ export const timelineStage = (snapshot: ContentSnapshot): StageView => {
   return {
     id: 'timeline',
     vars: (t) => timelineVars(t, years),
-    cast: createTimelineCast(years.length),
     cameraPath: timelineCameraPath,
     Component: ({ ctx }) => {
       const data = timelineData(ctx.snapshot);

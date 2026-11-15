@@ -56,10 +56,10 @@
 }
 
 /* ---------- stage 1 text in Zero's hero style: large script lines, no corner title ---------- */
-.layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3']) .stage-title {
+.layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3'], [data-stage='4']) .stage-title {
   display: none;
 }
-.layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3']) .beat {
+.layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3'], [data-stage='4']) .beat {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 300;

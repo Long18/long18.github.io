@@ -53,7 +53,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Host | `src/engine/stages/dom-stage-host.ts`, `src/app/stage-host.tsx`, `src/app/stage-for.ts`, `src/styles/scene.css` |
 | Registry and placeholders | `src/engine/stages/stage-registry.ts`, `placeholder-stage.tsx` |
 | Stage text (title corner and beat lines) | `src/panels/**`, `src/styles/content-layer.css`; see § 6a |
-| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts`, `timeline-explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx`, `explore-cards.test.ts` |
+| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts`, `explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx`, `explore-cards.test.ts` |
 
 ## 6a. Stage text over the full-screen world (D36)
 
@@ -100,7 +100,7 @@ World set `stack-set.ts` (D41): Zero's money beat on a dark green field. A giant
 
 ## 12. Timeline
 
-World set `timeline-set.ts`: tube road `timeline-road-mesh.ts` on `timeline-road-curve.ts`, signposts at `signMark(i, n) = i / n` (W3: first milestone active at `t = 0`). Cast `createTimelineCast(n)` on the curve; chase camera `timelineCameraPath`. DOM: year meter and `.timeline__tip` cards only (`timeline-vars.ts` `--active`, `--year`). Segment length **150** vh (`src/content/stages.ts`). The counter pill shows the `activeYear` result.
+World set `timeline-set.ts` (D41): Zero's clouds and city. A pale sky, the aerial city map (`world.ktx2`, 8192 x 4096, loaded through `zero-ktx2.ts` onto a 64 x 32 plane) and 26 soft cloud puffs that part to the sides over 15% to 75% of the stage (`beatWindow`), so scrolling back closes the sky again. The road, signposts and the runner (`timeline-road-*`, `timeline-sign-mesh.ts`, `timeline-cast.ts`) are gone. Camera `timelineCameraPath` looks down from above the clouds; the stage hands over to Explore with a cut. DOM: year meter and `.timeline__tip` cards only (`timeline-vars.ts` `--active`, `--year`), which show the owner's own career. Segment length **150** vh (`src/content/stages.ts`). Not yet built: the `Introducing` / `zero` wordmark, the tunnel pulse and `fx_tunnel` at the entry, Zero's own cloud atlas (`clouds.ktx2`).
 
 ## 13. Explore
 
