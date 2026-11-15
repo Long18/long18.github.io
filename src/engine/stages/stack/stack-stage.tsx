@@ -1,7 +1,6 @@
 import type { ContentSnapshot } from '../../../content/snapshot/build-snapshot';
 import { stageDataStack } from '../stage-data';
 import type { StageView } from '../stage-view';
-import { createStackCast } from './stack-cast';
 import { stackCameraPath } from './stack-camera';
 import { stackVars } from './stack-vars';
 
@@ -13,7 +12,6 @@ export const stackStage = (snapshot: ContentSnapshot): StageView => {
     id: 'stack',
     vars: (t) => stackVars(t, count),
     hold: (p) => ({ '--hold': p }),
-    cast: createStackCast(coins),
     cameraPath: stackCameraPath,
     Component: () => <div className="stack" />,
   };

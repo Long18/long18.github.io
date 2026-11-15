@@ -53,7 +53,7 @@ Rule: `vars` holds no state, so a jump straight to `t` gives the same result as 
 | Host | `src/engine/stages/dom-stage-host.ts`, `src/app/stage-host.tsx`, `src/app/stage-for.ts`, `src/styles/scene.css` |
 | Registry and placeholders | `src/engine/stages/stage-registry.ts`, `placeholder-stage.tsx` |
 | Stage text (title corner and beat lines) | `src/panels/**`, `src/styles/content-layer.css`; see § 6a |
-| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `stack-cast.test.ts`, `timeline.test.ts`, `timeline-explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx`, `explore-cards.test.ts` |
+| Tests | `tests/engine/stages/dom-stage-host.test.ts`, `tests/app/stage-for.test.ts`, `beat-window.test.ts`, `stack-coin-face.test.ts`, `player.test.ts`, `shipped.test.ts`, `timeline.test.ts`, `timeline-explore-cast.test.ts`, `explore-pan.test.ts`, `explore.test.tsx`, `explore-cards.test.ts` |
 
 ## 6a. Stage text over the full-screen world (D36)
 
@@ -96,7 +96,7 @@ World set `shipped-set.ts` (D41): Zero's red hall. A deep red field wraps the wo
 
 ## 11. Stack
 
-World set `stack-set.ts`: lathe basin and 3D skill coins (`stack-coin-mesh.ts`, `COIN_MESH`). Cast `createStackCast(coins)`; camera `stackCameraPath`. DOM: empty `.stack` host, the counter is the title-corner pill (`stack-vars.ts` `--collected` = landed coins, not flips). Tap-to-flip and DOM coin buttons were removed (world canvas is `pointer-events: none`). Keyboard users rely on plain page skills list.
+World set `stack-set.ts` (D41): Zero's money beat on a dark green field. A giant bill (`stack-money.ts`, drawn on a canvas for now) burns from its rim inwards as you scroll (`uBurn = (t - 0.25) / 0.5`; the fragment shader mixes edge distance with fbm noise, discards what falls under the threshold and glows an ember at the cut), and fourteen smaller bills fall round it with the same burn. Scrolling back un-burns them. The basin, the coin carriers and `stack-cast.ts` are gone; `stack-coin-mesh.ts` still draws the skill discs of stage 1. Camera `stackCameraPath`. Not yet built: Zero's own bill art (`leather-money-shreds.ktx2`), the faded chalkboard formulas, the `University sells` text, sparks and ash, the `fx_money-burn` sound.
 
 ## 12. Timeline
 
