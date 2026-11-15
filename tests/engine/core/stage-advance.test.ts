@@ -33,7 +33,7 @@ describe('stage advance', () => {
   it('leaves a hold stage once its hold completes', () => {
     const exp = runningExperience();
     wheelUntilStill(exp);
-    expect(exp.snapshot().stageId).toBe('2');
+    expect(exp.snapshot().stageId).toBe('1');
     expect(exp.snapshot().gate).not.toBeNull();
     exp.apply({ type: 'holdStart' });
     for (let i = 0; i < 120; i += 1) {
@@ -42,7 +42,7 @@ describe('stage advance', () => {
     }
     exp.apply({ type: 'holdEnd' });
     settle(exp, 400);
-    expect(exp.snapshot().stageId).toBe('3');
+    expect(exp.snapshot().stageId).toBe('2');
   });
 
   it('leaves the auto stage without any input once its end is reached', () => {

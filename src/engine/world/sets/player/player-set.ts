@@ -3,7 +3,10 @@ import { DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeomet
 import { playerProfile } from '../../../stages/player/player-data';
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildPlayerOrbit } from './player-orbit';
+import { beatWindow } from '../../../stages/beat-window';
+import { buildPlayerGarden } from './player-garden';
 import { buildPlayerHand } from './player-hand';
+import { buildHumanHand } from './player-human-hand';
 import { PLAYER_PODIUM, playerHandProgress } from './player-layout';
 
 const factory: WorldSetFactory = {
@@ -23,15 +26,22 @@ const factory: WorldSetFactory = {
     const floor = new Mesh(floorGeo, fieldMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
-    root.add(field, floor, hand.root, orbit.root);
+    const garden = buildPlayerGarden();
+    const human = buildHumanHand();
+    human.root.position.set(PLAYER_PODIUM.x + 1.5, 0.2, PLAYER_PODIUM.z + 0.9);
+    root.add(field, floor, garden.mesh, hand.root, human.root, orbit.root);
     return {
       root,
       update(t, time) {
         hand.progress(playerHandProgress(t));
+        garden.show(beatWindow(t, 0.45, 0.8));
+        human.progress(beatWindow(t, 0.55, 0.9));
         orbit.tick(t, time);
       },
       dispose() {
         hand.dispose();
+        human.dispose();
+        garden.dispose();
         fieldGeo.dispose();
         floorGeo.dispose();
         fieldMat.dispose();

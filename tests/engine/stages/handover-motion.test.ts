@@ -17,15 +17,15 @@ const run = (index: number, local: number, hold = 0) => ({ running: true, index,
 
 describe('recedeAmount', () => {
   it('a run stage recedes over the last NEAR_END of its scroll', () => {
-    expect(recedeAmount(0, 0.5, 0)).toBe(0);
-    expect(recedeAmount(0, 1 - NEAR_END, 0)).toBe(0);
-    expect(recedeAmount(0, 1 - NEAR_END / 2, 0)).toBeCloseTo(0.5);
-    expect(recedeAmount(0, 1, 0)).toBeCloseTo(1);
+    expect(recedeAmount(1, 0.5, 0)).toBe(0);
+    expect(recedeAmount(1, 1 - NEAR_END, 0)).toBe(0);
+    expect(recedeAmount(1, 1 - NEAR_END / 2, 0)).toBeCloseTo(0.5);
+    expect(recedeAmount(1, 1, 0)).toBeCloseTo(1);
   });
   it('a hold stage follows its hold, whatever the scroll', () => {
-    expect(recedeAmount(1, 1, 0)).toBe(0);
-    expect(recedeAmount(1, 0.5, 0.4)).toBe(0.4);
-    expect(recedeAmount(1, 1, 1)).toBe(1);
+    expect(recedeAmount(0, 1, 0)).toBe(0);
+    expect(recedeAmount(0, 0.5, 0.4)).toBe(0.4);
+    expect(recedeAmount(0, 1, 1)).toBe(1);
   });
   it('cut and explore stages never recede', () => {
     expect(recedeAmount(3, 1, 1)).toBe(0);
@@ -36,14 +36,14 @@ describe('recedeAmount', () => {
 describe('stepMotion', () => {
   it('holds the end state: hold complete means a full veil, then the next stage rises from it and settles', () => {
     const m = createMotion();
-    stepMotion(m, run(1, 1, 1), 0.016);
+    stepMotion(m, run(0, 1, 1), 0.016);
     expect(motionVars(m)['--cover-veil']).toBe(1);
     expect(motionVars(m)['--recul']).toBeCloseTo(RECUL_MIN);
-    stepMotion(m, run(2, 0, 0), 0.016);
+    stepMotion(m, run(1, 0, 0), 0.016);
     expect(m.rise).toBeGreaterThan(0.98);
     expect(motionVars(m)['--cover-veil']).toBe(1);
     expect(motionVars(m)['--drift']).toBeLessThan(0);
-    for (let t = 0; t < RISE_S + 0.1; t += 0.016) stepMotion(m, run(2, 0, 0), 0.016);
+    for (let t = 0; t < RISE_S + 0.1; t += 0.016) stepMotion(m, run(1, 0, 0), 0.016);
     expect(motionVars(m)).toEqual(MOTION_REST);
   });
   it('never stalls: the rise ends on the clock even when the scroll stands still', () => {

@@ -10,7 +10,7 @@ describe('scroll bounds', () => {
   });
 
   it('clamps a hold stage before the next segment', () => {
-    const index = SEGMENTS.findIndex((segment) => segment.id === '2');
+    const index = SEGMENTS.findIndex((segment) => segment.id === '1');
     const { max } = scrollBounds(index, false);
     const start = scrollBounds(index, false).min;
     expect(max - start).toBeCloseTo(scaledLength(SEGMENTS[index], false), 5);
