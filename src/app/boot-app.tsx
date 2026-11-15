@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { createStageBed } from '../engine/audio/stage-bed';
+import { createZeroSound } from '../engine/audio/zero-sound';
 import { BOOT_FONTS } from '../engine/core/loading/boot-unit-ids';
 import { attachInput } from '../engine/input/attach-input';
 import { HudRoot } from '../hud/hud-root';
@@ -25,23 +25,22 @@ export function BootApp() {
   }, []);
 
   useEffect(() => {
-    const bed = createStageBed();
-    const unlock = () => bed.unlock();
-    window.addEventListener('pointerdown', unlock);
+    const sound = createZeroSound();
+    const detach = sound.attach();
     let last = performance.now();
     let frame = 0;
     const tick = (now: number) => {
       const dt = Math.min(Math.max(0, now - last), 100);
       step(dt);
       last = now;
-      bed.sync(useExperienceStore.getState().snapshot);
+      sound.sync(useExperienceStore.getState().snapshot);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('pointerdown', unlock);
-      bed.stop();
+      detach();
+      sound.stop();
     };
   }, [step]);
 

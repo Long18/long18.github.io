@@ -30,7 +30,7 @@ export function HudGate({ locale }: HudGateProps) {
   return (
     <div className="gate" data-holding={gate?.holding ? 'true' : undefined} style={{ '--hold': fill } as CSSProperties}>
       <button
-        className="gate__pill ink-pill"
+        className="gate__pill"
         type="button"
         aria-label={aria}
         data-pressed={gate?.holding ? '' : undefined}
