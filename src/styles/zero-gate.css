@@ -14,11 +14,6 @@
     opacity 1.4s var(--ease-out),
     visibility 0s linear 1.4s;
 }
-.zgate__under {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 126vw 143vh at 50% 130%, var(--zero-green-0) 16%, var(--zero-green-1) 57%, var(--zero-green-3) 100%);
-}
 .zgate__frost {
   position: absolute;
   inset: 0;

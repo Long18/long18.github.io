@@ -22,7 +22,6 @@ export function ZeroGate({ locale }: { locale: Locale }) {
   if (phase === 'loading') return null;
   return (
     <div className="zgate" data-open={open ? '' : undefined}>
-      <div className="zgate__under" aria-hidden="true" />
       <canvas ref={canvas} className="zgate__frost" aria-hidden="true" />
       <div className="zgate__ring" aria-hidden="true" />
       <p className="zgate__label" role="status">

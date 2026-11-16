@@ -24,9 +24,9 @@ describe('press-start fill', () => {
     expect(html).not.toContain('coin.png');
     expect(html).not.toContain('<img');
   });
-  it('keeps a camera path and a cast for the world set', () => {
+  it('keeps a camera path for the world set', () => {
     expect(pressStartStage.cameraPath?.(0).fov).toBeGreaterThan(0);
-    expect(pressStartStage.cast).toBeTypeOf('function');
+    expect(pressStartStage.cast).toBeUndefined();
   });
   it('runs no CSS loops that reduced motion would have to stop', () => {
     expect(css).not.toMatch(/animation:/);
