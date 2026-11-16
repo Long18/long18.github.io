@@ -1,4 +1,4 @@
-import { DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from 'three';
+import { Color, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from 'three';
 
 import { playerProfile } from '../../../stages/player/player-data';
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
@@ -8,6 +8,9 @@ import { buildPlayerGarden } from './player-garden';
 import { buildPlayerHand } from './player-hand';
 import { buildHumanHand } from '../../props/zero-human-hand';
 import { PLAYER_PODIUM, playerHandProgress } from './player-layout';
+
+const MINT = new Color(0xcfeede);
+const GRASS = new Color(0xa9bf8a);
 
 const factory: WorldSetFactory = {
   stageId: 'player',
@@ -20,7 +23,7 @@ const factory: WorldSetFactory = {
     const orbit = buildPlayerOrbit(profile.orbit, ctx.tier !== 'low');
     // Zero's hero is a mint field: it wraps the world's ground and sky so only the hand and the coins read.
     const fieldGeo = new SphereGeometry(90, 24, 16);
-    const fieldMat = new MeshBasicMaterial({ color: 0xcfeede, fog: false, side: DoubleSide, transparent: true });
+    const fieldMat = new MeshBasicMaterial({ color: MINT, fog: false, side: DoubleSide });
     const field = new Mesh(fieldGeo, fieldMat);
     const floorGeo = new PlaneGeometry(200, 200);
     const floor = new Mesh(floorGeo, fieldMat);
@@ -36,12 +39,15 @@ const factory: WorldSetFactory = {
         garden.tick(time);
         hand.progress(playerHandProgress(t));
         const show = beatWindow(t, 0.45, 0.8);
+        if (ctx.ground) ctx.ground.visible = show < 0.4; // the garden picture reaches below the horizon
         garden.show(show);
-        fieldMat.opacity = 1 - show; // the garden replaces the mint field as it fades in
+        floor.visible = show < 0.4;
+        fieldMat.color.copy(MINT).lerp(GRASS, show); // the ground turns from mint to the garden's grass as the garden shows
         human.progress(beatWindow(t, 0.55, 0.9));
         orbit.tick(t, time);
       },
       dispose() {
+        if (ctx.ground) ctx.ground.visible = true;
         hand.dispose();
         human.dispose();
         garden.dispose();

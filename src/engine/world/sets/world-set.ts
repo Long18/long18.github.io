@@ -6,6 +6,8 @@ export type WorldSetContext = {
   snapshot: ContentSnapshot;
   tier: 'high' | 'medium' | 'low';
   reducedMotion: boolean;
+  /** The world's paper ground; a set that paints its own full-screen scene may hide it. */
+  ground?: { visible: boolean };
 };
 
 /** A stage's 3D subject. Built once on first show, kept while the world lives, hidden when another stage shows. */

@@ -3,6 +3,7 @@ import { AnimationMixer, Box3, BackSide, Color, DoubleSide, Group, Mesh, MeshBas
 import { beatWindow } from '../../../stages/beat-window';
 import { disposeTree } from '../../props/dispose-tree';
 import { buildHumanHand } from '../../props/zero-human-hand';
+import { buildVideoPlane } from '../../props/zero-video-plane';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
 import type { WorldSet, WorldSetFactory } from '../world-set';
 
@@ -76,11 +77,15 @@ const factory: WorldSetFactory = {
     const floor = new Mesh(floorGeo, fieldMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
+    // The red hall is Zero's own curtain clip, a plane behind the hand and the glass.
+    const curtain = buildVideoPlane('stage2_background_video-desktop.mp4', 60, 34);
+    curtain.mesh.position.set(0, 4, -12);
+    curtain.setVisible(true);
     const hand = buildHumanHand('human_hand_2.glb', 3);
     hand.root.position.set(0, 1.6, 0);
     const glass = buildGlass();
     glass.root.position.set(0, 1.9, 1.2);
-    root.add(sky, floor, hand.root, glass.root);
+    root.add(sky, floor, curtain.mesh, hand.root, glass.root);
     return {
       root,
       update(t) {
@@ -88,6 +93,7 @@ const factory: WorldSetFactory = {
         glass.progress(beatWindow(t, 0.3, 0.75));
       },
       dispose() {
+        curtain.dispose();
         hand.dispose();
         glass.dispose();
         skyGeo.dispose();
