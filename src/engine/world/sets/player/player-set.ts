@@ -20,7 +20,7 @@ const factory: WorldSetFactory = {
     const orbit = buildPlayerOrbit(profile.orbit, ctx.tier !== 'low');
     // Zero's hero is a mint field: it wraps the world's ground and sky so only the hand and the coins read.
     const fieldGeo = new SphereGeometry(90, 24, 16);
-    const fieldMat = new MeshBasicMaterial({ color: 0xcfeede, fog: false, side: DoubleSide });
+    const fieldMat = new MeshBasicMaterial({ color: 0xcfeede, fog: false, side: DoubleSide, transparent: true });
     const field = new Mesh(fieldGeo, fieldMat);
     const floorGeo = new PlaneGeometry(200, 200);
     const floor = new Mesh(floorGeo, fieldMat);
@@ -33,8 +33,11 @@ const factory: WorldSetFactory = {
     return {
       root,
       update(t, time) {
+        garden.tick(time);
         hand.progress(playerHandProgress(t));
-        garden.show(beatWindow(t, 0.45, 0.8));
+        const show = beatWindow(t, 0.45, 0.8);
+        garden.show(show);
+        fieldMat.opacity = 1 - show; // the garden replaces the mint field as it fades in
         human.progress(beatWindow(t, 0.55, 0.9));
         orbit.tick(t, time);
       },

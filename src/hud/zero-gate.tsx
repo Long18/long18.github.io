@@ -23,6 +23,7 @@ export function ZeroGate({ locale }: { locale: Locale }) {
   return (
     <div className="zgate" data-open={open ? '' : undefined}>
       <canvas ref={canvas} className="zgate__frost" aria-hidden="true" />
+      <span className="zgate__dot" aria-hidden="true" />
       <div className="zgate__ring" aria-hidden="true" />
       <p className="zgate__label" role="status">
         {translate(locale, 'hud.gate.draw')}

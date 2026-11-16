@@ -26,6 +26,8 @@ export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => 
   image.onload = paint;
   paint();
 
+  const dot = canvas.parentElement?.querySelector<HTMLElement>('.zgate__dot') ?? null;
+  const head = { x: -99, y: -99 };
   let down = false;
   let last: { x: number; y: number } | null = null;
   let frame = 0;
@@ -48,6 +50,13 @@ export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => 
   // One stroke sample per frame in normalised device coordinates, like the original gate.
   const tick = () => {
     frame = requestAnimationFrame(tick);
+    if (dot && pending) {
+      // The dot follows the pointer with a little lag; its CSS glow and tail do the rest.
+      head.x += (pending.x - head.x) * 0.35;
+      head.y += (pending.y - head.y) * 0.35;
+      dot.style.transform = `translate(${head.x}px, ${head.y}px)`;
+      dot.style.opacity = '1';
+    }
     if (!down || !pending) return;
     send({ type: 'strokeSample', x: (pending.x / canvas.clientWidth) * 2 - 1, y: -((pending.y / canvas.clientHeight) * 2 - 1), t: performance.now() });
   };
