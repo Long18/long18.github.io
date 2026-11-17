@@ -96,7 +96,7 @@ World set `shipped-set.ts` (D41): Zero's red hall. A deep red field wraps the wo
 
 ## 11. Stack
 
-World set `stack-set.ts` (D41): Zero's money beat on a dark green field. A giant bill (`stack-money.ts`, drawn on a canvas for now) burns from its rim inwards as you scroll (`uBurn = (t - 0.25) / 0.5`; the fragment shader mixes edge distance with fbm noise, discards what falls under the threshold and glows an ember at the cut), and fourteen smaller bills fall round it with the same burn. Scrolling back un-burns them. The basin, the coin carriers and `stack-cast.ts` are gone; `stack-coin-mesh.ts` still draws the skill discs of stage 1. Camera `stackCameraPath`. Not yet built: Zero's own bill art (`leather-money-shreds.ktx2`), the faded chalkboard formulas, the `University sells` text, sparks and ash, the `fx_money-burn` sound.
+World set `stack-set.ts` (D41): Zero's money beat on a dark green field. A giant bill (`stack-money.ts`: Zero's own bill, cut out of `leather-money-shreds.ktx2` and laid on its side; the field is Zero's tiled dark green leather, `stage2_background2.webp`) burns from its rim inwards as you scroll (`uBurn = (t - 0.25) / 0.5`; the fragment shader mixes edge distance with fbm noise, discards what falls under the threshold and glows an ember at the cut), and fourteen smaller bills fall round it with the same burn. Scrolling back un-burns them. The basin, the coin carriers and `stack-cast.ts` are gone; `stack-coin-mesh.ts` still draws the skill discs of stage 1. Camera `stackCameraPath`. Not yet built: the newspaper clippings and shreds of the same sheet, the faded chalkboard formulas, the `University sells` text, sparks and ash, the `fx_money-burn` sound.
 
 ## 12. Timeline
 
