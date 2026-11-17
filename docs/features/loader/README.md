@@ -52,24 +52,9 @@ Intents: `loadAdd` / `loadDone` on `Experience` for extra entries (stage assets,
 
 ## 5. DOM loader and gate
 
-`HudLoader` (`src/hud/hud-loader.tsx`): five `InkCoin` marks (`src/hud/loader-coins.tsx`, one lit per 20% via `coinsShown` in `src/hud/gate-meter.ts`) above a three-digit counter. `LoaderWord` (`src/hud/loader-word.tsx`) scrambles the word `hud.loader.word` in (`scrambleTo`) and raises the unit line through a mask (`revealLines`); both replay when loading ends. When phase leaves `loading`, the paper covers the world for `--duration-slow`, then the whole panel lifts off over `--duration-curtain` with a paper arc trailing its lower edge (CSS transform, no scribble). Reduced motion hides the panel at once and shows the end state. In the drop game the word, unit line and arc are hidden. `HudGate` (`src/hud/hud-gate.tsx`) is the hold pill. Press-start shows name and role in the DOM; the world set draws the trio and fountain.
+`HudLoader` (`src/hud/hud-loader.tsx`) is Zero's loading screen (D41): a deep green field and a white counter from 99 down to 0. The word, the coins and the drop game that earlier designs had are removed (`loader-coins.tsx`, `loader-word.tsx`, the `loader-game` bodies and the `data-loader-game` switch). The gate that follows is the drawn circle (`src/hud/zero-gate.tsx`, see `docs/features/stages/zero-reference.md`).
 
-### Drop game (while loading)
-
-Owner brief: a bit of game-like interaction while loading. `WorldCanvas` requests the world chunk at mount (no longer after a frame). Once the world has drawn its first frame and `GAME_DELAY_MS` (450 ms) has passed, and the phase is still `loading`, it sets `html[data-loader-game]`: `loader.css` turns the paper clear, moves the coins and `%` counter to the bottom-left corner and shows a hint (`hud.loader.hint`). Until then only the counter shows, as before.
-
-| Piece | Location |
-|---|---|
-| Tap handling (window `pointerdown`, only in phase `loading`), fixed-step loop | `src/engine/world/loader-game/loader-game-input.ts` |
-| Pooled bodies (12), colour cycle yellow, blue, red, ring replacement | `loader-drops.ts` |
-| Pure step: gravity, ground bounce, keep-out circles, circle separation | `loader-physics.ts` |
-| Pure ray vs bounding sphere pick | `loader-pick.ts` |
-| Soft synthesised squeak (own `AudioContext`, only when `soundOn`) | `loader-squeak.ts` |
-
-A tap on a person makes it hop and squeak; a tap elsewhere drops a new one above the tapped ground x. When loading ends the people stay and stand with the press-start crowd (see the world README). Reduced motion: no game and the loader stays opaque. Known gaps: the squeak has its own audio context, not the stage bed's; a drop landing off-screen on narrow viewports is not steered back into view.
-
-- Do not allocate in `stepDrops` or the loader frame: bodies and poses are pooled at creation.
-- Do not show the clear loader before the world has drawn: the paper must hide the unbuilt set.
+- Do not show the clear gate before the world has drawn: the frost layer is DOM and would hide an unbuilt set.
 
 ## 6. Stage and asset loading (unchanged)
 

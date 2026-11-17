@@ -84,7 +84,7 @@ The live core (`Experience`) has no hand-over machine: a stage changes when the 
 
 ## 8. Press-start
 
-World set `press-start-set.ts`: pedestal, coin fountain, crowd layout. Cast `createPressStartCast()` uses world `{ x, z }`; camera `pressStartCameraPath` follows the time-based film written by the set (`syncPressStartFilm`); crowd pairs talk in turns with speech bubbles (see `docs/features/world/README.md`, press-start gate). DOM `press-start-stage.tsx`: profile `headline` and `subtitle` only. Without WebGL: name and role still show; no trio or fountain.
+World set `press-start-set.ts` (D41): the green hand under the ice on the loading field; camera `pressStartCameraPath` is one fixed shot. The jelly cast, pedestal, fountain and bubbles are removed. DOM `press-start-stage.tsx`: profile `headline` and `subtitle` only (hidden under the gate).
 
 ## 9. Player
 
