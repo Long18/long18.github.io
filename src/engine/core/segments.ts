@@ -15,8 +15,8 @@ const NARROW_SCALE = 0.7;
 /** Lengths from the story screen's `data-segments`. Stage 5 is the end, with no scroll of its own. */
 export const SEGMENTS: readonly Segment[] = [
   { id: '1', length: 175, end: 'hold', sceneTone: 'light', cover: 'shatter' },
-  { id: '2', length: 250, end: 'run', sceneTone: 'light', cover: 'paper' },
-  { id: '3', length: 225, end: 'hold', sceneTone: 'light', cover: 'tunnel' },
+  { id: '2', length: 250, end: 'run', sceneTone: 'dark', cover: 'paper' },
+  { id: '3', length: 225, end: 'hold', sceneTone: 'dark', cover: 'tunnel' },
   { id: '4', length: 150, end: 'auto', sceneTone: 'light', cover: 'cut' },
   { id: '5', length: 0, end: 'explore', sceneTone: 'light', cover: null },
 ];

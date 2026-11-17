@@ -36,6 +36,9 @@
   --shadow-card: 0 24px 60px -12px oklch(0 0 0 / 0.35), 0 8px 24px oklch(0 0 0 / 0.16);
 
   /* Type */
+  --zero-dock-circle: #1a6e48; /* Zero's dock: the green logo circle, the dark pill and its text */
+  --zero-dock-pill: #262424;
+  --zero-dock-text: #fcfcfc;
   --zero-green-0: #d3f0e4; /* Zero University loading field, light to deep (docs/features/stages/zero-reference.md) */
   --zero-green-1: #4a9a82;
   --zero-green-2: #2d6d5b;

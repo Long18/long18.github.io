@@ -86,7 +86,7 @@ describe('experience snapshot', () => {
     experience.apply({ type: 'jumpTo', stageId: '3' });
     const snapshot = experience.snapshot();
     expect(snapshot.stageId).toBe('3');
-    expect(snapshot.sceneTone).toBe('light');
+    expect(snapshot.sceneTone).toBe('dark'); // the money beat is dark green
   });
 
   it('opens the gate when the drawn circle closes', () => {

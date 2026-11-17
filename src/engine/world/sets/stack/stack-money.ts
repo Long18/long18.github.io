@@ -21,7 +21,7 @@ void main(){
   if (edge < 0.0) discard;
   // the bill's own corner of the sheet; the sheet's v runs up from the bottom
   vec2 sheet = vec2(uRect.x + vUv.x * (uRect.z - uRect.x), 1.0 - uRect.y - (1.0 - vUv.y) * (uRect.w - uRect.y));
-  vec3 col = texture2D(uMap, sheet).rgb;
+  vec3 col = texture2D(uMap, sheet).rgb * 1.4; // Zero's bill reads lighter than the sheet's flat grade
   float ember = 1.0 - smoothstep(0.0, 0.09, edge);
   col = mix(col, vec3(0.08, 0.04, 0.02), smoothstep(0.0, 0.18, 0.18 - edge) * 0.6);
   col = mix(col, vec3(2.0, 0.7, 0.15), ember);

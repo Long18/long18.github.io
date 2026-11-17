@@ -31,7 +31,7 @@ const en = {
   'hud.region.aria': 'Interface controls',
   'hud.ruler.aria': 'Stages',
   'hud.sound.label': 'Sound',
-  'hud.stage.label': 'LV {stage}',
+  'hud.stage.label': '{stage} BZ',
   'explore.list': 'List',
   'explore.cards': 'Cards',
   'explore.map': 'Map',
@@ -81,7 +81,7 @@ const vi: Record<keyof typeof en, string> = {
   'hud.region.aria': 'Điều khiển giao diện',
   'hud.ruler.aria': 'Các màn',
   'hud.sound.label': 'Âm thanh',
-  'hud.stage.label': 'LV {stage}',
+  'hud.stage.label': '{stage} BZ',
   'explore.list': 'Danh sách',
   'explore.cards': 'Thẻ bài',
   'explore.map': 'Bản đồ',
@@ -110,7 +110,10 @@ export function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '');
 }
 
+/** The ruler counts down to zero, as Zero's does: -100 BZ at the start of the first stage, 0 BZ at the explorer. */
+const BZ = ['-100', '-75', '-50', '-25', '0'] as const;
+
 export function stageLabel(locale: Locale, index: number): string {
-  const stage = String(index + 1).padStart(2, '0');
+  const stage = BZ[index] ?? '0';
   return fill(translate(locale, 'hud.stage.label'), { stage });
 }

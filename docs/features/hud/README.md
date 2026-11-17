@@ -1,8 +1,10 @@
 # HUD
 
-Status: Draft (ink chrome on paper per `docs/design/stages-redesign.md` §5; owner has not yet accepted the 1440 and 500 shots)
+Status: Draft (Zero University's glass HUD per D41; the ink chrome of `docs/design/stages-redesign.md` §5 is replaced; owner has not yet accepted the shots)
 
 Sound, language, ruler, timeline, hold gate, hint, keys line, dock and menu over the experience.
+
+Look (D41, `src/styles/zero-hud.css`, loaded after the ink styles): frosted glass pills, the dock as a glass track holding a green logo circle, a dark call-to-action pill and a white menu circle, a mono ruler that counts `-100 BZ` to `0 BZ`, and a mono scroll pill. Ink is light on the dark stages (2 and 3, `sceneTone: 'dark'`) and dark on the light ones. The keyboard line stays for assistive tech but is visually hidden. Not built: Zero's `Beta is open to everyone` pill (it is Zero's own message) and the dock's morph into a menu panel.
 
 ## 1. Built
 
