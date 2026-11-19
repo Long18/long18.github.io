@@ -1,6 +1,7 @@
 import { DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector4, type Texture } from 'three';
 
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
+import { buildClippings } from './stack-clippings';
 
 /* The bill in `leather-money-shreds.ktx2`, as fractions of the sheet measured from its top-left (portrait; shown turned on its side). */
 const RECT = { u0: 0.7225, v0: 0, u1: 1, v1: 0.628 };
@@ -68,6 +69,8 @@ export function buildMoney(smallCount: number) {
     root.add(bill.mesh);
     return { bill, phase: i / smallCount, x: ((i * 37) % 11) / 11 * 9 - 4.5, z: -1 - ((i * 53) % 7) * 0.5 };
   });
+  const clippings = buildClippings();
+  root.add(clippings.root);
   let sheet: Texture | null = null;
   let alive = true;
   void loadZeroAtlas('leather-money-shreds')
@@ -75,6 +78,7 @@ export function buildMoney(smallCount: number) {
       if (!alive) return tex.dispose();
       sheet = tex;
       big.ready(tex);
+      clippings.ready(tex);
       for (const s of small) s.bill.ready(tex);
     })
     .catch(() => {});
@@ -83,6 +87,8 @@ export function buildMoney(smallCount: number) {
     update(t: number, time: number) {
       const burn = Math.min(1, Math.max(0, (t - 0.25) / 0.5));
       big.burn(burn);
+      clippings.show(Math.min(1, Math.max(0, (t - 0.6) / 0.2)));
+      clippings.update(time);
       for (const s of small) {
         const fall = (s.phase + t * 1.5 + time * 0.03) % 1;
         s.bill.mesh.position.set(s.x, 6.5 - fall * 8, s.z);
@@ -94,6 +100,7 @@ export function buildMoney(smallCount: number) {
       alive = false;
       sheet?.dispose();
       big.dispose();
+      clippings.dispose();
       for (const s of small) s.bill.dispose();
       root.clear();
     },
