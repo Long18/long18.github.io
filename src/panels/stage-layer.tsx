@@ -24,7 +24,7 @@ export function StageLayer() {
         ) : (
           <>
             <StageTitle key={stageId} view={view} />
-            <StageBeats beats={view.beats} t={localProgress} />
+            <StageBeats beats={view.beats} t={localProgress} centered={stageId !== '1'} />
           </>
         )}
       </div>

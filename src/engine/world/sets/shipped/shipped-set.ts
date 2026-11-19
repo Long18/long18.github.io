@@ -1,11 +1,11 @@
-import { AnimationMixer, Box3, BackSide, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type AnimationAction } from 'three';
+import { AnimationMixer, Box3, BackSide, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, Vector3, type AnimationAction } from 'three';
 
 import { beatWindow } from '../../../stages/beat-window';
 import { disposeTree } from '../../props/dispose-tree';
 import { buildHumanHand } from '../../props/zero-human-hand';
 import { buildVideoPlane } from '../../props/zero-video-plane';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
-import type { WorldSet, WorldSetFactory } from '../world-set';
+import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 
 const RED = new Color(0x7a1010);
 export const SHATTER_WIDTH = 7; // world units across the pane of glass
@@ -65,18 +65,13 @@ function buildGlass() {
 
 const factory: WorldSetFactory = {
   stageId: 'shipped',
-  build(): WorldSet {
+  build(ctx: WorldSetContext): WorldSet {
     const root = new Group();
     root.name = 'set-shipped';
     // Zero's red hall: a deep red field over the world's ground and sky.
-    const fieldMat = new MeshBasicMaterial({ color: RED, fog: false, side: DoubleSide });
     const skyGeo = new SphereGeometry(90, 24, 16);
-    const floorGeo = new PlaneGeometry(200, 200);
     const skyMat = new MeshBasicMaterial({ color: RED, fog: false, side: BackSide });
     const sky = new Mesh(skyGeo, skyMat);
-    const floor = new Mesh(floorGeo, fieldMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0.03;
     // The red hall is Zero's own curtain clip, a plane behind the hand and the glass.
     const curtain = buildVideoPlane('stage2_background_video-desktop.mp4', 60, 34);
     curtain.mesh.position.set(0, 4, -12);
@@ -85,10 +80,11 @@ const factory: WorldSetFactory = {
     hand.root.position.set(0, 1.6, 0);
     const glass = buildGlass();
     glass.root.position.set(0, 1.9, 1.2);
-    root.add(sky, floor, curtain.mesh, hand.root, glass.root);
+    root.add(sky, curtain.mesh, hand.root, glass.root);
     return {
       root,
       update(t) {
+        if (ctx.ground) ctx.ground.visible = false; // the curtain reaches the bottom of the screen
         hand.progress(beatWindow(t, 0, 0.3));
         glass.progress(beatWindow(t, 0.3, 0.75));
       },
@@ -97,8 +93,6 @@ const factory: WorldSetFactory = {
         hand.dispose();
         glass.dispose();
         skyGeo.dispose();
-        floorGeo.dispose();
-        fieldMat.dispose();
         skyMat.dispose();
         root.clear();
       },

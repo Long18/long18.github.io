@@ -73,3 +73,22 @@
 .layer--content:is([data-stage='2'], [data-stage='3']) .beat {
   color: var(--color-paper);
 }
+
+/* ---------- stages 2 to 4: one big glowing line at a time in the middle, as on Zero's page ---------- */
+.beats[data-centered] .beat {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: clamp(2.25rem, 5.6vw, 5rem);
+  line-height: 1.02;
+  text-shadow:
+    0 0 0.35em color-mix(in srgb, currentcolor 70%, transparent),
+    0 0 1.1em color-mix(in srgb, currentcolor 40%, transparent);
+}
+.layer--content[data-stage='3'] .beat {
+  color: var(--zero-green-0);
+}
+.layer--content[data-stage='4'] .beat {
+  color: var(--zero-green-2);
+  text-shadow: none;
+}

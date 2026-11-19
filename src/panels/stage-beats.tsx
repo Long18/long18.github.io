@@ -9,13 +9,15 @@ import { useViewport } from './use-viewport';
 import type { BeatItem } from './stage-view-model';
 
 /** Short phrases in the corner slots; each arrives when its window opens and leaves when it closes. */
-export function StageBeats({ beats, t }: { beats: BeatItem[]; t: number }) {
+export function StageBeats({ beats, t, centered = false }: { beats: BeatItem[]; t: number; centered?: boolean }) {
   const { width, height, reducedMotion } = useViewport();
-  const phased = useBeatPhases(visibleBeats(beats, t, maxVisibleBeats(width)), reducedMotion);
+  // Zero's lines arrive one at a time in the middle of the screen: one slot, the latest start wins.
+  const placed = centered ? beats.map((beat) => ({ ...beat, slot: 'tl' as const })) : beats;
+  const phased = useBeatPhases(visibleBeats(placed, t, centered ? 1 : maxVisibleBeats(width)), reducedMotion);
   return (
-    <div className="beats">
+    <div className="beats" data-centered={centered ? '' : undefined}>
       {phased.map(({ beat, phase }) => {
-        const rect = slotRect(beat.slot, width, height);
+        const rect = centered ? { left: width * 0.1, top: height * 0.3, width: width * 0.8, height: height * 0.4 } : slotRect(beat.slot, width, height);
         return (
           <p
             className="beat"
