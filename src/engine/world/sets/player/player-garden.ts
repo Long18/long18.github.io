@@ -1,9 +1,9 @@
-import { CanvasTexture, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Sprite, SpriteMaterial, type CompressedTexture } from 'three';
+import { AdditiveBlending, CanvasTexture, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, NormalBlending, PlaneGeometry, Sprite, SpriteMaterial, type CompressedTexture } from 'three';
 
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
 
 /** A rectangle of the garden atlas, in atlas fractions measured from the top-left, placed as a plane `width` x `height` world units. */
-type Layer = { u0: number; v0: number; u1: number; v1: number; width: number; height: number; x: number; y: number; z: number };
+type Layer = { u0: number; v0: number; u1: number; v1: number; width: number; height: number; x: number; y: number; z: number; additive?: boolean };
 
 /*
  * `garden-godrays.ktx2` (4096 x 2661) is a sheet of layers. Fractions measured from its top-left, read off a render of the sheet:
@@ -18,6 +18,7 @@ const LAYERS: readonly Layer[] = [
   { u0: 0.434, v0: 0.004, u1: 0.493, v1: 0.203, width: 3.1, height: 6.9, x: -7.5, y: 3.8, z: -17 }, // left column
   { u0: 0.5, v0: 0.004, u1: 0.571, v1: 0.233, width: 3.8, height: 8.6, x: 8.5, y: 4.4, z: -16 }, // right column
   { u0: 0, v0: 0.51, u1: 0.425, v1: 0.714, width: 20, height: 6.3, x: 0, y: -1.2, z: -9 }, // grass in front
+  { u0: 0, v0: 0.722, u1: 0.322, v1: 1, width: 44, height: 24.7, x: 7, y: 8, z: -8, additive: true }, // god rays, white on black, added to the picture
 ];
 
 function layerGeometry(l: Layer): PlaneGeometry {
@@ -33,7 +34,7 @@ export function buildPlayerGarden() {
   let alive = true;
   const mesh = new Group();
   mesh.visible = false;
-  const materials = LAYERS.map(() => new MeshBasicMaterial({ transparent: true, opacity: 0, fog: false, depthWrite: false, alphaTest: 0.02 }));
+  const materials = LAYERS.map((l) => new MeshBasicMaterial({ transparent: true, opacity: 0, fog: false, depthWrite: false, alphaTest: l.additive ? 0 : 0.02, blending: l.additive ? AdditiveBlending : NormalBlending }));
   const geometries = LAYERS.map(layerGeometry);
   LAYERS.forEach((l, i) => {
     const plane = new Mesh(geometries[i], materials[i]);
@@ -83,7 +84,7 @@ export function buildPlayerGarden() {
       }
     },
     show(amount: number) {
-      for (const m of materials) m.opacity = amount;
+      materials.forEach((m, i) => (m.opacity = LAYERS[i]?.additive ? amount * 0.75 : amount));
       for (const m of petalMats) m.opacity = amount;
       mesh.visible = amount > 0.01;
     },

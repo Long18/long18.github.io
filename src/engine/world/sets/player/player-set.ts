@@ -1,4 +1,4 @@
-import { Color, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from 'three';
+import { BackSide, CanvasTexture, Color, DoubleSide, SRGBColorSpace, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from 'three';
 
 import { playerProfile } from '../../../stages/player/player-data';
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
@@ -9,7 +9,27 @@ import { buildPlayerHand } from './player-hand';
 import { buildHumanHand } from '../../props/zero-human-hand';
 import { PLAYER_PODIUM, playerHandProgress } from './player-layout';
 
-const MINT = new Color(0xcfeede);
+/** A vertical cyan to pale gradient for the sky sphere (the equator, where the horizon sits, is the pale end). */
+function skyGradient(): CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 256;
+  const g = c.getContext('2d');
+  if (g) {
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#5fb9c9');
+    grad.addColorStop(0.35, '#9fdbe0');
+    grad.addColorStop(0.5, '#cdeee9');
+    grad.addColorStop(1, '#cdeee9');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 4, 256);
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+const MINT = new Color(0xcdeee9);
 const GRASS = new Color(0xa9bf8a);
 
 const factory: WorldSetFactory = {
@@ -24,7 +44,10 @@ const factory: WorldSetFactory = {
     // Zero's hero is a mint field: it wraps the world's ground and sky so only the hand and the coins read.
     const fieldGeo = new SphereGeometry(90, 24, 16);
     const fieldMat = new MeshBasicMaterial({ color: MINT, fog: false, side: DoubleSide });
-    const field = new Mesh(fieldGeo, fieldMat);
+    // Zero's hero sky: cyan above, fading to the pale of the ground at the horizon.
+    const skyTex = skyGradient();
+    const skyMat = new MeshBasicMaterial({ map: skyTex, fog: false, side: BackSide });
+    const field = new Mesh(fieldGeo, skyMat);
     const floorGeo = new PlaneGeometry(200, 200);
     const floor = new Mesh(floorGeo, fieldMat);
     floor.rotation.x = -Math.PI / 2;
@@ -54,6 +77,8 @@ const factory: WorldSetFactory = {
         fieldGeo.dispose();
         floorGeo.dispose();
         fieldMat.dispose();
+        skyMat.dispose();
+        skyTex.dispose();
         orbit.dispose();
       },
     };
