@@ -1,75 +1,82 @@
-import { DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector4, type Texture } from 'three';
+import { DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
 import { buildClippings } from './stack-clippings';
+import { BURN_FRAG, BURN_VERT } from './stack-burn-shader';
+import { buildEmbers } from './stack-embers';
 
-/* The bill in `leather-money-shreds.ktx2`, as fractions of the sheet measured from its top-left (portrait; shown turned on its side). */
-const RECT = { u0: 0.7225, v0: 0, u1: 1, v1: 0.628 };
-const ASPECT = ((RECT.u1 - RECT.u0) / (RECT.v1 - RECT.v0)); // width over height of the portrait bill
+/** Zero's bills are 0.345 x 0.15 units seen from 0.19 away; this set works 20x larger. */
+export const MONEY_SCALE = 20;
+const D = Math.PI / 180;
 
-const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-/* Burn: distance to the nearest edge (small at the rim) mixed with fbm noise; what falls below the moving threshold is gone, the rim of the cut glows like an ember. */
-const FRAG = `
-uniform sampler2D uMap; uniform vec4 uRect; uniform float uBurn; uniform float uSeed; varying vec2 vUv;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed) * 43758.5453); }
-float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
-float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a*noise(p); p *= 2.0; a *= 0.5; } return v; }
-void main(){
-  float edgeDist = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)) * 2.0;
-  float burn = 0.5 * edgeDist + 0.5 * fbm(vUv * 6.0);
-  float edge = burn - uBurn * 1.5;
-  if (edge < 0.0) discard;
-  // the bill's own corner of the sheet; the sheet's v runs up from the bottom
-  vec2 sheet = vec2(uRect.x + vUv.x * (uRect.z - uRect.x), 1.0 - uRect.y - (1.0 - vUv.y) * (uRect.w - uRect.y));
-  vec3 col = texture2D(uMap, sheet).rgb * 1.4; // Zero's bill reads lighter than the sheet's flat grade
-  float ember = 1.0 - smoothstep(0.0, 0.09, edge);
-  col = mix(col, vec3(0.08, 0.04, 0.02), smoothstep(0.0, 0.18, 0.18 - edge) * 0.6);
-  col = mix(col, vec3(2.0, 0.7, 0.15), ember);
-  gl_FragColor = vec4(col, 1.0);
-}`;
+/** Zero's bill table (position, rotation in degrees, scale, burn window), copied from the original page. */
+const BILLS = [
+  { p: [0.022, 0, 0], r: [0, 0, 0], s: 1, a: 0.3, b: 1.5 },
+  { p: [0.2, 0.05, -0.3], r: [15, -25, 35], s: 0.8, a: 0.15, b: 0.9 },
+  { p: [-0.2, -0.15, -0.15], r: [-20, 45, -60], s: 0.9, a: 0.25, b: 1.25 },
+  { p: [0.1, 0.1, 0.15], r: [25, -45, -40], s: 1, a: 0.1, b: 1.3 },
+  { p: [0.05, -0.07, 0.6], r: [-15, 20, 30], s: 0.85, a: 0.2, b: 1.5 },
+  { p: [-0.05, 0.3, -0.3], r: [-15, 20, 30], s: 0.85, a: 0.2, b: 1.5 },
+  { p: [0.4, -0.2, -0.1], r: [30, -40, 20], s: 0.75, a: 0.35, b: 1.2 },
+  { p: [-0.35, 0.25, -0.15], r: [-25, 35, -45], s: 0.7, a: 0.4, b: 1.3 },
+  { p: [0.15, -0.3, -0.2], r: [40, -20, 55], s: 0.65, a: 0.45, b: 1.4 },
+  { p: [-0.25, 0.15, -0.25], r: [-35, 50, -30], s: 0.72, a: 0.38, b: 1.25 },
+] as const;
 
-/** A bill that burns from its rim inwards as `burn(0..1)` rises, and un-burns as it falls again. `long` is its long side in world units. */
-export function buildBill(long: number, seed: number) {
-  const geometry = new PlaneGeometry(long * ASPECT, long);
-  const material = new ShaderMaterial({
-    vertexShader: VERT,
-    fragmentShader: FRAG,
+/** Linear remap of `t` from [a, b] to [0, 1], clamped (Zero's `hv`). */
+const hv = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+
+function billMaterial(seed: number, wave: number) {
+  return new ShaderMaterial({
+    vertexShader: BURN_VERT,
+    fragmentShader: BURN_FRAG,
     side: DoubleSide,
-    uniforms: { uMap: { value: null as Texture | null }, uRect: { value: new Vector4(RECT.u0, RECT.v0, RECT.u1, RECT.v1) }, uBurn: { value: 0 }, uSeed: { value: seed } },
+    transparent: true,
+    uniforms: {
+      uTexture: { value: null as Texture | null },
+      uBurnProgress: { value: 0 },
+      uBurnScale: { value: 4 },
+      uEmberWidth: { value: 0.025 },
+      uCharWidth: { value: 0.18 },
+      uBurnDirection: { value: 1 }, // out2in: the rim burns first
+      uAspect: { value: 2.3 },
+      uEmberColor: { value: new Vector3(4, 0.75, 0.05) },
+      uEmberTip: { value: new Vector3(6, 1.5, 0.25) },
+      uCharColor: { value: new Vector3(0.02, 0.01, 0.01) },
+      uSeed: { value: seed },
+      uBurnDelay: { value: 0 },
+      uBurnSpeed: { value: 1 },
+      uTime: { value: 0 },
+      uWaveAmp: { value: wave },
+      uWaveFreq: { value: 8 },
+      // the bill's corner of `leather-money-shreds.ktx2`, turned (texRotate) so the portrait bill lies on its side
+      uTexOffset: { value: new Vector2(1474 / 2048, 1 - 1284 / 2048) },
+      uTexScale: { value: new Vector2(574 / 2048, 1284 / 2048) },
+      uTexRotate: { value: 1 },
+    },
   });
-  const mesh = new Mesh(geometry, material);
-  mesh.visible = false; // until the sheet arrives
-  return {
-    mesh,
-    ready(map: Texture) {
-      material.uniforms.uMap!.value = map;
-      mesh.visible = true;
-    },
-    burn(amount: number) {
-      material.uniforms.uBurn!.value = amount;
-    },
-    dispose() {
-      geometry.dispose();
-      material.dispose();
-    },
-  };
 }
 
-/** The giant bill the hand rests on, and the smaller ones that fall around it. */
-export function buildMoney(smallCount: number) {
+/** The money beat: ten bills that burn in their own windows and tumble towards the camera, embers, then the clippings. */
+export function buildMoney() {
   const root = new Group();
   root.name = 'money';
-  const big = buildBill(7, 1);
-  big.mesh.rotation.z = Math.PI / 2; // the sheet's bill is portrait; lay it on its side
-  big.mesh.position.set(0, 1.9, 0);
-  root.add(big.mesh);
-  const small = Array.from({ length: smallCount }, (_, i) => {
-    const bill = buildBill(1.6, 3 + i * 7.3);
-    root.add(bill.mesh);
-    return { bill, phase: i / smallCount, x: ((i * 37) % 11) / 11 * 9 - 4.5, z: -1 - ((i * 53) % 7) * 0.5 };
+  root.position.set(0, 1.9, 0);
+  root.scale.setScalar(MONEY_SCALE);
+  const geometry = new PlaneGeometry(0.345, 0.15, 16, 8);
+  const bills = BILLS.map((row, i) => {
+    const material = billMaterial(i * 0.33, 0.015);
+    const mesh = new Mesh(geometry, material);
+    mesh.visible = false; // until the sheet arrives
+    mesh.scale.setScalar(row.s);
+    root.add(mesh);
+    return { row, mesh, material, seed: i * 0.33 };
   });
+  const embers = buildEmbers(MONEY_SCALE);
+  root.add(embers.points);
   const clippings = buildClippings();
+  clippings.root.scale.setScalar(1 / MONEY_SCALE); // the clippings are laid out in world units
+  clippings.root.position.set(0, -1.9 / MONEY_SCALE, 0);
   root.add(clippings.root);
   let sheet: Texture | null = null;
   let alive = true;
@@ -77,31 +84,43 @@ export function buildMoney(smallCount: number) {
     .then((tex) => {
       if (!alive) return tex.dispose();
       sheet = tex;
-      big.ready(tex);
+      for (const b of bills) {
+        b.material.uniforms.uTexture!.value = tex;
+        b.mesh.visible = true;
+      }
       clippings.ready(tex);
-      for (const s of small) s.bill.ready(tex);
     })
     .catch(() => {});
   return {
     root,
     update(t: number, time: number) {
-      const burn = Math.min(1, Math.max(0, (t - 0.25) / 0.5));
-      big.burn(burn);
-      clippings.show(Math.min(1, Math.max(0, (t - 0.6) / 0.2)));
-      clippings.update(time);
-      for (const s of small) {
-        const fall = (s.phase + t * 1.5 + time * 0.03) % 1;
-        s.bill.mesh.position.set(s.x, 6.5 - fall * 8, s.z);
-        s.bill.mesh.rotation.set(fall * 3 + s.phase * 6, fall * 2, s.phase * 4);
-        s.bill.burn(burn);
+      const r = Math.min(t / 0.35, 1);
+      for (const [i, b] of bills.entries()) {
+        const u = b.material.uniforms;
+        u.uBurnProgress!.value = hv(r, b.row.a, b.row.b);
+        u.uTime!.value = time;
+        if (i === 0) u.uWaveAmp!.value = hv(r, 0.2, 0.4) * 0.015;
+        b.mesh.visible = sheet !== null && t < 0.4;
+        // tumble towards the camera, as on the original page
+        b.mesh.position.set(b.row.p[0], b.row.p[1], b.row.p[2] + r * (0.3 + b.seed * 0.7));
+        const k = r * 1.5;
+        b.mesh.rotation.set(
+          b.row.r[0] * D + Math.sin(b.seed * 6.283 + r * 3) * k,
+          b.row.r[1] * D + Math.cos(b.seed * 4.1 + r * 2.5) * k,
+          b.row.r[2] * D + Math.sin(b.seed * 3.7 + r * 4) * 0.5 * k,
+        );
       }
+      embers.update(time, Math.min(hv(t, 0, 0.05), 1 - hv(t, 0.2, 0.35)));
+      clippings.show(hv(t, 0.45, 0.6));
+      clippings.update(time);
     },
     dispose() {
       alive = false;
       sheet?.dispose();
-      big.dispose();
+      geometry.dispose();
+      for (const b of bills) b.material.dispose();
+      embers.dispose();
       clippings.dispose();
-      for (const s of small) s.bill.dispose();
       root.clear();
     },
   };

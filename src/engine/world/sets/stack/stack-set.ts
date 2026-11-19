@@ -1,40 +1,55 @@
-import { BackSide, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader } from 'three';
+import { BackSide, CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace } from 'three';
 
-import { zeroUrl } from '../../zero/zero-assets';
-
-import type { WorldSet, WorldSetFactory } from '../world-set';
+import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildMoney } from './stack-money';
 
-/** Zero's money beat: a dark green field, a giant bill that burns away as you scroll, and bills falling round it. */
+/** Zero's stage-3 backdrop: a radial green, light at the top centre (rgb 134 163 144) through 68 102 82 to 34 52 42 at the rim. */
+function backdropTexture(): CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 288;
+  const g = c.getContext('2d');
+  if (g) {
+    const grad = g.createRadialGradient(256, 0, 0, 256, 0, 288);
+    grad.addColorStop(0, 'rgb(134,163,144)');
+    grad.addColorStop(0.5, 'rgb(68,102,82)');
+    grad.addColorStop(1, 'rgb(34,52,42)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 512, 288);
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
+/** Zero's money beat: ten bills burning with embers over a radial green backdrop, then the clippings. */
 const factory: WorldSetFactory = {
   stageId: 'stack',
-  build(ctx): WorldSet {
+  build(ctx: WorldSetContext): WorldSet {
     const root = new Group();
     root.name = 'set-stack';
-    // Zero's dark green leather, tiled over the field.
-    const leather = new TextureLoader().load(zeroUrl('textures/stage2_background2.webp'));
-    leather.colorSpace = SRGBColorSpace;
-    leather.wrapS = leather.wrapT = RepeatWrapping;
-    leather.repeat.set(70, 35);
-    const skyMat = new MeshBasicMaterial({ map: leather, color: 0x8a9f8f, fog: false, side: BackSide });
-    const floorMat = new MeshBasicMaterial({ map: leather, color: 0x8a9f8f, fog: false, side: DoubleSide });
-    const skyGeo = new SphereGeometry(90, 24, 16);
-    const floorGeo = new PlaneGeometry(200, 200);
-    const sky = new Mesh(skyGeo, skyMat);
-    const floor = new Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0.03;
-    const money = buildMoney(ctx.tier === 'low' ? 6 : 14);
-    root.add(sky, floor, money.root);
+    const skyGeo = new SphereGeometry(140, 24, 16);
+    const skyMat = new MeshBasicMaterial({ color: new Color(34 / 255, 52 / 255, 42 / 255), fog: false, side: BackSide });
+    const backTex = backdropTexture();
+    const backGeo = new PlaneGeometry(170, 96);
+    const backMat = new MeshBasicMaterial({ map: backTex, fog: false, depthWrite: false });
+    const back = new Mesh(backGeo, backMat);
+    back.position.set(0, 1.9, -80);
+    const money = buildMoney();
+    root.add(new Mesh(skyGeo, skyMat), back, money.root);
     return {
       root,
-      update: (t, time) => money.update(t, time),
+      update(t, time) {
+        if (ctx.ground) ctx.ground.visible = false; // the backdrop fills the frame
+        money.update(t, time);
+      },
       dispose() {
         money.dispose();
-        for (const g of [skyGeo, floorGeo]) g.dispose();
-        leather.dispose();
+        skyGeo.dispose();
         skyMat.dispose();
-        floorMat.dispose();
+        backGeo.dispose();
+        backMat.dispose();
+        backTex.dispose();
         root.clear();
       },
     };
