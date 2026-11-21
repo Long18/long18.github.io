@@ -1,13 +1,13 @@
 import { BackSide, CanvasTexture, Color, DoubleSide, SRGBColorSpace, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry } from 'three';
 
-import { playerProfile } from '../../../stages/player/player-data';
-import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
-import { buildPlayerOrbit } from './player-orbit';
+import { Vector3 } from 'three';
+
+import { playerFrame } from '../../../stages/player/player-camera';
 import { beatWindow } from '../../../stages/beat-window';
+import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
+import { buildPlayerCoins } from './player-coins';
 import { buildPlayerGarden } from './player-garden';
-import { buildPlayerHand } from './player-hand';
-import { buildHumanHand } from '../../props/zero-human-hand';
-import { PLAYER_PODIUM, playerHandProgress } from './player-layout';
+import { buildPlayerHands } from './player-hands';
 
 /** A vertical cyan to pale gradient for the sky sphere (the equator, where the horizon sits, is the pale end). */
 function skyGradient(): CanvasTexture {
@@ -32,16 +32,19 @@ function skyGradient(): CanvasTexture {
 const MINT = new Color(0xcdeee9);
 const GRASS = new Color(0xa9bf8a);
 
+const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+
+/**
+ * Zero's stage 1, in Zero's own scene coordinates (D41): the green hand and the human hand from the original files, the baked
+ * camera (`playerCameraPath`), the coin ring round the green hand, and the garden that fades in behind them.
+ */
 const factory: WorldSetFactory = {
   stageId: 'player',
   build(ctx: WorldSetContext): WorldSet {
     const root = new Group();
     root.name = 'set-player';
-    const profile = playerProfile(ctx.snapshot, new Date());
-    const hand = buildPlayerHand(); // Zero's hand replaces the hero and podium (D41)
-    hand.root.position.set(PLAYER_PODIUM.x, 1.1, PLAYER_PODIUM.z);
-    const orbit = buildPlayerOrbit(profile.orbit, ctx.tier !== 'low');
-    // Zero's hero is a mint field: it wraps the world's ground and sky so only the hand and the coins read.
+    const hands = buildPlayerHands();
+    const coins = buildPlayerCoins();
     const fieldGeo = new SphereGeometry(90, 24, 16);
     const fieldMat = new MeshBasicMaterial({ color: MINT, fog: false, side: DoubleSide });
     // Zero's hero sky: cyan above, fading to the pale of the ground at the horizon.
@@ -53,33 +56,33 @@ const factory: WorldSetFactory = {
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
     const garden = buildPlayerGarden();
-    const human = buildHumanHand();
-    human.root.position.set(PLAYER_PODIUM.x + 1.5, 0.2, PLAYER_PODIUM.z + 0.9);
-    root.add(field, floor, garden.mesh, hand.root, human.root, orbit.root);
+    root.add(field, floor, garden.mesh, hands.root, coins.ring);
+    const anchor = new Vector3(0.966, 0.847, 0.395); // GreenHandRig, until the file arrives
     return {
       root,
-      update(t, time) {
+      update(t, time, hold = 0, speed = 0) {
         garden.tick(time);
-        hand.progress(playerHandProgress(t));
-        const show = beatWindow(t, 0.45, 0.8);
+        // the stage scrubs frames 0..390; the hold gate plays 390..557, as on the original page
+        const p = hold > 0 ? 0.7 + 0.3 * easeInOutCubic(hold) : playerFrame(t) / 557;
+        hands.progress(p);
+        hands.fancy.worldOf('GreenHandRig', anchor);
+        coins.update(t, time, anchor, speed);
+        const show = beatWindow(t, 0.5, 0.7);
         if (ctx.ground) ctx.ground.visible = show < 0.4; // the garden picture reaches below the horizon
         garden.show(show);
         floor.visible = show < 0.4;
-        fieldMat.color.copy(MINT).lerp(GRASS, show); // the ground turns from mint to the garden's grass as the garden shows
-        human.progress(beatWindow(t, 0.55, 0.9));
-        orbit.tick(t, time);
+        fieldMat.color.copy(MINT).lerp(GRASS, show);
       },
       dispose() {
         if (ctx.ground) ctx.ground.visible = true;
-        hand.dispose();
-        human.dispose();
+        hands.dispose();
+        coins.dispose();
         garden.dispose();
         fieldGeo.dispose();
         floorGeo.dispose();
         fieldMat.dispose();
         skyMat.dispose();
         skyTex.dispose();
-        orbit.dispose();
       },
     };
   },
