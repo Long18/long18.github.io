@@ -5,8 +5,8 @@ import { scaledLength, SEGMENTS, timelineLength } from '../../../src/engine/core
 
 describe('scroll bounds', () => {
   it('scales timeline length on narrow viewports', () => {
-    expect(timelineLength(false)).toBe(800);
-    expect(timelineLength(true)).toBeCloseTo(560, 5);
+    expect(timelineLength(false)).toBe(1118); // Zero's lengths: 175 + 250 + 325 + 368
+    expect(timelineLength(true)).toBeCloseTo(782.6, 5);
   });
 
   it('clamps a hold stage before the next segment', () => {

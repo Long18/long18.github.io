@@ -46,8 +46,8 @@ describe('experience snapshot', () => {
     expect(snapshot.gate).toBeNull();
     expect(snapshot.tier).toBe('high');
     expect(new Experience('low').snapshot().tier).toBe('low');
-    expect(timelineLength()).toBe(800);
-    expect(timelineLength(true)).toBe(560);
+    expect(timelineLength()).toBe(1118); // Zero's lengths: 175 + 250 + 325 + 368
+    expect(timelineLength(true)).toBeCloseTo(782.6, 5);
   });
 
   it('holds the loader at zero until the scene is ready', () => {
