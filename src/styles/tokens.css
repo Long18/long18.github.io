@@ -46,7 +46,8 @@
   --font-display: 'Fraunces Variable', ui-serif, Georgia, serif; /* swap for Hobeaux once the full licence exists (docs/assets/manifest.md) */
   --font-ui: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --font-label: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'PP Supply Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* Zero's mono (trial, D41) */
+  --font-zero-serif: 'STK Bureau Serif', 'Fraunces Variable', ui-serif, Georgia, serif; /* Zero's serif (trial, D41) */
 
   --text-caption: 0.6875rem; /* 11px */
   --text-label: 0.75rem; /* 12px */

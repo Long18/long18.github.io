@@ -10,6 +10,7 @@ import { HudRuler } from './hud-ruler';
 import { HudSound } from './hud-sound';
 import { HudTimeline } from './hud-timeline';
 import { HudXp } from './hud-xp';
+import { ZeroCursor } from './zero-cursor';
 import { ZeroGate } from './zero-gate';
 import { ZeroTitle } from './zero-title';
 import { hudDataState } from './hud-view';
@@ -57,6 +58,7 @@ export function HudRoot() {
         <ZeroGate locale={locale} />
         <HudLoader locale={locale} />
         <HudKeys locale={locale} state={state} gateShown={gateShown} />
+        <ZeroCursor />
       </div>
     </div>
   );

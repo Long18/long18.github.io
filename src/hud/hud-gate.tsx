@@ -49,6 +49,10 @@ export function HudGate({ locale }: HudGateProps) {
         }}
       >
         <span className="gate__fill" aria-hidden="true" />
+        {/* Zero's progress ring: r 46 in a 100 box, from 12 o'clock, clockwise */}
+        <svg className="gate__ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" pathLength="1" style={{ strokeDashoffset: 1 - fill }} />
+        </svg>
         <span className="gate__text" aria-hidden="true">
           {label}
         </span>

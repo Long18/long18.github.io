@@ -4,7 +4,7 @@ Status: Draft (Zero University's glass HUD per D41; the ink chrome of `docs/desi
 
 Sound, language, ruler, timeline, hold gate, hint, keys line, dock and menu over the experience.
 
-Look (D41, `src/styles/zero-hud.css`, loaded after the ink styles): frosted glass pills, the dock as a glass track holding a green logo circle, a dark call-to-action pill and a white menu circle, a mono ruler that counts `-100 BZ` to `0 BZ`, and a mono scroll pill. Ink is light on the dark stages (2 and 3, `sceneTone: 'dark'`) and dark on the light ones. The keyboard line stays for assistive tech but is visually hidden. Not built: Zero's `Beta is open to everyone` pill (it is Zero's own message) and the dock's morph into a menu panel.
+Look (D41, `src/styles/zero-hud.css`, loaded after the ink styles): frosted glass pills, the dock as a glass track holding a green logo circle, a dark call-to-action pill and a white menu circle, a mono ruler that counts `-100 BZ` to `0 BZ`, and a mono scroll pill. Ink is light on the dark stages (2 and 3, `sceneTone: 'dark'`) and dark on the light ones. The keyboard line stays for assistive tech but is visually hidden. Zero's typefaces (PP Supply Mono for labels and the ruler, STK Bureau Serif for the centred stage lines; `fonts.css`, `--font-mono`, `--font-zero-serif`) and its hand cursor (`zero-cursor.tsx`: the 3x2 `cursors_atlas.webp`, arrow, pointer, grab and grabbed, text; off on touch screens) are in. The hold gates are Zero's 88 px glowing disc with two pulsing rings, a progress ring that fills clockwise from 12 o'clock and `TAP HOLD` beside it (`zero-hold.css`). Not built: Zero's `Beta is open to everyone` pill (it is Zero's own message) and the dock's morph into a menu panel.
 
 ## 1. Built
 

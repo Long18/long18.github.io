@@ -128,3 +128,22 @@ html[data-scene='dark'] .hud {
   border-color: var(--glass-line);
   color: var(--hud-ink);
 }
+
+/* ---------- Zero's hand cursor ---------- */
+.zcursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999999;
+  width: 56px;
+  height: 56px;
+  background: url('/assets/zero/ui/cursors_atlas.webp') 0 0 / 168px 112px no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  will-change: transform;
+}
+html.zero-cursor,
+html.zero-cursor * {
+  cursor: none !important;
+}

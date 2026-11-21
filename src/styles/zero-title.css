@@ -76,6 +76,9 @@
 
 /* ---------- stages 2 to 4: one big glowing line at a time in the middle, as on Zero's page ---------- */
 .beats[data-centered] .beat {
+  font-family: var(--font-zero-serif);
+  font-style: normal;
+  font-weight: 400;
   display: grid;
   place-items: center;
   text-align: center;

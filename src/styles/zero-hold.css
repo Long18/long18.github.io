@@ -1,0 +1,99 @@
+/* ---------- gate: Zero's hold button, an 88 px glowing disc with a progress ring and TAP / HOLD beside it ---------- */
+.gate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: none;
+}
+.hud:is([data-state='gate'], [data-gate='shown']) .gate {
+  display: block;
+}
+.gate__pill {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, white 40%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle, white 0 30%, color-mix(in srgb, white 70%, transparent) 55%, color-mix(in srgb, white 20%, transparent) 100%);
+  box-shadow:
+    0 0 34px 12px color-mix(in srgb, white 55%, transparent),
+    0 0 90px 40px color-mix(in srgb, white 24%, transparent);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: scale 0.2s;
+}
+.gate__pill:hover {
+  scale: 1.08;
+}
+.gate__pill:active {
+  scale: 0.95;
+}
+/* two soft rings pulse outwards, the second 1.4 s behind */
+.gate__pill::before,
+.gate__pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, white 50%, transparent);
+  animation: gate-pulse 2.8s ease-out infinite;
+  pointer-events: none;
+}
+.gate__pill::after {
+  animation-delay: 1.4s;
+}
+@keyframes gate-pulse {
+  from {
+    scale: 0.85;
+    opacity: 1;
+  }
+  to {
+    scale: 3;
+    opacity: 0;
+  }
+}
+.gate__ring {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  rotate: -90deg;
+  fill: none;
+  stroke: white;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 50ms linear;
+}
+.gate__pill:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+.gate__fill {
+  display: none;
+}
+.gate__text {
+  position: absolute;
+  left: calc(100% + 22px);
+  top: 50%;
+  translate: 0 -50%;
+  width: 4ch;
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: left;
+  color: white;
+  white-space: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate__pill::before,
+  .gate__pill::after {
+    animation: none;
+  }
+}
