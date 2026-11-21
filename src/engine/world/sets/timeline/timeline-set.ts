@@ -1,88 +1,69 @@
-import { BackSide, CanvasTexture, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Sprite, SpriteMaterial, SphereGeometry, type Texture } from 'three';
+import { BackSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, type Texture } from 'three';
 
-import { beatWindow } from '../../../stages/beat-window';
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
-import type { WorldSet, WorldSetFactory } from '../world-set';
+import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
+import { buildClouds } from './timeline-clouds';
 
-const SKY = new Color(0xe6f3f6);
-const CLOUDS = 26;
-const SPREAD = 16; // how far a cloud travels sideways while the sky parts
+const MAP_ASPECT = 2; // world.ktx2 is 8192 x 4096
+const FOV = 30;
+const smooth = (x: number) => x * x * (3 - 2 * x);
 
-/** A soft white puff drawn on a canvas. */
-function puffTexture(): CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  if (g) {
-    const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-    grad.addColorStop(0, 'rgba(255,255,255,0.95)');
-    grad.addColorStop(0.6, 'rgba(255,255,255,0.55)');
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 128, 128);
-  }
-  return new CanvasTexture(c);
-}
-
-/** Zero's clouds beat: white cloud banks part to show the aerial city (`world.ktx2`) below; scrolling back closes them. */
+/**
+ * Zero's stage 4 (D41), from the original page's source: on white, the camera at the origin flies through the cloud deck
+ * (`timeline-clouds.ts`) while the aerial city (`world.ktx2`, a plane 40 units ahead, cover-fitted) zooms from 1x to ~2.27x.
+ */
 const factory: WorldSetFactory = {
   stageId: 'timeline',
-  build(): WorldSet {
+  build(ctx: WorldSetContext): WorldSet {
     const root = new Group();
     root.name = 'set-timeline';
     const skyGeo = new SphereGeometry(90, 24, 16);
-    const skyMat = new MeshBasicMaterial({ color: SKY, fog: false, side: BackSide });
-    const cityGeo = new PlaneGeometry(64, 32);
-    const cityMat = new MeshBasicMaterial({ color: 0xffffff, fog: false, side: DoubleSide });
+    const skyMat = new MeshBasicMaterial({ color: 0xffffff, fog: false, side: BackSide });
+    const planeH = 2 * Math.tan((FOV * Math.PI) / 360) * 40 * 1.15; // a margin for narrow screens, where the fov widens
+    const cityGeo = new PlaneGeometry(planeH * MAP_ASPECT, planeH);
+    const cityMat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false });
     const city = new Mesh(cityGeo, cityMat);
-    city.rotation.x = -Math.PI / 2;
-    city.position.y = 0.05;
+    const world = new Group();
+    world.position.z = -40;
+    world.add(city);
+    const clouds = buildClouds();
+    root.add(new Mesh(skyGeo, skyMat), world, clouds.root);
     let map: Texture | null = null;
     let alive = true;
+    let arrived = -1;
     void loadZeroAtlas('world')
       .then((tex) => {
         if (!alive) return tex.dispose();
         map = tex;
         cityMat.map = tex;
         cityMat.needsUpdate = true;
+        arrived = 0;
       })
       .catch(() => {});
-    const puff = puffTexture();
-    const clouds = Array.from({ length: CLOUDS }, (_, i) => {
-      const mat = new SpriteMaterial({ map: puff, transparent: true, depthWrite: false, fog: false });
-      const sprite = new Sprite(mat);
-      const side = i % 2 === 0 ? -1 : 1;
-      const row = Math.floor(i / 2);
-      sprite.position.set(side * (row % 5) * 1.2, 3.5 + (row % 3) * 0.6, 6 - row * 1.4);
-      sprite.scale.setScalar(9 + (i % 4) * 2);
-      root.add(sprite);
-      return { sprite, mat, side, x0: sprite.position.x, y0: sprite.position.y };
-    });
-    root.add(skyGeoMesh(skyGeo, skyMat), city);
     return {
       root,
-      update(t) {
-        const part = beatWindow(t, 0.15, 0.75);
-        for (const c of clouds) {
-          c.sprite.position.x = c.x0 + c.side * part * SPREAD;
-          c.sprite.position.y = c.y0 + part * 1.2;
-          c.mat.opacity = 1 - part * 0.5;
-        }
+      update(t, time, _hold, speed = 0) {
+        if (ctx.ground) ctx.ground.visible = false;
+        // the city fades in over 3.5 s once it has arrived, then zooms with the scroll
+        if (arrived === 0) arrived = time;
+        if (arrived > 0) cityMat.opacity = Math.min(1, (time - arrived) / 3.5);
+        const view = typeof window === 'undefined' ? 16 / 9 : window.innerWidth / Math.max(1, window.innerHeight);
+        const zoom = Math.max(1, Math.min(5, (5 * MAP_ASPECT) / view) / 2.2);
+        world.scale.setScalar(1 + (zoom - 1) * smooth(Math.min(1, Math.max(0, t))));
+        clouds.update(t, time, speed);
       },
       dispose() {
         alive = false;
-        for (const c of clouds) c.mat.dispose();
-        puff.dispose();
+        clouds.dispose();
         map?.dispose();
-        for (const g of [skyGeo, cityGeo]) g.dispose();
+        skyGeo.dispose();
         skyMat.dispose();
+        cityGeo.dispose();
         cityMat.dispose();
         root.clear();
       },
     };
   },
 };
-
-const skyGeoMesh = (geometry: SphereGeometry, material: MeshBasicMaterial) => new Mesh(geometry, material);
 
 export default factory;
