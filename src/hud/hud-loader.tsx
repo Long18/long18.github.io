@@ -4,7 +4,7 @@ import { fastVisit, useExperienceStore } from '../store/experience-store';
 
 type HudLoaderProps = { locale: Locale };
 
-/** Zero's loading screen: a deep green field and a white counter in the lower left that runs from 99 down to 0; it fades out once loading ends. */
+/** Zero's loading screen: a deep green field and a white counter in the lower left that runs from 99 down in steps of three (`99 - floor(progress * 33) * 3`, as Zero's does); it fades out once loading ends. */
 export function HudLoader({ locale }: HudLoaderProps) {
   const loadProgress = useExperienceStore((state) => state.snapshot.loadProgress);
   const phase = useExperienceStore((state) => state.snapshot.phase);
@@ -22,7 +22,7 @@ export function HudLoader({ locale }: HudLoaderProps) {
         aria-valuemax={100}
         aria-valuenow={value}
       >
-        <span className="loader__count">{Math.min(99, 100 - value)}</span>
+        <span className="loader__count">{99 - Math.floor(loadProgress * 33) * 3}</span>
       </div>
     </div>
   );

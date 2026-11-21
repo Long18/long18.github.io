@@ -4,7 +4,7 @@ import { zeroUrl } from '../engine/world/zero/zero-assets';
 const FOG = '#3d7f6b';
 const RADIUS = 46;
 
-/** Paints the frost texture and wipes a fading trail wherever the pointer goes; samples a held stroke for the circle gate. */
+/** Paints the frost texture; a held pointer wipes a trail the ice slowly closes over; samples the held stroke for the circle gate. */
 export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => void): () => void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
@@ -23,8 +23,18 @@ export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => 
     ctx.drawImage(image, (w - image.width * scale) / 2, (h - image.height * scale) / 2, image.width * scale, image.height * scale);
     ctx.globalAlpha = 1;
   };
-  image.onload = paint;
+  // a finished frost frame, kept offscreen so the ice can grow back over the wiped trail
+  const full = document.createElement('canvas');
+  full.width = w;
+  full.height = h;
+  const fullCtx = full.getContext('2d');
+  image.onload = () => {
+    paint();
+    fullCtx?.drawImage(canvas, 0, 0);
+  };
   paint();
+  fullCtx?.drawImage(canvas, 0, 0);
+  let lastTick = performance.now();
 
   const dot = canvas.parentElement?.querySelector<HTMLElement>('.zgate__dot') ?? null;
   const head = { x: -99, y: -99 };
@@ -50,6 +60,14 @@ export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => 
   // One stroke sample per frame in normalised device coordinates, like the original gate.
   const tick = () => {
     frame = requestAnimationFrame(tick);
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - lastTick) / 1000);
+    lastTick = now;
+    // Zero's trail fades at exp(-0.2 dt): the ice closes again slowly
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1 - Math.exp(-dt * 0.2);
+    ctx.drawImage(full, 0, 0);
+    ctx.globalAlpha = 1;
     if (dot && pending) {
       // The dot follows the pointer with a little lag; its CSS glow and tail do the rest.
       head.x += (pending.x - head.x) * 0.35;
@@ -64,7 +82,8 @@ export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => 
   const at = (e: PointerEvent) => ({ x: e.clientX, y: e.clientY });
   const onMove = (e: PointerEvent) => {
     pending = at(e);
-    wipe(pending.x, pending.y);
+    // only a held pointer wipes the ice, as on the original page
+    if (down) wipe(pending.x, pending.y);
   };
   const onDown = (e: PointerEvent) => {
     down = true;

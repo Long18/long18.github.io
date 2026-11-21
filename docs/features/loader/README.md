@@ -52,7 +52,7 @@ Intents: `loadAdd` / `loadDone` on `Experience` for extra entries (stage assets,
 
 ## 5. DOM loader and gate
 
-`HudLoader` (`src/hud/hud-loader.tsx`) is Zero's loading screen (D41): a deep green field and a white counter from 99 down to 0. The word, the coins and the drop game that earlier designs had are removed (`loader-coins.tsx`, `loader-word.tsx`, the `loader-game` bodies and the `data-loader-game` switch). The gate that follows is the drawn circle (`src/hud/zero-gate.tsx`, see `docs/features/stages/zero-reference.md`).
+`HudLoader` (`src/hud/hud-loader.tsx`) is Zero's loading screen (D41): a deep green field and a white counter in PP Supply Sans that steps down in threes (`99 - floor(progress * 33) * 3`), as Zero's does. The word, the coins and the drop game that earlier designs had are removed (`loader-coins.tsx`, `loader-word.tsx`, the `loader-game` bodies and the `data-loader-game` switch). The gate that follows is the drawn circle (`src/hud/zero-gate.tsx`, see `docs/features/stages/zero-reference.md`).
 
 - Do not show the clear gate before the world has drawn: the frost layer is DOM and would hide an unbuilt set.
 

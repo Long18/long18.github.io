@@ -11,7 +11,7 @@
 }
 .loader__body {
   padding: var(--space-4);
-  font-family: var(--font-ui);
+  font-family: var(--font-zero-sans);
   color: var(--color-paper);
 }
 .loader__count {
