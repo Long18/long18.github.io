@@ -5,9 +5,10 @@ import { createZeroLoader, zeroUrl } from './zero-assets';
 
 /**
  * A rigged Zero model placed exactly as in Zero's own scene (no fitting or turning), its clip scrubbed by `progress(p)`
- * the way the original page does (`action.time = duration * p`). `material(mesh)` gives each mesh its material.
+ * the way the original page does (`action.time = duration * p`, `seconds` overriding the clip's own length, clamped at its end).
+ * `material(mesh)` gives each mesh its material.
  */
-export function buildZeroRig(file: string, material: (mesh: Mesh) => Material) {
+export function buildZeroRig(file: string, material: (mesh: Mesh) => Material, seconds?: number) {
   const root = new Group();
   root.name = `zero-rig-${file}`;
   const zero = createZeroLoader();
@@ -21,7 +22,7 @@ export function buildZeroRig(file: string, material: (mesh: Mesh) => Material) {
   const progress = (p: number) => {
     pending = p;
     if (!mixer || !action) return;
-    action.time = Math.min(duration, duration * Math.max(0, p));
+    action.time = Math.min(duration, (seconds ?? duration) * Math.max(0, p));
     mixer.update(0);
   };
 

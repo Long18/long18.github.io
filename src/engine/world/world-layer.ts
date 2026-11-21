@@ -27,7 +27,7 @@ export type WorldRenderer = {
 export type WorldLayerOptions = {
   tier: 'high' | 'medium' | 'low';
   makeRenderer?: (canvas: HTMLCanvasElement) => WorldRenderer;
-  sets?: Omit<WorldSetContext, 'tier' | 'ground'>;
+  sets?: Omit<WorldSetContext, 'tier' | 'ground' | 'camera'>;
 };
 
 type Actor = { person: JellyPerson; slot: PropSlot };
@@ -57,9 +57,10 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
   const ground = createGroundPlane(groundTex, shadows);
   scene.add(ground);
   const camera = new PerspectiveCamera(35, 1, 0.1, 200);
+  scene.add(camera); // sets may hang screen-space layers on it (Zero parents its shards and backdrops to the camera)
   const kit = createJellyKit(!low);
   const props = createPropKit();
-  const sets = opts.sets ? createSetHost(scene, { ...opts.sets, tier: opts.tier, ground }) : null;
+  const sets = opts.sets ? createSetHost(scene, { ...opts.sets, tier: opts.tier, ground, camera }) : null;
   const lateTextures =
     typeof (renderer as WebGLRenderer).initTexture === 'function'
       ? createLateTextureWarmer(renderer as WebGLRenderer, scene)

@@ -1,97 +1,54 @@
-import { AnimationMixer, Box3, BackSide, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, Vector3, type AnimationAction } from 'three';
+import { BackSide, Color, Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 
-import { beatWindow } from '../../../stages/beat-window';
-import { disposeTree } from '../../props/dispose-tree';
-import { buildHumanHand } from '../../props/zero-human-hand';
+import { shippedProgress } from '../../../stages/shipped/shipped-camera';
 import { buildVideoPlane } from '../../props/zero-video-plane';
-import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
+import { buildSkinnedHand } from '../../zero/zero-skin';
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
+import { buildShards } from './shipped-shards';
 
-const RED = new Color(0x7a1010);
-export const SHATTER_WIDTH = 7; // world units across the pane of glass
+/* Stage 2 skin states of `human_hand_2.glb`: clip progress keys and the atlas cells they show, from the original page. */
+const SKIN_KEYS = [0, 0.0408, 0.0714, 0.2245, 0.3061, 0.3673, 0.4796, 0.6327, 0.7755, 0.8061, 0.8265];
+const SKIN_CELLS = [[0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3]] as const;
 
-/** The pane of glass (`stage2_glass-shatter.glb`): its clip breaks it into about ninety shards; `progress(p)` scrubs it. */
-function buildGlass() {
-  const root = new Group();
-  const zero = createZeroLoader();
-  const material = new MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1, side: DoubleSide, depthWrite: false });
-  let mixer: AnimationMixer | null = null;
-  let action: AnimationAction | null = null;
-  let duration = 0;
-  let pending = 0;
-  let alive = true;
-  const progress = (p: number) => {
-    pending = p;
-    if (!mixer || !action) return;
-    action.time = duration * Math.min(1, Math.max(0, p));
-    mixer.update(0);
-  };
-  zero.loader.load(zeroUrl('models/stage2_glass-shatter.glb'), (gltf) => {
-    if (!alive) return disposeTree(gltf.scene);
-    gltf.scene.traverse((o) => {
-      const mesh = o as Mesh;
-      if (mesh.isMesh) {
-        mesh.material = material;
-        mesh.frustumCulled = false;
-      }
-    });
-    const clip = gltf.animations[0];
-    if (clip) {
-      duration = clip.duration;
-      mixer = new AnimationMixer(gltf.scene);
-      action = mixer.clipAction(clip);
-      action.play();
-      action.paused = true;
-    }
-    gltf.scene.updateMatrixWorld(true);
-    const box = new Box3().setFromObject(gltf.scene);
-    const k = SHATTER_WIDTH / Math.max(box.getSize(new Vector3()).x, 0.001);
-    gltf.scene.scale.setScalar(k);
-    gltf.scene.position.copy(box.getCenter(new Vector3()).multiplyScalar(-k));
-    root.add(gltf.scene);
-    progress(pending);
-  });
-  return {
-    root,
-    progress,
-    dispose() {
-      alive = false;
-      zero.dispose();
-      material.dispose();
-      disposeTree(root);
-    },
-  };
-}
-
+/**
+ * Zero's stage 2, in Zero's own scene coordinates (D41): the red curtain clip as a screen-space backdrop, the human hand with
+ * its baked skin, the baked camera (`createShippedCameraPath`) and the glass shards with stat cards rising past the camera.
+ */
 const factory: WorldSetFactory = {
   stageId: 'shipped',
   build(ctx: WorldSetContext): WorldSet {
     const root = new Group();
     root.name = 'set-shipped';
-    // Zero's red hall: a deep red field over the world's ground and sky.
     const skyGeo = new SphereGeometry(90, 24, 16);
-    const skyMat = new MeshBasicMaterial({ color: RED, fog: false, side: BackSide });
-    const sky = new Mesh(skyGeo, skyMat);
-    // The red hall is Zero's own curtain clip, a plane behind the hand and the glass.
-    const curtain = buildVideoPlane('stage2_background_video-desktop.mp4', 60, 34);
-    curtain.mesh.position.set(0, 4, -12);
-    curtain.setVisible(true);
-    const hand = buildHumanHand('human_hand_2.glb', 3);
-    hand.root.position.set(0, 1.6, 0);
-    const glass = buildGlass();
-    glass.root.position.set(0, 1.9, 1.2);
-    root.add(sky, curtain.mesh, hand.root, glass.root);
+    const skyMat = new MeshBasicMaterial({ color: new Color(0x7a1010), fog: false, side: BackSide });
+    root.add(new Mesh(skyGeo, skyMat));
+    const hand = buildSkinnedHand('human_hand_2.glb', SKIN_KEYS, SKIN_CELLS, 16.3333);
+    root.add(hand.root);
+    // screen-space layers ride on the camera, as on the original page
+    const onCamera = new Group();
+    onCamera.name = 'shipped-on-camera';
+    const curtain = buildVideoPlane('stage2_background_video-desktop.mp4', 80, 45);
+    curtain.mesh.position.z = -40;
+    const shards = buildShards();
+    onCamera.add(curtain.mesh, shards.root);
+    ctx.camera?.add(onCamera);
+    curtain.setVisible(true); // a set is built shown; the host calls `shown(false)` when it builds it hidden
     return {
       root,
-      update(t) {
-        if (ctx.ground) ctx.ground.visible = false; // the curtain reaches the bottom of the screen
-        hand.progress(beatWindow(t, 0, 0.3));
-        glass.progress(beatWindow(t, 0.3, 0.75));
+      update(t, time) {
+        if (ctx.ground) ctx.ground.visible = false; // the curtain fills the frame
+        hand.progress(shippedProgress(t));
+        shards.update(t, time);
+      },
+      shown(on) {
+        onCamera.visible = on;
+        curtain.setVisible(on);
       },
       dispose() {
+        onCamera.removeFromParent();
         curtain.dispose();
+        shards.dispose();
         hand.dispose();
-        glass.dispose();
         skyGeo.dispose();
         skyMat.dispose();
         root.clear();

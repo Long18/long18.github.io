@@ -39,7 +39,11 @@ export function createSetHost(scene: Scene, ctx: WorldSetContext) {
   void factoryFor('press-start');
 
   const reveal = (set: WorldSet | null) => {
-    for (const s of built.values()) s.root.visible = s === set;
+    for (const s of built.values()) {
+      const shown = s === set;
+      if (s.root.visible !== shown) s.shown?.(shown);
+      s.root.visible = shown;
+    }
     active = set;
   };
 
@@ -56,7 +60,10 @@ export function createSetHost(scene: Scene, ctx: WorldSetContext) {
       scene.add(set.root);
     }
     if (visible) reveal(set);
-    else set.root.visible = false;
+    else {
+      set.root.visible = false;
+      set.shown?.(false);
+    }
     onBuilt?.();
   };
 
