@@ -1,4 +1,4 @@
-import { DoubleSide, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, type Object3D, type Texture } from 'three';
+import { DoubleSide, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PlaneGeometry, Quaternion, RepeatWrapping, TextureLoader, Vector2, type Object3D, type Texture } from 'three';
 
 import { disposeTree } from '../../props/dispose-tree';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
@@ -48,7 +48,12 @@ export function buildShards() {
   const root = new Group();
   root.name = 'zero-shards';
   const zero = createZeroLoader();
-  const glass = new MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.2, side: DoubleSide, depthWrite: false });
+  // Zero refracts the scene through the shards (uRefraction 0.25, uDispersion 0.15, frost_normal at 0.3, tiled 3x3);
+  // three's transmission with dispersion and the same normal map stands in for that pass
+  const frostNormal = new TextureLoader().load(zeroUrl('textures/frost_normal.webp'));
+  frostNormal.wrapS = frostNormal.wrapT = RepeatWrapping;
+  frostNormal.repeat.set(3, 3);
+  const glass = new MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.86, thickness: 0.25, ior: 1.5, dispersion: 0.15, roughness: 0.04, metalness: 0, normalMap: frostNormal, normalScale: new Vector2(0.3, 0.3), specularIntensity: 1, clearcoat: 1, iridescence: 0.8, emissive: 0xffffff, emissiveIntensity: 0.06, side: DoubleSide }); // a little emissive and iridescence for Zero's bright, rainbow-edged faces
   const card = new MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false });
   const fg: Object3D[] = [];
   const bg: Object3D[] = [];
@@ -111,6 +116,7 @@ export function buildShards() {
       alive = false;
       zero.dispose();
       glass.dispose();
+      frostNormal.dispose();
       card.dispose();
       sheet?.dispose();
       disposeTree(root);
