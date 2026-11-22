@@ -61,6 +61,8 @@ One row per decision. A decision is added here in the same change that acts on i
 | D41 | 2026-11-26 | Stages | Stages 1 to 4 are rebuilt in the look of Zero University (`why.zero.university`): its own models, KTX2 atlases, textures and shader ideas, scrubbed by the same scroll value so scrolling back reverses them; the copy comes from the owner's content. Stage 1 (player) shows Zero's hand with the skill coins circling it. This replaces the jelly-people worlds (D35) for those stages and the "no 3D models" rule (D33). The assets have no licence (see `docs/assets/manifest.md`): trial only, not to be pushed or deployed | Owner decision 2026-11-26; work split with the stage 2 and 4 review |
 | D42 | 2026-11-26 | Tasks | Beads is removed: no `.beads/`, no `bd` commands, no beads skill, no `bd prime` session hook, no beads git hooks; work is tracked in the owner's own notes and in git. Supersedes D16 and the beads half of D18. Older documents (runbooks, reports, the parity backlog) keep their bead ids as history | Owner decision 2026-11-26 |
 
+| D43 | 2026-11-27 | Stages | Port Zero University 1:1 first, personalise later: stages 1 to 4, the loader, the gate and the HUD copy Zero's page exactly, including its own text sprites (`texts.ktx2` with its reveal shader, `src/engine/world/zero/zero-text-specs.ts`) instead of the owner's stage copy, and its scene coordinates, cameras, shaders and timings read from the original page's source. The owner's copy stays on the plain pages; a personalisation plan comes after the port. Amends the copy rule of D41 | Owner decision 2026-11-27 |
+
 ## Known gaps
 
 - XP / visitor accounts, analytics allowlist, and Game Design admin tables are planned later; record them when those features start.

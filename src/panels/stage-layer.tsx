@@ -24,7 +24,8 @@ export function StageLayer() {
         ) : (
           <>
             <StageTitle key={stageId} view={view} />
-            <StageBeats beats={view.beats} t={localProgress} centered={stageId !== '1'} />
+            {/* stages 1 to 4 show Zero's own text sprites in the world (D43); the plain pages keep the owner's copy */}
+            {Number(stageId) > 4 ? <StageBeats beats={view.beats} t={localProgress} centered /> : null}
           </>
         )}
       </div>

@@ -2,32 +2,6 @@
 .layer--hud {
   isolation: isolate;
 }
-.ztitle {
-  position: fixed;
-  inset: 0;
-  z-index: -1; /* under the dock, the ruler and the pills, over the stage text */
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse 80% 70% at 50% 40%, var(--color-paper) 40%, var(--zero-green-0) 100%);
-  pointer-events: none;
-}
-.ztitle__line {
-  display: grid;
-  margin: 0;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 300;
-  line-height: 0.9;
-  color: var(--zero-green-2);
-}
-.ztitle__lead {
-  font-size: clamp(2rem, 9vw, 6rem);
-}
-.ztitle__name {
-  font-size: clamp(4rem, 20vw, 14rem);
-  font-style: normal;
-  text-transform: none;
-}
 .hud-xp {
   position: absolute;
   top: 16px;

@@ -3,6 +3,8 @@ import { BackSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildClouds } from './timeline-clouds';
+import { buildZeroTexts } from '../../zero/zero-texts';
+import { STAGE4_TEXTS } from '../../zero/zero-text-specs';
 
 const MAP_ASPECT = 2; // world.ktx2 is 8192 x 4096
 const FOV = 30;
@@ -27,6 +29,7 @@ const factory: WorldSetFactory = {
     world.position.z = -40;
     world.add(city);
     const clouds = buildClouds();
+    const texts = buildZeroTexts(STAGE4_TEXTS, ctx.camera);
     root.add(new Mesh(skyGeo, skyMat), world, clouds.root);
     let map: Texture | null = null;
     let alive = true;
@@ -51,9 +54,12 @@ const factory: WorldSetFactory = {
         const zoom = Math.max(1, Math.min(5, (5 * MAP_ASPECT) / view) / 2.2);
         world.scale.setScalar(1 + (zoom - 1) * smooth(Math.min(1, Math.max(0, t))));
         clouds.update(t, time, speed);
+        texts.update(t, time);
       },
+      shown: (on) => texts.shown(on),
       dispose() {
         alive = false;
+        texts.dispose();
         clouds.dispose();
         map?.dispose();
         skyGeo.dispose();

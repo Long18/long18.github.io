@@ -43,7 +43,7 @@ Ruler: about -100 BZ at the start, -75 at 4,200, -50 at 9,500, -25 at 17,500, 0 
 
 Reversibility: scrolling back up reverses motion and visuals inside a segment. Both gates and the final explorer are one-way: after gate 1 you cannot return to the garden, after gate 2 you cannot return to "we had to Exist". XP from a hold is permanent.
 
-Copy: the words above are Zero's. The owner's own copy replaces them (D41); keep the same beat order and word breaks.
+Copy: the words above are Zero's, and the port shows them as Zero does (D43): `zero/zero-texts.ts` draws the sprites of `texts.ktx2` with Zero's reveal shader on the camera, laid out and timed per stage from `zero/zero-text-specs.ts`. Personalising the copy is planned after the port.
 
 ## Known gaps
 

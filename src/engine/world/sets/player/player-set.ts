@@ -8,6 +8,8 @@ import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildPlayerCoins } from './player-coins';
 import { buildPlayerGarden } from './player-garden';
 import { buildPlayerHands } from './player-hands';
+import { buildZeroTexts } from '../../zero/zero-texts';
+import { STAGE1_TEXTS } from '../../zero/zero-text-specs';
 
 /** A vertical cyan to pale gradient for the sky sphere (the equator, where the horizon sits, is the pale end). */
 function skyGradient(): CanvasTexture {
@@ -57,11 +59,13 @@ const factory: WorldSetFactory = {
     floor.position.y = 0.03;
     const garden = buildPlayerGarden();
     root.add(field, floor, garden.mesh, hands.root, coins.ring);
+    const texts = buildZeroTexts(STAGE1_TEXTS, ctx.camera);
     const anchor = new Vector3(0.966, 0.847, 0.395); // GreenHandRig, until the file arrives
     return {
       root,
       update(t, time, hold = 0, speed = 0) {
         garden.tick(time);
+        texts.update(t, time);
         // the stage scrubs frames 0..390; the hold gate plays 390..557, as on the original page
         const p = hold > 0 ? 0.7 + 0.3 * easeInOutCubic(hold) : playerFrame(t) / 557;
         hands.progress(p);
@@ -73,7 +77,9 @@ const factory: WorldSetFactory = {
         floor.visible = show < 0.4;
         fieldMat.color.copy(MINT).lerp(GRASS, show);
       },
+      shown: (on) => texts.shown(on),
       dispose() {
+        texts.dispose();
         if (ctx.ground) ctx.ground.visible = true;
         hands.dispose();
         coins.dispose();

@@ -2,6 +2,8 @@ import { BackSide, CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGe
 
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildMoney } from './stack-money';
+import { buildZeroTexts } from '../../zero/zero-texts';
+import { STAGE3_TEXTS } from '../../zero/zero-text-specs';
 
 /** Zero's stage-3 backdrop: a radial green, light at the top centre (rgb 134 163 144) through 68 102 82 to 34 52 42 at the rim. */
 function backdropTexture(): CanvasTexture {
@@ -36,14 +38,18 @@ const factory: WorldSetFactory = {
     const back = new Mesh(backGeo, backMat);
     back.position.set(0, 1.9, -80);
     const money = buildMoney();
+    const texts = buildZeroTexts(STAGE3_TEXTS, ctx.camera);
     root.add(new Mesh(skyGeo, skyMat), back, money.root);
     return {
       root,
       update(t, time) {
         if (ctx.ground) ctx.ground.visible = false; // the backdrop fills the frame
         money.update(t, time);
+        texts.update(t, time);
       },
+      shown: (on) => texts.shown(on),
       dispose() {
+        texts.dispose();
         money.dispose();
         skyGeo.dispose();
         skyMat.dispose();

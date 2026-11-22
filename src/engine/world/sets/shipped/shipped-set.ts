@@ -5,6 +5,8 @@ import { buildVideoPlane } from '../../props/zero-video-plane';
 import { buildSkinnedHand } from '../../zero/zero-skin';
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildShards } from './shipped-shards';
+import { buildZeroTexts } from '../../zero/zero-texts';
+import { STAGE2_TEXTS } from '../../zero/zero-text-specs';
 
 /* Stage 2 skin states of `human_hand_2.glb`: clip progress keys and the atlas cells they show, from the original page. */
 const SKIN_KEYS = [0, 0.0408, 0.0714, 0.2245, 0.3061, 0.3673, 0.4796, 0.6327, 0.7755, 0.8061, 0.8265];
@@ -32,6 +34,7 @@ const factory: WorldSetFactory = {
     const shards = buildShards();
     onCamera.add(curtain.mesh, shards.root);
     ctx.camera?.add(onCamera);
+    const texts = buildZeroTexts(STAGE2_TEXTS, ctx.camera);
     curtain.setVisible(true); // a set is built shown; the host calls `shown(false)` when it builds it hidden
     return {
       root,
@@ -39,13 +42,16 @@ const factory: WorldSetFactory = {
         if (ctx.ground) ctx.ground.visible = false; // the curtain fills the frame
         hand.progress(shippedProgress(t));
         shards.update(t, time);
+        texts.update(t, time);
       },
       shown(on) {
         onCamera.visible = on;
+        texts.shown(on);
         curtain.setVisible(on);
       },
       dispose() {
         onCamera.removeFromParent();
+        texts.dispose();
         curtain.dispose();
         shards.dispose();
         hand.dispose();
