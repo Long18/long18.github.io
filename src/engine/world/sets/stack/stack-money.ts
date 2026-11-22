@@ -1,6 +1,7 @@
 import { DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
+import { buildCertificates } from './stack-certificates';
 import { buildClippings } from './stack-clippings';
 import { BURN_FRAG, BURN_VERT } from './stack-burn-shader';
 import { buildEmbers } from './stack-embers';
@@ -75,14 +76,20 @@ export function buildMoney() {
   });
   const embers = buildEmbers(MONEY_SCALE);
   root.add(embers.points);
-  // Zero's camera looks +z down the tunnel; this one looks -z, so the tunnel is turned round
+  /*
+   * After t 0.35 Zero turns its camera round and flies it down +z (z = 2 + 90a) while the tunnel, certificates and
+   * clippings move with o = 67.5a. This camera stays at 2 and looks -z, so those objects ride a group turned round and
+   * placed at camera + camZero - o: each keeps its distance from the camera as on the original page.
+   */
+  const flight = new Group();
+  flight.name = 'stack-flight';
+  flight.rotation.y = Math.PI;
   const tunnel = buildTunnel(MONEY_SCALE);
-  tunnel.root.rotation.y = Math.PI;
-  root.add(tunnel.root);
+  tunnel.root.position.z = 27;
+  const certificates = buildCertificates();
   const clippings = buildClippings();
-  clippings.root.scale.setScalar(1 / MONEY_SCALE); // the clippings are laid out in world units
-  clippings.root.position.set(0, -1.9 / MONEY_SCALE, 0);
-  root.add(clippings.root);
+  flight.add(tunnel.root, certificates.root, clippings.root);
+  root.add(flight);
   let sheet: Texture | null = null;
   let alive = true;
   void loadZeroAtlas('leather-money-shreds')
@@ -116,12 +123,13 @@ export function buildMoney() {
         );
       }
       embers.update(time, Math.min(hv(t, 0, 0.05), 1 - hv(t, 0.2, 0.35)));
-      // the tunnel comes at the camera as Zero's camera falls into it: distance 25 - 22.5 a, a = hv(t, 0.35, 1)
       const a = hv(t, 0.35, 1);
-      tunnel.root.position.z = 12.5 / MONEY_SCALE - (25 - 22.5 * a);
+      const camLocal = 0.19 + (2 - 0.19) * r; // this camera, in the money group's units (see stackCameraPath)
+      const camZero = t <= 0.35 ? camLocal : 2 + 90 * a;
+      flight.position.z = camLocal + camZero - a * 67.5;
       tunnel.update(t >= 0.85, time);
-      clippings.show(hv(t, 0.45, 0.6) * (1 - hv(t, 0.8, 0.85)));
-      clippings.update(time);
+      certificates.update(t, time);
+      clippings.update(t, time);
     },
     dispose() {
       alive = false;
@@ -130,6 +138,7 @@ export function buildMoney() {
       for (const b of bills) b.material.dispose();
       embers.dispose();
       tunnel.dispose();
+      certificates.dispose();
       clippings.dispose();
       root.clear();
     },

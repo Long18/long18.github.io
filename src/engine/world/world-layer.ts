@@ -56,7 +56,7 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
   const groundTex = createGroundTexture();
   const ground = createGroundPlane(groundTex, shadows);
   scene.add(ground);
-  const camera = new PerspectiveCamera(35, 1, 0.1, 200);
+  const camera = new PerspectiveCamera(35, 1, 0.1, 800); // far enough for Zero's stage-3 flight, which works 20x larger
   scene.add(camera); // sets may hang screen-space layers on it (Zero parents its shards and backdrops to the camera)
   const kit = createJellyKit(!low);
   const props = createPropKit();

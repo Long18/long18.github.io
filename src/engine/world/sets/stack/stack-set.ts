@@ -30,13 +30,13 @@ const factory: WorldSetFactory = {
   build(ctx: WorldSetContext): WorldSet {
     const root = new Group();
     root.name = 'set-stack';
-    const skyGeo = new SphereGeometry(140, 24, 16);
+    const skyGeo = new SphereGeometry(780, 24, 16);
     const skyMat = new MeshBasicMaterial({ color: new Color(34 / 255, 52 / 255, 42 / 255), fog: false, side: BackSide });
     const backTex = backdropTexture();
-    const backGeo = new PlaneGeometry(170, 96);
+    const backGeo = new PlaneGeometry(1100, 620);
     const backMat = new MeshBasicMaterial({ map: backTex, fog: false, depthWrite: false });
     const back = new Mesh(backGeo, backMat);
-    back.position.set(0, 1.9, -80);
+    back.position.set(0, 1.9, -500); // behind the stage-3 flight, well inside the sky sphere so it is never cut by it
     const money = buildMoney();
     const texts = buildZeroTexts(STAGE3_TEXTS, ctx.camera);
     root.add(new Mesh(skyGeo, skyMat), back, money.root);
