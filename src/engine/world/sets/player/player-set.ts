@@ -8,6 +8,7 @@ import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildPlayerCoins } from './player-coins';
 import { buildPlayerGarden } from './player-garden';
 import { buildPlayerHands } from './player-hands';
+import { buildPetals } from './player-petals';
 import { buildPortal } from './player-portal';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE1_TEXTS } from '../../zero/zero-text-specs';
@@ -63,6 +64,8 @@ const factory: WorldSetFactory = {
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
     const garden = buildPlayerGarden(ctx.camera);
+    const petals = buildPetals(ctx.camera);
+    let lastTime = 0;
     const portal = buildPortal();
     root.add(field, white, floor, hands.root, coins.ring, portal.mesh);
     const texts = buildZeroTexts(STAGE1_TEXTS, ctx.camera);
@@ -70,7 +73,10 @@ const factory: WorldSetFactory = {
     return {
       root,
       update(t, time, hold = 0, speed = 0) {
-        garden.tick(time);
+        garden.tick();
+        // Zero's petals show from t 0.25 and swirl in over t 0.25-0.85
+        petals.update(beatWindow(t, 0.25, 0.85), Math.min(0.1, Math.max(0, time - lastTime)), t > 0.25);
+        lastTime = time;
         texts.update(t, time);
         portal.update(t, time);
         // the stage scrubs frames 0..390; the hold gate plays 390..557, as on the original page
@@ -87,11 +93,15 @@ const factory: WorldSetFactory = {
       },
       shown(on) {
         texts.shown(on);
-        if (!on) garden.hide();
+        if (!on) {
+          garden.hide();
+          petals.mesh.visible = false;
+        }
       },
       dispose() {
         texts.dispose();
         portal.dispose();
+        petals.dispose();
         if (ctx.ground) ctx.ground.visible = true;
         hands.dispose();
         coins.dispose();

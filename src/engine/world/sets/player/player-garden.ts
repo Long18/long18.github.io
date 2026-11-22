@@ -1,4 +1,4 @@
-import { AdditiveBlending, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Sprite, SpriteMaterial, type CompressedTexture, type Object3D, type PerspectiveCamera } from 'three';
+import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type CompressedTexture, type Object3D, type PerspectiveCamera } from 'three';
 
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
 
@@ -28,7 +28,7 @@ function rectMaterial(tex: CompressedTexture, [x, y, w, h]: readonly number[], a
   return material;
 }
 
-/** The garden behind the hands, on the camera, faded in by `show(0..1)`; pink petals drift in front of it. */
+/** The garden behind the hands, on the camera, faded in by `show(0..1)`. */
 export function buildPlayerGarden(camera: Object3D | undefined) {
   const mesh = new Group();
   mesh.name = 'zero-garden';
@@ -74,34 +74,9 @@ export function buildPlayerGarden(camera: Object3D | undefined) {
     pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
   };
   window.addEventListener('pointermove', onMove);
-  // Pink petals drift down in front of the garden; they share its fade.
-  const petalCanvas = document.createElement('canvas');
-  petalCanvas.width = petalCanvas.height = 64;
-  const pg = petalCanvas.getContext('2d');
-  if (pg) {
-    pg.fillStyle = '#f4a3c0';
-    pg.beginPath();
-    pg.ellipse(32, 32, 14, 26, 0.5, 0, Math.PI * 2);
-    pg.fill();
-  }
-  const petalTex = new CanvasTexture(petalCanvas);
-  const petalMats: SpriteMaterial[] = [];
-  const drift = Array.from({ length: 36 }, (_, i) => {
-    const mat = new SpriteMaterial({ map: petalTex, transparent: true, depthWrite: false, fog: false, opacity: 0 });
-    petalMats.push(mat);
-    const sprite = new Sprite(mat);
-    sprite.scale.setScalar(0.02 + (i % 5) * 0.008);
-    mesh.add(sprite);
-    return { sprite, x: (((i * 29) % 17) / 17) * 1.7 - 0.85, z: -0.7 - ((i * 13) % 9) * 0.12, phase: i / 36 };
-  });
   return {
     mesh,
-    tick(time: number) {
-      for (const d of drift) {
-        const f = (d.phase + time * 0.04) % 1;
-        d.sprite.position.set(d.x + Math.sin(time * 0.7 + d.phase * 9) * 0.08, 0.45 - f * 0.9, d.z);
-        d.sprite.material.rotation = time * 0.8 + d.phase * 6;
-      }
+    tick() {
       const cam = camera as PerspectiveCamera | undefined;
       if (!cam?.isPerspectiveCamera) return;
       const tan = Math.tan((cam.fov * Math.PI) / 360);
@@ -124,7 +99,6 @@ export function buildPlayerGarden(camera: Object3D | undefined) {
       opacity = amount;
       raysOpacity = raysAmount * amount;
       applyOpacity();
-      for (const m of petalMats) m.opacity = amount;
       mesh.visible = amount > 0.01;
     },
     hide() {
@@ -140,8 +114,6 @@ export function buildPlayerGarden(camera: Object3D | undefined) {
       }
       atlas?.dispose();
       geometry.dispose();
-      petalTex.dispose();
-      for (const m of petalMats) m.dispose();
     },
   };
 }
