@@ -24,7 +24,7 @@ export function HudXp({ delayMs = 5500 }: { delayMs?: number }) {
   if (!running) return null;
   return (
     <div className="hud-xp" aria-label={`${value} XP`}>
-      <span className="hud-xp__star" aria-hidden="true">✦</span>
+      <img className="hud-xp__star" src={`${import.meta.env.BASE_URL}assets/zero/ui/xp.webp`} width={16} height={16} alt="" />
       <span className="hud-xp__value">{value}</span>
       <span className="hud-xp__unit">XP</span>
     </div>

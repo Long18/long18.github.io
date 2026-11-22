@@ -5,7 +5,7 @@
 .hud-xp {
   position: absolute;
   top: 16px;
-  right: 168px; /* left of the language pill */
+  right: 20px;
   z-index: var(--z-hud);
   display: flex;
   align-items: center;
