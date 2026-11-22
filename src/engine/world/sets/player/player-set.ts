@@ -54,13 +54,17 @@ const factory: WorldSetFactory = {
     const skyTex = skyGradient();
     const skyMat = new MeshBasicMaterial({ map: skyTex, fog: false, side: BackSide });
     const field = new Mesh(fieldGeo, skyMat);
+    // Zero's stage-1 background crossfades from its cyan to plain white over t 0.1-0.5, before the garden
+    const whiteGeo = new SphereGeometry(89, 24, 16);
+    const whiteMat = new MeshBasicMaterial({ color: 0xffffff, fog: false, side: BackSide, transparent: true, opacity: 0, depthWrite: false });
+    const white = new Mesh(whiteGeo, whiteMat);
     const floorGeo = new PlaneGeometry(200, 200);
     const floor = new Mesh(floorGeo, fieldMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
     const garden = buildPlayerGarden();
     const portal = buildPortal();
-    root.add(field, floor, garden.mesh, hands.root, coins.ring, portal.mesh);
+    root.add(field, white, floor, garden.mesh, hands.root, coins.ring, portal.mesh);
     const texts = buildZeroTexts(STAGE1_TEXTS, ctx.camera);
     const anchor = new Vector3(0.966, 0.847, 0.395); // GreenHandRig, until the file arrives
     return {
@@ -79,6 +83,7 @@ const factory: WorldSetFactory = {
         garden.show(show);
         floor.visible = show < 0.4;
         fieldMat.color.copy(MINT).lerp(GRASS, show);
+        whiteMat.opacity = beatWindow(t, 0.1, 0.5) * (1 - show);
       },
       shown: (on) => texts.shown(on),
       dispose() {
@@ -92,6 +97,8 @@ const factory: WorldSetFactory = {
         floorGeo.dispose();
         fieldMat.dispose();
         skyMat.dispose();
+        whiteGeo.dispose();
+        whiteMat.dispose();
         skyTex.dispose();
       },
     };

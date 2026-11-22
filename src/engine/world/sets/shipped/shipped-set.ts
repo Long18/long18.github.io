@@ -1,4 +1,6 @@
-import { BackSide, Color, Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { BackSide, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader } from 'three';
+
+import { zeroUrl } from '../../zero/zero-assets';
 
 import { shippedProgress } from '../../../stages/shipped/shipped-camera';
 import { buildVideoPlane } from '../../props/zero-video-plane';
@@ -31,8 +33,17 @@ const factory: WorldSetFactory = {
     onCamera.name = 'shipped-on-camera';
     const curtain = buildVideoPlane('stage2_background_video-desktop.mp4', 80, 45);
     curtain.mesh.position.z = -40;
+    // from t 0.85 the curtain gives way to Zero's dark green leather, tiled 8 times (the start of stage 3)
+    const leather = new TextureLoader().load(zeroUrl('textures/stage2_background2.webp'));
+    leather.colorSpace = SRGBColorSpace;
+    leather.wrapS = leather.wrapT = RepeatWrapping;
+    leather.repeat.set(8, 8 * (45 / 80));
+    const leatherGeo = new PlaneGeometry(80, 45);
+    const leatherMat = new MeshBasicMaterial({ map: leather, transparent: true, opacity: 0, fog: false });
+    const leatherPlane = new Mesh(leatherGeo, leatherMat);
+    leatherPlane.position.z = -39.9;
     const shards = buildShards();
-    onCamera.add(curtain.mesh, shards.root);
+    onCamera.add(curtain.mesh, leatherPlane, shards.root);
     ctx.camera?.add(onCamera);
     const texts = buildZeroTexts(STAGE2_TEXTS, ctx.camera);
     curtain.setVisible(true); // a set is built shown; the host calls `shown(false)` when it builds it hidden
@@ -41,6 +52,9 @@ const factory: WorldSetFactory = {
       update(t, time) {
         if (ctx.ground) ctx.ground.visible = false; // the curtain fills the frame
         hand.progress(shippedProgress(t));
+        const r = Math.min(1, Math.max(0, (t - 0.85) / 0.15));
+        hand.opacity(1 - r);
+        leatherMat.opacity = Math.min(1, Math.max(0, (t - 0.93) / 0.07));
         shards.update(t, time);
         texts.update(t, time);
       },
@@ -53,6 +67,9 @@ const factory: WorldSetFactory = {
         onCamera.removeFromParent();
         texts.dispose();
         curtain.dispose();
+        leather.dispose();
+        leatherGeo.dispose();
+        leatherMat.dispose();
         shards.dispose();
         hand.dispose();
         skyGeo.dispose();

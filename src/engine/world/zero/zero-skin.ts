@@ -55,6 +55,10 @@ export function buildSkinnedHand(file: string, keys: readonly number[], cells: r
     root,
     rig,
     progress,
+    /** Fades the whole hand (Zero fades stage 2's hand out over its last 15%). */
+    opacity(o: number) {
+      skin.opacity = o;
+    },
     /** The atlas, shared with anything else that needs it (owned by this hand). */
     atlas: () => atlas,
     dispose() {
