@@ -4,6 +4,7 @@ import { loadZeroAtlas } from '../../zero/zero-ktx2';
 import { buildClippings } from './stack-clippings';
 import { BURN_FRAG, BURN_VERT } from './stack-burn-shader';
 import { buildEmbers } from './stack-embers';
+import { buildTunnel } from './stack-tunnel';
 
 /** Zero's bills are 0.345 x 0.15 units seen from 0.19 away; this set works 20x larger. */
 export const MONEY_SCALE = 20;
@@ -74,6 +75,10 @@ export function buildMoney() {
   });
   const embers = buildEmbers(MONEY_SCALE);
   root.add(embers.points);
+  // Zero's camera looks +z down the tunnel; this one looks -z, so the tunnel is turned round
+  const tunnel = buildTunnel(MONEY_SCALE);
+  tunnel.root.rotation.y = Math.PI;
+  root.add(tunnel.root);
   const clippings = buildClippings();
   clippings.root.scale.setScalar(1 / MONEY_SCALE); // the clippings are laid out in world units
   clippings.root.position.set(0, -1.9 / MONEY_SCALE, 0);
@@ -111,7 +116,11 @@ export function buildMoney() {
         );
       }
       embers.update(time, Math.min(hv(t, 0, 0.05), 1 - hv(t, 0.2, 0.35)));
-      clippings.show(hv(t, 0.45, 0.6));
+      // the tunnel comes at the camera as Zero's camera falls into it: distance 25 - 22.5 a, a = hv(t, 0.35, 1)
+      const a = hv(t, 0.35, 1);
+      tunnel.root.position.z = 12.5 / MONEY_SCALE - (25 - 22.5 * a);
+      tunnel.update(t >= 0.85, time);
+      clippings.show(hv(t, 0.45, 0.6) * (1 - hv(t, 0.8, 0.85)));
       clippings.update(time);
     },
     dispose() {
@@ -120,6 +129,7 @@ export function buildMoney() {
       geometry.dispose();
       for (const b of bills) b.material.dispose();
       embers.dispose();
+      tunnel.dispose();
       clippings.dispose();
       root.clear();
     },

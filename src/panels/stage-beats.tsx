@@ -32,7 +32,7 @@ export function StageBeats({ beats, t, centered = false }: { beats: BeatItem[]; 
               '--depth-y': `${depthOffset(rect.top + rect.height / 2, height, DEPTH_K[beat.slot])}px`,
             } as CSSProperties}
           >
-            <BeatText text={beat.text} />
+            <BeatText text={beat.text} lines={!centered} />
           </p>
         );
       })}
