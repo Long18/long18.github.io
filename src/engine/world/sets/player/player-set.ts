@@ -62,9 +62,9 @@ const factory: WorldSetFactory = {
     const floor = new Mesh(floorGeo, fieldMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
-    const garden = buildPlayerGarden();
+    const garden = buildPlayerGarden(ctx.camera);
     const portal = buildPortal();
-    root.add(field, white, floor, garden.mesh, hands.root, coins.ring, portal.mesh);
+    root.add(field, white, floor, hands.root, coins.ring, portal.mesh);
     const texts = buildZeroTexts(STAGE1_TEXTS, ctx.camera);
     const anchor = new Vector3(0.966, 0.847, 0.395); // GreenHandRig, until the file arrives
     return {
@@ -80,12 +80,15 @@ const factory: WorldSetFactory = {
         coins.update(t, time, anchor, speed);
         const show = beatWindow(t, 0.5, 0.7);
         if (ctx.ground) ctx.ground.visible = show < 0.4; // the garden picture reaches below the horizon
-        garden.show(show);
+        garden.show(show, beatWindow(t, 0.3, 1));
         floor.visible = show < 0.4;
         fieldMat.color.copy(MINT).lerp(GRASS, show);
         whiteMat.opacity = beatWindow(t, 0.1, 0.5) * (1 - show);
       },
-      shown: (on) => texts.shown(on),
+      shown(on) {
+        texts.shown(on);
+        if (!on) garden.hide();
+      },
       dispose() {
         texts.dispose();
         portal.dispose();
