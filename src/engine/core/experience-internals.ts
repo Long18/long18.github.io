@@ -6,7 +6,7 @@ import type { StageEnterHold } from './stage-enter-hold';
 import type { Scroll } from './scroll';
 import type { Phase } from './snapshot';
 
-const STAGE_HOLD_MS = 1500;
+const STAGE_HOLD_MS = 3000; // Zero's `holdDuration`
 
 export function syncExperienceScrollClamp(
   scroll: Scroll,

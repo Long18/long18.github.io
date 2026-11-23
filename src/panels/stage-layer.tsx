@@ -17,7 +17,7 @@ export function StageLayer() {
 
   return (
     <>
-      <StageCurtain key={stageId} stageId={stageId} title={view.title} />
+      {Number(stageId) > 4 ? <StageCurtain key={stageId} stageId={stageId} title={view.title} /> : null}
       <div className="layer layer--content" data-stage={stageId}>
         {view.kind === 'explore' ? (
           <ExploreLayer view={view} />

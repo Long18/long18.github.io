@@ -36,7 +36,7 @@ describe('stage advance', () => {
     expect(exp.snapshot().stageId).toBe('1');
     expect(exp.snapshot().gate).not.toBeNull();
     exp.apply({ type: 'holdStart' });
-    for (let i = 0; i < 120; i += 1) {
+    for (let i = 0; i < 200; i += 1) {
       exp.step(16.7);
       vi.advanceTimersByTime(17);
     }

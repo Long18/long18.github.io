@@ -12,7 +12,8 @@ export function createHandoverDriver(reducedMotion: boolean, style: CSSStyleDecl
     /** Once per frame: step the motion from the snapshot, write the CSS variables, bend `shot`. Nothing moves under reduced motion. */
     frame(snap: ExperienceSnapshot, dt: number, shot: CameraShot): void {
       if (reducedMotion) return;
-      const input = { running: snap.phase === 'running', index: snap.stageIndex, local: snap.localProgress, hold: snap.gate?.holdProgress ?? 0 };
+      // Zero's stages 1 to 4 hand over inside the world (D43); the veil and rise only serve the explorer
+      const input = { running: snap.phase === 'running' && snap.stageIndex > 3, index: snap.stageIndex, local: snap.localProgress, hold: snap.gate?.holdProgress ?? 0 };
       applyVars(style, { ...motionVars(stepMotion(motion, input, dt)), '--scroll-velocity': velocityVar(snap.scrollVelocity) });
       handoverShot(shot, motion);
     },

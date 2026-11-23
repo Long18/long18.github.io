@@ -6,6 +6,7 @@ import { shippedProgress } from '../../../stages/shipped/shipped-camera';
 import { buildVideoPlane } from '../../props/zero-video-plane';
 import { buildSkinnedHand } from '../../zero/zero-skin';
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
+import { buildShippedGate } from './shipped-gate';
 import { buildShards } from './shipped-shards';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE2_TEXTS } from '../../zero/zero-text-specs';
@@ -46,11 +47,16 @@ const factory: WorldSetFactory = {
     onCamera.add(curtain.mesh, leatherPlane, shards.root);
     ctx.camera?.add(onCamera);
     const texts = buildZeroTexts(STAGE2_TEXTS, ctx.camera);
+    const gate = buildShippedGate(ctx.camera);
+    gate.arm(true);
+    let lastTime = 0;
     curtain.setVisible(true); // a set is built shown; the host calls `shown(false)` when it builds it hidden
     return {
       root,
       update(t, time) {
         if (ctx.ground) ctx.ground.visible = false; // the curtain fills the frame
+        gate.update(t, Math.min(0.1, Math.max(0, time - lastTime)));
+        lastTime = time;
         hand.progress(shippedProgress(t));
         const r = Math.min(1, Math.max(0, (t - 0.85) / 0.15));
         hand.opacity(1 - r);
@@ -60,11 +66,13 @@ const factory: WorldSetFactory = {
       },
       shown(on) {
         onCamera.visible = on;
+        gate.arm(on);
         texts.shown(on);
         curtain.setVisible(on);
       },
       dispose() {
         onCamera.removeFromParent();
+        gate.dispose();
         texts.dispose();
         curtain.dispose();
         leather.dispose();

@@ -10,6 +10,7 @@ import { buildPlayerGarden } from './player-garden';
 import { buildPlayerHands } from './player-hands';
 import { buildPetals } from './player-petals';
 import { buildPortal } from './player-portal';
+import { buildZeroGrade } from '../../zero/zero-grade';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE1_TEXTS } from '../../zero/zero-text-specs';
 
@@ -66,6 +67,10 @@ const factory: WorldSetFactory = {
     const garden = buildPlayerGarden(ctx.camera);
     const petals = buildPetals(ctx.camera);
     let lastTime = 0;
+    // Zero's hold: a mint ripple speeds up from the centre while the frame sinks to red and black (`_driveGateRipple`)
+    const grade = buildZeroGrade(ctx.camera);
+    let rippleTime = 0;
+    let rippleFade = 0;
     const portal = buildPortal();
     root.add(field, white, floor, hands.root, coins.ring, portal.mesh);
     const texts = buildZeroTexts(STAGE1_TEXTS, ctx.camera);
@@ -75,8 +80,16 @@ const factory: WorldSetFactory = {
       update(t, time, hold = 0, speed = 0) {
         garden.tick();
         // Zero's petals show from t 0.25 and swirl in over t 0.25-0.85
-        petals.update(beatWindow(t, 0.25, 0.85), Math.min(0.1, Math.max(0, time - lastTime)), t > 0.25);
+        const dt = Math.min(0.1, Math.max(0, time - lastTime));
+        petals.update(beatWindow(t, 0.25, 0.85), dt, t > 0.25);
         lastTime = time;
+        if (hold > 0) {
+          rippleTime += dt;
+          rippleFade = 1;
+        } else rippleFade = Math.max(0, rippleFade - dt / 0.5); // a cancelled hold fades the ripple over 0.5 s
+        if (rippleFade === 0) rippleTime = 0;
+        const intensity = (0.4 + 0.6 * hold) * rippleFade;
+        grade.set(1 - hold, 0.85 * hold, intensity * 0.15, rippleTime, 0.75 - 0.55 * hold);
         texts.update(t, time);
         portal.update(t, time);
         // the stage scrubs frames 0..390; the hold gate plays 390..557, as on the original page
@@ -94,12 +107,14 @@ const factory: WorldSetFactory = {
       shown(on) {
         texts.shown(on);
         if (!on) {
+          grade.hide();
           garden.hide();
           petals.mesh.visible = false;
         }
       },
       dispose() {
         texts.dispose();
+        grade.dispose();
         portal.dispose();
         petals.dispose();
         if (ctx.ground) ctx.ground.visible = true;
