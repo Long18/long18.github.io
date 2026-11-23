@@ -6,7 +6,7 @@ import type { StageEnterHold } from './stage-enter-hold';
 import type { Scroll } from './scroll';
 import type { Phase } from './snapshot';
 
-const STAGE_HOLD_MS = 3000; // Zero's `holdDuration`
+const STAGE_HOLD_S = 3; // Zero's default `holdDuration`
 
 export function syncExperienceScrollClamp(
   scroll: Scroll,
@@ -35,11 +35,11 @@ export function onExperienceStageChanged(
 }
 
 export function ensureStageEndHold(
-  endsWithHold: boolean,
+  segment: { end: string; holdSeconds?: number },
   stageHold: HoldTimeline | null,
 ): HoldTimeline | null {
-  if (!endsWithHold) return null;
-  return stageHold ?? createHold({ duration: STAGE_HOLD_MS / 1000 });
+  if (segment.end !== 'hold') return null;
+  return stageHold ?? createHold({ duration: segment.holdSeconds ?? STAGE_HOLD_S });
 }
 
 export function passOpeningGate(

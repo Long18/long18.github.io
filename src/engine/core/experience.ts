@@ -186,7 +186,7 @@ export class Experience {
   }
 
   private ensureStageHold(): HoldTimeline | null {
-    this.stageHold = ensureStageEndHold(this.locate().segment.end === 'hold', this.stageHold);
+    this.stageHold = ensureStageEndHold(this.locate().segment, this.stageHold);
     return this.stageHold;
   }
 

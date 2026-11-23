@@ -8,15 +8,17 @@ export type Segment = {
   end: SegmentEnd;
   sceneTone: SceneTone;
   cover: string | null;
+  /** Seconds the end hold takes to fill (Zero: 3 for stage 1, 1.5 for stage 3). */
+  holdSeconds?: number;
 };
 
 const NARROW_SCALE = 0.7;
 
 /** Stage lengths in vh, Zero's own (stage 1 175, stage 2 250, stage 3 325, stage 4 368; D41). Stage 5 is the end, with no scroll of its own. */
 export const SEGMENTS: readonly Segment[] = [
-  { id: '1', length: 175, end: 'hold', sceneTone: 'light', cover: 'shatter' },
+  { id: '1', length: 175, end: 'hold', sceneTone: 'light', cover: 'shatter', holdSeconds: 3 },
   { id: '2', length: 250, end: 'run', sceneTone: 'dark', cover: 'paper' },
-  { id: '3', length: 325, end: 'hold', sceneTone: 'dark', cover: 'tunnel' },
+  { id: '3', length: 325, end: 'hold', sceneTone: 'dark', cover: 'tunnel', holdSeconds: 1.5 },
   { id: '4', length: 368, end: 'auto', sceneTone: 'light', cover: 'cut' },
   { id: '5', length: 0, end: 'explore', sceneTone: 'light', cover: null },
 ];
