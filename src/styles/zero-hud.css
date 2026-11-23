@@ -148,46 +148,8 @@ html.zero-cursor * {
   cursor: none !important;
 }
 
-/* ---------- 1:1 with Zero (D43): no language pill; the beta note floats 10 px above the dock ---------- */
+/* ---------- 1:1 with Zero (D43): no language pill and no beta note (owner, 2026-11-27) ---------- */
 .hud .hud__top-right .hud-pill {
-  display: none;
-}
-.hud-beta {
-  position: absolute;
-  left: 50%;
-  bottom: 82px;
-  translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 8px 8px 8px 14px;
-  border-radius: 999px;
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: white;
-  background: color-mix(in srgb, black 30%, transparent);
-  backdrop-filter: blur(5px);
-  white-space: nowrap;
-  pointer-events: auto;
-}
-.hud-beta__link {
-  display: inline-grid;
-  place-items: center;
-  height: 26px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: white;
-  color: var(--color-ink);
-  text-decoration: none;
-  transition: translate 0.2s;
-}
-.hud-beta__link:hover {
-  translate: 0 -1px;
-}
-.hud:is([data-state='menu']) .hud-beta {
   display: none;
 }
 .hud .dock .dock__logo {
