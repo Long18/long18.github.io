@@ -70,8 +70,8 @@
   text-shadow: none;
 }
 
-/* stage 4: the career line is the centred text; the old ink cards are not part of Zero's look */
-.timeline__tips {
+/* stage 4: the old ink cards are not part of Zero's look (scoped so it beats timeline.css, which loads later) */
+.timeline .timeline__tips {
   display: none;
 }
 

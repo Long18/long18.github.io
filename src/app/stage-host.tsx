@@ -17,10 +17,9 @@ import { trackPointer } from './track-pointer';
 import { nextStageViewId } from './next-stage-view-id';
 import { stageFor } from './stage-for';
 import { WorldCanvas } from './world-canvas';
+import { ZeroFloorBackdrop } from '../panels/zero-floor-backdrop';
 
-const CoverLayer = lazy(() =>
-  import('../engine/stages/covers/cover-layer').then((m) => ({ default: m.CoverLayer })),
-);
+const CoverLayer = lazy(() => import('../engine/stages/covers/cover-layer').then((m) => ({ default: m.CoverLayer })));
 
 const NO_ACTORS: readonly ActorPose[] = [];
 
@@ -190,6 +189,7 @@ export function StageHost() {
 
   return (
     <>
+      <ZeroFloorBackdrop />
       <WorldCanvas tier={tier} onLayer={onLayer} />
       <div ref={ref} className="stage-host" aria-hidden="true" />
       <Suspense fallback={null}>

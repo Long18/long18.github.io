@@ -1,0 +1,8 @@
+/* Under the world canvas (z-scene - 1), which clears to transparent in stage 4. */
+.zero-floor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-scene) - 2);
+  pointer-events: none;
+  background: var(--color-paper-sunk);
+}

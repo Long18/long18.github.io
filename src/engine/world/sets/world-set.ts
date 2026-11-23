@@ -10,6 +10,8 @@ export type WorldSetContext = {
   ground?: { visible: boolean };
   /** The world camera (in the scene graph); children follow it like screen-space layers. */
   camera?: Object3D;
+  /** The canvas clear alpha (1 by default); a set at 0 lets the page under the canvas show where it draws nothing. */
+  clear?: { alpha: number };
 };
 
 /** A stage's 3D subject. Built once on first show, kept while the world lives, hidden when another stage shows. */

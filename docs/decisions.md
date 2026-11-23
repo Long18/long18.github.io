@@ -63,6 +63,7 @@ One row per decision. A decision is added here in the same change that acts on i
 
 | D43 | 2026-11-27 | Stages | Port Zero University 1:1 first, personalise later: stages 1 to 4, the loader, the gate and the HUD copy Zero's page exactly, including its own text sprites (`texts.ktx2` with its reveal shader, `src/engine/world/zero/zero-text-specs.ts`) instead of the owner's stage copy, and its scene coordinates, cameras, shaders and timings read from the original page's source. The owner's copy stays on the plain pages; a personalisation plan comes after the port. Amends the copy rule of D41 | Owner decision 2026-11-27 |
 | D44 | 2026-11-27 | Stages | Zero's stages 1 to 4 hand over inside the world, as on the original page: the paper veil, rise, recul, camera dolly and `StageCurtain` of the neuv-style handover no longer play there (`createHandoverDriver` treats those stages as not running) and stay for the explorer. The stage holds last Zero's 3 s (stage 1) and 1.5 s (stage 3), set per segment. Follows D43 | Owner decision 2026-11-27 (D43) |
+| D45 | 2026-11-27 | Stages | Behind `Introducing` and the rest of stage 4, the clouds part onto the owner's project card floor instead of Zero's aerial city (`world.ktx2` is no longer loaded); the floor is the explorer's own `CardFloor`, drawn under a transparent world canvas. Amends D43 | Owner decision 2026-11-27 |
 
 ## Known gaps
 

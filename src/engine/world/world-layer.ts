@@ -22,18 +22,19 @@ export type WorldRenderer = {
   setSize(w: number, h: number, updateStyle?: boolean): void;
   render(scene: Scene, camera: PerspectiveCamera): void;
   dispose(): void;
+  setClearAlpha?(alpha: number): void;
 };
 
 export type WorldLayerOptions = {
   tier: 'high' | 'medium' | 'low';
   makeRenderer?: (canvas: HTMLCanvasElement) => WorldRenderer;
-  sets?: Omit<WorldSetContext, 'tier' | 'ground' | 'camera'>;
+  sets?: Omit<WorldSetContext, 'tier' | 'ground' | 'camera' | 'clear'>;
 };
 
 type Actor = { person: JellyPerson; slot: PropSlot };
 
 const webgl = (canvas: HTMLCanvasElement): WorldRenderer => {
-  const r = new WebGLRenderer({ canvas, antialias: true });
+  const r = new WebGLRenderer({ canvas, antialias: true, alpha: true }); // alpha: a set may let the page show through
   r.setClearColor(0xf4f3ef, 1);
   return r;
 };
@@ -60,7 +61,8 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
   scene.add(camera); // sets may hang screen-space layers on it (Zero parents its shards and backdrops to the camera)
   const kit = createJellyKit(!low);
   const props = createPropKit();
-  const sets = opts.sets ? createSetHost(scene, { ...opts.sets, tier: opts.tier, ground, camera }) : null;
+  const clear = { alpha: 1 };
+  const sets = opts.sets ? createSetHost(scene, { ...opts.sets, tier: opts.tier, ground, camera, clear }) : null;
   const lateTextures =
     typeof (renderer as WebGLRenderer).initTexture === 'function'
       ? createLateTextureWarmer(renderer as WebGLRenderer, scene)
@@ -171,6 +173,7 @@ export function createWorldLayer(canvas: HTMLCanvasElement, opts: WorldLayerOpti
       if (n === 0 && drawn === 0 && !sets) return;
       drawn = n;
       lateTextures?.step();
+      renderer.setClearAlpha?.(clear.alpha);
       renderer.render(scene, camera);
     },
     resize,
