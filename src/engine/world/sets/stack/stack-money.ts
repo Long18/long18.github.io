@@ -105,7 +105,8 @@ export function buildMoney() {
     .catch(() => {});
   return {
     root,
-    update(t: number, time: number) {
+    /** `hold` is the end gate's progress: Zero pulls its camera 1.5 back by smoothstep(hold) and speeds the tunnel pulse. */
+    update(t: number, time: number, hold = 0) {
       const r = Math.min(t / 0.35, 1);
       for (const [i, b] of bills.entries()) {
         const u = b.material.uniforms;
@@ -125,9 +126,10 @@ export function buildMoney() {
       embers.update(time, Math.min(hv(t, 0, 0.05), 1 - hv(t, 0.2, 0.35)));
       const a = hv(t, 0.35, 1);
       const camLocal = 0.19 + (2 - 0.19) * r; // this camera, in the money group's units (see stackCameraPath)
-      const camZero = t <= 0.35 ? camLocal : 2 + 90 * a;
+      const zoom = hold * hold * (3 - 2 * hold);
+      const camZero = t <= 0.35 ? camLocal : 2 + 90 * a - 1.5 * zoom;
       flight.position.z = camLocal + camZero - a * 67.5;
-      tunnel.update(t >= 0.85, time);
+      tunnel.update(t >= 0.85, time, zoom, t <= 0.35 ? camLocal : 2 + 90 * a, a * 67.5);
       certificates.update(t, time);
       clippings.update(t, time);
     },

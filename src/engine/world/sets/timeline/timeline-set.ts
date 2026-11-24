@@ -25,11 +25,20 @@ const factory: WorldSetFactory = {
     const clouds = buildClouds();
     const texts = buildZeroTexts(STAGE4_TEXTS, ctx.camera);
     root.add(sheet, clouds.root);
+    // Zero's arrival flash: the foreground goes from white to clear in 0.3 s (power2.out), over clouds and all
+    const flashGeo = new PlaneGeometry(4, 4);
+    const flashMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false });
+    const flash = new Mesh(flashGeo, flashMat);
+    flash.position.z = -0.5;
+    flash.renderOrder = 1000;
+    flash.frustumCulled = false;
+    ctx.camera?.add(flash);
     let arrived = -1;
     const shown = (on: boolean) => {
       texts.shown(on);
       arrived = -1;
       if (!on && ctx.clear) ctx.clear.alpha = 1;
+      if (!on) flash.visible = false;
     };
     return {
       root,
@@ -38,6 +47,9 @@ const factory: WorldSetFactory = {
         if (ctx.clear) ctx.clear.alpha = 0;
         if (arrived < 0) arrived = time;
         sheetMat.opacity = ctx.reducedMotion ? 0 : 1 - Math.min(1, (time - arrived) / 3.5); // no clock under reduced motion
+        const f = ctx.reducedMotion ? 1 : Math.min(1, (time - arrived) / 0.3);
+        flashMat.opacity = (1 - f) * (1 - f);
+        flash.visible = flashMat.opacity > 0.001;
         clouds.update(t, time, speed);
         texts.update(t, time);
       },
@@ -46,6 +58,9 @@ const factory: WorldSetFactory = {
         shown(false);
         texts.dispose();
         clouds.dispose();
+        flash.removeFromParent();
+        flashGeo.dispose();
+        flashMat.dispose();
         sheetGeo.dispose();
         sheetMat.dispose();
         root.clear();

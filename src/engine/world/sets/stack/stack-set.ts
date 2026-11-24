@@ -30,11 +30,12 @@ const factory: WorldSetFactory = {
   build(ctx: WorldSetContext): WorldSet {
     const root = new Group();
     root.name = 'set-stack';
-    const skyGeo = new SphereGeometry(780, 24, 16);
+    const skyGeo = new SphereGeometry(740, 24, 16); // the camera stands up to 40 from the centre; 780 crossed the far plane (800)
     const skyMat = new MeshBasicMaterial({ color: new Color(34 / 255, 52 / 255, 42 / 255), fog: false, side: BackSide });
     const backTex = backdropTexture();
     const backGeo = new PlaneGeometry(1100, 620);
-    const backMat = new MeshBasicMaterial({ map: backTex, fog: false, depthWrite: false });
+    const backMat = new MeshBasicMaterial({ map: backTex, fog: false, depthWrite: false, transparent: true });
+    const RIM = new Color(34 / 255, 52 / 255, 42 / 255);
     const back = new Mesh(backGeo, backMat);
     back.position.set(0, 1.9, -500); // behind the stage-3 flight, well inside the sky sphere so it is never cut by it
     const money = buildMoney();
@@ -42,9 +43,13 @@ const factory: WorldSetFactory = {
     root.add(new Mesh(skyGeo, skyMat), back, money.root);
     return {
       root,
-      update(t, time) {
+      update(t, time, hold) {
         if (ctx.ground) ctx.ground.visible = false; // the backdrop fills the frame
-        money.update(t, time);
+        money.update(t, time, hold);
+        // Zero's backdrop goes from 1 to 0 over t 0.55-0.7, leaving black behind the tunnel
+        const fade = 1 - Math.min(1, Math.max(0, (t - 0.55) / 0.15));
+        backMat.opacity = fade;
+        skyMat.color.copy(RIM).multiplyScalar(fade);
         texts.update(t, time);
       },
       shown: (on) => texts.shown(on),
