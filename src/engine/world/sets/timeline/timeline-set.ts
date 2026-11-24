@@ -50,6 +50,9 @@ const factory: WorldSetFactory = {
         const f = ctx.reducedMotion ? 1 : Math.min(1, (time - arrived) / 0.3);
         flashMat.opacity = (1 - f) * (1 - f);
         flash.visible = flashMat.opacity > 0.001;
+        // Zero scales the stage 4 text group from 0 to 1 over 2 s (power2.out) as the stage opens
+        const g = ctx.reducedMotion ? 1 : Math.min(1, (time - arrived) / 2);
+        texts.root.scale.setScalar(Math.max(0.001, 1 - (1 - g) * (1 - g)));
         clouds.update(t, time, speed);
         texts.update(t, time);
       },
