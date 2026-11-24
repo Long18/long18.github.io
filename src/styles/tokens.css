@@ -122,6 +122,8 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* beats and reveals arriving */
+  --ease-power2-in-out: cubic-bezier(0.45, 0, 0.55, 1); /* GSAP power2.inOut, Zero's loader swap */
+  --ease-power3-in: cubic-bezier(0.55, 0, 0.67, 0); /* GSAP power3.in, Zero's loader exit */
   --duration-page-out: 240ms; /* page change: old page leaves */
   --duration-fly: 720ms; /* project cover flying to the hero */
   --duration-curtain: 1100ms; /* a curtain lifting off the screen */

@@ -1,33 +1,71 @@
-/* ---------- loader: Zero's deep green field with a white counter, fading out when the world is ready ---------- */
+/* ---------- loader: Zero's deep green field with a white counter, then the logo swap (Zero's canvas text `xO`) ---------- */
 .loader {
   position: fixed;
   inset: 0;
-  z-index: var(--z-overlay);
-  display: grid;
-  place-items: end start;
-  background: radial-gradient(ellipse 90% 70% at 50% 100%, var(--zero-green-0) 0%, var(--zero-green-1) 38%, var(--zero-green-2) 68%, var(--zero-green-3) 100%);
+  z-index: calc(var(--z-overlay) - 1); /* under the gate's frost, as Zero's counter sits in the scene under its frost pass */
   pointer-events: auto;
+}
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 70% at 50% 100%, var(--zero-green-0) 0%, var(--zero-green-1) 38%, var(--zero-green-2) 68%, var(--zero-green-3) 100%);
   transition: opacity var(--duration-slow) var(--ease-out);
 }
+/* Text 180/1080 of the screen height, 40/1920 from the left, baseline 40/1080 from the bottom. */
 .loader__body {
-  padding: var(--space-4);
+  position: absolute;
+  left: calc(100vw * 40 / 1920);
+  bottom: calc(100vh * 40 / 1080);
+  height: calc(100vh * 180 / 1080);
   font-family: var(--font-zero-sans);
+  font-size: calc(100vh * 180 / 1080);
+  font-weight: 700;
+  line-height: 1;
   color: var(--color-paper);
+  overflow: visible clip; /* the number and logo slide up through a one-line window */
+  transition:
+    translate 0.8s var(--ease-power3-in) 2.2s,
+    opacity 0.8s var(--ease-power3-in) 2.2s;
+}
+.loader__count,
+.loader__logo {
+  display: block;
+  transition:
+    translate 1s var(--ease-power2-in-out),
+    opacity 1s var(--ease-power2-in-out);
 }
 .loader__count {
-  font-size: clamp(3rem, 13svh, 6rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.loader[data-open] {
+.loader__logo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1em;
+  translate: 0 1em;
   opacity: 0;
+}
+.loader[data-open] {
   pointer-events: none;
   visibility: hidden;
-  transition:
-    opacity var(--duration-slow) var(--ease-out),
-    visibility 0s linear var(--duration-slow);
+  transition: visibility 0s linear 3s;
+}
+.loader[data-open]::before {
+  opacity: 0;
+}
+.loader[data-open] .loader__count {
+  translate: 0 -1em;
+  opacity: 0;
+}
+.loader[data-open] .loader__logo {
+  translate: 0 0;
+  opacity: 1;
+}
+/* 750 of Zero's 960 canvas px */
+.loader[data-open] .loader__body {
+  translate: -78vw 0;
+  opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .loader[data-open] {

@@ -1,7 +1,7 @@
 import type { Intent } from '../engine/core/snapshot';
 import { zeroUrl } from '../engine/world/zero/zero-assets';
 
-const FOG = '#3d7f6b';
+const FOG = 'rgb(96, 140, 126)';
 const RADIUS = 46;
 
 /** Paints the frost texture; a held pointer wipes a trail the ice slowly closes over; samples the held stroke for the circle gate. */
@@ -18,7 +18,7 @@ export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => 
     ctx.fillStyle = FOG;
     ctx.fillRect(0, 0, w, h);
     const scale = Math.max(w / image.width, h / image.height);
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = 0.7;
     ctx.globalCompositeOperation = 'screen';
     ctx.drawImage(image, (w - image.width * scale) / 2, (h - image.height * scale) / 2, image.width * scale, image.height * scale);
     ctx.globalAlpha = 1;

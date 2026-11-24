@@ -19,6 +19,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0.6; /* the hand and the loader field show through the ice, as Zero mixes its frost over the scene */
 }
 .zgate__dot {
   position: absolute;
@@ -47,7 +48,7 @@
   color: var(--color-paper);
   pointer-events: none;
 }
-/* The demo comet: a bright arc sweeps round a ring every two seconds until the player starts drawing. */
+/* Zero's demo comet (`zero-ring.ts` turns it and sets its trail): a handle runs round the ring until the player draws. */
 .zgate__ring {
   position: absolute;
   top: 50%;
@@ -58,11 +59,22 @@
   border-radius: 50%;
   background: conic-gradient(from 0deg, color-mix(in srgb, var(--color-paper) 85%, transparent) 0deg, transparent 40deg, transparent 360deg);
   mask: radial-gradient(circle, transparent 18.7vh, black 19.4vh 20.6vh, transparent 21.3vh);
-  animation: zgate-spin 2s linear infinite;
   pointer-events: none;
-  transition: opacity 0.5s;
+  transition: opacity 0.35s;
 }
-.zgate[data-drawing] .zgate__ring {
+.zgate__handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2vh;
+  height: 2vh;
+  margin: -1vh 0 0 -1vh;
+  border-radius: 50%;
+  background: color-mix(in srgb, white 90%, transparent);
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.zgate[data-drawing] :is(.zgate__ring, .zgate__handle) {
   opacity: 0;
 }
 .zgate__burst {
@@ -85,11 +97,6 @@
   mix-blend-mode: screen;
   pointer-events: none;
 }
-@keyframes zgate-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @keyframes zgate-burst {
   0% {
     opacity: 0;
@@ -101,8 +108,12 @@
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .zgate__ring {
-    animation: none;
-  }
+/* Zero's gate shows no name: the heading stays for assistive tech only (D43). */
+.press-start {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

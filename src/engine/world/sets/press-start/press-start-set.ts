@@ -1,10 +1,12 @@
-import { BackSide, Box3, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshMatcapMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3 } from 'three';
+import { BackSide, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshMatcapMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, type PerspectiveCamera } from 'three';
 
 import { disposeTree } from '../../props/dispose-tree';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
 import type { WorldSet, WorldSetFactory } from '../world-set';
 
-const HAND_HEIGHT = 3.6;
+const HAND_SCALE = 6; // Zero's `vO`: scale 6, 2 units along the pointer ray, eased 0.2 per frame
+const HAND_DISTANCE = 2;
+const ZERO_FOV = 30; // Zero's desktop camera (40 under 768 px); the hand is scaled up to keep its share of the frame under a wider fov
 
 /** The deep-green field with its light rim at the bottom, drawn once on a canvas. */
 function fieldTexture(): CanvasTexture {
@@ -26,10 +28,10 @@ function fieldTexture(): CanvasTexture {
   return t;
 }
 
-/** Zero's gate scene: the green hand frozen under the ice (the frost layer is DOM), on the loading screen's green field. */
+/** Zero's gate scene: the green hand under the ice following the pointer (the frost layer is DOM), on the loading screen's green field. */
 const factory: WorldSetFactory = {
   stageId: 'press-start',
-  build(): WorldSet {
+  build(ctx): WorldSet {
     const root = new Group();
     root.name = 'set-press-start';
     const field = fieldTexture();
@@ -48,7 +50,15 @@ const factory: WorldSetFactory = {
     const material = new MeshMatcapMaterial({ matcap });
     const zero = createZeroLoader();
     const hand = new Group();
-    root.add(hand);
+    ctx.camera?.add(hand); // placed in camera space, like Zero's unprojected pointer point
+    const pointer = { x: 0, y: 0 };
+    const onMove = (e: PointerEvent) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener('pointermove', onMove);
+    const target = new Vector3();
+    let placed = false;
     let alive = true;
     zero.loader.load(zeroUrl('models/loader_hand.glb'), (gltf) => {
       if (!alive) return disposeTree(gltf.scene);
@@ -59,22 +69,27 @@ const factory: WorldSetFactory = {
           mesh.frustumCulled = false;
         }
       });
-      const size = new Box3().setFromObject(gltf.scene).getSize(new Vector3());
-      if (size.x > size.y) gltf.scene.rotation.z = Math.PI / 2; // the arm lies sideways: stand it up
-      gltf.scene.updateMatrixWorld(true);
-      const box = new Box3().setFromObject(gltf.scene);
-      const k = HAND_HEIGHT / Math.max(box.getSize(new Vector3()).y, 0.001);
-      gltf.scene.scale.setScalar(k);
-      gltf.scene.position.set(-box.getCenter(new Vector3()).x * k, -box.min.y * k, -box.getCenter(new Vector3()).z * k);
       hand.add(gltf.scene);
     });
     return {
       root,
-      update(_t, time) {
-        hand.position.y = -0.4 + Math.sin(time * 0.6) * 0.05;
+      update() {
+        const cam = ctx.camera as PerspectiveCamera | undefined;
+        if (!cam?.isPerspectiveCamera) return;
+        const tan = Math.tan((cam.fov * Math.PI) / 360);
+        hand.scale.setScalar((HAND_SCALE * tan) / Math.tan((ZERO_FOV * Math.PI) / 360));
+        target.set(pointer.x * tan * cam.aspect, pointer.y * tan, -1).normalize().multiplyScalar(HAND_DISTANCE);
+        if (placed) hand.position.lerp(target, 0.2);
+        else hand.position.copy(target);
+        placed = true;
+      },
+      shown(on) {
+        hand.visible = on;
       },
       dispose() {
         alive = false;
+        window.removeEventListener('pointermove', onMove);
+        hand.removeFromParent();
         zero.dispose();
         matcap.dispose();
         material.dispose();

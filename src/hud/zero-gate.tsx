@@ -4,6 +4,7 @@ import { translate, type Locale } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
 import { zeroUrl } from '../engine/world/zero/zero-assets';
 import { startFrost } from './zero-frost';
+import { startRing } from './zero-ring';
 
 /** Zero's opening gate: frost over the screen, a label, and a pointer that wipes the ice; a drawn circle opens the page. */
 export function ZeroGate({ locale }: { locale: Locale }) {
@@ -16,7 +17,14 @@ export function ZeroGate({ locale }: { locale: Locale }) {
   useEffect(() => {
     const el = canvas.current;
     if (!el || open) return;
-    return startFrost(el, send);
+    const stopFrost = startFrost(el, send);
+    const ring = el.parentElement?.querySelector<HTMLElement>('.zgate__ring');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stopRing = ring && !still ? startRing(ring, el.parentElement?.querySelector<HTMLElement>('.zgate__handle') ?? null) : undefined;
+    return () => {
+      stopFrost();
+      stopRing?.();
+    };
   }, [shown, open, send]);
 
   if (phase === 'loading') return null;
@@ -25,6 +33,7 @@ export function ZeroGate({ locale }: { locale: Locale }) {
       <canvas ref={canvas} className="zgate__frost" aria-hidden="true" />
       <span className="zgate__dot" aria-hidden="true" />
       <div className="zgate__ring" aria-hidden="true" />
+      <span className="zgate__handle" aria-hidden="true" />
       <p className="zgate__label" role="status">
         {translate(locale, 'hud.gate.draw')}
       </p>
