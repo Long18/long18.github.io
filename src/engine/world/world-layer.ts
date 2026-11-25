@@ -16,7 +16,6 @@ import { createSetHost } from './sets/set-host';
 import type { WorldSetContext } from './sets/world-set';
 
 const ACTOR_WORLD_HEIGHT = 2;
-
 export type WorldRenderer = {
   setPixelRatio(ratio: number): void;
   setSize(w: number, h: number, updateStyle?: boolean): void;
@@ -44,6 +43,7 @@ const applyCamera = (camera: PerspectiveCamera, shot: CameraShot, aspect: number
   camera.aspect = aspect;
   camera.position.set(shot.position[0], shot.position[1], shot.position[2]);
   camera.lookAt(shot.target[0], shot.target[1], shot.target[2]);
+  if (shot.roll) camera.rotateZ(shot.roll);
   camera.updateProjectionMatrix();
 };
 

@@ -44,6 +44,7 @@ export function applyRig(
   const w = influence * amplitude;
   out.fov = shot.fov;
   out.fitAspect = shot.fitAspect;
+  out.roll = shot.roll;
   out.target[0] = shot.target[0];
   out.target[1] = shot.target[1];
   out.target[2] = shot.target[2];

@@ -5,6 +5,8 @@ export type CameraShot = {
   fov: number;
   /** Aspect the shot is composed for; narrower viewports widen the vertical fov so the horizontal view stays the same. */
   fitAspect?: number;
+  /** Roll about the view direction in radians, after aiming at the target (Zero's stage 3 turns its camera 90 degrees). */
+  roll?: number;
 };
 
 /** Vertical fov to render `shot` at `aspect`. */
