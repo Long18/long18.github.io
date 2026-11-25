@@ -70,7 +70,8 @@ export function runExperienceRunningStep(input: RunningStepInput): RunningStepRe
   }
 
   const gateBefore = gateShown;
-  gateShown = gateVisible(gateShown, input.locateLocal());
+  // only a stage that ends on a hold shows the hold control; run and auto stages carry on by themselves
+  gateShown = SEGMENTS[index]?.end === 'hold' && gateVisible(gateShown, input.locateLocal());
   if (gateBefore && !gateShown) {
     stageHoldingReset = true;
     stageHold?.reset();

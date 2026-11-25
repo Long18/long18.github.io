@@ -53,4 +53,37 @@ describe('stage advance', () => {
     settle(exp, 600);
     expect(exp.snapshot().stageId).toBe('5');
   });
+
+  it('shows the hold gate only on stages that end on a hold, not on the run or auto stages', () => {
+    const exp = runningExperience();
+    const gatesOn = new Set<string>();
+    const wheel = () => {
+      for (let i = 0; i < 400; i += 1) {
+        exp.apply({ type: 'scrollBy', delta: 24 });
+        exp.step(16.7);
+        const snap = exp.snapshot();
+        if (snap.gate) gatesOn.add(snap.stageId);
+      }
+    };
+    const hold = () => {
+      exp.apply({ type: 'holdStart' });
+      for (let i = 0; i < 200; i += 1) {
+        exp.step(16.7);
+        vi.advanceTimersByTime(17);
+      }
+      exp.apply({ type: 'holdEnd' });
+      settle(exp, 400);
+    };
+    wheel();
+    hold();
+    expect(exp.snapshot().stageId).toBe('2');
+    wheel();
+    wheel();
+    expect(exp.snapshot().stageId).toBe('3');
+    hold();
+    expect(exp.snapshot().stageId).toBe('4');
+    wheel();
+    wheel();
+    expect([...gatesOn].sort()).toEqual(['1', '3']);
+  });
 });
