@@ -1,4 +1,6 @@
-import { DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
+import { CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, type Texture } from 'three';
+
+import { zeroUrl } from '../../zero/zero-assets';
 
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
 import { buildCertificates } from './stack-certificates';
@@ -74,6 +76,15 @@ export function buildMoney() {
     root.add(mesh);
     return { row, mesh, material, seed: i * 0.33 };
   });
+  // Zero's portal disc: the stage-2 hand seen through the first bill, glued to it at (-0.022, 0, 0.01), gone by t 0.056
+  const handTex = new TextureLoader().load(zeroUrl('textures/stage3_money-hand.webp'));
+  handTex.colorSpace = SRGBColorSpace;
+  const discGeo = new CircleGeometry(0.06, 48);
+  const discMat = new MeshBasicMaterial({ map: handTex, transparent: true, depthWrite: false, fog: false, toneMapped: false });
+  const disc = new Mesh(discGeo, discMat);
+  disc.position.set(-0.022, 0, 0.01);
+  disc.scale.set(0.88, 1.05, 1);
+  bills[0]!.mesh.add(disc);
   const embers = buildEmbers(MONEY_SCALE);
   root.add(embers.points);
   /*
@@ -123,6 +134,8 @@ export function buildMoney() {
           b.row.r[2] * D + Math.sin(b.seed * 3.7 + r * 4) * 0.5 * k,
         );
       }
+      discMat.opacity = 1 - hv(t, 0, 0.056);
+      disc.visible = discMat.opacity > 0.001;
       embers.update(time, Math.min(hv(t, 0, 0.05), 1 - hv(t, 0.2, 0.35)));
       const a = hv(t, 0.35, 1);
       const camLocal = 0.19 + (2 - 0.19) * r; // this camera, in the money group's units (see stackCameraPath)
@@ -138,6 +151,9 @@ export function buildMoney() {
       sheet?.dispose();
       geometry.dispose();
       for (const b of bills) b.material.dispose();
+      handTex.dispose();
+      discGeo.dispose();
+      discMat.dispose();
       embers.dispose();
       tunnel.dispose();
       certificates.dispose();
