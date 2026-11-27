@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
@@ -31,8 +32,8 @@ export function HudDock({ locale }: HudDockProps) {
   return (
     <div className="dock ink-card">
       <ul className="dock__menu" id="dock-menu">
-        {MENU.map(([key, id]) => (
-          <li key={id}>
+        {MENU.map(([key, id], i) => (
+          <li key={id} style={{ '--i': i } as CSSProperties}>
             <Link to={menuHref(locale, id, resumeUrl)} onClick={closeMenu}>
               {translate(locale, key)}
             </Link>
@@ -62,18 +63,10 @@ export function HudDock({ locale }: HudDockProps) {
           aria-controls="dock-menu"
           onClick={toggleMenu}
         >
-          <svg
-            width="18"
-            height="12"
-            viewBox="0 0 18 12"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M2 3h14M2 9h14" />
-          </svg>
+          <span className="dock__bars" aria-hidden="true">
+            <span />
+            <span />
+          </span>
         </button>
       </div>
     </div>

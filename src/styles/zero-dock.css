@@ -1,0 +1,118 @@
+/*
+ * Zero's dock menu morph (Osmo-style, `spec-ui.md` 3.5): opening takes 0.65 s on Zero's osmoNav curve, the track widens by
+ * 104 px and grows to the menu, the burger crosses into an X (back.out) and the links rise in, 30 ms apart. Closing is
+ * Zero's quicker reverse: links out in 0.25 s, the track back in 0.45 s (power3.inOut), the bars in 0.3 s (power3.in).
+ */
+.hud .dock {
+  --menu-ink: var(--zero-menu-ink-light);
+  transition:
+    opacity var(--duration-theme),
+    width 0.45s var(--ease-in-out),
+    border-radius 0.45s var(--ease-in-out);
+}
+html[data-scene='dark'] .hud .dock {
+  --menu-ink: var(--zero-menu-ink-dark);
+}
+.hud[data-state='menu'] .dock {
+  width: min(calc(var(--dock-width) + 104px), calc(100vw - 2 * var(--edge-x)));
+  border-radius: 32px;
+  transition:
+    opacity var(--duration-theme),
+    width 0.65s var(--ease-osmo),
+    border-radius 0.65s var(--ease-osmo);
+}
+.hud .dock .dock__menu {
+  display: block;
+  max-height: 0;
+  overflow: hidden;
+  padding: 0;
+  visibility: hidden; /* out of the tab order once closed */
+  transition:
+    max-height 0.45s var(--ease-in-out),
+    padding 0.45s var(--ease-in-out),
+    visibility 0s linear 0.45s;
+}
+.hud[data-state='menu'] .dock .dock__menu {
+  max-height: 24rem;
+  padding: var(--space-2) 0;
+  visibility: visible;
+  transition:
+    max-height 0.65s var(--ease-osmo),
+    padding 0.65s var(--ease-osmo),
+    visibility 0s;
+}
+.hud .dock .dock__menu li {
+  overflow: hidden;
+}
+.hud .dock .dock__menu a {
+  padding: 11px 14px;
+  font-family: var(--font-zero-serif);
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--menu-ink);
+  opacity: 0;
+  translate: 0 10%;
+  transition:
+    opacity 0.25s var(--ease-out) calc((3 - var(--i, 0)) * 10ms),
+    translate 0.25s var(--ease-out) calc((3 - var(--i, 0)) * 10ms),
+    background 0.2s;
+}
+.hud .dock .dock__menu a:hover {
+  background: color-mix(in srgb, var(--menu-ink) 10%, transparent);
+}
+.hud[data-state='menu'] .dock .dock__menu a {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.6s var(--ease-out) calc(100ms + var(--i, 0) * 30ms),
+    translate 0.6s var(--ease-out) calc(100ms + var(--i, 0) * 30ms),
+    background 0.2s;
+}
+/* opening starts the links from a full line below */
+.hud:not([data-state='menu']) .dock .dock__menu a {
+  translate: 0 100%;
+}
+/* the burger: two 16 x 1.6 bars that cross */
+.dock__bars {
+  position: relative;
+  width: 16px;
+  height: 8px;
+}
+.dock__bars span {
+  position: absolute;
+  left: 0;
+  width: 16px;
+  height: 1.6px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    translate 0.3s var(--ease-power3-in),
+    rotate 0.3s var(--ease-power3-in);
+}
+.dock__bars span:first-child {
+  top: 0;
+}
+.dock__bars span:last-child {
+  bottom: 0;
+}
+.hud[data-state='menu'] .dock__bars span {
+  transition:
+    translate 0.4s var(--ease-back-out) 0.05s,
+    rotate 0.4s var(--ease-back-out) 0.05s;
+}
+.hud[data-state='menu'] .dock__bars span:first-child {
+  translate: 0 3.3px;
+  rotate: 45deg;
+}
+.hud[data-state='menu'] .dock__bars span:last-child {
+  translate: 0 -3.3px;
+  rotate: -45deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud .dock,
+  .hud .dock .dock__menu,
+  .hud .dock .dock__menu a,
+  .dock__bars span {
+    transition: none;
+  }
+}

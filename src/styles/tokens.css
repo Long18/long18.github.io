@@ -39,6 +39,8 @@
   --zero-dock-circle: #1a6e48; /* Zero's dock: the green logo circle, the dark pill and its text */
   --zero-dock-pill: #262424;
   --zero-dock-text: #fcfcfc;
+  --zero-menu-ink-dark: #e8e6e7; /* Zero's dock menu links on dark scenes and on light ones */
+  --zero-menu-ink-light: #1f1d1e;
   --zero-green-0: #d3f0e4; /* Zero University loading field, light to deep (docs/features/stages/zero-reference.md) */
   --zero-green-1: #4a9a82;
   --zero-green-2: #2d6d5b;
@@ -124,6 +126,8 @@
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* beats and reveals arriving */
   --ease-power2-in-out: cubic-bezier(0.45, 0, 0.55, 1); /* GSAP power2.inOut, Zero's loader swap */
   --ease-power3-in: cubic-bezier(0.55, 0, 0.67, 0); /* GSAP power3.in, Zero's loader exit */
+  --ease-osmo: cubic-bezier(0.625, 0.05, 0, 1); /* Zero's dock menu (CustomEase osmoNav) */
+  --ease-back-out: cubic-bezier(0.3, 1.8, 0.6, 1); /* GSAP back.out(2), Zero's burger cross */
   --duration-page-out: 240ms; /* page change: old page leaves */
   --duration-fly: 720ms; /* project cover flying to the hero */
   --duration-curtain: 1100ms; /* a curtain lifting off the screen */

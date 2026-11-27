@@ -16,6 +16,7 @@ import './styles/loader.css';
 import './styles/zero-gate.css';
 import './styles/zero-title.css';
 import './styles/zero-hud.css';
+import './styles/zero-dock.css';
 import './styles/zero-hold.css';
 import './styles/press-start.css';
 import './styles/player.css';
