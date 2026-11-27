@@ -6,6 +6,7 @@ import { loadZeroAtlas } from '../../zero/zero-ktx2';
 import { buildCertificates } from './stack-certificates';
 import { buildClippings } from './stack-clippings';
 import { BURN_FRAG, BURN_VERT } from './stack-burn-shader';
+import { buildDust } from './stack-dust';
 import { buildEmbers } from './stack-embers';
 import { buildTunnel } from './stack-tunnel';
 
@@ -99,7 +100,8 @@ export function buildMoney() {
   tunnel.root.position.z = 27;
   const certificates = buildCertificates();
   const clippings = buildClippings();
-  flight.add(tunnel.root, certificates.root, clippings.root);
+  const dust = buildDust(MONEY_SCALE);
+  flight.add(tunnel.root, certificates.root, clippings.root, dust.points);
   root.add(flight);
   let sheet: Texture | null = null;
   let alive = true;
@@ -144,6 +146,7 @@ export function buildMoney() {
       flight.position.z = camLocal + camZero - a * 67.5;
       tunnel.update(t >= 0.85, time, zoom, t <= 0.35 ? camLocal : 2 + 90 * a, a * 67.5);
       certificates.update(t, time);
+      dust.update(hv(t, 0.385, 0.455), time);
       clippings.update(t, time);
     },
     dispose() {
@@ -157,6 +160,7 @@ export function buildMoney() {
       embers.dispose();
       tunnel.dispose();
       certificates.dispose();
+      dust.dispose();
       clippings.dispose();
       root.clear();
     },
