@@ -95,6 +95,7 @@ const factory: WorldSetFactory = {
         // the stage scrubs frames 0..390; the hold gate plays 390..557, as on the original page
         const p = hold > 0 ? 0.7 + 0.3 * easeInOutCubic(hold) : playerFrame(t) / 557;
         hands.progress(p);
+        hands.idle(dt);
         hands.fancy.worldOf('GreenHandRig', anchor);
         coins.update(t, time, anchor, speed);
         const show = beatWindow(t, 0.5, 0.7);

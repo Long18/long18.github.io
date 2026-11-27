@@ -41,6 +41,11 @@ export function buildPlayerHands() {
       fancy.progress(p);
       human.progress(p);
     },
+    /** Zero's finger idle on both hands, after `progress`. */
+    idle(dt: number) {
+      fancy.idle(dt);
+      human.rig.idle(dt);
+    },
     dispose() {
       alive = false;
       fancy.dispose();
