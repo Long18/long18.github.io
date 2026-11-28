@@ -54,6 +54,8 @@ export function buildSkinnedHand(file: string, keys: readonly number[], cells: r
   return {
     root,
     rig,
+    /** The hand's skin material (stage 1 adds Zero's hold ripple to it). */
+    material: skin,
     progress,
     /** Fades the whole hand (Zero fades stage 2's hand out over its last 15%). */
     opacity(o: number) {

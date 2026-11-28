@@ -90,6 +90,8 @@ const factory: WorldSetFactory = {
         if (rippleFade === 0) rippleTime = 0;
         const intensity = (0.4 + 0.6 * hold) * rippleFade;
         grade.set(1 - hold, 0.85 * hold, intensity * 0.15, rippleTime, 0.75 - 0.55 * hold);
+        const pr = Math.min(2, window.devicePixelRatio || 1); // gl_FragCoord is in device pixels
+        hands.ripple(intensity, rippleTime, 0.75 - 0.55 * hold, window.innerWidth * pr, window.innerHeight * pr);
         texts.update(t, time);
         portal.update(t, time);
         // the stage scrubs frames 0..390; the hold gate plays 390..557, as on the original page

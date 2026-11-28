@@ -3,6 +3,7 @@ import { Group, MeshMatcapMaterial, SRGBColorSpace, TextureLoader, type Texture 
 import { zeroUrl } from '../../zero/zero-assets';
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
 import { buildZeroRig } from '../../zero/zero-rig';
+import { handRippleUniforms, patchHandRipple } from '../../zero/zero-hand-ripple';
 import { atlasCell, buildSkinnedHand } from '../../zero/zero-skin';
 
 /* Stage 1 skin states: the human hand moves through cells (0..3, 0) at these clip progresses (frames 216, 340, 405, 435 of 557). */
@@ -22,6 +23,10 @@ export function buildPlayerHands() {
   const fancy = buildZeroRig('fancy_hand_2.glb', () => green);
   const human = buildSkinnedHand('human_hand_1.glb', SKIN_KEYS, SKIN_CELLS);
   root.add(fancy.root, human.root);
+  // Zero's hold ripple runs over both hands
+  const ripple = handRippleUniforms();
+  patchHandRipple(green, ripple, 'green');
+  patchHandRipple(human.material, ripple, 'skin');
   let alpha: Texture | null = null;
   let alive = true;
   // the green hand fades out along its forearm through the same alpha cell
@@ -40,6 +45,13 @@ export function buildPlayerHands() {
     progress(p: number) {
       fancy.progress(p);
       human.progress(p);
+    },
+    /** Zero's hold ripple on both hands: intensity 0.4 + 0.6 hold (0 when no hold), the ring's clock and half-width. */
+    ripple(intensity: number, time: number, hw: number, width: number, height: number) {
+      ripple.uRippleIntensity.value = intensity;
+      ripple.uRippleTime.value = time;
+      ripple.uRippleHw.value = hw;
+      ripple.uRippleResolution.value.set(width, height);
     },
     /** Zero's finger idle on both hands, after `progress`. */
     idle(dt: number) {
