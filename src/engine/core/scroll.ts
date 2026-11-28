@@ -1,7 +1,9 @@
+import { stepVelocity } from './scroll-velocity';
+
 const EASE_PER_FRAME = 0.075;
 const FRAME_MS = 1000 / 60;
-
-import { stepVelocity } from './scroll-velocity';
+/** vh per second. Easing alone never lands (it halves the gap forever), so a released gate crawls at least this fast. */
+const RELEASE_MIN_SPEED = 6;
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -89,6 +91,9 @@ export class Scroll {
   step(dtMs: number): boolean {
     const before = this.position;
     this.position = easeToward(this.position, this.target, dtMs, this.viewportHeightPx);
+    if (this.releaseTo !== null && this.position < this.target) {
+      this.position = Math.min(this.target, this.position + (RELEASE_MIN_SPEED * dtMs) / 1000);
+    }
     this.velocity = stepVelocity(this.velocity, this.position - before, dtMs);
     if (this.position === this.target && before === this.target) return false;
     if (this.releaseTo !== null && this.position >= this.releaseTo) this.releaseTo = null;
