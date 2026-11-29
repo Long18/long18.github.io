@@ -12,6 +12,7 @@ import {
 
 import type { ActorColor } from './actor-types';
 import { inkShell } from './ink-shell';
+import { SCENE_COLOURS } from '../../../styles/scene-palette';
 
 /** Body proportions in actor heights (1 = `ACTOR_HEIGHT_PX`): big round body, small head, stubby limbs. */
 export const JELLY = {
@@ -24,8 +25,8 @@ export const JELLY = {
   outline: 0.035,
 } as const;
 
-const COLORS: Record<ActorColor, string> = { yellow: '#f6cf6b', blue: '#6b8fae', red: '#c64a3a' };
-const INK = '#14140f';
+const COLORS: Record<ActorColor, string> = { yellow: SCENE_COLOURS.inkJellyYellow, blue: SCENE_COLOURS.inkJellyBlue, red: SCENE_COLOURS.inkJellyRed };
+const INK = SCENE_COLOURS.inkBlack;
 
 /** Ink drawn as if `pull` actor heights nearer the camera (screen size unchanged), so an arm in front of the body keeps its line. */
 function pulledInk(pull: number): MeshBasicMaterial {

@@ -11,7 +11,7 @@ import { effectiveFov, type CameraShot } from './camera-shot';
 import { createGroundPlane, createGroundTexture, disposeGroundPlane } from './ground-texture';
 import { createLateTextureWarmer, warmGpu } from './warm-gpu';
 import { screenToGround } from './screen-to-ground';
-import { lightWorld } from './world-lights';
+import { lightWorld, PAPER } from './world-lights';
 import { createSetHost } from './sets/set-host';
 import type { WorldSetContext } from './sets/world-set';
 
@@ -34,7 +34,7 @@ type Actor = { person: JellyPerson; slot: PropSlot };
 
 const webgl = (canvas: HTMLCanvasElement): WorldRenderer => {
   const r = new WebGLRenderer({ canvas, antialias: true, alpha: true }); // alpha: a set may let the page show through
-  r.setClearColor(0xf4f3ef, 1);
+  r.setClearColor(PAPER, 1);
   return r;
 };
 

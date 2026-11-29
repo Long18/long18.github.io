@@ -3,7 +3,7 @@ import { Color, Group, Mesh, type BufferGeometry } from 'three';
 import { inkShell } from '../../actors/ink-shell';
 import { type Pt, centroid, convexHull, offsetPolygon, pointInPolygon, roundPolygon } from './explore-geometry';
 import type { ExploreMaterials } from './explore-map-materials';
-import { BEACH, FOAM, INK, ISLAND_TOP, SAND, SEA } from './explore-palette';
+import { BEACH, FOAM, INK, ISLAND_TOP, SAND, SEA, SHALLOWS } from './explore-palette';
 import { flatGeometry, slabGeometry } from './explore-shape';
 import { zoneKind, type ZoneKind } from './explore-district-plan';
 
@@ -51,7 +51,7 @@ export function buildTerrain(zones: TerrainZone[], mats: ExploreMaterials): Terr
     return m;
   };
   flat(flatGeometry([[-150, -150], [150, -150], [150, 150], [-150, 150]]), SEA, 0.04);
-  flat(flatGeometry(offsetPolygon(island, 2.4)), '#e2eef3', 0.05);
+  flat(flatGeometry(offsetPolygon(island, 2.4)), SHALLOWS, 0.05);
   flat(flatGeometry(offsetPolygon(island, 1.1)), FOAM, 0.06);
 
   const ponds = zones.flatMap((z) => (z.pond ? [z.pond] : []));

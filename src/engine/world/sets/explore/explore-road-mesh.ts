@@ -3,7 +3,7 @@ import { BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh } from 'three
 import { type Pt, bridgeSpans, smoothLine } from './explore-geometry';
 import type { ExploreMaterials } from './explore-map-materials';
 import { part } from './explore-part';
-import { WOOD } from './explore-palette';
+import { WOOD, WOOD_DARK } from './explore-palette';
 
 const EDGE = 0.85;
 const HALF = 0.68;
@@ -84,8 +84,8 @@ export function buildRoads(roads: Pt[][], waters: Pt[][], y: number, mats: Explo
       bridge.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]);
       part(bridge, new BoxGeometry(len, 0.14, 1.6), WOOD, mats, 0, 0, 0);
       for (const side of [-1, 1]) {
-        part(bridge, new BoxGeometry(len, 0.1, 0.1), '#8a6a42', mats, 0, 0.35, side * 0.75);
-        for (const t of [-0.5, 0.5]) part(bridge, new BoxGeometry(0.12, 0.7, 0.12), '#8a6a42', mats, t * len, 0.1, side * 0.75);
+        part(bridge, new BoxGeometry(len, 0.1, 0.1), WOOD_DARK, mats, 0, 0.35, side * 0.75);
+        for (const t of [-0.5, 0.5]) part(bridge, new BoxGeometry(0.12, 0.7, 0.12), WOOD_DARK, mats, t * len, 0.1, side * 0.75);
       }
       group.add(bridge);
     }

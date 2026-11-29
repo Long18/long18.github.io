@@ -2,7 +2,7 @@ import { BoxGeometry, ConeGeometry, CylinderGeometry, Group } from 'three';
 
 import type { ExploreMaterials } from './explore-map-materials';
 import { part } from './explore-part';
-import { JELLY_BLUE, JELLY_RED, PAPER, WOOD } from './explore-palette';
+import { HILLS, JELLY_BLUE, JELLY_RED, PAPER, WOOD, WOOD_DARK } from './explore-palette';
 import { HARBOUR, HILLTOP } from './explore-road-curve';
 import { ROAD_Y } from './explore-terrain';
 
@@ -16,7 +16,7 @@ export function buildRoadEnds(mats: ExploreMaterials, heightAt: (x: number, z: n
   pier.position.set(HARBOUR[0] - 2.4, ROAD_Y - 0.1, HARBOUR[1]);
   pier.rotation.y = Math.PI / 2;
   part(pier, new BoxGeometry(2.4, 0.16, 5), WOOD, mats, 0, 0, 0);
-  for (const x of [-1.05, 1.05]) for (const z of [-2, 0.2, 2.2]) part(pier, new CylinderGeometry(0.12, 0.12, 0.55, 6), '#8a6a42', mats, x, -0.25, z);
+  for (const x of [-1.05, 1.05]) for (const z of [-2, 0.2, 2.2]) part(pier, new CylinderGeometry(0.12, 0.12, 0.55, 6), WOOD_DARK, mats, x, -0.25, z);
   part(pier, new CylinderGeometry(0.14, 0.18, 0.5, 8), JELLY_RED, mats, 0.9, 0.3, 2.1);
   const boat = new Group();
   boat.position.set(3.3, -0.08, 1.2);
@@ -27,8 +27,8 @@ export function buildRoadEnds(mats: ExploreMaterials, heightAt: (x: number, z: n
   g.add(pier);
   const top = new Group();
   top.position.set(HILLTOP[0], heightAt(HILLTOP[0], HILLTOP[1]) - 0.02, HILLTOP[1]);
-  part(top, new CylinderGeometry(2.1, 2.7, 0.55, 18), '#a9c58a', mats, 0, 0.275, 0);
-  part(top, new CylinderGeometry(1.35, 1.8, 0.55, 18), '#8db27a', mats, 0, 0.8, 0);
+  part(top, new CylinderGeometry(2.1, 2.7, 0.55, 18), HILLS[1]!, mats, 0, 0.275, 0);
+  part(top, new CylinderGeometry(1.35, 1.8, 0.55, 18), HILLS[2]!, mats, 0, 0.8, 0);
   part(top, new CylinderGeometry(0.04, 0.04, 1.6, 6), PAPER, mats, 0, 1.9, 0);
   part(top, new BoxGeometry(0.85, 0.5, 0.04), JELLY_RED, mats, 0.45, 2.45, 0);
   g.add(top);

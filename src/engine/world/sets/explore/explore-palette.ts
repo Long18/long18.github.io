@@ -1,30 +1,45 @@
+import { SCENE_COLOURS as C } from '../../../../styles/scene-palette';
+
 /** Ink-on-paper palette for the Explore map; zone colours come from the data. */
-export const INK = '#14140f';
-export const PAPER = '#f4f3ef';
-export const YELLOW = '#f2c31a';
-export const RED = '#c0342a';
-export const JELLY_YELLOW = '#f6cf6b';
-export const JELLY_BLUE = '#6b8fae';
-export const JELLY_RED = '#c64a3a';
+export const INK = C.inkBlack;
+export const PAPER = C.inkPaper;
+export const WHITE = C.inkWhite;
+export const YELLOW = C.inkAccent;
+export const RED = C.inkSignal;
+export const JELLY_YELLOW = C.inkJellyYellow;
+export const JELLY_BLUE = C.inkJellyBlue;
+export const JELLY_RED = C.inkJellyRed;
 
-export const SEA = '#cfe4ee';
-export const FOAM = '#fbfaf6';
-export const ISLAND_TOP = '#e4dcc0';
-export const BEACH = '#f0e6c4';
-export const SAND = '#ece3c6';
-export const WOOD = '#b98d5b';
-export const STONE = '#c9c5b8';
+export const SEA = C.exploreSea;
+export const SHALLOWS = C.exploreShallows;
+export const FOAM = C.exploreFoam;
+export const ISLAND_TOP = C.exploreIslandTop;
+export const BEACH = C.exploreBeach;
+export const SAND = C.exploreSand;
+export const ROAD = C.exploreRoad;
+export const WOOD = C.exploreWood;
+export const WOOD_DARK = C.exploreWoodDark;
+export const TRUNK = C.exploreTrunk;
+export const STONE = C.exploreStone;
+export const MOUNTAIN = C.exploreMountain;
+export const CREAM = C.exploreWallCream;
+export const CREAM_LIGHT = C.exploreCreamLight;
+export const BLADE = C.exploreBlade;
+export const GLASS = C.exploreGlass;
+export const GREEN = C.exploreGreen;
 
-export const FOLIAGE = ['#7fae7a', '#9bc784', '#659a6f'];
-export const WALLS = ['#f4f3ef', '#f6e9c2', '#e9dcc5'];
+export const FOLIAGE = [C.exploreFoliage, C.exploreFoliageLight, C.exploreFoliageDark];
+export const WALLS = [PAPER, CREAM, C.exploreWallTan];
 export const ROOFS = [JELLY_RED, JELLY_BLUE, JELLY_YELLOW];
 export const BLOOMS = [JELLY_YELLOW, JELLY_RED, PAPER, JELLY_BLUE];
+export const HILLS = [C.exploreHillPale, C.exploreHill, C.exploreHillDeep];
+export const PADS = [C.explorePadGreen, C.explorePadBlue];
 
 /** Pin accent per project category slug (game / web / app / tool). */
 export const CATEGORY_ACCENT: Record<string, string> = {
   game: JELLY_RED,
   web: JELLY_BLUE,
   app: JELLY_YELLOW,
-  tool: '#8db48a',
+  tool: GREEN,
 };
-export const ACCENT_FALLBACK = '#c9c5b8';
+export const ACCENT_FALLBACK = STONE;

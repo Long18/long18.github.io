@@ -1,10 +1,11 @@
+import { SCENE_COLOURS } from '../styles/scene-palette';
 import type { ExploreMapPropKind, ExploreMapRow } from './schema/explore-map';
 
 const zones = [
   {
     id: 'meadow',
     label: { en: 'Meadow', vi: 'Đồng cỏ' },
-    color: '#e8f4e0',
+    color: SCENE_COLOURS.exploreZoneMeadow,
     polygon: [
       [0.08, 0.08],
       [0.52, 0.08],
@@ -15,7 +16,7 @@ const zones = [
   {
     id: 'village',
     label: { en: 'Village', vi: 'Làng' },
-    color: '#f5e6c8',
+    color: SCENE_COLOURS.exploreZoneVillage,
     polygon: [
       [0.56, 0.08],
       [0.92, 0.08],
@@ -26,7 +27,7 @@ const zones = [
   {
     id: 'lake',
     label: { en: 'Lake', vi: 'Hồ' },
-    color: '#c8e0f5',
+    color: SCENE_COLOURS.exploreZoneLake,
     polygon: [
       [0.08, 0.56],
       [0.48, 0.56],
@@ -37,7 +38,7 @@ const zones = [
   {
     id: 'hills',
     label: { en: 'Hills', vi: 'Đồi' },
-    color: '#ddd8c8',
+    color: SCENE_COLOURS.exploreZoneHills,
     polygon: [
       [0.56, 0.56],
       [0.92, 0.56],

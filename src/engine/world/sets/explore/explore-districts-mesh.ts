@@ -12,11 +12,9 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { DistrictPlan } from './explore-district-plan';
 import { addInstances } from './explore-instances';
 import type { ExploreMaterials } from './explore-map-materials';
-import { BLOOMS, FOLIAGE, ROOFS, STONE, WALLS } from './explore-palette';
+import { BLOOMS, FOLIAGE, HILLS, PADS, ROOFS, STONE, TRUNK, WALLS } from './explore-palette';
 import type { Spot } from './explore-scatter';
 
-const HILLS = ['#c9cfa4', '#a9c58a', '#8db27a'];
-const PADS = ['#9cc79a', '#bcd9ea'];
 const TIERS: [number, number][] = [
   [1, 0],
   [0.68, 0.53],
@@ -67,7 +65,7 @@ export function addDistrictProps(group: Group, spots: PropSpots, ground: (x: num
     ink: 0.06,
   });
   const trunks = [...spots.trees, ...spots.blobs];
-  addInstances(g, new CylinderGeometry(0.07, 0.1, 0.4, 6).translate(0, 0.2, 0), trunks, mats, { ...base, palette: ['#9a7650'], ink: 0.04 });
+  addInstances(g, new CylinderGeometry(0.07, 0.1, 0.4, 6).translate(0, 0.2, 0), trunks, mats, { ...base, palette: [TRUNK], ink: 0.04 });
   addInstances(g, new ConeGeometry(0.4, 1.0, 7).translate(0, 0.85, 0), spots.trees, mats, { ...base, palette: FOLIAGE, ink: 0.06 });
   addInstances(g, new IcosahedronGeometry(0.42, 1).translate(0, 0.7, 0), spots.blobs, mats, { ...base, palette: FOLIAGE, ink: 0.06 });
   addInstances(g, tuft(), spots.tufts, mats, { ...base, palette: FOLIAGE });

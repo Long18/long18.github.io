@@ -20,7 +20,7 @@ export function StoryModal({ titleId, title, children }: StoryModalProps) {
         display: 'grid',
         placeItems: 'center',
         padding: 'var(--space-4)',
-        background: 'rgb(0 0 0 / 0.6)',
+        background: 'var(--color-scrim)',
       }}
     >
       <div className="card" style={{ width: '100%', maxWidth: '32rem' }}>

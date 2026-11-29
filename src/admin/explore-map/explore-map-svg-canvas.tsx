@@ -44,7 +44,7 @@ export function ExploreMapSvgCanvas({
       viewBox="0 0 1 1"
       preserveAspectRatio="xMidYMid meet"
       className="explore-map-canvas"
-      style={{ width: '100%', maxWidth: 560, border: '2px solid var(--ink)', background: '#fffef8' }}
+      style={{ width: '100%', maxWidth: 560, border: '2px solid var(--ink)', background: 'var(--color-map-paper)' }}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerLeave={endDrag}
@@ -90,7 +90,7 @@ export function ExploreMapSvgCanvas({
           }}
           style={{ cursor: 'grab' }}
         >
-          <circle r={0.018} fill="var(--accent, #f5d547)" stroke="var(--ink)" strokeWidth={0.003} />
+          <circle r={0.018} fill="var(--accent)" stroke="var(--ink)" strokeWidth={0.003} />
           <title>{pin.title}</title>
         </g>
       ))}

@@ -2,6 +2,7 @@ import { AnimationMixer, Box3, Group, MeshStandardMaterial, Vector3, type Animat
 
 import { disposeTree } from './dispose-tree';
 import { createZeroLoader, zeroUrl } from '../zero/zero-assets';
+import { SCENE_COLOURS } from '../../../styles/scene-palette';
 
 
 /**
@@ -18,7 +19,7 @@ export function buildHumanHand(file = 'human_hand_1.glb', size = 2.4) {
   let duration = 0;
   let pending = 0;
   let alive = true;
-  const material = new MeshStandardMaterial({ color: 0xe3ac8c, roughness: 0.6, metalness: 0 });
+  const material = new MeshStandardMaterial({ color: SCENE_COLOURS.inkSkin, roughness: 0.6, metalness: 0 });
 
   const progress = (p: number) => {
     pending = p;

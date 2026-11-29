@@ -1,6 +1,8 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
-const INK = '#14140f';
+import { SCENE_COLOURS } from '../../../styles/scene-palette';
+
+const { inkBlack: INK, inkWhite: WHITE } = SCENE_COLOURS;
 
 const draw = (size: number, paint: (ctx: CanvasRenderingContext2D, s: number) => void): CanvasTexture => {
   const canvas = document.createElement('canvas');
@@ -15,7 +17,7 @@ const draw = (size: number, paint: (ctx: CanvasRenderingContext2D, s: number) =>
 /** Paper-white puff with an ink outline; vertex colour tints the fill. */
 export const puffTexture = () =>
   draw(64, (ctx, s) => {
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = WHITE;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -28,7 +30,7 @@ export const puffTexture = () =>
 export const starTexture = () =>
   draw(64, (ctx, s) => {
     const c = s / 2;
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = WHITE;
     ctx.beginPath();
     for (let i = 0; i < 8; i += 1) {
       const r = i % 2 === 0 ? s * 0.48 : s * 0.12;
@@ -42,7 +44,7 @@ export const starTexture = () =>
 /** Small ink-edged confetti chip. */
 export const chipTexture = () =>
   draw(32, (ctx, s) => {
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = WHITE;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 3;
     ctx.beginPath();

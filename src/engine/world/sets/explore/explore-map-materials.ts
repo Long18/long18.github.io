@@ -1,6 +1,6 @@
 import { BackSide, DataTexture, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RedFormat } from 'three';
 
-import { INK, PAPER } from './explore-palette';
+import { INK, PAPER, ROAD, WHITE } from './explore-palette';
 
 export type ExploreMaterials = {
   paper: MeshToonMaterial;
@@ -43,9 +43,9 @@ export function createExploreMaterials(outline: boolean): ExploreMaterials {
     return m;
   };
   const paper = toon(PAPER);
-  const road = toon('#fffdf4');
-  const tint = toon('#ffffff');
-  const body = new MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap: ramp, fog: false });
+  const road = toon(ROAD);
+  const tint = toon(WHITE);
+  const body = new MeshToonMaterial({ color: WHITE, vertexColors: true, gradientMap: ramp, fog: false });
   const ink = new MeshBasicMaterial({ color: INK, fog: false });
   const hull = outline ? new MeshBasicMaterial({ color: INK, side: BackSide, fog: false }) : null;
   return {

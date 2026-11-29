@@ -14,11 +14,11 @@ import {
 
 import type { ActorPose } from './actor-types';
 import { resolveSkillCoinFace } from '../../stages/stack/skill-icons';
+import { SCENE_COLOURS } from '../../../styles/scene-palette';
 
 const CARD = { w: 0.9, h: 0.62, frame: 0.035, radius: 0.07, shadow: 0.05 };
 const COIN = { r: 0.22, ring: 0.03 };
-const INK = '#14140f';
-const PAPER = '#f4f3ef';
+const { inkBlack: INK, inkPaper: PAPER } = SCENE_COLOURS;
 
 function roundedRect(w: number, h: number, r: number): Shape {
   const s = new Shape();

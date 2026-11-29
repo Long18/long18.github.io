@@ -3,7 +3,7 @@ import { BoxGeometry, type BufferGeometry, Group, Mesh, MeshBasicMaterial, Plane
 import { inkShell } from '../../actors/ink-shell';
 import { BUILDING_D, BUILDING_W, buildBuildingBody, type BuildingKind } from './explore-building-geometry';
 import type { ExploreMaterials } from './explore-map-materials';
-import { ACCENT_FALLBACK, YELLOW } from './explore-palette';
+import { ACCENT_FALLBACK, FOAM, WHITE, YELLOW } from './explore-palette';
 import { BOARD_D, LEG_H, SIGN_H, SIGN_UP, SIGN_Z } from './explore-pin-scale';
 import { textureForUrl } from './explore-texture-cache';
 import type { RoadSpot } from './explore-time-road-layout';
@@ -94,7 +94,7 @@ export function buildExploreBuilding(
   halo.add(new Mesh(shared.haloInk, mats.ink), new Mesh(shared.haloYellow, mats.flat(YELLOW)));
   halo.children[1]!.position.z = 0.004;
   halo.position.z = -0.06;
-  const photoMat = new MeshBasicMaterial({ color: '#fbfaf6', toneMapped: false });
+  const photoMat = new MeshBasicMaterial({ color: FOAM, toneMapped: false });
   const photo = new Mesh(shared.photo, photoMat);
   photo.position.z = 0.045;
   const trim = new Mesh(shared.trim, mats.flat(accent ?? ACCENT_FALLBACK));
@@ -109,7 +109,7 @@ export function buildExploreBuilding(
       onTexture?.();
       cropToCover(tex);
       photoMat.map = tex;
-      photoMat.color.set('#ffffff');
+      photoMat.color.set(WHITE);
       photoMat.needsUpdate = true;
     };
     const cached = textureForUrl(coverUrl, apply);
