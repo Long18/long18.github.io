@@ -2,7 +2,7 @@
 
 Status: Planned
 
-1. Use tokens only; no raw colours, sizes or durations in components.
+1. Use tokens only; no raw colours, sizes or durations in components. TypeScript included (D48): `three` and canvas colours come from `SCENE_COLOURS` (`src/styles/scene-palette.ts`, a mirror of the `--scene-*` tokens), timer durations from `DURATIONS` (`src/motion/durations.ts`), DOM colours and sizes from a CSS variable. `tests/styles/ts-colour-literals.test.ts` fails on a colour literal in `src/**/*.ts(x)`; its allowlist names the files not yet moved and only shrinks.
 2. WCAG AA on both scene tones; touch targets at least 44 px.
 3. Keyboard complete; focus always visible.
 4. Prefer a shadcn primitive before a new component.
@@ -17,3 +17,4 @@ Status: Planned
 ## Known gaps
 
 - Component catalogue is not written yet.
+- The colour guard's allowlist still holds the stage 1 to 4 sets (`src/engine/world/sets/{press-start,player,shipped,stack,timeline}/`) and `src/hud/zero-*.ts`; sizes and durations in code are moved by hand, with no test yet.
