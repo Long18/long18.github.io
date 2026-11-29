@@ -12,7 +12,7 @@ type PanelToolbarProps = {
 export function PanelToolbar({ intro, children }: PanelToolbarProps) {
   return (
     <div className="panel-toolbar">
-      <p className="muted" style={{ margin: 0, maxWidth: '48rem' }}>
+      <p className="muted" style={{ margin: 0, maxWidth: 'var(--size-admin-measure)' }}>
         {intro}
       </p>
       <div className="adm-actions">

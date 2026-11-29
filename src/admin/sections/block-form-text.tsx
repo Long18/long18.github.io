@@ -32,7 +32,7 @@ export function BlockFormText({ block, onChange }: BlockFormTextProps) {
       </Field>
       <div className="field">
         <span className="field__hint">{projectsText.sections.blockFields.textPreview}</span>
-        <pre className="note" style={{ maxHeight: '8rem', overflow: 'auto', whiteSpace: 'pre-wrap' }}>
+        <pre className="note" style={{ maxHeight: 'var(--size-admin-note)', overflow: 'auto', whiteSpace: 'pre-wrap' }}>
           {block.body?.en || projectsText.sections.emptyPreview}
         </pre>
       </div>

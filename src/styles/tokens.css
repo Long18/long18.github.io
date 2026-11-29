@@ -80,6 +80,11 @@
   /* Motion for timers, mirrored in src/motion/durations.ts */
   --duration-floor-intro: 3200ms; /* the card floor's entry wave, longest delay plus the stand */
   --duration-chip-scramble: 500ms; /* the cursor chip's title scrambling in */
+  /* Sizes the admin's inline styles read */
+  --size-admin-measure: 48rem; /* longest line of an admin toolbar's intro */
+  --size-admin-modal: 32rem;
+  --size-admin-note: 8rem; /* a code note or text area before it scrolls */
+  --size-admin-map: 560px; /* the admin map editor's sheet */
 
   /* Type */
   --zero-dock-circle: #1a6e48; /* Zero's dock: the green logo circle, the dark pill and its text */

@@ -44,7 +44,7 @@ export function ExploreMapSvgCanvas({
       viewBox="0 0 1 1"
       preserveAspectRatio="xMidYMid meet"
       className="explore-map-canvas"
-      style={{ width: '100%', maxWidth: 560, border: '2px solid var(--ink)', background: 'var(--color-map-paper)' }}
+      style={{ width: '100%', maxWidth: 'var(--size-admin-map)', border: '2px solid var(--ink)', background: 'var(--color-map-paper)' }}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerLeave={endDrag}

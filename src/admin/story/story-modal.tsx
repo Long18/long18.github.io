@@ -23,7 +23,7 @@ export function StoryModal({ titleId, title, children }: StoryModalProps) {
         background: 'var(--color-scrim)',
       }}
     >
-      <div className="card" style={{ width: '100%', maxWidth: '32rem' }}>
+      <div className="card" style={{ width: '100%', maxWidth: 'var(--size-admin-modal)' }}>
         <div className="card__head">
           <h2 id={titleId}>{title}</h2>
         </div>
