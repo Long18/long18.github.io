@@ -31,8 +31,9 @@ type ProjectsListViewProps = {
 
 const projectsIntro = (
   <>
-    Open a project to edit it. <b>Reorder</b> sets the order of the Works index, &ldquo;N / 26&rdquo; and the next
-    project.
+    {projectsText.listIntroBefore}
+    <b>{projectsText.reorder}</b>
+    {projectsText.listIntroAfter}
   </>
 );
 

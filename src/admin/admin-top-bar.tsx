@@ -48,7 +48,7 @@ export function AdminTopBar() {
             <Menu aria-hidden />
           </button>
           <a className="adm-bar__brand" href="/admin">
-            <b>L</b> {adminText.brandTitle}
+            <b>{adminText.brandMark}</b> {adminText.brandTitle}
           </a>
         </div>
         <div className="adm-bar__nav">
@@ -72,7 +72,7 @@ export function AdminTopBar() {
           />
           <div className="adm-sheet">
             <a className="adm-bar__brand" href="/admin" style={{ marginBottom: 'var(--space-3)' }}>
-              <b>L</b> {adminText.brandTitle}
+              <b>{adminText.brandMark}</b> {adminText.brandTitle}
             </a>
             <SectionNav onNavigate={() => setMenuOpen(false)} />
             <div className="adm-sheet__foot muted">

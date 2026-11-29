@@ -59,6 +59,8 @@ export const storyText = {
     present: 'now',
     previewGap: 'The picks are shown on the page this card links to; they are not loaded on this screen.',
     allProjects: (n: number) => `All ${n}`,
+    roleIn: (role: string, location: string) => `${role} in ${location}`,
+    pickOrder: (order: number, total: number) => `${order} of ${total}`,
     addRow: 'Add row',
     slot: 'Slot',
     refTable: 'Content table',

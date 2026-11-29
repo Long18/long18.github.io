@@ -2,6 +2,7 @@ import { useUpdate } from '@refinedev/core';
 import { useState, type CSSProperties } from 'react';
 
 import { xpLevelRowSchema, type XpLevelRow } from '../../content/schema';
+import { adminText } from '../admin-text';
 import { curvePercent, levelError } from './game-design-logic';
 import { gameDesignText } from './game-design-text';
 
@@ -121,7 +122,7 @@ export function LevelsEditor({ rows, onSaved }: { rows: XpLevelRow[]; onSaved: (
                       min={0}
                       step={10}
                       readOnly={draft.level === 1}
-                      aria-label={`${t.xpRequired} for level ${draft.level}`}
+                      aria-label={t.forLevel(t.xpRequired, draft.level)}
                       value={draft.xp}
                       onChange={(e) => patch(draft.level, { xp: e.target.value })}
                     />
@@ -129,7 +130,7 @@ export function LevelsEditor({ rows, onSaved }: { rows: XpLevelRow[]; onSaved: (
                   <td>
                     <input
                       className="input"
-                      aria-label={`${t.titleEn} for level ${draft.level}, English`}
+                      aria-label={t.forLevel(t.titleEn, draft.level, adminText.kit.i18nEnglish)}
                       value={draft.titleEn}
                       onChange={(e) => patch(draft.level, { titleEn: e.target.value })}
                     />
@@ -137,8 +138,8 @@ export function LevelsEditor({ rows, onSaved }: { rows: XpLevelRow[]; onSaved: (
                   <td>
                     <input
                       className="input"
-                      aria-label={`${t.titleEn} for level ${draft.level}, Vietnamese`}
-                      placeholder="Vietnamese"
+                      aria-label={t.forLevel(t.titleEn, draft.level, adminText.kit.i18nVietnamese)}
+                      placeholder={adminText.kit.i18nVietnamese}
                       value={draft.titleVi}
                       onChange={(e) => patch(draft.level, { titleVi: e.target.value })}
                     />

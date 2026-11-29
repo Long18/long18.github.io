@@ -1,5 +1,7 @@
 export const adminText = {
   brandTitle: 'Admin',
+  /** The monogram before the title. */
+  brandMark: 'L',
   sections: {
     overview: 'Overview',
     projects: 'Projects',

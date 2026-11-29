@@ -54,6 +54,7 @@ export const gameDesignText = {
   xpRequired: 'XP needed',
   titleEn: 'Title',
   titleVi: 'Title (VI)',
+  forLevel: (field: string, level: number, language?: string) => `${field} for level ${level}${language ? `, ${language}` : ''}`,
   curve: 'Curve',
   deleteLevelTitle: 'Delete level?',
   deleteLevelMessage: 'Visitors keep their XP.',

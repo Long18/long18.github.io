@@ -6,6 +6,8 @@ export const projectsText = {
   tabProjects: 'Projects',
   tabCategories: 'Categories',
   sectionIntro: 'Every project and the categories that file them.',
+  listIntroBefore: 'Open a project to edit it. ',
+  listIntroAfter: ' sets the order of the Works index, “N / 26” and the next project.',
   searchProjects: 'Search projects',
   categoriesIntro:
     'The filter chips of the Works index and Stage 5, in this order. A chip with no published project is not drawn (D23).',

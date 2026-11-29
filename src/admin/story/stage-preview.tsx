@@ -24,7 +24,7 @@ export function StagePreview({ stageId, preview }: StagePreviewProps) {
   if (stageId === 'player' && profile) {
     return (
       <p className="stage__line">
-        <b>{profile.full_name}</b> · {profile.role.en} in {profile.location.en}. {profile.statement.en}
+        <b>{profile.full_name}</b> · {t.roleIn(profile.role.en, profile.location.en)}. {profile.statement.en}
       </p>
     );
   }
@@ -38,9 +38,7 @@ export function StagePreview({ stageId, preview }: StagePreviewProps) {
           <li key={project.id}>
             <Link className="pick" to="/admin/projects" aria-label={project.title}>
               {cover ? <img src={cover} alt="" loading="lazy" /> : <span className="pick__order" aria-hidden />}
-              <span className="pick__order">
-                {order} of {total}
-              </span>
+              <span className="pick__order">{t.pickOrder(order, total)}</span>
               <b>{project.title}</b>
               {project.published ? (
                 <span className="muted">{projectDownloadsLine(project) ?? project.outcome?.en ?? ''}</span>
