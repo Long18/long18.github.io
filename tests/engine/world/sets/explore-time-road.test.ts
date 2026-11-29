@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { explorePinUvFromIndex } from '../../../../src/content/explore-map-pin-layout';
-import { loadSnapshot } from '../../../../src/content/snapshot/load-snapshot';
 import { offsetPolygon, pointInPolygon } from '../../../../src/engine/world/sets/explore/explore-geometry';
 import { uvToWorld } from '../../../../src/engine/world/sets/explore/explore-map-uv';
 import { exploreTown, pondsOf } from '../../../../src/engine/world/sets/explore/explore-town';
@@ -11,8 +10,9 @@ import { MIN_GAP, oldestFirst, timeRoadLayout } from '../../../../src/engine/wor
 import { defaultExploreMapRow } from '../../../../src/content/explore-map-defaults';
 import { islandOutline } from '../../../../src/engine/world/sets/explore/explore-terrain';
 import type { Pt } from '../../../../src/engine/world/sets/explore/explore-geometry';
+import { exploreTownSnapshot } from './explore-town-snapshot';
 
-const snapshot = loadSnapshot('en');
+const snapshot = exploreTownSnapshot();
 const published = snapshot.projects.filter((p) => p.published);
 const ponds = pondsOf(defaultExploreMapRow.zones);
 const curve = timeRoadCurve(ponds);

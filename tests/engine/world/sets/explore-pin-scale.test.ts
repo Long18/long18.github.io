@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { loadSnapshot } from '../../../../src/content/snapshot/load-snapshot';
 import { exploreHandoffShot } from '../../../../src/engine/stages/explore/explore-handoff-shot';
 import { exploreCameraShot } from '../../../../src/engine/stages/explore/explore-camera';
 import { START_ZOOM } from '../../../../src/engine/stages/explore/explore-marker-spot';
@@ -12,10 +11,11 @@ import { BOARD_D, SIGN_H, SIGN_Z, boardTargetPx, pinBoardY, pinScaleAt } from '.
 import { islandOutline } from '../../../../src/engine/world/sets/explore/explore-terrain';
 import { defaultExploreMapRow } from '../../../../src/content/explore-map-defaults';
 import { offsetPolygon, type Pt } from '../../../../src/engine/world/sets/explore/explore-geometry';
+import { exploreTownSnapshot } from './explore-town-snapshot';
 
 const blank = () => ({ position: [0, 0, 0] as [number, number, number], target: [0, 0, 0] as [number, number, number], fov: 0 });
 const FOOT = 0.55;
-const spots = exploreTown(loadSnapshot('en')).spots;
+const spots = exploreTown(exploreTownSnapshot()).spots;
 
 /** On-screen width of the shop sign of the building at index i along the road, projected through the real camera. */
 function boardPx(view: { w: number; h: number }, i: number, zoom = START_ZOOM) {

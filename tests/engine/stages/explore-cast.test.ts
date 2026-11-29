@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { loadSnapshot } from '../../../src/content/snapshot/load-snapshot';
 import { createExploreCast } from '../../../src/engine/stages/explore/explore-cast';
 import { curveAt } from '../../../src/engine/world/sets/explore/explore-road-curve';
 import { exploreTown } from '../../../src/engine/world/sets/explore/explore-town';
+import { exploreTownSnapshot } from '../world/sets/explore-town-snapshot';
 
 describe('explore cast', () => {
-  const town = exploreTown(loadSnapshot('en'));
+  const town = exploreTown(exploreTownSnapshot());
   const near = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
   it('waits at the harbour, the road start, in world space', async () => {
     const { exploreOpenPinRef } = await import('../../../src/engine/stages/explore/explore-open-pin');
