@@ -77,6 +77,9 @@
   --scene-explore-zone-hills: #ddd8c8;
   --color-map-paper: #fffef8; /* the admin map editor's sheet */
   --color-scrim: oklch(0 0 0 / 0.6); /* behind an admin modal */
+  /* Motion for timers, mirrored in src/motion/durations.ts */
+  --duration-floor-intro: 3200ms; /* the card floor's entry wave, longest delay plus the stand */
+  --duration-chip-scramble: 500ms; /* the cursor chip's title scrambling in */
 
   /* Type */
   --zero-dock-circle: #1a6e48; /* Zero's dock: the green logo circle, the dark pill and its text */

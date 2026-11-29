@@ -4,7 +4,7 @@ import '../../styles/card-face.css';
 import '../../styles/card-floor.css';
 import '../../styles/card-floor-open.css';
 import '../../styles/card-fold.css';
-import { prefersReducedMotion } from '../../motion';
+import { DURATIONS, prefersReducedMotion } from '../../motion';
 import type { CardItem, CardLabels } from './card-item';
 import { FloorCard } from './floor-card';
 import { FloorOpen, type FloorPhase } from './floor-open';
@@ -78,7 +78,7 @@ export function CardFloor({
     const play = () => {
       setIntro(true);
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setIntro(false), prefersReducedMotion() ? 0 : 3200);
+      timer = window.setTimeout(() => setIntro(false), prefersReducedMotion() ? 0 : DURATIONS.floorIntro);
     };
     play();
     const watch = new ResizeObserver(() => {
@@ -98,7 +98,6 @@ export function CardFloor({
     };
   }, [ready, stage]);
 
-  const flyMs = () => Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--duration-fly')) || 720;
   const pick = (index: number, key: string, element: HTMLElement) => {
     if (open || pan.current.moved >= 6) return; // a drag that ended on a card is not a pick
     const { from } = flyTransforms(element.getBoundingClientRect(), { width: innerWidth, height: innerHeight }, ANCHOR_Y, panelsOf(items[index]));
@@ -120,7 +119,7 @@ export function CardFloor({
         setOpen(null);
         requestAnimationFrame(() => stage.current?.querySelector<HTMLElement>(`[data-key="${key}"] .floor__pick`)?.focus({ preventScroll: true }));
       },
-      prefersReducedMotion() ? 0 : flyMs(),
+      prefersReducedMotion() ? 0 : DURATIONS.fly,
     );
   }, [open, stage]);
 
@@ -181,7 +180,7 @@ export function CardFloor({
           flipped={open.flipped}
           from={open.from}
           instant={calm}
-          flyMs={flyMs()}
+          flyMs={DURATIONS.fly}
           onClose={close}
           onStep={step}
           onFlip={flip}

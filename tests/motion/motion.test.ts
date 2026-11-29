@@ -1,6 +1,7 @@
 // @ts-expect-error node:fs stays out of the DOM lib used by the app
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DURATIONS } from "../../src/motion/durations";
 import { CURVES } from "../../src/motion/ease";
 import { followPointer } from "../../src/motion/follow-pointer";
 import { flipTransform } from "../../src/motion/flip-rect";
@@ -24,6 +25,17 @@ describe("ease curves", () => {
       const m = new RegExp(`${prop}:\\s*cubic-bezier\\(([^)]+)\\)`).exec(tokens);
       expect(m, prop).not.toBeNull();
       expect(m![1]!.split(",").map(Number)).toEqual([...CURVES[name as keyof typeof CURVES]]);
+    }
+  });
+});
+
+describe("durations", () => {
+  it("match their --duration tokens in tokens.css", () => {
+    const css = { fly: "--duration-fly", floorIntro: "--duration-floor-intro", chipScramble: "--duration-chip-scramble" } as const;
+    for (const [name, prop] of Object.entries(css)) {
+      const m = new RegExp(`${prop}:\\s*(\\d+)ms`).exec(tokens);
+      expect(m, prop).not.toBeNull();
+      expect(Number(m![1])).toBe(DURATIONS[name as keyof typeof DURATIONS]);
     }
   });
 });

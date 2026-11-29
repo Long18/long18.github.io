@@ -1,3 +1,4 @@
+export { DURATIONS } from './durations';
 export { ease, registerEases, CURVES } from './ease';
 export { followPointer, type PointerFollower } from './follow-pointer';
 export { flipTransform, type Rect } from './flip-rect';
