@@ -98,12 +98,6 @@ INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.hold-label'
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.idle-tip', '{"en": "Draw a circle around the ring, or hold the button below.", "vi": "Vẽ một vòng quanh cái vòng kia, hoặc giữ nút bên dưới."}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.keys-line', '{"en": "space hold", "vi": "space để giữ"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.loader-unit', '{"en": "loading", "vi": "đang tải"}'::jsonb);
-INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.bubble-1', '{"en": "ship it!", "vi": "ship thôi!"}'::jsonb);
-INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.bubble-2', '{"en": "one more level", "vi": "thêm màn nữa"}'::jsonb);
-INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.bubble-3', '{"en": "gg", "vi": "gg"}'::jsonb);
-INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.bubble-4', '{"en": "bug? feature.", "vi": "bug? tính năng."}'::jsonb);
-INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.bubble-5', '{"en": "coffee?", "vi": "cà phê?"}'::jsonb);
-INSERT INTO public.site_text (key, value) VALUES ('stage.press-start.bubble-6', '{"en": "nice build", "vi": "build đẹp"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.headline', '{"en": "I build games", "vi": "Tôi cook game"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.subtitle', '{"en": "and the systems under them", "vi": "và cả những hệ thống bên dưới"}'::jsonb);
 INSERT INTO public.site_text (key, value) VALUES ('stage.player.card-label', '{"en": "About", "vi": "Giới thiệu"}'::jsonb);

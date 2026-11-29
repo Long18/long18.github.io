@@ -11,7 +11,7 @@ import type { StageContext } from '../../../src/engine/stages/stage-view';
 const ctx = { snapshot: buildSnapshot(snapshotFixture, 'en'), locale: 'en' } as StageContext;
 const css: string = readFileSync('src/styles/press-start.css', 'utf8');
 
-// §14: the DOM keeps the headline; the world set draws the trio, crowd and coin fountain.
+// §14: the DOM keeps the headline; the world set draws the green hand under the ice.
 describe('press-start fill', () => {
   const html = renderToStaticMarkup(pressStartStage.Component({ ctx }));
   it('renders the name and role from content', () => {

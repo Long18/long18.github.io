@@ -3,7 +3,7 @@ import type { StageView } from '../stage-view';
 import { pressStartCameraPath } from './press-start-camera';
 import { pressStartVars } from './press-start-vars';
 
-/** Gate screen: name and role in the DOM; the jelly trio and coin fountain live in the world set. */
+/** Gate screen: name and role in the DOM; the green hand under the ice lives in the world set. */
 export const pressStartStage: StageView = {
   id: 'press-start',
   vars: pressStartVars,
