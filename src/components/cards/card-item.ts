@@ -19,6 +19,7 @@ export type CardLabels = {
   soon: string;
   floor: string;
   hint: string;
+  /** "Folds open ×{n}": fill `n` with the panel count. */
   fold: string;
   look: string;
   previous: string;

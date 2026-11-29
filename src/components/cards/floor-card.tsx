@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 
+import { fill } from '../../i18n/messages';
 import type { CardItem, CardLabels } from './card-item';
 import type { Suit } from './floor-math';
 import { SuitMark } from './suit-mark';
@@ -69,9 +70,7 @@ export function FloorCard({
           <CardPicture item={item} soon={labels.soon} alt="" />
           <CardIndex rank={rank} suit={suit} />
           {fold > 1 ? (
-            <span className="floor__fold ink-label">
-              {labels.fold} ×{fold}
-            </span>
+            <span className="floor__fold ink-label">{fill(labels.fold, { n: String(fold) })}</span>
           ) : null}
         </div>
         <div className="floor__face floor__face--back" aria-hidden="true">
