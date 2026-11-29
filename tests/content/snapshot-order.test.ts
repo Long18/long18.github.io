@@ -1,19 +1,35 @@
 import { describe, expect, it } from 'vitest';
 
+import type { ContentSnapshot } from '../../src/content/snapshot/build-snapshot';
 import { loadSnapshot } from '../../src/content/snapshot/load-snapshot';
+
+// The production snapshot is gitignored (D11) and written by `pnpm content:snapshot`; the
+// reviewed sequence below describes those rows, so it runs wherever that snapshot was generated.
+const generated = import.meta.glob<ContentSnapshot>('../../src/content/snapshot/generated/*.json', {
+  eager: true,
+  import: 'default',
+});
+const hasProductionSnapshot = Object.keys(generated).length === 2;
 
 function dateKey(startedOn: string): string {
   return /^\d{4}$/.test(startedOn) ? `${startedOn}-00` : startedOn;
 }
 
+function published(locale: 'en' | 'vi') {
+  return loadSnapshot(locale).projects.filter((project) => project.published);
+}
+
 describe('published project order', () => {
-  it('keeps one reviewed sequence in both locales', () => {
+  it('sorts newest first in both locales', () => {
     for (const locale of ['en', 'vi'] as const) {
-      const projects = loadSnapshot(locale).projects.filter((project) => project.published);
-      const bySort = [...projects].sort((a, b) => a.sort - b.sort);
-      const keys = bySort.map((project) => dateKey(project.started_on));
+      const keys = [...published(locale)].sort((a, b) => a.sort - b.sort).map((p) => dateKey(p.started_on));
       expect(keys).toEqual([...keys].sort((a, b) => b.localeCompare(a)));
-      const bySlug = new Map(projects.map((project) => [project.slug, project]));
+    }
+  });
+
+  it.runIf(hasProductionSnapshot)('keeps one reviewed sequence in both locales', () => {
+    for (const locale of ['en', 'vi'] as const) {
+      const bySlug = new Map(published(locale).map((project) => [project.slug, project]));
       expect(bySlug.get('connect-music-tools')?.sort).toBe(1);
       expect(bySlug.get('melody-connect')?.sort).toBe(2);
       expect(bySlug.get('melody-connect')?.started_on).toBe('2026-10');

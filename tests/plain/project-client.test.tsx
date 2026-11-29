@@ -2,13 +2,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import type { ResolvedProjectBlock, ResolvedProjectMedia } from '../../src/content/snapshot/group-project-page';
-import { loadSnapshot } from '../../src/content/snapshot/load-snapshot';
 import type { ContentSnapshot } from '../../src/content/snapshot/snapshot-types';
 import { PlainDocument } from '../../src/plain/plain-document';
 import { listPages } from '../../src/plain/plain-page-list';
 import { isVideoFile, nearestSlide, viewKind, viewerCount, wrapIndex } from '../../src/plain/project/media-steps';
 
-const base = loadSnapshot('en');
+import { plainSnapshot } from './plain-snapshot';
+
+const base = plainSnapshot('en');
 const project = base.projects.find((row) => row.published && row.sections.length)!;
 const images = base.projects
   .flatMap((row) => row.sections.flatMap((s) => s.blocks.flatMap((b) => b.media)))

@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { loadSnapshot } from '../../src/content/snapshot/load-snapshot';
 import { PlainDocument } from '../../src/plain/plain-document';
 import { listPages } from '../../src/plain/plain-page-list';
 import { parseWorksQuery, worksHref } from '../../src/plain/works/works-query';
 
-const snapshot = loadSnapshot('en');
+import { plainSnapshot } from './plain-snapshot';
+
+const snapshot = plainSnapshot('en');
 const published = snapshot.projects.filter((project) => project.published);
 const pages = listPages(snapshot);
 const indexPage = pages.find((page) => page.path === '/projects/')!;
@@ -155,7 +156,7 @@ describe('plain project page', () => {
   });
 
   it('serves Vietnamese copy under /vi/', () => {
-    const vi = loadSnapshot('vi');
+    const vi = plainSnapshot('vi');
     const page = listPages(vi).find((row) => row.path === '/vi/projects/')!;
     const html = renderToStaticMarkup(<PlainDocument page={page} snapshot={vi} />);
     expect(html).toContain(`href="/vi/projects/${published[0].slug}/"`);
