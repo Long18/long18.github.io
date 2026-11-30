@@ -18,6 +18,8 @@ Row shapes match [content-model.md](https://github.com/Long18/Port/blob/main/doc
 | `src/content/stage-copy.ts` | `stageCopy` and `stageRefs` over the locale snapshot |
 | `src/content/schema/` | Zod schemas for Supabase content tables (M3) |
 
+Profile contact (D46): `profile.phone` (text) and `profile.birthday` (date), both nullable, from the local migration `supabase/migrations/20261203100000_profile_contact.sql` with pgTAP `supabase/tests/profile_contact.test.sql`. `profileRowSchema` accepts rows without them, so a snapshot from a project where the migration is not applied still parses. The admin About → Profile form edits both; the plain About page shows them through `src/plain/plain-contact.tsx`, and the build writes them into the archived sites (`docs/features/version-archive/README.md` §3).
+
 ## 3. Project page tables
 
 | Table | Columns (summary) | Notes |
@@ -64,3 +66,4 @@ Approved stage UI copy lives in `site_text` with keys `stage.<stage-id>.<field>`
 - Download fallbacks use parsed integers (200000 / 50000) with `as_of` 2025-01 for Heroic Defense and Ice Breaking Battle; heroic Android source is `com.hd.heroic.defense`. Mugen Horror dates are 2023-06 through 2023-11 (migration §3).
 - How store figures like `250K+` sum and round is not specified in schema.
 - Profile `links` rows use `label` and `url` per the admin form; exact keys are not frozen in migrations yet.
+- `20261203100000_profile_contact.sql` is not applied to the remote project (D28). Until it is, the admin cannot save a phone or birthday there, and the snapshot and archives keep the archived values.

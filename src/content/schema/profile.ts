@@ -15,6 +15,9 @@ export const profileRowSchema = z.object({
   location: i18nTextSchema,
   statement: i18nTextSchema,
   email: z.string().email(),
+  // Absent until 20261203100000_profile_contact.sql is applied remotely (D28, D46).
+  phone: z.string().nullish(),
+  birthday: z.iso.date().nullish(),
   links: z.array(profileLinkRowSchema),
   avatar_path: z.string().nullable(),
   resume_path: z.string().nullable(),

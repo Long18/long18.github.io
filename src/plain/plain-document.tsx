@@ -1,5 +1,6 @@
 import { stageCopy } from '../content/stage-copy';
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
+import { PlainContact } from './plain-contact';
 import type { PlainPage } from './plain-page-list';
 import { PlainPageFrame } from './plain-page-frame';
 import { PlainStats } from './plain-stats';
@@ -40,6 +41,7 @@ export function PlainDocument({
       <p>{snapshot.profile.role}. {snapshot.profile.location}</p>
       <p>{player.statement || snapshot.profile.statement}</p>
       <PlainStats snapshot={snapshot} locale={page.locale} />
+      <PlainContact profile={snapshot.profile} locale={page.locale} />
       <ul>
         {snapshot.experience.map((row) => (
           <li key={row.id}>{row.company} · {row.role}. {row.summary}</li>

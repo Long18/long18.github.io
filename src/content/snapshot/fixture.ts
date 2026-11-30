@@ -33,6 +33,8 @@ export const snapshotFixture: RawContentRows = {
       location: requiredI18n,
       statement: requiredI18n,
       email: 'us.thanhlong18@gmail.com',
+      phone: '+84 918 399 443',
+      birthday: '2000-06-18',
       links: [{ label: 'GitHub', url: 'https://github.com/Long18' }],
       avatar_path: null,
       resume_path: null,

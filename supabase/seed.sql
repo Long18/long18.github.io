@@ -1,7 +1,7 @@
 -- Seed: legacy portfolio content (English; Vietnamese where catalog provides it)
 BEGIN;
 
-INSERT INTO public.profile (id, display_name, full_name, role, location, statement, email, links, avatar_path, resume_path, resume_url) VALUES (
+INSERT INTO public.profile (id, display_name, full_name, role, location, statement, email, phone, birthday, links, avatar_path, resume_path, resume_url) VALUES (
   'a1000000-0000-4000-8000-000000000001',
   'William',
   'Lê Nguyễn Thành Long',
@@ -9,6 +9,8 @@ INSERT INTO public.profile (id, display_name, full_name, role, location, stateme
   '{"en": "Ho Chi Minh City"}'::jsonb,
   '{"en": "Passionate game developer with a solid background in Unreal Engine and Unity. I build scalable gameplay with SOLID principles and ship titles from studio client work to store releases."}'::jsonb,
   'us.thanhlong18@gmail.com',
+  '+84 918 399 443',
+  '2000-06-18',
   '[{"label": "GitHub", "url": "https://github.com/long18"}, {"label": "Facebook", "url": "https://www.facebook.com/William.2418/"}, {"label": "Twitter", "url": "https://twitter.com/Willlee186"}, {"label": "LinkedIn", "url": "https://www.linkedin.com/in/william186/"}, {"label": "Phone", "url": "tel:+84918399443"}]'::jsonb,
   '/assets/images/avatar.png',
   '/assets/resume/William_Resume.pdf',

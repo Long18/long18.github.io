@@ -113,6 +113,31 @@ export function ProfileFormView({ draft, errors, busy, onField, onSave, onDiscar
                   onChange={(e) => onField('email', e.target.value)}
                 />
               </AboutField>
+              <div className="row">
+                <AboutField label={aboutText.phone} htmlFor="profile-phone" hint={aboutText.hints.phone} error={errors.phone}>
+                  <input
+                    className="input"
+                    id="profile-phone"
+                    type="tel"
+                    value={draft.phone ?? ''}
+                    onChange={(e) => onField('phone', e.target.value || null)}
+                  />
+                </AboutField>
+                <AboutField
+                  label={aboutText.birthday}
+                  htmlFor="profile-birthday"
+                  hint={aboutText.hints.birthday}
+                  error={errors.birthday}
+                >
+                  <input
+                    className="input"
+                    id="profile-birthday"
+                    type="date"
+                    value={draft.birthday ?? ''}
+                    onChange={(e) => onField('birthday', e.target.value || null)}
+                  />
+                </AboutField>
+              </div>
               <AboutField label={aboutText.links} hint={aboutText.hints.linksMigration}>
                 <ProfileLinksInput links={draft.links} onChange={(links) => onField('links', links)} />
               </AboutField>
