@@ -10,6 +10,7 @@ import { buildShippedGate } from './shipped-gate';
 import { buildShards } from './shipped-shards';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE2_TEXTS } from '../../zero/zero-text-specs';
+import { stageLines } from '../../zero/zero-text-lines';
 import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /* Stage 2 skin states of `human_hand_2.glb`: clip progress keys and the atlas cells they show, from the original page. */
@@ -47,7 +48,7 @@ const factory: WorldSetFactory = {
     const shards = buildShards();
     onCamera.add(curtain.mesh, leatherPlane, shards.root);
     ctx.camera?.add(onCamera);
-    const texts = buildZeroTexts(STAGE2_TEXTS, ctx.camera);
+    const texts = buildZeroTexts(STAGE2_TEXTS, stageLines(ctx.snapshot, 'shipped', STAGE2_TEXTS), SCENE_COLOURS.shippedLine, ctx.camera);
     const gate = buildShippedGate(ctx.camera);
     gate.arm(true);
     let lastTime = 0;

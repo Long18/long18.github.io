@@ -4,6 +4,8 @@ import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildClouds } from './timeline-clouds';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE4_TEXTS } from '../../zero/zero-text-specs';
+import { stageLines } from '../../zero/zero-text-lines';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 const FOV = 30;
 
@@ -23,7 +25,7 @@ const factory: WorldSetFactory = {
     const sheet = new Mesh(sheetGeo, sheetMat);
     sheet.position.z = -40;
     const clouds = buildClouds();
-    const texts = buildZeroTexts(STAGE4_TEXTS, ctx.camera);
+    const texts = buildZeroTexts(STAGE4_TEXTS, stageLines(ctx.snapshot, 'timeline', STAGE4_TEXTS), SCENE_COLOURS.timelineLine, ctx.camera);
     root.add(sheet, clouds.root);
     // Zero's arrival flash: the foreground goes from white to clear in 0.3 s (power2.out), over clouds and all
     const flashGeo = new PlaneGeometry(4, 4);

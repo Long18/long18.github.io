@@ -4,6 +4,7 @@ import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildMoney } from './stack-money';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE3_TEXTS } from '../../zero/zero-text-specs';
+import { stageLines } from '../../zero/zero-text-lines';
 import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /** Zero's stage-3 backdrop: a radial green, light at the top centre (rgb 134 163 144) through 68 102 82 to 34 52 42 at the rim. */
@@ -40,7 +41,7 @@ const factory: WorldSetFactory = {
     const back = new Mesh(backGeo, backMat);
     back.position.set(0, 1.9, -500); // behind the stage-3 flight, well inside the sky sphere so it is never cut by it
     const money = buildMoney();
-    const texts = buildZeroTexts(STAGE3_TEXTS, ctx.camera);
+    const texts = buildZeroTexts(STAGE3_TEXTS, stageLines(ctx.snapshot, 'stack', STAGE3_TEXTS), SCENE_COLOURS.stackGlow, ctx.camera);
     root.add(new Mesh(skyGeo, skyMat), back, money.root);
     return {
       root,

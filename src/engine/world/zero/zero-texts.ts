@@ -1,30 +1,24 @@
 import { Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2, type Object3D, type PerspectiveCamera, type Texture } from 'three';
 
-import { loadZeroAtlas } from './zero-ktx2';
+import { drawStageLine } from './zero-text-canvas';
 import { TEXT_FRAG, TEXT_VERT } from './zero-text-shader';
-import type { TextSprite } from './zero-text-specs';
+import type { TextLine } from './zero-text-specs';
 
 const DEPTH = 1; // the sprites hang one unit in front of the camera
 const outExpo = (x: number) => (x >= 1 ? 1 : 1 - 2 ** (-10 * x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
-// shortcut: the text atlas is loaded once and shared by every stage for the life of the page; free it if pages ever unmount the world
-let shared: Promise<Texture> | null = null;
-const textAtlas = () => (shared ??= loadZeroAtlas('texts'));
-
 /**
- * Zero's text sprites for one stage, on the camera: each appears over 4 s (out-expo) while the local scroll is inside its
- * window and wipes away in 0.3 s outside it, laid out by Zero's rules (reference size clamp(min(vw, vh), 1728, 3686)).
+ * One stage's lines (`lines[i]` for `specs[i]`, the owner's copy) drawn in `colour` with Zero's reveal shader, on the camera:
+ * each appears over 4 s (out-expo) while the local scroll is inside its window and wipes away in 0.3 s outside it, laid out
+ * by Zero's rules (reference size clamp(min(vw, vh), 1728, 3686)).
  */
-export function buildZeroTexts(specs: readonly TextSprite[], camera: Object3D | undefined) {
+export function buildZeroTexts(specs: readonly TextLine[], lines: readonly string[], colour: string, camera: Object3D | undefined) {
   const root = new Group();
   root.name = 'zero-texts';
   root.position.z = -DEPTH;
   const geometry = new PlaneGeometry(1, 1);
   const items = specs.map((s) => {
-    const [x, y, w, h] = s.rect;
-    const sw = s.rot ? h : w;
-    const sh = s.rot ? w : h;
     const material = new ShaderMaterial({
       vertexShader: TEXT_VERT,
       fragmentShader: TEXT_FRAG,
@@ -35,11 +29,11 @@ export function buildZeroTexts(specs: readonly TextSprite[], camera: Object3D | 
         uTexture: { value: null as Texture | null },
         uMaxBlur: { value: 6 },
         uProgress: { value: 0 },
-        uAtlasOffset: { value: new Vector2(x / 2048, 1 - (y + sh) / 2048) },
-        uAtlasScale: { value: new Vector2(sw / 2048, sh / 2048) },
+        uAtlasOffset: { value: new Vector2(0, 0) },
+        uAtlasScale: { value: new Vector2(1, 1) },
         uNoiseSeed: { value: Math.random() * 8 },
-        uAspect: { value: w / h },
-        uRotate: { value: s.rot ? 1 : 0 },
+        uAspect: { value: 1 },
+        uRotate: { value: 0 },
       },
     });
     const mesh = new Mesh(geometry, material);
@@ -47,16 +41,21 @@ export function buildZeroTexts(specs: readonly TextSprite[], camera: Object3D | 
     mesh.frustumCulled = false;
     mesh.visible = false;
     root.add(mesh);
-    return { s, mesh, material, aspect: w / h, p: 0, from: 0, start: -1, want: 0 };
+    return { s, mesh, material, texture: null as Texture | null, aspect: 1, p: 0, from: 0, start: -1, want: 0 };
   });
   camera?.add(root);
   let alive = true;
-  void textAtlas()
-    .then((tex) => {
-      if (!alive) return;
-      for (const it of items) it.material.uniforms.uTexture!.value = tex;
-    })
-    .catch(() => {});
+  items.forEach((it, i) => {
+    void drawStageLine(lines[i] ?? '', colour)
+      .then(({ texture, aspect }) => {
+        if (!alive) return texture.dispose();
+        it.texture = texture;
+        it.aspect = aspect;
+        it.material.uniforms.uTexture!.value = texture;
+        it.material.uniforms.uAspect!.value = aspect;
+      })
+      .catch(() => {});
+  });
 
   const layout = () => {
     const cam = camera as PerspectiveCamera | undefined;
@@ -102,7 +101,7 @@ export function buildZeroTexts(specs: readonly TextSprite[], camera: Object3D | 
         const e = it.start < 0 ? 1 : time - it.start;
         it.p = want ? it.from + (1 - it.from) * outExpo(Math.min(1, e / 4)) : it.from * (1 - smooth(Math.min(1, e / 0.3)));
         it.material.uniforms.uProgress!.value = it.p;
-        it.mesh.visible = it.p > 0.001;
+        it.mesh.visible = it.p > 0.001 && it.texture !== null;
       }
     },
     shown(on: boolean) {
@@ -112,7 +111,10 @@ export function buildZeroTexts(specs: readonly TextSprite[], camera: Object3D | 
       alive = false;
       root.removeFromParent();
       geometry.dispose();
-      for (const it of items) it.material.dispose();
+      for (const it of items) {
+        it.material.dispose();
+        it.texture?.dispose();
+      }
     },
   };
 }

@@ -13,6 +13,7 @@ import { buildPortal } from './player-portal';
 import { buildZeroGrade } from '../../zero/zero-grade';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE1_TEXTS } from '../../zero/zero-text-specs';
+import { stageLines } from '../../zero/zero-text-lines';
 import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /** A vertical gold to paper gradient for the sky sphere (the equator, where the horizon sits, is the pale end). */
@@ -74,7 +75,7 @@ const factory: WorldSetFactory = {
     let rippleFade = 0;
     const portal = buildPortal();
     root.add(field, white, floor, hands.root, coins.ring, portal.mesh);
-    const texts = buildZeroTexts(STAGE1_TEXTS, ctx.camera);
+    const texts = buildZeroTexts(STAGE1_TEXTS, stageLines(ctx.snapshot, 'player', STAGE1_TEXTS), SCENE_COLOURS.playerLine, ctx.camera);
     const anchor = new Vector3(0.966, 0.847, 0.395); // GreenHandRig, until the file arrives
     return {
       root,
