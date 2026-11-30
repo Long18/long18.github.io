@@ -1,5 +1,5 @@
 /*
- * Zero University's HUD (D41): frosted glass pills and a dark dock with a green logo circle, over every stage.
+ * Zero University's HUD (D41): frosted glass pills and a dark dock with a yellow logo circle, over every stage.
  * Light ink on dark scenes, dark ink on light ones. Loaded after the ink styles so it wins inside .hud only.
  */
 .hud {
@@ -37,7 +37,7 @@ html[data-scene='dark'] .hud {
   left: 20px;
 }
 
-/* dock: a glass track holding the green circle, the dark call-to-action pill and the white menu circle */
+/* dock: a glass track holding the yellow circle, the dark call-to-action pill and the white menu circle */
 .hud .dock {
   bottom: 14px;
   padding: 5px;
@@ -53,12 +53,12 @@ html[data-scene='dark'] .hud {
   box-shadow: none;
 }
 .hud .dock .dock__mark {
-  background: var(--zero-dock-circle);
-  color: var(--zero-dock-text);
+  background: var(--dock-mark);
+  color: var(--dock-mark-ink);
 }
 .hud .dock .dock__cta {
-  background: var(--zero-dock-pill);
-  color: var(--zero-dock-text);
+  background: var(--dock-pill);
+  color: var(--dock-pill-ink);
   border-radius: 60px;
   font-size: 16px;
   box-shadow:
@@ -99,7 +99,7 @@ html[data-scene='dark'] .hud {
   font-family: var(--font-mono);
   font-size: 16.8px;
   letter-spacing: 0;
-  color: var(--zero-green-2);
+  color: var(--hud-ink);
   background: var(--glass);
   border: 1px solid var(--glass-line);
   backdrop-filter: saturate(120%) blur(14px);
@@ -107,7 +107,7 @@ html[data-scene='dark'] .hud {
 .hud .hint__dot {
   width: 9px;
   height: 9px;
-  background: var(--zero-green-2);
+  background: var(--color-accent-strong);
 }
 /* the keyboard line is for assistive tech and keyboard users; Zero shows none */
 .hud .hud-keys {

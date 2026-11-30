@@ -9,6 +9,7 @@ import { BURN_FRAG, BURN_VERT } from './stack-burn-shader';
 import { buildDust } from './stack-dust';
 import { buildEmbers } from './stack-embers';
 import { buildTunnel } from './stack-tunnel';
+import { sceneRgb } from '../../../../styles/scene-rgb';
 
 /** Zero's bills are 0.345 x 0.15 units seen from 0.19 away; this set works 20x larger. */
 export const MONEY_SCALE = 20;
@@ -45,9 +46,9 @@ function billMaterial(seed: number, wave: number) {
       uCharWidth: { value: 0.18 },
       uBurnDirection: { value: 1 }, // out2in: the rim burns first
       uAspect: { value: 2.3 },
-      uEmberColor: { value: new Vector3(4, 0.75, 0.05) },
-      uEmberTip: { value: new Vector3(6, 1.5, 0.25) },
-      uCharColor: { value: new Vector3(0.02, 0.01, 0.01) },
+      uEmberColor: { value: new Vector3(...sceneRgb('stackEmber', 4)) },
+      uEmberTip: { value: new Vector3(...sceneRgb('stackEmberTip', 6)) },
+      uCharColor: { value: new Vector3(...sceneRgb('stackShadow')) },
       uSeed: { value: seed },
       uBurnDelay: { value: 0 },
       uBurnSpeed: { value: 1 },

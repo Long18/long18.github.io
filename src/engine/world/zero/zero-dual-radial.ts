@@ -1,6 +1,8 @@
 import { DataTexture, RGBAFormat, SRGBColorSpace, UnsignedByteType, LinearFilter } from 'three';
 
-/* Zero's `dualRadial` background (`hg` of the original page): a sky-cyan base with a pale glow from the top and the bottom edge. */
+import { sceneRgb } from '../../../styles/scene-rgb';
+
+/* Zero's `dualRadial` background (`hg` of the original page): a sky base with a pale glow from the top and the bottom edge. */
 export type DualRadialSpec = {
   baseColor: readonly number[];
   glowColor: readonly number[];
@@ -10,10 +12,10 @@ export type DualRadialSpec = {
   bottomRadius: readonly number[];
 };
 
-/** Zero's stage 1 background A: base [110, 200, 230], glow [170, 235, 215], centres (0.5, 0) and (0.5, 1), radii (0.85, 0.7). */
+/** Stage 1 background A in the lineage: the sky's gold base, its paper glow, Zero's centres (0.5, 0) and (0.5, 1) and radii (0.85, 0.7). */
 export const STAGE1_DUAL_RADIAL: DualRadialSpec = {
-  baseColor: [110, 200, 230],
-  glowColor: [170, 235, 215],
+  baseColor: sceneRgb('playerSkyTop', 255).map(Math.round),
+  glowColor: sceneRgb('playerSkyHorizon', 255).map(Math.round),
   topCenter: [0.5, 0],
   bottomCenter: [0.5, 1],
   topRadius: [0.85, 0.7],

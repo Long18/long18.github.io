@@ -13,6 +13,7 @@ describe("Zero's dual-radial background", () => {
     expect(corner).toBeLessThan(0.6);
     const px = dualRadialPixels(STAGE1_DUAL_RADIAL, 256, 144);
     const mid = Math.floor(128) * 4;
-    expect([px[mid], px[mid + 1], px[mid + 2]]).toEqual([170, 235, 215]);
+    expect([px[mid], px[mid + 1], px[mid + 2]]).toEqual([...STAGE1_DUAL_RADIAL.glowColor]);
+    expect(STAGE1_DUAL_RADIAL.glowColor).toEqual([244, 243, 239]);
   });
 });

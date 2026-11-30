@@ -85,23 +85,76 @@
   --size-admin-modal: 32rem;
   --size-admin-note: 8rem; /* a code note or text area before it scrolls */
   --size-admin-map: 560px; /* the admin map editor's sheet */
+  /* Lineage (D47): the palette of public/archive/v1–v3, kept as the site's character; yellow runs through every version */
+  --lineage-smoky-black: oklch(0.182 0 0); /* v1 · v2 · v3 smoky-black, hsl(0 0% 7%) */
+  --lineage-eerie-black: oklch(0.246 0.002 286); /* v1 · v2 · v3 eerie-black, hsl(240 2% 13%) */
+  --lineage-onyx: oklch(0.289 0.001 286); /* v1 · v2 · v3 onyx, hsl(240 1% 17%) */
+  --lineage-jet: oklch(0.341 0 0); /* v1 · v2 · v3 jet, hsl(0 0% 22%) */
+  --lineage-orange-yellow: oklch(0.902 0.132 91); /* v1 · v2 · v3 orange-yellow-crayola, hsl(45 100% 72%) */
+  --lineage-vegas-gold: oklch(0.767 0.112 91); /* v1 · v2 · v3 vegas-gold, hsl(45 54% 58%) */
+  --lineage-bittersweet: oklch(0.559 0.14 23); /* v1 · v2 · v3 bittersweet-shimmer, hsl(0 43% 51%) */
+  --lineage-amber: oklch(0.769 0.165 70); /* v3 dark-mode accent, #f59e0b */
+  --lineage-font-v1: 'Poppins', var(--font-ui); /* v1 · v2 */
+  --lineage-font-v3: 'Inter', var(--font-ui); /* v3 */
+
+  /* Roles of the ported stage HUD and loader (were Zero's greens; now the lineage) */
+  --dock-mark: var(--lineage-orange-yellow); /* the dock's logo circle and its letter */
+  --dock-mark-ink: var(--lineage-smoky-black);
+  --dock-pill: var(--lineage-eerie-black); /* the dock's call-to-action pill and its text */
+  --dock-pill-ink: var(--color-paper);
+  --menu-ink-on-dark: var(--color-paper); /* dock menu links on dark scenes and on light ones */
+  --menu-ink-on-light: var(--lineage-smoky-black);
+  --loader-field-0: var(--lineage-orange-yellow); /* loading field, from its glow at the bottom to the deep edge */
+  --loader-field-1: var(--lineage-vegas-gold);
+  --loader-field-2: var(--lineage-jet);
+  --loader-field-3: var(--lineage-smoky-black);
+  --line-on-light: var(--lineage-smoky-black); /* stage lines on light scenes (stages 1 and 4) */
+  --line-on-dark: var(--lineage-orange-yellow); /* stage lines on dark scenes (stages 2 and 3) */
+  --gate-ring-head: color-mix(in srgb, var(--lineage-orange-yellow) 85%, transparent); /* the circle hint's comet */
+
+  /* Scene, stages 1–4 and their gate: `three` cannot read CSS, so src/styles/scene-palette.ts mirrors each as hex */
+  --scene-press-start-deep: #121212; /* v1 smoky-black */
+  --scene-press-start-mid: #383838; /* v1 jet */
+  --scene-press-start-glow: #ceb15a; /* v1 vegas-gold */
+  --scene-press-start-light: #ffdb70; /* v1 orange-yellow-crayola */
+  --scene-press-start-fog: #4a4740; /* the frost's tint over the field */
+  --scene-player-sky-top: #ceb15a; /* v1 vegas-gold */
+  --scene-player-glow: #ffdb70; /* v1 orange-yellow-crayola: sky, hold ripple, portal ember */
+  --scene-player-sky-horizon: #f4f3ef; /* v4 paper; also the ground */
+  --scene-player-grass: #b5ad7e; /* ground under the garden picture */
+  --scene-player-coin-side: #efeae0;
+  --scene-player-portal-tip: #ffffff;
+  --scene-player-portal-char: #f59e0b; /* v3 amber */
+  --scene-player-line: #121212; /* stage lines */
+  --scene-shipped-hall: #6e2d2d; /* v1 bittersweet-shimmer, deepened */
+  --scene-shipped-gate: #121212;
+  --scene-shipped-glass-glow: #ffffff; /* the shards' faint glow */
+  --scene-shipped-line: #ffdb70;
+  --scene-stack-sky-top: #6b5d36; /* vegas-gold in shade */
+  --scene-stack-sky-mid: #383838; /* v1 jet */
+  --scene-stack-sky-deep: #202022; /* v1 eerie-black */
+  --scene-stack-glow: #ffdb70; /* the tunnel and the stage lines */
+  --scene-stack-tunnel-emissive: #4a3a0c;
+  --scene-stack-shadow: #121212; /* the tunnel's exit plane, a charred bill */
+  --scene-stack-tunnel-exit: #ceb15a;
+  --scene-stack-tunnel-light: #f2c31a; /* v4 accent */
+  --scene-stack-ember: #ff3003; /* a burning bill, scaled x4 */
+  --scene-stack-ember-tip: #ff400b; /* scaled x6 */
+  --scene-stack-spark-low: #ff4d0d;
+  --scene-stack-spark-high: #ff8014;
+  --scene-stack-dust: #808080;
+  --scene-stack-paper-back: #575549; /* the back of a clipping */
+  --scene-stack-coin-paper: #f4f3ef; /* v4 paper */
+  --scene-stack-coin-ink: #14140f; /* v4 ink */
+  --scene-timeline-line: #121212;
 
   /* Type */
-  --zero-dock-circle: #1a6e48; /* Zero's dock: the green logo circle, the dark pill and its text */
-  --zero-dock-pill: #262424;
-  --zero-dock-text: #fcfcfc;
-  --zero-menu-ink-dark: #e8e6e7; /* Zero's dock menu links on dark scenes and on light ones */
-  --zero-menu-ink-light: #1f1d1e;
-  --zero-green-0: #d3f0e4; /* Zero University loading field, light to deep (docs/features/stages/zero-reference.md) */
-  --zero-green-1: #4a9a82;
-  --zero-green-2: #2d6d5b;
-  --zero-green-3: #1f5446;
   --font-display: 'Fraunces Variable', ui-serif, Georgia, serif; /* swap for Hobeaux once the full licence exists (docs/assets/manifest.md) */
   --font-ui: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --font-label: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --font-mono: 'PP Supply Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* Zero's mono (trial, D41) */
-  --font-zero-sans: 'PP Supply Sans', var(--font-ui); /* Zero's sans (trial, D41) */
-  --font-zero-serif: 'STK Bureau Serif', 'Fraunces Variable', ui-serif, Georgia, serif; /* Zero's serif (trial, D41) */
+  --font-hud-sans: 'PP Supply Sans', var(--font-ui); /* Zero's sans (trial, D41) */
+  --font-title-serif: 'STK Bureau Serif', 'Fraunces Variable', ui-serif, Georgia, serif; /* Zero's serif (trial, D41) */
 
   --text-caption: 0.6875rem; /* 11px */
   --text-label: 0.75rem; /* 12px */

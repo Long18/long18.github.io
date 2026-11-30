@@ -1,7 +1,9 @@
 import type { Intent } from '../engine/core/snapshot';
 import { zeroUrl } from '../engine/world/zero/zero-assets';
+import { SCENE_COLOURS } from '../styles/scene-palette';
+import { sceneAlpha } from '../styles/scene-rgb';
 
-const FOG = 'rgb(96, 140, 126)';
+const FOG = SCENE_COLOURS.pressStartFog;
 const RADIUS = 46;
 
 /** Paints the frost texture; a held pointer wipes a trail the ice slowly closes over; samples the held stroke for the circle gate. */
@@ -50,8 +52,8 @@ export function startFrost(canvas: HTMLCanvasElement, send: (intent: Intent) => 
       const px = (from.x + ((x - from.x) * i) / steps) * dpr;
       const py = (from.y + ((y - from.y) * i) / steps) * dpr;
       const g = ctx.createRadialGradient(px, py, 0, px, py, RADIUS * dpr);
-      g.addColorStop(0, 'rgba(0,0,0,0.5)');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
+      g.addColorStop(0, sceneAlpha('pressStartDeep', 0.5));
+      g.addColorStop(1, sceneAlpha('pressStartDeep', 0));
       ctx.fillStyle = g;
       ctx.fillRect(px - RADIUS * dpr, py - RADIUS * dpr, RADIUS * 2 * dpr, RADIUS * 2 * dpr);
     }

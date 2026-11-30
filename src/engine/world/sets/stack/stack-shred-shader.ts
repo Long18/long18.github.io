@@ -1,3 +1,5 @@
+import { sceneGlsl } from '../../../../styles/scene-rgb';
+
 /*
  * Zero University's certificate shaders, copied from the original page: ten strips that tear and fall (vertex `wx`, fragment
  * `Tx`); `#include <colorspace_fragment>` added because this renderer converts colour in the material.
@@ -156,7 +158,7 @@ export const SHRED_FRAG = /* glsl */ `
         vec3 lighting = mix(vec3(1.0), matcapColor, uMatcapStrength) * uBrightness;
 
         if (!gl_FrontFacing) {
-            vec3 backBase = vec3(0.341, 0.333, 0.286);
+            vec3 backBase = vec3(${sceneGlsl('stackPaperBack')});
             gl_FragColor = vec4(backBase * lighting, uOpacity);
             #include <colorspace_fragment>
             return;

@@ -39,18 +39,18 @@
   font-weight: 300;
   font-size: clamp(1.75rem, 4.5vw, 3.5rem);
   line-height: 1;
-  color: var(--zero-green-2);
+  color: var(--line-on-light);
   text-shadow: none;
 }
 
-/* stages 2 and 3 are dark (the red hall, the money): their lines are light */
+/* stages 2 and 3 are dark (the hall, the burning bill): their lines are light */
 .layer--content:is([data-stage='2'], [data-stage='3']) .beat {
-  color: var(--color-paper);
+  color: var(--line-on-dark);
 }
 
 /* ---------- stages 2 to 4: one big glowing line at a time in the middle, as on Zero's page ---------- */
 .beats[data-centered] .beat {
-  font-family: var(--font-zero-serif);
+  font-family: var(--font-title-serif);
   font-style: normal;
   font-weight: 400;
   display: grid;
@@ -63,10 +63,10 @@
     0 0 1.1em color-mix(in srgb, currentcolor 40%, transparent);
 }
 .layer--content[data-stage='3'] .beat {
-  color: var(--zero-green-0);
+  color: var(--line-on-dark);
 }
 .layer--content[data-stage='4'] .beat {
-  color: var(--zero-green-2);
+  color: var(--line-on-light);
   text-shadow: none;
 }
 

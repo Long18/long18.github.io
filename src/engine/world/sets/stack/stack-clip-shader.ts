@@ -1,3 +1,5 @@
+import { sceneGlsl } from '../../../../styles/scene-rgb';
+
 /*
  * Zero University's money-clipping shaders, copied from the original page: a waving sheet lit by a matcap (vertex `Dx`,
  * fragment `Ox`); `#include <colorspace_fragment>` added because this renderer converts colour in the material.
@@ -91,7 +93,7 @@ export const CLIP_FRAG = /* glsl */ `
         vec3 lighting = mix(vec3(1.0), matcapColor, uMatcapStrength) * uBrightness;
 
         if (!gl_FrontFacing) {
-            vec3 backBase = vec3(0.341, 0.333, 0.286);
+            vec3 backBase = vec3(${sceneGlsl('stackPaperBack')});
             gl_FragColor = vec4(backBase * lighting, uOpacity);
             #include <colorspace_fragment>
             return;

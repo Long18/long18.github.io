@@ -4,14 +4,14 @@
  * Zero's quicker reverse: links out in 0.25 s, the track back in 0.45 s (power3.inOut), the bars in 0.3 s (power3.in).
  */
 .hud .dock {
-  --menu-ink: var(--zero-menu-ink-light);
+  --menu-ink: var(--menu-ink-on-light);
   transition:
     opacity var(--duration-theme),
     width 0.45s var(--ease-in-out),
     border-radius 0.45s var(--ease-in-out);
 }
 html[data-scene='dark'] .hud .dock {
-  --menu-ink: var(--zero-menu-ink-dark);
+  --menu-ink: var(--menu-ink-on-dark);
 }
 .hud[data-state='menu'] .dock {
   width: min(calc(var(--dock-width) + 104px), calc(100vw - 2 * var(--edge-x)));
@@ -46,7 +46,7 @@ html[data-scene='dark'] .hud .dock {
 }
 .hud .dock .dock__menu a {
   padding: 11px 14px;
-  font-family: var(--font-zero-serif);
+  font-family: var(--font-title-serif);
   font-size: 28px;
   line-height: 1.15;
   color: var(--menu-ink);

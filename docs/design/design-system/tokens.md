@@ -20,6 +20,16 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 | `--color-focus` | Focus ring |
 | `--border-ink`, `--shadow-hard`, `--shadow-hard-pressed`, `--radius-card`, `--radius-pill` | Ink surfaces: 2px border, 4px hard shadow (1px pressed with a 3px translate), 16px cards, pill controls |
 | `--ui-*`, `--edge-x`, `--edge-y`, `--control-size` | `--ui-*` are the ink-on-paper surface roles for plain and admin pages (fg, fg-muted, surface, surface-hover, border, line, shadow); `--edge-*` and `--control-size` set HUD and control spacing |
+| `--lineage-smoky-black`, `--lineage-eerie-black`, `--lineage-onyx`, `--lineage-jet` | The dark ground of v1, v2 and v3 (`public/archive/`), in OKLCH; each line in `tokens.css` cites its version and its original HSL (D47) |
+| `--lineage-orange-yellow`, `--lineage-vegas-gold` | The yellow of v1 to v3: the thread through every version, beside v4's `--color-accent` |
+| `--lineage-bittersweet`, `--lineage-amber` | v1 to v3's red, and v3's amber dark-mode accent |
+| `--lineage-font-v1`, `--lineage-font-v3` | The faces of v1/v2 (Poppins) and v3 (Inter), falling back to `--font-ui` (neither is self-hosted) |
+| `--dock-mark`, `--dock-mark-ink`, `--dock-pill`, `--dock-pill-ink` | The HUD dock's logo circle (lineage yellow, smoky-black letter) and its call-to-action pill (eerie black, paper text). Were `--zero-dock-*` |
+| `--menu-ink-on-dark`, `--menu-ink-on-light` | Dock menu links over dark and light scenes. Were `--zero-menu-ink-*` |
+| `--loader-field-0` … `--loader-field-3` | The loading field, from its yellow glow to the smoky-black edge. Were `--zero-green-*` |
+| `--line-on-light`, `--line-on-dark` | Stage lines of stages 1 to 4 on light scenes (smoky black) and dark ones (lineage yellow, 7.5:1 or more on the hall and the stack) |
+| `--gate-ring-head` | The circle hint's comet on the gate |
+| `--scene-*` | Scene colours of stages 1 to 4 and their gate, as `#rrggbb` because `three` cannot read CSS: `src/styles/scene-palette.ts` mirrors each as a `SCENE_COLOURS` key prefixed by its stage (`pressStart*`, `player*`, `shipped*`, `stack*`, `timeline*`), and `src/styles/scene-rgb.ts` turns a key into shader channels. `tests/styles/scene-palette.test.ts` keeps both sides equal; `tests/styles/scene-literals.test.ts` keeps colour literals out of those stages and the HUD |
 
 ## 2. Type
 
@@ -28,10 +38,11 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 | `--font-display` | Fraunces (stand-in for Hobeaux until a full licence exists) |
 | `--font-ui` | Nunito |
 | `--font-label` | Nunito 800, uppercase, tracked |
+| `--font-hud-sans`, `--font-title-serif`, `--font-mono` | Zero's trial faces on the HUD and loader (were `--font-zero-*`); to replace before a push (`docs/assets/manifest.md`) |
 
 ## 3. Motion and space
 
-Durations: 150, 200, 300, 600 ms (0 under reduced motion); page change `--duration-page-out`/`-in`/`-fly`, beat `--duration-beat-in`; curves `--ease-out`, `--ease-in-out`, `--ease-expo`. Rule, enforced by `tests/styles/style-literals.test.ts`: a hex or rgb colour, a `cubic-bezier` or a font family appears only in `tokens.css` (and `fonts.css` for `@font-face`); every other stylesheet reads a token. Code follows the same rule (D48): a colour for `three` or a canvas is a `--scene-*` token mirrored in `SCENE_COLOURS` (`src/styles/scene-palette.ts`), and a timer's duration is a `--duration-*` token mirrored in `DURATIONS` (`src/motion/durations.ts`); `tests/styles/ts-colour-literals.test.ts` enforces the colours. Spacing on a 4 px scale. One breakpoint at 768 px. Stacking via `--z-*` only.
+Durations: 150, 200, 300, 600 ms (0 under reduced motion); page change `--duration-page-out`/`-in`/`-fly`, beat `--duration-beat-in`; curves `--ease-out`, `--ease-in-out`, `--ease-expo`. Rule, enforced by `tests/styles/style-literals.test.ts`: a hex or rgb colour, a `cubic-bezier` or a font family appears only in `tokens.css` (and `fonts.css` for `@font-face`); every other stylesheet reads a token. 3D world colours in `src/engine/world/**` are scene data, outside this rule, except stages 1 to 4, which read `--scene-*` through `SCENE_COLOURS` (D47). Spacing on a 4 px scale. One breakpoint at 768 px. Stacking via `--z-*` only.
 
 ## Known gaps
 

@@ -2,6 +2,7 @@ import { DoubleSide, Group, MeshBasicMaterial, type Object3D, type PerspectiveCa
 
 import { buildZeroGrade } from '../../zero/zero-grade';
 import { buildZeroRig } from '../../zero/zero-rig';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 const GATE_S = 3; // Zero's `Jb`
 const LAG = 0.15; // Zero's `Qb`: the pane holds before it breaks
@@ -14,7 +15,7 @@ const ZERO_FOV = 35; // the shatter file has no camera; Zero renders it from (0,
  * transparent hand stays in front of it, as Zero's hand holdout mask does.
  */
 export function buildShippedGate(camera: Object3D | undefined) {
-  const black = new MeshBasicMaterial({ color: 0x000000, side: DoubleSide, depthTest: false, depthWrite: false, fog: false });
+  const black = new MeshBasicMaterial({ color: SCENE_COLOURS.shippedGate, side: DoubleSide, depthTest: false, depthWrite: false, fog: false });
   const rig = buildZeroRig('stage2_glass-shatter.glb', (mesh) => {
     mesh.renderOrder = 10; // after the curtain and sky in the opaque pass
     return black;

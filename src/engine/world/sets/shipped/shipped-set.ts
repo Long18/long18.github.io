@@ -10,6 +10,7 @@ import { buildShippedGate } from './shipped-gate';
 import { buildShards } from './shipped-shards';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE2_TEXTS } from '../../zero/zero-text-specs';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /* Stage 2 skin states of `human_hand_2.glb`: clip progress keys and the atlas cells they show, from the original page. */
 const SKIN_KEYS = [0, 0.0408, 0.0714, 0.2245, 0.3061, 0.3673, 0.4796, 0.6327, 0.7755, 0.8061, 0.8265];
@@ -25,7 +26,7 @@ const factory: WorldSetFactory = {
     const root = new Group();
     root.name = 'set-shipped';
     const skyGeo = new SphereGeometry(90, 24, 16);
-    const skyMat = new MeshBasicMaterial({ color: new Color(0x7a1010), fog: false, side: BackSide });
+    const skyMat = new MeshBasicMaterial({ color: new Color(SCENE_COLOURS.shippedHall), fog: false, side: BackSide });
     root.add(new Mesh(skyGeo, skyMat));
     const hand = buildSkinnedHand('human_hand_2.glb', SKIN_KEYS, SKIN_CELLS, 16.3333);
     root.add(hand.root);

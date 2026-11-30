@@ -1,4 +1,4 @@
-/* ---------- loader: Zero's deep green field with a white counter, then the logo swap (Zero's canvas text `xO`) ---------- */
+/* ---------- loader: the lineage's dark field with its yellow glow with a white counter, then the logo swap (Zero's canvas text `xO`) ---------- */
 .loader {
   position: fixed;
   inset: 0;
@@ -9,7 +9,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 90% 70% at 50% 100%, var(--zero-green-0) 0%, var(--zero-green-1) 38%, var(--zero-green-2) 68%, var(--zero-green-3) 100%);
+  background: radial-gradient(ellipse 90% 70% at 50% 100%, var(--loader-field-0) 0%, var(--loader-field-1) 38%, var(--loader-field-2) 68%, var(--loader-field-3) 100%);
   transition: opacity var(--duration-slow) var(--ease-out);
 }
 /* Text 180/1080 of the screen height, 40/1920 from the left, baseline 40/1080 from the bottom. */
@@ -18,7 +18,7 @@
   left: calc(100vw * 40 / 1920);
   bottom: calc(100vh * 40 / 1080);
   height: calc(100vh * 180 / 1080);
-  font-family: var(--font-zero-sans);
+  font-family: var(--font-hud-sans);
   font-size: calc(100vh * 180 / 1080);
   font-weight: 700;
   line-height: 1;

@@ -1,4 +1,5 @@
 import { AdditiveBlending, CustomBlending, DstColorFactor, Mesh, PlaneGeometry, ShaderMaterial, ZeroFactor, type Object3D, type PerspectiveCamera } from 'three';
+import { sceneGlsl } from '../../../styles/scene-rgb';
 
 /*
  * The end of Zero's foreground pass (`h_` of the original page) as two screen quads on the camera: the mint ripple ring
@@ -19,7 +20,7 @@ void main() {
   float hw = uRippleHw;
   float pulse = smoothstep(waveFront - hw, waveFront, dist) * smoothstep(waveFront + hw, waveFront, dist);
   float rIntensity = smoothstep(0.0, 0.4, rt) * uRippleStrength;
-  gl_FragColor = vec4(vec3(0.773, 1.0, 0.796) * pulse * rIntensity, 1.0);
+  gl_FragColor = vec4(vec3(${sceneGlsl('playerGlow')}) * pulse * rIntensity, 1.0);
 }`;
 
 const GRADE = /* glsl */ `uniform float uExposure; uniform float uRedTint;

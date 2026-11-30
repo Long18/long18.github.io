@@ -3,12 +3,13 @@ import { BackSide, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, Me
 import { disposeTree } from '../../props/dispose-tree';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
 import type { WorldSet, WorldSetFactory } from '../world-set';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 const HAND_SCALE = 6; // Zero's `vO`: scale 6, 2 units along the pointer ray, eased 0.2 per frame
 const HAND_DISTANCE = 2;
 const ZERO_FOV = 30; // Zero's desktop camera (40 under 768 px); the hand is scaled up to keep its share of the frame under a wider fov
 
-/** The deep-green field with its light rim at the bottom, drawn once on a canvas. */
+/** The dark field with its yellow rim at the bottom, drawn once on a canvas. */
 function fieldTexture(): CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 4;
@@ -16,10 +17,10 @@ function fieldTexture(): CanvasTexture {
   const g = c.getContext('2d');
   if (g) {
     const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, '#1c4839');
-    grad.addColorStop(0.45, '#4e9782');
-    grad.addColorStop(0.8, '#91c7b7');
-    grad.addColorStop(1, '#d4f6eb');
+    grad.addColorStop(0, SCENE_COLOURS.pressStartDeep);
+    grad.addColorStop(0.45, SCENE_COLOURS.pressStartMid);
+    grad.addColorStop(0.8, SCENE_COLOURS.pressStartGlow);
+    grad.addColorStop(1, SCENE_COLOURS.pressStartLight);
     g.fillStyle = grad;
     g.fillRect(0, 0, 4, 256);
   }
@@ -28,7 +29,7 @@ function fieldTexture(): CanvasTexture {
   return t;
 }
 
-/** Zero's gate scene: the green hand under the ice following the pointer (the frost layer is DOM), on the loading screen's green field. */
+/** Zero's gate scene: the green hand under the ice following the pointer (the frost layer is DOM), on the loading screen's dark field. */
 const factory: WorldSetFactory = {
   stageId: 'press-start',
   build(ctx): WorldSet {
@@ -38,9 +39,9 @@ const factory: WorldSetFactory = {
     const skyGeo = new SphereGeometry(90, 24, 16);
     const skyMat = new MeshBasicMaterial({ map: field, fog: false, side: BackSide });
     root.add(new Mesh(skyGeo, skyMat));
-    // The world's paper ground would show under the horizon: cover it with the field's own mid green.
+    // The world's paper ground would show under the horizon: cover it with the field's own mid tone.
     const floorGeo = new PlaneGeometry(200, 200);
-    const floorMat = new MeshBasicMaterial({ color: 0x4e9782, fog: false, side: DoubleSide });
+    const floorMat = new MeshBasicMaterial({ color: SCENE_COLOURS.pressStartMid, fog: false, side: DoubleSide });
     const floor = new Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;

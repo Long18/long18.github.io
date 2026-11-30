@@ -3,6 +3,7 @@ import { DoubleSide, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMateri
 import { disposeTree } from '../../props/dispose-tree';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /* Zero's floating shards (stage 2), camera-local, from the original page: start/end positions and rotations, lerped by t. */
 const U = [0.02, -0.06, 0.08, -0.04, 0.05, -0.08, 0.05];
@@ -53,7 +54,7 @@ export function buildShards() {
   const frostNormal = new TextureLoader().load(zeroUrl('textures/frost_normal.webp'));
   frostNormal.wrapS = frostNormal.wrapT = RepeatWrapping;
   frostNormal.repeat.set(3, 3);
-  const glass = new MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.86, thickness: 0.25, ior: 1.5, dispersion: 0.15, roughness: 0.04, metalness: 0, normalMap: frostNormal, normalScale: new Vector2(0.3, 0.3), specularIntensity: 1, clearcoat: 1, iridescence: 0.8, emissive: 0xffffff, emissiveIntensity: 0.06, side: DoubleSide }); // a little emissive and iridescence for Zero's bright, rainbow-edged faces
+  const glass = new MeshPhysicalMaterial({ transmission: 0.86, thickness: 0.25, ior: 1.5, dispersion: 0.15, roughness: 0.04, metalness: 0, normalMap: frostNormal, normalScale: new Vector2(0.3, 0.3), specularIntensity: 1, clearcoat: 1, iridescence: 0.8, emissive: SCENE_COLOURS.shippedGlassGlow, emissiveIntensity: 0.06, side: DoubleSide }); // a little emissive and iridescence for Zero's bright, rainbow-edged faces
   const card = new MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false });
   const fg: Object3D[] = [];
   const bg: Object3D[] = [];

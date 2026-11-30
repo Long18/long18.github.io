@@ -28,7 +28,7 @@ export function startRing(ring: HTMLElement, handle: HTMLElement | null): () => 
     const s = (performance.now() - start) / 1000;
     const a = demoAngle(s);
     const len = demoTrail(s);
-    ring.style.background = `conic-gradient(from 0deg, rgba(255,255,255,.85) 0deg, rgba(255,255,255,0) 4deg, rgba(255,255,255,0) ${Math.max(5, 360 - len)}deg, rgba(255,255,255,.85) 360deg)`;
+    ring.style.background = `conic-gradient(from 0deg, var(--gate-ring-head) 0deg, transparent 4deg, transparent ${Math.max(5, 360 - len)}deg, var(--gate-ring-head) 360deg)`;
     ring.style.transform = `rotate(${a}rad)`;
     if (handle) handle.style.transform = `rotate(${a}rad) translateY(-20vh)`;
   };

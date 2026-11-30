@@ -3,6 +3,7 @@ import { Box3, DoubleSide, Group, MeshStandardMaterial, PointLight, Vector3, typ
 import { disposeTree } from '../../props/dispose-tree';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
 import { patchTunnel, tunnelUniforms } from './stack-tunnel-shader';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /* Zero's stage-3 tunnel (config `Z` of the original page): eight chained copies of `tunnel_new_new.glb` at scale 0.05. */
 const COPIES = 8;
@@ -13,7 +14,7 @@ const PLANE_AHEAD = 4;
 const GLOW_AHEAD = 7;
 
 const wall = (uniforms: ReturnType<typeof tunnelUniforms>, fade: boolean) => {
-  const m = new MeshStandardMaterial({ color: 0x42ffb7, emissive: 0x004216, emissiveIntensity: 0.5, metalness: 0.29, roughness: 0.34, side: DoubleSide, transparent: true, opacity: 0 });
+  const m = new MeshStandardMaterial({ color: SCENE_COLOURS.stackGlow, emissive: SCENE_COLOURS.stackTunnelEmissive, emissiveIntensity: 0.5, metalness: 0.29, roughness: 0.34, side: DoubleSide, transparent: true, opacity: 0 });
   m.onBeforeCompile = (shader) => patchTunnel(shader, uniforms, fade);
   m.customProgramCacheKey = () => (fade ? 'zero-tunnel-entrance' : 'zero-tunnel-pulse');
   return m;
@@ -22,7 +23,7 @@ const wall = (uniforms: ReturnType<typeof tunnelUniforms>, fade: boolean) => {
 /**
  * The tunnel the camera falls into at the end of the money beat, with Zero's shader patch (`stack-tunnel-shader.ts`): the
  * travelling pulse, the black bands that leave thin lit rings, the entrance fade of the first copy and the glow at the exit
- * plane. The file's own plane is kept as Zero's exit plane (black, emissive #9db9a5), 4 units ahead of the camera.
+ * plane. The file's own plane is kept as Zero's exit plane (dark, glowing with the exit colour), 4 units ahead of the camera.
  * `scale` is how much larger than Zero's scene the parent works.
  */
 export function buildTunnel(scale: number) {
@@ -34,9 +35,9 @@ export function buildTunnel(scale: number) {
   uniforms.uPlaneGlowWidth.value = 2 * scale;
   const entrance = wall(uniforms, true);
   const material = wall(uniforms, false);
-  const planeMat = new MeshStandardMaterial({ color: 0x000000, emissive: 0x9db9a5, emissiveIntensity: 1, transparent: true, opacity: 0, side: DoubleSide, depthWrite: false });
+  const planeMat = new MeshStandardMaterial({ color: SCENE_COLOURS.stackShadow, emissive: SCENE_COLOURS.stackTunnelExit, emissiveIntensity: 1, transparent: true, opacity: 0, side: DoubleSide, depthWrite: false });
   let plane: Mesh | null = null;
-  const light = new PointLight(0x9bc3ac, 0, 120, 1.5);
+  const light = new PointLight(SCENE_COLOURS.stackTunnelLight, 0, 120, 1.5);
   root.add(light);
   const zero = createZeroLoader();
   let alive = true;

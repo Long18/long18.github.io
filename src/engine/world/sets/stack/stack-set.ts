@@ -4,6 +4,7 @@ import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildMoney } from './stack-money';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE3_TEXTS } from '../../zero/zero-text-specs';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /** Zero's stage-3 backdrop: a radial green, light at the top centre (rgb 134 163 144) through 68 102 82 to 34 52 42 at the rim. */
 function backdropTexture(): CanvasTexture {
@@ -13,9 +14,9 @@ function backdropTexture(): CanvasTexture {
   const g = c.getContext('2d');
   if (g) {
     const grad = g.createRadialGradient(256, 0, 0, 256, 0, 288);
-    grad.addColorStop(0, 'rgb(134,163,144)');
-    grad.addColorStop(0.5, 'rgb(68,102,82)');
-    grad.addColorStop(1, 'rgb(34,52,42)');
+    grad.addColorStop(0, SCENE_COLOURS.stackSkyTop);
+    grad.addColorStop(0.5, SCENE_COLOURS.stackSkyMid);
+    grad.addColorStop(1, SCENE_COLOURS.stackSkyDeep);
     g.fillStyle = grad;
     g.fillRect(0, 0, 512, 288);
   }
@@ -31,11 +32,11 @@ const factory: WorldSetFactory = {
     const root = new Group();
     root.name = 'set-stack';
     const skyGeo = new SphereGeometry(740, 24, 16); // the camera stands up to 40 from the centre; 780 crossed the far plane (800)
-    const skyMat = new MeshBasicMaterial({ color: new Color(34 / 255, 52 / 255, 42 / 255), fog: false, side: BackSide });
+    const skyMat = new MeshBasicMaterial({ color: new Color(SCENE_COLOURS.stackSkyDeep), fog: false, side: BackSide });
     const backTex = backdropTexture();
     const backGeo = new PlaneGeometry(1100, 620);
     const backMat = new MeshBasicMaterial({ map: backTex, fog: false, depthWrite: false, transparent: true });
-    const RIM = new Color(34 / 255, 52 / 255, 42 / 255);
+    const RIM = new Color(SCENE_COLOURS.stackSkyDeep);
     const back = new Mesh(backGeo, backMat);
     back.position.set(0, 1.9, -500); // behind the stage-3 flight, well inside the sky sphere so it is never cut by it
     const money = buildMoney();

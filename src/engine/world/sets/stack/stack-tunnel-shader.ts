@@ -1,4 +1,5 @@
 import { Color, type WebGLProgramParametersWithUniforms } from 'three';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /** Uniforms Zero's tunnel patch (`cS` of the original page) reads; z values and widths are in world units. */
 export function tunnelUniforms() {
@@ -10,7 +11,7 @@ export function tunnelUniforms() {
     uPlaneGlowZ: { value: 0 },
     uPlaneGlowStrength: { value: 0 },
     uPlaneGlowWidth: { value: 2 },
-    uPlaneGlowColor: { value: new Color(0x9db9a5) },
+    uPlaneGlowColor: { value: new Color(SCENE_COLOURS.stackTunnelExit) },
     uBandFreq: { value: 1 / 0.67 },
     uBandWidth: { value: 0.445 },
     uBandOrigin: { value: 0 },

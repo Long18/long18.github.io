@@ -1,4 +1,5 @@
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points, ShaderMaterial } from 'three';
+import { sceneGlsl } from '../../../../styles/scene-rgb';
 
 /* Zero's ember points (vertex `Nx`, fragment `Px`), with `uScale` added because the money set works larger than Zero's scene. */
 const VERT = /* glsl */ `
@@ -31,7 +32,7 @@ const FRAG = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
     float alpha = smoothstep(0.5, 0.1, d) * vAlpha;
-    vec3 col = mix(vec3(1.0, 0.3, 0.05), vec3(1.0, 0.5, 0.08), vSeed);
+    vec3 col = mix(vec3(${sceneGlsl('stackSparkLow')}), vec3(${sceneGlsl('stackSparkHigh')}), vSeed);
     gl_FragColor = vec4(col, alpha);
   }`;
 

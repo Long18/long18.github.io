@@ -1,11 +1,12 @@
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, Vector3, type Texture } from 'three';
 
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
 /* Zero's coin ring (8 coins round the green hand), from the original page: radius 0.12, coins r 0.03 x 0.005. */
 const COUNT = 8;
 const RING = 0.12;
-const SIDES = [0xe9eeed, 0xe9edee, 0xefeeeb, 0xefeaea, 0xe8ecee, 0xede9e9, 0xeeebed, 0xeaeeec];
+const SIDES = Array<string>(COUNT).fill(SCENE_COLOURS.playerCoinSide);
 /** Logo cells of `shards-petals-coins.ktx2` (171 px squares at y 1877 of 2048): amazon, nike, windows, meta, google, tesla, IBM, apple. */
 const LOGO_X = [0, 171, 986, 1157, 1327, 1498, 1669, 1840];
 const ANIM_S = 0.45;
@@ -23,7 +24,7 @@ export function buildPlayerCoins() {
   const caps: MeshBasicMaterial[] = [];
   const coins = SIDES.map((side) => {
     const sideMat = new MeshBasicMaterial({ color: side, toneMapped: false });
-    const cap = new MeshBasicMaterial({ color: 0xffffff, transparent: true, toneMapped: false });
+    const cap = new MeshBasicMaterial({ transparent: true, toneMapped: false });
     caps.push(cap);
     const mesh = new Mesh(geometry, [sideMat, cap, cap]);
     mesh.rotation.z = Math.PI / 2;

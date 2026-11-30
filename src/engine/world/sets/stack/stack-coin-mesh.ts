@@ -11,9 +11,10 @@ import { resolveSkillCoinFace } from '../../../stages/stack/skill-icons';
 import { createJellyKit } from '../../actors/jelly-kit';
 import { JELLY } from '../../actors/jelly-kit';
 import { COIN_MESH } from '../../props/coin-mesh-params';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
-const PAPER = '#f4f3ef';
-const INK = '#14140f';
+const PAPER = SCENE_COLOURS.stackCoinPaper;
+const INK = SCENE_COLOURS.stackCoinInk;
 
 function markTexture(name: string): CanvasTexture {
   const canvas = document.createElement('canvas');

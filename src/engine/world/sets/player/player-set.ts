@@ -13,8 +13,9 @@ import { buildPortal } from './player-portal';
 import { buildZeroGrade } from '../../zero/zero-grade';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE1_TEXTS } from '../../zero/zero-text-specs';
+import { SCENE_COLOURS } from '../../../../styles/scene-palette';
 
-/** A vertical cyan to pale gradient for the sky sphere (the equator, where the horizon sits, is the pale end). */
+/** A vertical gold to paper gradient for the sky sphere (the equator, where the horizon sits, is the pale end). */
 function skyGradient(): CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 4;
@@ -22,10 +23,10 @@ function skyGradient(): CanvasTexture {
   const g = c.getContext('2d');
   if (g) {
     const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, '#5fb9c9');
-    grad.addColorStop(0.35, '#9fdbe0');
-    grad.addColorStop(0.5, '#cdeee9');
-    grad.addColorStop(1, '#cdeee9');
+    grad.addColorStop(0, SCENE_COLOURS.playerSkyTop);
+    grad.addColorStop(0.35, SCENE_COLOURS.playerGlow);
+    grad.addColorStop(0.5, SCENE_COLOURS.playerSkyHorizon);
+    grad.addColorStop(1, SCENE_COLOURS.playerSkyHorizon);
     g.fillStyle = grad;
     g.fillRect(0, 0, 4, 256);
   }
@@ -34,8 +35,8 @@ function skyGradient(): CanvasTexture {
   return t;
 }
 
-const MINT = new Color(0xcdeee9);
-const GRASS = new Color(0xa9bf8a);
+const GROUND = new Color(SCENE_COLOURS.playerSkyHorizon);
+const GRASS = new Color(SCENE_COLOURS.playerGrass);
 
 const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
@@ -51,14 +52,14 @@ const factory: WorldSetFactory = {
     const hands = buildPlayerHands();
     const coins = buildPlayerCoins();
     const fieldGeo = new SphereGeometry(90, 24, 16);
-    const fieldMat = new MeshBasicMaterial({ color: MINT, fog: false, side: DoubleSide });
-    // Zero's hero sky: cyan above, fading to the pale of the ground at the horizon.
+    const fieldMat = new MeshBasicMaterial({ color: GROUND, fog: false, side: DoubleSide });
+    // the hero sky: lineage gold above, fading to the paper of the ground at the horizon
     const skyTex = skyGradient();
     const skyMat = new MeshBasicMaterial({ map: skyTex, fog: false, side: BackSide });
     const field = new Mesh(fieldGeo, skyMat);
-    // Zero's stage-1 background crossfades from its cyan to plain white over t 0.1-0.5, before the garden
+    // Zero's stage-1 background crossfades from its sky to plain white over t 0.1-0.5, before the garden
     const whiteGeo = new SphereGeometry(89, 24, 16);
-    const whiteMat = new MeshBasicMaterial({ color: 0xffffff, fog: false, side: BackSide, transparent: true, opacity: 0, depthWrite: false });
+    const whiteMat = new MeshBasicMaterial({ fog: false, side: BackSide, transparent: true, opacity: 0, depthWrite: false });
     const white = new Mesh(whiteGeo, whiteMat);
     const floorGeo = new PlaneGeometry(200, 200);
     const floor = new Mesh(floorGeo, fieldMat);
@@ -67,7 +68,7 @@ const factory: WorldSetFactory = {
     const garden = buildPlayerGarden(ctx.camera);
     const petals = buildPetals(ctx.camera);
     let lastTime = 0;
-    // Zero's hold: a mint ripple speeds up from the centre while the frame sinks to red and black (`_driveGateRipple`)
+    // Zero's hold: a yellow ripple speeds up from the centre while the frame sinks to red and black (`_driveGateRipple`)
     const grade = buildZeroGrade(ctx.camera);
     let rippleTime = 0;
     let rippleFade = 0;
@@ -104,7 +105,7 @@ const factory: WorldSetFactory = {
         if (ctx.ground) ctx.ground.visible = show < 0.4; // the garden picture reaches below the horizon
         garden.show(show, beatWindow(t, 0.3, 1));
         floor.visible = show < 0.4;
-        fieldMat.color.copy(MINT).lerp(GRASS, show);
+        fieldMat.color.copy(GROUND).lerp(GRASS, show);
         whiteMat.opacity = beatWindow(t, 0.1, 0.5) * (1 - show);
       },
       shown(on) {

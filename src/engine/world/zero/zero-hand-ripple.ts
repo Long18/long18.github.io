@@ -1,4 +1,5 @@
 import { Vector2, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { sceneGlsl } from '../../../styles/scene-rgb';
 
 /** Uniforms shared by every hand that carries Zero's hold ripple. */
 export function handRippleUniforms() {
@@ -7,7 +8,7 @@ export function handRippleUniforms() {
 
 export type HandRippleUniforms = ReturnType<typeof handRippleUniforms>;
 
-/* Zero's hand ripple (`USE_RIPPLE` in the hands' shader of the original page): a mint ring from the screen centre, added in linear light. */
+/* Zero's hand ripple (`USE_RIPPLE` in the hands' shader of the original page): a yellow ring from the screen centre, added in linear light. */
 const RIPPLE = /* glsl */ `
 if (uRippleIntensity > 0.001) {
   vec2 screenUv = gl_FragCoord.xy / uRippleResolution;
@@ -18,7 +19,7 @@ if (uRippleIntensity > 0.001) {
   float waveFront = mix(1.8, -0.9, fract(uRippleTime * speed));
   float hw = uRippleHw;
   float pulse = smoothstep(waveFront - hw, waveFront, dist) * smoothstep(waveFront + hw, waveFront, dist);
-  gl_FragColor.rgb += vec3(0.773, 1.0, 0.796) * pulse * uRippleIntensity * gl_FragColor.a;
+  gl_FragColor.rgb += vec3(${sceneGlsl('playerGlow')}) * pulse * uRippleIntensity * gl_FragColor.a;
 }
 #include <colorspace_fragment>`;
 

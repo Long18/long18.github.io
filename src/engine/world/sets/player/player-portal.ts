@@ -1,9 +1,10 @@
 import { CircleGeometry, DataTexture, DoubleSide, Mesh, RGBAFormat, ShaderMaterial, Vector2, Vector3 } from 'three';
 
 import { BURN_FRAG, BURN_VERT } from '../stack/stack-burn-shader';
+import { sceneRgb } from '../../../../styles/scene-rgb';
 
 /**
- * Zero's stage-1 portal: a white disc burned open from the centre with a mint ember (the same burn shader as the bills,
+ * Zero's stage-1 portal: a white disc burned open from the centre with a yellow ember (the same burn shader as the bills,
  * direction in2out), at (0.5643, 0.947, 0.4), turned a quarter round y, scale 1.5. `progress(t)` is hv(t, 0, 0.43).
  */
 export function buildPortal() {
@@ -23,9 +24,9 @@ export function buildPortal() {
       uCharWidth: { value: 0.18 },
       uBurnDirection: { value: 0 },
       uAspect: { value: 1 },
-      uEmberColor: { value: new Vector3(0.651, 1, 0.835) },
-      uEmberTip: { value: new Vector3(1, 1, 1) },
-      uCharColor: { value: new Vector3(0.525, 1, 0.706) },
+      uEmberColor: { value: new Vector3(...sceneRgb('playerGlow')) },
+      uEmberTip: { value: new Vector3(...sceneRgb('playerPortalTip')) },
+      uCharColor: { value: new Vector3(...sceneRgb('playerPortalChar')) },
       uSeed: { value: 0 },
       uBurnDelay: { value: 0 },
       uBurnSpeed: { value: 1 },

@@ -19,7 +19,7 @@ const factory: WorldSetFactory = {
     root.name = 'set-timeline';
     const sheetH = 2 * Math.tan((FOV * Math.PI) / 360) * 40 * 3; // wide margin: the fov widens on narrow screens
     const sheetGeo = new PlaneGeometry(sheetH * 4, sheetH);
-    const sheetMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, fog: false });
+    const sheetMat = new MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false });
     const sheet = new Mesh(sheetGeo, sheetMat);
     sheet.position.z = -40;
     const clouds = buildClouds();
@@ -27,7 +27,7 @@ const factory: WorldSetFactory = {
     root.add(sheet, clouds.root);
     // Zero's arrival flash: the foreground goes from white to clear in 0.3 s (power2.out), over clouds and all
     const flashGeo = new PlaneGeometry(4, 4);
-    const flashMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false });
+    const flashMat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false });
     const flash = new Mesh(flashGeo, flashMat);
     flash.position.z = -0.5;
     flash.renderOrder = 1000;
