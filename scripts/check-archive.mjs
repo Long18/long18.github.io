@@ -1,5 +1,9 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { archiveFiles, loadSnapshotProfile } from './lib/archive-files.mjs';
+import { archiveReplacements } from './lib/archive-profile-map.mjs';
+import { substituteArchive } from './lib/archive-substitute.mjs';
 
 const root = join(import.meta.dirname, '..');
 const dist = join(root, 'dist');
@@ -12,18 +16,34 @@ const archiveIndexPaths = [
   'v2.0/index.html',
 ];
 
-function main() {
+// Every archive file in dist must equal its public/ source with the snapshot's profile values written in (D46).
+async function checkProfileValues() {
+  const replacements = archiveReplacements(await loadSnapshotProfile(root));
+  const files = archiveFiles(join(root, 'public'));
+  const stale = files.filter(({ rel, kind }) => {
+    const built = join(dist, rel);
+    const expected = substituteArchive(readFileSync(join(root, 'public', rel), 'utf8'), kind, replacements).text;
+    return !existsSync(built) || readFileSync(built, 'utf8') !== expected;
+  });
+  if (stale.length > 0) {
+    throw new Error(`check-archive: profile values differ from the snapshot in ${stale.map((f) => f.rel).join(', ')}`);
+  }
+  return files.length;
+}
+
+async function main() {
   for (const rel of archiveIndexPaths) {
     const filePath = join(dist, rel);
     if (!existsSync(filePath)) {
       throw new Error(`check-archive: missing ${rel} in dist`);
     }
   }
-  console.log(`check-archive: ${archiveIndexPaths.length} paths ok`);
+  const checked = await checkProfileValues();
+  console.log(`check-archive: ${archiveIndexPaths.length} paths ok, ${checked} files carry the snapshot profile`);
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

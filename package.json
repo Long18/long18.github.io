@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "dev:admin-remote": "vite --mode admin-remote --host 127.0.0.1 --port 5174 --strictPort",
-    "build": "vite build && node scripts/spa-fallback.mjs && node scripts/prerender.mjs",
+    "build": "vite build && node scripts/spa-fallback.mjs && node scripts/prerender.mjs && node scripts/archive-profile.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
     "lint": "eslint src tests vite.config.ts vitest.config.ts playwright.config.ts --max-warnings 0",
     "test": "vitest run",
