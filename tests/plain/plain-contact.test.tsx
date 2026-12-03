@@ -27,7 +27,8 @@ describe('profile contact fields', () => {
 
   it('formats the birthday per locale without shifting the day', () => {
     expect(formatBirthday('2000-06-18', 'en')).toBe('June 18, 2000');
-    expect(formatBirthday('2000-06-18', 'vi')).toBe('18 tháng 6 2000');
+    // The comma after the month is ICU/CLDR data: Node 26 (local) prints no comma, CI's lts Node prints one.
+    expect(formatBirthday('2000-06-18', 'vi')).toMatch(/^18 tháng 6,? 2000$/);
   });
 
   it('shows the phone as a tel: link and the birthday on the About page', () => {
