@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { siGithub, siGoogle } from 'simple-icons';
 
 import { adminText } from './admin-text';
+import { BrandIcon } from './brand-icon';
 import { isLocalSupabaseUrl } from './local-supabase-url';
 import type { OAuthProvider } from './oauth-login';
 import { supabaseClient } from './supabase-client';
@@ -49,6 +51,7 @@ export function SignInPageView({
         {onProvider ? (
           <div className="signin__providers">
             <button className="btn" type="button" disabled>
+              <BrandIcon icon={siGoogle} />
               {adminText.signInWithGoogle}
               <span className="signin__badge">{adminText.signInComingSoon}</span>
             </button>
@@ -58,6 +61,7 @@ export function SignInPageView({
               disabled={isPending}
               onClick={() => onProvider('github')}
             >
+              <BrandIcon icon={siGithub} />
               {adminText.signInWithGitHub}
             </button>
             <p className="signin__or">{adminText.signInOr}</p>
