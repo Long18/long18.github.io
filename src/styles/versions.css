@@ -1,38 +1,156 @@
-/* ---------- plain /versions/: each generation's palette and type (D47) ---------- */
+/*
+ * Plain /versions/ as a time machine (D53): each generation's palette and type (D47) beside a live window onto it
+ * (version-browser.css), a giant outlined numeral drifting behind, and a sticky ruler like the HUD's that lights the
+ * version in view (scroll-driven, Chrome and Edge; elsewhere the ruler stays a plain set of links).
+ */
+.plain.zero.versions-page {
+  max-width: 72rem;
+  timeline-scope: --v1, --v2, --v3, --v4;
+}
+
+/* ---------- ruler ---------- */
+.versions__ruler {
+  position: sticky;
+  top: var(--edge-y);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-8);
+  width: max-content;
+  margin: var(--space-10) auto 0;
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 10%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 40%, transparent);
+  backdrop-filter: saturate(120%) blur(14px);
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-paper) 22%, transparent) 0 1px, transparent 1px var(--ruler-tick-gap));
+  background-size: 100% 30%;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+}
+.versions__ruler a {
+  min-height: var(--control-size);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  animation: ruler-on linear none;
+  animation-range: cover 30% cover 70%;
+}
+.versions__ruler a:nth-child(1) { animation-timeline: --v1; }
+.versions__ruler a:nth-child(2) { animation-timeline: --v2; }
+.versions__ruler a:nth-child(3) { animation-timeline: --v3; }
+.versions__ruler a:nth-child(4) { animation-timeline: --v4; }
+.versions__ruler a:hover {
+  color: var(--color-paper);
+}
+@keyframes ruler-on {
+  from,
+  to {
+    color: var(--lineage-orange-yellow);
+    text-shadow: 0 0 12px var(--lineage-orange-yellow);
+  }
+}
+
+/* ---------- one version ---------- */
 .versions {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-scene-beat);
+  margin-top: var(--space-scene-beat);
   padding: 0;
   list-style: none;
 }
 .versions__item {
+  position: relative;
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: var(--border-ink);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-hard);
-  background: var(--ui-surface);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: var(--space-12);
+  text-align: left;
+  scroll-margin-top: calc(var(--space-12) * 2);
+}
+.versions__item:nth-child(1) { view-timeline-name: --v1; }
+.versions__item:nth-child(2) { view-timeline-name: --v2; }
+.versions__item:nth-child(3) { view-timeline-name: --v3; }
+.versions__item:nth-child(4) { view-timeline-name: --v4; }
+.versions__item:nth-child(even) .versions__copy {
+  order: 2;
+}
+
+.versions__ghost {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  translate: -50% -50%;
+  font-size: calc(var(--text-scene-version) * 2.4);
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--lineage-orange-yellow) 9%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+.versions__copy {
+  display: grid;
+  gap: var(--space-4);
 }
 .versions__name {
   margin: 0;
-  font-size: var(--text-title);
+  font-size: var(--text-scene-version);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--line-on-dark);
+}
+.versions__name a {
+  text-decoration: none;
 }
 .versions__summary {
+  max-width: 34ch;
   margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-paper) 82%, transparent);
 }
+
+/* paint chips fanned like a sample card; they spread out on hover */
 .versions__palette {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
   padding: 0;
-  margin: 0;
   list-style: none;
 }
 .versions__swatch {
-  width: var(--space-8);
-  height: var(--space-8);
-  border: var(--border-ink);
-  border-radius: var(--radius-pill);
+  width: var(--space-10);
+  height: var(--space-12);
+  margin-right: calc(-1 * var(--space-3));
+  border: 1px solid color-mix(in srgb, var(--color-paper) 25%, transparent);
+  border-radius: var(--radius-sm);
   background: var(--swatch);
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, black 80%, transparent);
+  rotate: calc((var(--i) - 3) * 4deg);
+  transition: margin var(--duration-slow) var(--ease-out), rotate var(--duration-slow) var(--ease-out);
+}
+.versions__item:hover .versions__swatch {
+  margin-right: var(--space-1);
+  rotate: 0deg;
+}
+
+@media (max-width: 48rem) {
+  .versions__ruler {
+    top: calc(var(--edge-y) + var(--control-size) + var(--space-2));
+    gap: var(--space-5);
+  }
+  .versions__item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+  .versions__item:nth-child(even) .versions__copy {
+    order: 0;
+  }
 }

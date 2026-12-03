@@ -29,6 +29,8 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 | `--loader-field-0` … `--loader-field-3` | The loading field, from its yellow glow to the smoky-black edge. Were `--zero-green-*` |
 | `--line-on-light`, `--line-on-dark` | Stage lines of stages 1 to 4 on light scenes (smoky black) and dark ones (lineage yellow, 7.5:1 or more on the hall and the stack) |
 | `--gate-ring-head` | The circle hint's comet on the gate |
+| `--accent-skills`, `--accent-shipped`, `--accent-quest`, `--font-scene-serif`, `--font-scene-label` | The dark plain pages (D53): one lineage accent per About section (amber, bittersweet, yellow); their serif and label faces (Fraunces and Nunito, replacing the trial faces there) |
+| `--text-scene-lead`, `--text-scene-version`, `--space-scene-top`, `--space-scene-beat`, `--duration-orbit`, `--duration-orbit-outer`, `--duration-pulse`, `--duration-drift` | The dark plain pages (D53): lead and role lines, a version's name; where the title sits and the gap between beats; About's skill rings, the pulse round the portrait and the first quest node, and the drifting glow |
 | `--scene-*` | Scene colours of stages 1 to 4 and their gate (D47) and of explore, cards, ink and effects (D48), in `src/styles/scene-tokens.css` as `#rrggbb` because `three` cannot read CSS: `src/styles/scene-palette.ts` mirrors each as a `SCENE_COLOURS` key prefixed by its stage (`pressStart*`, `player*`, `shipped*`, `stack*`, `timeline*`), and `src/styles/scene-rgb.ts` turns a key into shader channels. `tests/styles/scene-palette.test.ts` keeps both sides equal; `tests/styles/scene-literals.test.ts` keeps colour literals out of those stages and the HUD |
 
 ## 2. Type

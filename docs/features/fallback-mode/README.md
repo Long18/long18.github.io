@@ -29,11 +29,22 @@ Listed in `docs/foundation/project-structure.md`.
 | `aria-live` stage change announcer | Built |
 | One-time plain offer (`portfolio.plainOffer`) | Built |
 | Stage → plain route map on content stages | Built |
-| Ink look: plain, works and project pages use `.ink-card`, `.ink-pill` and `.ink-photo` (images keep their colours in the ink frame) | Built |
-| Game numbers (`src/plain/plain-stats.tsx`): years, shipped and skills on the about page, labels from the stage copy | Built |
+| Ink look: works and project pages use `.ink-card`, `.ink-pill` and `.ink-photo` (images keep their colours in the ink frame) | Built |
+| Dark scene look (D53): About (`src/plain/about/`: `AboutPage`, `SkillOrbit`, `QuestLog`, `period.ts`, `level.ts`) and Earlier versions (`versions-page.tsx`, `versions/version-preview.tsx`) under the experience's HUD (`plain-hud.tsx`); styles in `zero-page.css`, `zero-page-hud.css`, `about-page.css`, `skill-orbit.css`, `quest-log.css`, `versions.css`, `version-browser.css`. The dock's Résumé goes to `/about/#resume` while the profile has no `resume_url` | Built |
+| Shipped shelf on About (`src/plain/about/shipped-shelf.tsx`, `shipped-shelf.css`): the shipped stage's featured projects as fanned foil cards with their covers, linking to their pages; headline, subtitle, card summaries and the all-projects link come from the shipped stage copy (admin Story). It replaced the number tiles (years and skills already show in the level and the orbit); phone and birthday are chips under the lead | Built |
 | Page changes (`src/app/page-transition.ts`, `use-page-navigate.ts`, `page-swap.ts`, `src/styles/page-transitions.css`): View Transitions between the experience, plain pages and projects; the cover named `project-cover` flies to `.project__hero`; reduced motion is instant, no support means a fade. Rule: do not name two elements `project-cover` in one page, the transition is skipped (`page-swap.ts` clears the hero's name first) | Built |
 
 ## Known gaps
+
+- Do not hardcode About's words or projects: they come from the profile, skills, experience, projects and stage copy rows the admin edits; only interface labels live in `src/i18n/messages.ts`.
+- Two looks on the plain pages (D53): Works and the project pages are still ink, About and Earlier versions are the dark scene. Do not restyle one ink class globally to get the scene look: the Works and project pages change with it.
+- Do not read `html[data-scene]` for the dark plain pages: prerendered HTML carries no scene flag, so `.hud.plain-hud` sets its dark glass roles itself.
+- Do not use `Link` from the router inside `PlainHud` or `DockView`'s default: prerender renders without a router and throws.
+- Do not let `body` scroll on the dark plain pages (`plain.css` sets `overflow` on html and body): the version ruler stops sticking and every scroll-driven effect measures the wrong scroller.
+- Do not point a version window at the archive folder alone (`/archive/v1/`): the dev server answers it with the experience, so every window showed the gate; the frame loads `index.html` by name.
+- Do not wait for the coins to be stable in a browser test: they never stop turning; move the pointer to their box (hover pauses the rings).
+- The windows load v1 to v3 in full (lazily); on a slow phone that is three sites at once. Not measured.
+- Checked with the Supabase content in headless Chrome at 1280, 1440 and 390 px and in a recorded walkthrough; not checked by the owner on a device, nor in Safari or Firefox (no scroll-driven animations there: the ruler stays plain links and the line shows full).
 
 - Cross-document transitions (full page loads between plain pages) animate only in browsers with `@view-transition` support (Chrome and Edge); elsewhere the new page fades in. The experience's own sign and shipped-shelf covers are not DOM, so those routes use the curtain wipe, not the cover flight.
 - Dedicated `plain.*` SEO title/description keys are not in i18n; prerender derives them from snapshot fields and existing plain headings.

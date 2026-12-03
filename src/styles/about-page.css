@@ -1,0 +1,101 @@
+/*
+ * About as the player's screen (D53): on wide screens the portrait and its orbit on the left, the name, level and lead
+ * on the right with the contact chips; then the statement, the shipped shelf and the quest log, full width and centred.
+ */
+.plain.zero.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-12);
+  max-width: 72rem;
+  padding-top: var(--space-scene-top);
+}
+
+.plain.zero.about > * {
+  grid-column: 1 / -1;
+}
+
+.plain.zero.about > :is(.level, h1, .about__level, .zero__lead, .contact) {
+  grid-column: 2;
+  justify-self: start;
+  text-align: left;
+}
+
+.plain.zero.about > .orbit {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  justify-self: center;
+}
+
+.plain.zero.about .zero__lead {
+  margin-inline: 0;
+}
+
+.plain.zero.about h1 {
+  font-size: calc(var(--text-display) * 0.82);
+}
+
+/* ---------- level and XP bar ---------- */
+.about__level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+}
+
+.about__level-value {
+  font-family: var(--font-title-serif);
+  font-weight: 400;
+  font-size: var(--text-title);
+  line-height: 1;
+  color: var(--line-on-dark);
+}
+
+.about__xp {
+  position: relative;
+  width: 8rem;
+  height: var(--space-2);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 40%, transparent);
+}
+
+.about__xp span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-shipped), var(--accent-skills), var(--accent-quest));
+  box-shadow: 0 0 10px var(--accent-skills);
+  transform-origin: left;
+  scale: var(--fill, 0) 1;
+}
+
+@media (max-width: 48rem) {
+  .plain.zero.about {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: calc(var(--space-12) * 2);
+  }
+
+  .plain.zero.about > :is(.level, h1, .about__level, .zero__lead, .contact) {
+    grid-column: 1;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .plain.zero.about > .orbit {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: var(--space-10);
+  }
+
+  .about__level,
+  .plain.zero .contact {
+    justify-content: center;
+  }
+
+  .plain.zero.about .zero__lead {
+    margin-inline: auto;
+  }
+}

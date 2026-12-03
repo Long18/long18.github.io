@@ -6,7 +6,7 @@ import { formatBirthday, telHref } from './contact-format';
 export function PlainContact({ profile, locale }: { profile: ResolvedProfile; locale: Locale }) {
   if (!profile.phone && !profile.birthday) return null;
   return (
-    <dl className="stats ink-card">
+    <dl className="contact">
       {profile.phone ? (
         <div>
           <dt>{translate(locale, 'plain.phone')}</dt>

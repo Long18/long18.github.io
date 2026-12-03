@@ -1,0 +1,161 @@
+/*
+ * A version's live window on /versions/ (D53): glass title bar, the archived site running scaled and inert inside,
+ * tilted in 3D until it scrolls into view and swings flat; hover lifts it and lights its rim.
+ */
+.browser {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--lineage-smoky-black);
+  box-shadow:
+    0 40px 80px -30px color-mix(in srgb, black 90%, transparent),
+    0 0 0 1px color-mix(in srgb, black 60%, transparent);
+  transform: perspective(1200px) rotateY(-14deg) rotateX(6deg);
+  transition: box-shadow var(--duration-slow) var(--ease-out), border-color var(--duration-slow) var(--ease-out);
+}
+.versions__item:nth-child(even) .browser {
+  transform: perspective(1200px) rotateY(14deg) rotateX(6deg);
+}
+.browser:hover {
+  border-color: color-mix(in srgb, var(--lineage-orange-yellow) 60%, transparent);
+  box-shadow:
+    0 40px 80px -30px color-mix(in srgb, black 90%, transparent),
+    0 0 40px -6px color-mix(in srgb, var(--lineage-orange-yellow) 45%, transparent);
+}
+
+.browser__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-paper) 10%, transparent);
+  background: color-mix(in srgb, var(--lineage-eerie-black) 85%, transparent);
+}
+.browser__dots {
+  display: flex;
+  gap: var(--space-1);
+}
+.browser__dots span {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-paper) 25%, transparent);
+}
+.browser__dots span:first-child {
+  background: var(--lineage-bittersweet);
+}
+.browser__url {
+  flex: 1;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 35%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  color: color-mix(in srgb, var(--color-paper) 60%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the page runs at 2.5x the window's width, then is scaled down to fit: a desktop layout in a small frame */
+.browser__screen {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.browser__screen iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 250%;
+  height: 250%;
+  border: 0;
+  transform: scale(0.4);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.browser__link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.browser__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
+}
+
+/* ---------- v4: a small picture of this scene ---------- */
+.browser__here {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  background: radial-gradient(ellipse 120% 70% at 50% 120%, var(--loader-field-0), var(--loader-field-2) 45%, var(--loader-field-3) 75%);
+}
+.browser__here-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-paper) 60%, transparent);
+}
+.browser__here-line {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: var(--text-scene-lead);
+  color: var(--line-on-dark);
+}
+.browser__here-dock {
+  position: absolute;
+  bottom: var(--space-3);
+  display: grid;
+  grid-template-columns: auto 6rem auto;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, black 35%, transparent);
+}
+.browser__here-dock span {
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: 50%;
+  background: var(--dock-mark);
+}
+.browser__here-dock span:nth-child(2) {
+  width: auto;
+  border-radius: var(--radius-pill);
+  background: var(--dock-pill);
+}
+.browser__here-dock span:nth-child(3) {
+  background: var(--color-paper);
+}
+
+/* swing flat as the window scrolls into view */
+@keyframes browser-flat {
+  to {
+    transform: perspective(1200px) rotateY(0deg) rotateX(0deg);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .browser {
+      animation: browser-flat linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .browser,
+  .versions__item:nth-child(even) .browser {
+    transform: none;
+  }
+}

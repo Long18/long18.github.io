@@ -1,0 +1,180 @@
+/*
+ * About's shelf (D53): the shipped projects as a fanned hand of foil cards, bittersweet like the lineage's warm red.
+ * The hand spreads on hover; the card under the pointer straightens, lifts and its foil sweeps. A swipe row on phones.
+ */
+.shelf {
+  --accent: var(--accent-shipped);
+  margin-top: var(--space-scene-beat);
+}
+
+.plain.zero .shelf__eyebrow {
+  margin: 0 0 var(--space-3);
+  color: var(--accent);
+}
+
+.shelf__title {
+  margin: 0;
+  font-family: var(--font-title-serif);
+  font-weight: 400;
+  font-size: var(--text-display);
+  line-height: 1;
+  color: var(--line-on-dark);
+}
+
+.shelf__lead {
+  margin: var(--space-4) auto 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-lead);
+}
+
+.shelf__hand {
+  display: flex;
+  justify-content: center;
+  margin: var(--space-12) 0 0;
+  padding: var(--space-8) 0;
+  list-style: none;
+}
+
+.shelf__slot {
+  --offset: calc(var(--i) - (var(--count) - 1) / 2);
+  width: min(18rem, 30vw);
+  margin-inline: calc(-1 * var(--space-8));
+  rotate: calc(var(--offset) * 7deg);
+  translate: 0 calc(max(var(--offset), -1 * var(--offset)) * var(--space-4));
+  transition: rotate var(--duration-slow) var(--ease-out), translate var(--duration-slow) var(--ease-out),
+    margin var(--duration-slow) var(--ease-out);
+}
+.shelf__hand:is(:hover, :focus-within) .shelf__slot {
+  margin-inline: var(--space-3);
+  rotate: calc(var(--offset) * 2deg);
+}
+.shelf__hand .shelf__slot:is(:hover, :focus-within) {
+  z-index: 1;
+  rotate: 0deg;
+  translate: 0 calc(-1 * var(--space-6));
+}
+
+.shelf__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, var(--lineage-onyx), var(--lineage-smoky-black));
+  box-shadow: 0 30px 60px -30px color-mix(in srgb, black 90%, transparent),
+    0 0 40px -10px color-mix(in srgb, var(--accent) 45%, transparent);
+  text-align: left;
+  text-decoration: none;
+}
+
+.shelf__cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--duration-slow) var(--ease-out);
+}
+.shelf__card:hover .shelf__cover {
+  scale: 1.06;
+}
+
+/* the foil: a sheen of the lineage colours that sweeps across on hover, and slowly on its own */
+.shelf__foil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in srgb, var(--lineage-orange-yellow) 45%, transparent) 42%,
+    color-mix(in srgb, var(--accent) 50%, transparent) 50%,
+    color-mix(in srgb, var(--lineage-amber) 40%, transparent) 58%,
+    transparent 70%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  mix-blend-mode: color-dodge;
+  animation: shelf-foil var(--duration-drift) var(--ease-in-out) infinite alternate;
+}
+.shelf__card:hover .shelf__foil {
+  animation-duration: var(--duration-pulse);
+}
+
+.shelf__meta {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-12) var(--space-4) var(--space-4);
+  background: linear-gradient(transparent, color-mix(in srgb, black 85%, transparent) 45%);
+}
+.plain.zero .shelf__meta .label {
+  color: var(--accent);
+}
+.shelf__name {
+  font-family: var(--font-title-serif);
+  font-weight: 500;
+  font-size: var(--text-title);
+  line-height: 1.1;
+  color: var(--color-paper);
+}
+.shelf__summary {
+  font-size: var(--text-body-sm);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+}
+
+.shelf__all {
+  display: inline-block;
+  margin-top: var(--space-6);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background var(--duration-base) var(--ease-out);
+}
+.plain.zero .shelf__all:hover {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+@keyframes shelf-foil {
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf__foil {
+    animation: none;
+  }
+}
+
+/* phones: a swipe row of straight cards */
+@media (max-width: 48rem) {
+  .shelf__hand {
+    justify-content: flex-start;
+    gap: var(--space-4);
+    margin-inline: calc(-1 * var(--space-6));
+    padding: var(--space-6);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .shelf__slot,
+  .shelf__hand:is(:hover, :focus-within) .shelf__slot,
+  .shelf__hand .shelf__slot:is(:hover, :focus-within) {
+    flex: 0 0 72%;
+    width: auto;
+    margin: 0;
+    rotate: 0deg;
+    translate: none;
+    scroll-snap-align: center;
+  }
+}

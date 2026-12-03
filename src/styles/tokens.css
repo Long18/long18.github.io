@@ -70,6 +70,9 @@
   --loader-field-3: var(--lineage-smoky-black);
   --line-on-light: var(--lineage-smoky-black); /* stage lines on light scenes (stages 1 and 4) */
   --line-on-dark: var(--lineage-orange-yellow); /* stage lines on dark scenes (stages 2 and 3) */
+  --accent-skills: var(--lineage-amber); /* About's sections each take one lineage accent (D53) */
+  --accent-shipped: var(--lineage-bittersweet);
+  --accent-quest: var(--lineage-orange-yellow);
   --gate-ring-head: color-mix(in srgb, var(--lineage-orange-yellow) 85%, transparent); /* the circle hint's comet */
 
 
@@ -82,6 +85,8 @@
   --font-mono: 'PP Supply Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* Zero's mono (trial, D41) */
   --font-hud-sans: 'PP Supply Sans', var(--font-ui); /* Zero's sans (trial, D41) */
   --font-title-serif: 'STK Bureau Serif', 'Fraunces Variable', ui-serif, Georgia, serif; /* Zero's serif (trial, D41) */
+  --font-scene-serif: var(--font-display); /* the dark plain pages set in licensed faces only (D53) */
+  --font-scene-label: var(--font-label);
 
   --text-caption: 0.6875rem; /* 11px */
   --text-label: 0.75rem; /* 12px */
@@ -90,6 +95,8 @@
   --text-lead: 1.25rem; /* 20px */
   --text-title: 1.75rem; /* 28px */
   --text-display: clamp(2.75rem, 7vw, 6.5rem);
+  --text-scene-lead: clamp(1.5rem, 3.2vw, 2.5rem); /* a dark plain page's lead and work roles (D53) */
+  --text-scene-version: clamp(4rem, 14vw, 10rem); /* a version's name on /versions/ */
   --text-counter: 16.667svh; /* loader counter: 180 / 1080 of the small viewport height */
   --text-counter-narrow: 10.185svh; /* 110 / 1080 */
 
@@ -106,6 +113,8 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
+  --space-scene-top: 30svh; /* a dark plain page's title sits a third down the screen (D53) */
+  --space-scene-beat: max(9rem, 25svh); /* between its centred beats */
 
   /* Surfaces for plain and admin pages (ink on paper); Task 11 folds these into the ink classes */
   --ui-fg: var(--color-ink);
@@ -162,6 +171,10 @@
   --duration-page-out: 240ms; /* page change: old page leaves */
   --duration-fly: 720ms; /* project cover flying to the hero */
   --duration-curtain: 1100ms; /* a curtain lifting off the screen */
+  --duration-orbit: 48s; /* About's inner skill ring, once round (D53) */
+  --duration-orbit-outer: 72s; /* its outer ring, turning the other way */
+  --duration-pulse: 2.8s; /* the hold gate's rings pulsing out, reused round the portrait */
+  --duration-drift: 18s; /* the dark plain pages' glow drifting */
 }
 
 @media (prefers-reduced-motion: reduce) {

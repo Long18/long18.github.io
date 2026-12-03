@@ -1,9 +1,6 @@
-import { stageCopy } from '../content/stage-copy';
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
-import { PlainContact } from './plain-contact';
+import { AboutPage } from './about/about-page';
 import type { PlainPage } from './plain-page-list';
-import { PlainPageFrame } from './plain-page-frame';
-import { PlainStats } from './plain-stats';
 import { ProjectPage } from './project-page';
 import { ProjectsIndexPage } from './projects-index-page';
 import { VersionsPage } from './versions-page';
@@ -26,20 +23,5 @@ export function PlainDocument({
   if (page.routeId === 'versions') {
     return <VersionsPage page={page} snapshot={snapshot} />;
   }
-  const player = stageCopy(snapshot, page.locale, 'player');
-  return (
-    <PlainPageFrame title={snapshot.profile.full_name} page={page}>
-      <p>{player.headline}</p>
-      <p>{player.subtitle}</p>
-      <p>{snapshot.profile.role}. {snapshot.profile.location}</p>
-      <p>{player.statement || snapshot.profile.statement}</p>
-      <PlainStats snapshot={snapshot} locale={page.locale} />
-      <PlainContact profile={snapshot.profile} locale={page.locale} />
-      <ul>
-        {snapshot.experience.map((row) => (
-          <li key={row.id}>{row.company} · {row.role}. {row.summary}</li>
-        ))}
-      </ul>
-    </PlainPageFrame>
-  );
+  return <AboutPage page={page} snapshot={snapshot} />;
 }

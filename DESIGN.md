@@ -12,13 +12,14 @@ Agents read this before touching the interface. When it disagrees with `src/styl
 
 ## Visual system
 
-- **Mood:** paper and ink, with rounded, friendly type; one yellow for highlights.
+- **Mood:** two looks, one yellow. The experience and the plain About and Earlier versions pages are Zero's scenes personalised with the lineage of v1 to v3 (D41, D47, D53): dark or light fields, glass HUD, a serif for lines, mono for labels. Works, the project pages and the admin are paper and ink with rounded, friendly type.
 - **Tokens:** `src/styles/tokens.css` (`@theme`). Colours in OKLCH. Until that file exists, the names below are the contract.
 - **Base:** `--color-ink` (near-black ink), `--color-paper` (warm paper).
 - **Accent:** `--color-accent` (yellow, with `-soft` and `-strong` steps), used sparingly. `--color-signal` (red) marks small signals only: an error, a limit, a live state.
-- **HUD:** sits on paper; `--hud-*` survive only as aliases in `src/styles/ink.css` until the HUD rewrite.
-- **Type:** display Baloo 2 (`--font-display`); interface Nunito (`--font-ui`); labels and counters Nunito at 800 (`--font-label`), uppercase and tracked.
-- **Surfaces:** paper pills and cards with `--border-ink` and `--shadow-hard` (`.ink-card`, `.ink-pill`).
+- **HUD:** Zero's frosted glass pills and dark dock (`src/styles/zero-hud.css`); ink follows the scene. The dark plain pages draw the same HUD (`PlainHud`).
+- **Type:** display Fraunces (`--font-display`); interface Nunito (`--font-ui`); ink labels Nunito at 800 (`--font-label`), uppercase and tracked. Scene lines in Zero's serif (`--font-title-serif`), scene labels in its mono (`--font-mono`); both trial faces to replace before a push. The dark plain pages already set them in Fraunces and Nunito (`--font-scene-serif`, `--font-scene-label`).
+- **Accents on the dark plain pages:** each About section takes one lineage colour, amber for skills (`--accent-skills`), bittersweet for the shipped shelf (`--accent-shipped`), yellow for the quest log (`--accent-quest`); the XP bar, the quest line and the field's glows mix all three.
+- **Surfaces:** on ink pages, paper pills and cards with `--border-ink` and `--shadow-hard` (`.ink-card`, `.ink-pill`); inside `.hud` the same classes are glass. On the dark plain pages, cards and tiles are dark glass with a hairline that lights yellow on hover.
 - **Shape:** round controls; 16–24 px radius on panels.
 - **Motion:** 150, 200, 300 ms in the interface; 600 ms for HUD recolour. Durations become 0 under reduced motion.
 - **Scene:** soft, rounded subjects; scene tones flip between ink and paper stages.

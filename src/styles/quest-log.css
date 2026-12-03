@@ -1,0 +1,192 @@
+/*
+ * About's quest log (D53): a centre line that fills lineage yellow as the list scrolls past, a pulsing node per role,
+ * and glass cards that swing in from alternate sides. One column with the line on the left under 768 px.
+ */
+.quest {
+  --accent: var(--accent-quest);
+  max-width: 64rem;
+  margin: var(--space-scene-beat) auto 0;
+  scroll-margin-top: var(--space-12);
+}
+
+.plain.zero .quest__eyebrow {
+  margin: 0 0 var(--space-3);
+  color: var(--accent);
+}
+
+.quest__title {
+  margin: 0 0 var(--space-12);
+  font-family: var(--font-title-serif);
+  font-weight: 400;
+  font-size: var(--text-display);
+  line-height: 1;
+  color: var(--line-on-dark);
+}
+
+.quest__list {
+  --line-x: 50%;
+  position: relative;
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  view-timeline: --quest block;
+}
+
+/* the line, then its yellow fill driven by the list's own scroll */
+.quest__list::before,
+.quest__list::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--line-x);
+  width: 2px;
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--color-paper) 14%, transparent);
+}
+.quest__list::after {
+  background: linear-gradient(var(--accent-quest), var(--accent-skills), var(--accent-shipped));
+  box-shadow: 0 0 12px var(--accent-skills);
+  transform-origin: top;
+  scale: 1 0;
+  animation: quest-fill linear both;
+  animation-timeline: --quest;
+  animation-range: entry 40% exit 60%;
+}
+
+.quest__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+
+.quest__node {
+  position: absolute;
+  top: var(--space-6);
+  left: var(--line-x);
+  z-index: 1;
+  width: var(--space-4);
+  height: var(--space-4);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--node);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--node) 18%, transparent), 0 0 24px var(--node);
+}
+/* nodes and periods walk the lineage accents, newest first */
+.quest__item { --node: var(--accent-quest); }
+.quest__item:nth-child(3n + 2) { --node: var(--accent-skills); }
+.quest__item:nth-child(3n + 3) { --node: var(--accent-shipped); }
+/* the newest node pulses like the portrait (orbit-pulse, skill-orbit.css) */
+.quest__item:first-child .quest__node {
+  animation: orbit-pulse var(--duration-pulse) var(--ease-out) infinite;
+}
+
+.quest__card {
+  grid-column: 1;
+  padding: var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, black 35%, transparent);
+  backdrop-filter: saturate(120%) blur(14px);
+  box-shadow: 0 24px 60px -24px color-mix(in srgb, black 80%, transparent);
+  transition: border-color var(--duration-base) var(--ease-out), translate var(--duration-base) var(--ease-out);
+}
+.quest__card:hover {
+  border-color: color-mix(in srgb, var(--node) 50%, transparent);
+  translate: 0 calc(-1 * var(--space-1));
+}
+.quest__item:nth-child(even) .quest__card {
+  grid-column: 2;
+}
+
+.quest__card > * {
+  margin: 0;
+}
+.plain.zero .quest__period {
+  color: var(--node);
+}
+.quest__company {
+  margin-top: var(--space-1);
+}
+.quest__role {
+  margin-top: var(--space-2);
+  font-family: var(--font-title-serif);
+  font-weight: 400;
+  font-size: var(--text-scene-lead);
+  line-height: 1.1;
+}
+.quest__summary {
+  margin-top: var(--space-3);
+  color: color-mix(in srgb, var(--color-paper) 78%, transparent);
+}
+
+.quest__highlights {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-body-sm);
+  color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+}
+.quest__highlights li {
+  padding-left: var(--space-5);
+  background: linear-gradient(var(--node), var(--node)) 0 0.7em / var(--space-2) 1px no-repeat;
+}
+
+.quest__tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.quest__tech li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--node) 40%, transparent);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@keyframes quest-fill {
+  to {
+    scale: 1 1;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .quest__list::after {
+    scale: 1 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest__list::after {
+    animation: none;
+    scale: 1 1;
+  }
+  .quest__item:first-child .quest__node {
+    animation: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .quest__list {
+    --line-x: var(--space-2);
+  }
+  .quest__item {
+    grid-template-columns: 1fr;
+    padding-left: var(--space-8);
+  }
+  .quest__item:nth-child(even) .quest__card {
+    grid-column: 1;
+  }
+}

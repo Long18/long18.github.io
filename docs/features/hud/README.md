@@ -15,7 +15,7 @@ Look (D41, `src/styles/zero-hud.css`, loaded after the ink styles): frosted glas
 | Hint line | `src/hud/hud-hint.tsx` |
 | Keys line | `src/hud/hud-keys.tsx` |
 | Loader | `src/hud/hud-loader.tsx`, `src/hud/loader-coins.tsx`, `src/hud/loader-scribble.tsx` |
-| Dock and menu (links to About, Projects, Resume, Earlier versions: the plain pages that carry the lists the scene no longer shows) | `src/hud/hud-dock.tsx` |
+| Dock and menu (links to About, Projects, Resume, Earlier versions: the plain pages that carry the lists the scene no longer shows). `DockView` draws it from props; `HudDock` feeds it the store and the router's links, `PlainHud` (D53) local state and plain anchors on the dark plain pages; Résumé opens the profile's `resume_url`, else About's quest log (`/about/#resume`) | `src/hud/dock-view.tsx`, `src/hud/hud-dock.tsx`, `src/plain/plain-hud.tsx` |
 | Ruler (wide) | `src/hud/hud-ruler.tsx` |
 | Timeline (narrow) | `src/hud/hud-timeline.tsx` |
 | Language, sound | `src/hud/hud-language.tsx`, `src/hud/hud-sound.tsx` |

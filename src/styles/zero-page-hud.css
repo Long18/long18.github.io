@@ -1,0 +1,41 @@
+/*
+ * The experience's HUD on the dark plain pages (D53, `PlainHud`): fixed over the page, with the dark glass roles of
+ * zero-hud.css set here because prerendered pages carry no `data-scene` flag.
+ */
+.hud.plain-hud {
+  --glass: color-mix(in srgb, black 40%, transparent);
+  --glass-line: color-mix(in srgb, var(--color-paper) 10%, transparent);
+  --hud-ink: var(--color-paper);
+  --hud-soft: color-mix(in srgb, var(--color-paper) 60%, transparent);
+  --hud-dock: color-mix(in srgb, black 30%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-hud);
+  pointer-events: none;
+}
+
+.hud.plain-hud :is(.hud__top-left, .hud__top-right, .dock) {
+  pointer-events: auto;
+}
+
+/* The experience hides its language pill (Zero 1:1); a plain page keeps it, top right on every width. */
+.hud.plain-hud .hud__top-right {
+  left: auto;
+  right: var(--edge-x);
+}
+.hud.plain-hud .hud__top-right .hud-pill {
+  display: inline-flex;
+}
+
+.hud.plain-hud .hud-pill {
+  text-decoration: none;
+}
+
+.hud.plain-hud .dock {
+  --menu-ink: var(--menu-ink-on-dark);
+}
+
+.hud.plain-hud .dock__menu a[aria-current='page'] {
+  color: var(--line-on-dark);
+}
+

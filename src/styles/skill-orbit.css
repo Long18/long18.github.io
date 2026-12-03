@@ -1,0 +1,167 @@
+/*
+ * About's portrait (D53): the hold gate's glowing disc and pulsing rings round the owner's picture, and the skill
+ * coins circling it on dashed orbits as they circle the hand on stage 1. Hover pauses the rings and names the coin.
+ */
+.orbit {
+  --accent: var(--accent-skills);
+  --size: min(30rem, 84vw);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  aspect-ratio: 1;
+  margin: 0;
+}
+
+.orbit__glow {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 50%, transparent) 0,
+    color-mix(in srgb, var(--lineage-vegas-gold) 16%, transparent) 45%,
+    transparent 70%
+  );
+  filter: blur(6px);
+}
+
+.orbit__pulse,
+.orbit__pulse::after {
+  position: absolute;
+  inset: 30%;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 50%;
+  animation: orbit-pulse var(--duration-pulse) var(--ease-out) infinite;
+}
+.orbit__pulse::after {
+  content: '';
+  inset: -1px;
+  animation-delay: calc(var(--duration-pulse) / 2);
+}
+
+.orbit__avatar {
+  position: relative;
+  z-index: 1;
+  width: 40%;
+  height: 40%;
+  border: 1px solid color-mix(in srgb, var(--color-paper) 30%, transparent);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--lineage-eerie-black);
+  box-shadow: 0 0 48px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* ---------- rings and coins ---------- */
+.orbit__ring {
+  --radius: calc(var(--size) * 0.34);
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: orbit-turn var(--duration-orbit) linear infinite;
+}
+.orbit__ring::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - var(--radius));
+  border: 1px dashed color-mix(in srgb, var(--color-paper) 18%, transparent);
+  border-radius: 50%;
+}
+.orbit__ring--1 {
+  --radius: calc(var(--size) * 0.48);
+  animation-duration: var(--duration-orbit-outer);
+  animation-direction: reverse;
+}
+
+.orbit__slot {
+  --angle: calc(360deg / var(--count) * var(--i));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: rotate(var(--angle)) translate(var(--radius)) rotate(calc(-1 * var(--angle)));
+}
+
+.orbit__coin {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, black 45%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--accent);
+  animation: orbit-turn var(--duration-orbit) linear infinite reverse;
+  transition: scale var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+}
+.orbit__ring--1 .orbit__coin {
+  width: var(--space-10);
+  height: var(--space-10);
+  color: var(--color-paper);
+  animation-duration: var(--duration-orbit-outer);
+  animation-direction: normal;
+}
+.orbit__coin svg {
+  width: 52%;
+  height: 52%;
+}
+.orbit__letters {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+}
+
+.orbit__name {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-paper);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.orbit:hover :is(.orbit__ring, .orbit__coin) {
+  animation-play-state: paused;
+}
+.orbit__coin:hover {
+  scale: 1.18;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.orbit__coin:hover .orbit__name {
+  opacity: 1;
+}
+
+@keyframes orbit-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes orbit-pulse {
+  from {
+    scale: 0.9;
+    opacity: 1;
+  }
+  to {
+    scale: 2.2;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit__ring,
+  .orbit__coin,
+  .orbit__pulse,
+  .orbit__pulse::after {
+    animation: none;
+  }
+}
