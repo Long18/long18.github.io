@@ -5,7 +5,8 @@ declare const process: { env: Record<string, string | undefined> };
 export default defineConfig({
   testDir: 'tests/e2e',
   // Hard limits so a hung browser or server fails fast instead of stalling a run.
-  globalTimeout: 5 * 60_000,
+  // CI renders WebGL in software: scroll-through alone takes ~4 min there and frames stall for seconds.
+  globalTimeout: (process.env.CI ? 12 : 5) * 60_000,
   timeout: 30_000,
   expect: { timeout: 5_000 },
   fullyParallel: true,
@@ -16,7 +17,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4174',
     trace: 'on-first-retry',
-    actionTimeout: 5_000,
+    actionTimeout: process.env.CI ? 15_000 : 5_000,
     navigationTimeout: 15_000,
     launchOptions: {
       timeout: 30_000,
