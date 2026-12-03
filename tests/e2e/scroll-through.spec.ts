@@ -9,7 +9,7 @@ const currentStage = (page: Page) =>
 test.describe('scroll through', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('wheel and hold reach every stage, never stuck at a gate', async ({ page }) => {
+  test('wheel and hold reach every stage, never stuck at a gate', { tag: '@webgl' }, async ({ page }) => {
     test.setTimeout(240_000);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'Accept all' }).click({ timeout: 3_000 }).catch(() => {});

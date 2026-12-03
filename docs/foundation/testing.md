@@ -12,7 +12,7 @@ What must pass before a task is done.
 | Commits | `node scripts/check-commits.mjs` | Before the owner pushes; after a commit request |
 | Full verify | `pnpm verify` | Typecheck, lint (zero warnings), unit tests, build, docs |
 | Accessibility | `pnpm test:a11y` | After `pnpm build`: Playwright + axe on pre-rendered plain HTML in `dist` (Chromium). Not part of `pnpm verify` locally; CI runs it after verify |
-| Experience smoke | `tests/e2e/experience-smoke.spec.ts` | Same Playwright server as `test:a11y`: built site at `/?experience` (canvas, gate hold, ruler jump, contact dialog, locale) |
+| Experience smoke | `tests/e2e/experience-smoke.spec.ts` | Same Playwright server as `test:a11y`: built site at `/?experience` (canvas, gate hold, ruler jump, contact dialog, locale). Tagged `@webgl` with `tests/e2e/scroll-through.spec.ts`: local only, CI skips the tag (D50); run `pnpm test:a11y` locally before pushing experience changes |
 
 ## 2. Rules
 

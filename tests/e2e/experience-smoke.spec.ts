@@ -60,7 +60,7 @@ async function worldCanvasHasPixels(page: Page): Promise<boolean> {
 test.describe('experience smoke', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('gate, stages, world canvas, explore list link', async ({ page }) => {
+  test('gate, stages, world canvas, explore list link', { tag: '@webgl' }, async ({ page }) => {
     test.setTimeout(180_000);
     const consoleErrors = trackConsoleErrors(page);
 
