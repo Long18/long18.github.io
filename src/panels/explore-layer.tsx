@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import '../styles/explore-layer.css';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { onExploreOpen } from '../engine/stages/explore/explore-map-events';
+import { arriveAtExplore } from '../engine/stages/explore/explore-reel';
 import { setExploreMode } from '../engine/stages/explore/explore-mode';
 import { useExploreMode } from '../engine/stages/explore/use-explore-mode';
 import { pagePath } from '../app/page-transition';
@@ -17,6 +18,8 @@ export function ExploreLayer({ view }: { view: StageView }) {
   const go = usePageNavigate();
   const projects = pagePath(locale, '/projects/');
   const mode = useExploreMode();
+  // The layer mounts when stage 5 is reached: that arrival reels the card floor (no scroll needed)
+  useEffect(() => arriveAtExplore(), []);
   useEffect(
     () =>
       onExploreOpen(({ id, cover }) => {

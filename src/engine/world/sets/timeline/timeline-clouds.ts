@@ -10,6 +10,8 @@ const RINGS = [
 ] as const;
 const CELLS = [[0, 0, 1019, 570], [1028, 0, 1020, 569], [0, 584, 973, 377], [928, 1076, 1120, 411], [0, 1487, 973, 515], [1053, 1497, 995, 505]] as const;
 const FLY = 30;
+/** More clouds than Zero's deck, so the card floor behind is covered for most of the stage (owner, 2026-12-03). */
+const DENSITY = 1.6;
 
 const VERT = /* glsl */ `
   attribute float aOpacity;
@@ -44,7 +46,7 @@ export function buildClouds() {
   const clouds: Cloud[] = [];
   const perCell = CELLS.map(() => 0);
   for (const [z, count, s0, s1] of RINGS) {
-    for (let i = 0; i < count; i += 1) {
+    for (let i = 0; i < Math.round(count * DENSITY); i += 1) {
       const cell = Math.floor(Math.random() * CELLS.length);
       const zz = z + (Math.random() - 0.5) * 2;
       const d = Math.abs(zz);

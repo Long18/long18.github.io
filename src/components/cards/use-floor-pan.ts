@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import { prefersReducedMotion } from '../../motion';
-import { CELL_H, CELL_W, SPIN, TILT, toFloor } from './floor-math';
+import { CELL_H, CELL_W, SPIN, TILT, reelPosition, reelTarget, toFloor } from './floor-math';
 
 export type FloorPan = { x: number; y: number; vx: number; vy: number; down: boolean; moved: number };
 
 const KEY_STEP = 170; // px of screen travel for one arrow press
+const REEL_CELLS = 16; // cards a reel runs past before it stops square on one
+const REEL_MS = 2000;
 
 /**
  * Drag, trackpad and arrow keys pan the floor, with inertia. The frame loop runs only while something moves; the grid
@@ -14,10 +16,11 @@ const KEY_STEP = 170; // px of screen travel for one arrow press
  * Filling the screen (`screen` true, the Explorer) it owns the wheel and touch (the story scroll listens on `window`,
  * so they stop here) and, like the map, answers WASD and left/right on the window; up/down still scroll the story.
  */
-export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen: boolean) {
+export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen: boolean, reelKey = 0) {
   const stage = useRef<HTMLDivElement>(null);
   const plane = useRef<HTMLDivElement>(null);
   const pan = useRef<FloorPan>({ x: 0, y: 0, vx: 0, vy: 0, down: false, moved: 0 });
+  const spinner = useRef<(() => void) | null>(null);
   const [centre, setCentre] = useState<[number, number]>([0, 0]);
 
   useEffect(() => {
@@ -31,6 +34,11 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen
     let lx = 0;
     let ly = 0;
     let cell = '0:0';
+    // The reel: a fast run down the floor that slows and stops square on a card (the slot-machine entry).
+    let reeling = false;
+    let reelFrom = 0;
+    let reelTo = 0;
+    let reelAt = 0;
 
     const draw = () => {
       floor.style.transform = `rotateX(${TILT}deg) rotateZ(${SPIN}deg) translate3d(${-P.x}px,${-P.y}px,0)`;
@@ -41,10 +49,24 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen
         setCentre([cx, cy]);
       }
     };
+    const spin = () => {
+      if (calm || P.down) return;
+      reeling = true;
+      reelFrom = P.y;
+      reelTo = reelTarget(P.y, REEL_CELLS);
+      reelAt = performance.now();
+      P.vx = P.vy = 0;
+      kick();
+    };
+    spinner.current = spin;
     const step = (now: number) => {
       const f = Math.min((now - last) / 16.667, 3); // elapsed 60fps frames, capped: the same feel at 60 and 120 Hz
       last = now;
-      if (!P.down) {
+      if (reeling) {
+        const t = (now - reelAt) / REEL_MS;
+        P.y = reelPosition(reelFrom, reelTo, t);
+        reeling = t < 1;
+      } else if (!P.down) {
         const d = Math.pow(0.93, f);
         P.x += P.vx * f;
         P.y += P.vy * f;
@@ -52,7 +74,7 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen
         P.vy *= d;
       }
       draw();
-      frame = P.down || Math.hypot(P.vx, P.vy) > 0.05 ? requestAnimationFrame(step) : 0;
+      frame = P.down || reeling || Math.hypot(P.vx, P.vy) > 0.05 ? requestAnimationFrame(step) : 0;
     };
     const kick = () => {
       draw();
@@ -72,6 +94,7 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen
 
     const down = (event: PointerEvent) => {
       if (locked.current || event.button !== 0) return;
+      reeling = false; // a grab stops the reel where it is
       P.down = true;
       P.moved = 0;
       P.vx = P.vy = 0;
@@ -130,6 +153,7 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen
     draw();
     return () => {
       cancelAnimationFrame(frame);
+      spinner.current = null;
       el.removeEventListener('pointerdown', down);
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
@@ -140,6 +164,11 @@ export function useFloorPan(locked: RefObject<boolean>, enabled: boolean, screen
       el.removeEventListener('touchmove', touch);
     };
   }, [locked, enabled, screen]);
+
+  // Each new `reelKey` (an arrival) reels the floor; 0 is the floor that never reels.
+  useEffect(() => {
+    if (reelKey > 0 && enabled) spinner.current?.();
+  }, [reelKey, enabled]);
 
   return { stage, plane, pan, centre };
 }

@@ -15,9 +15,9 @@ import {
   CARD_W,
   CELL_H,
   CELL_W,
-  INTRO_FAR_LIMIT,
   PERSPECTIVE,
   cellHash,
+  fallsIn,
   flyTransforms,
   foldPanels,
   introDelay,
@@ -47,6 +47,7 @@ export function CardFloor({
   mark,
   categoryOrder,
   fit,
+  reelKey,
   onOpen,
 }: {
   items: CardItem[];
@@ -55,6 +56,8 @@ export function CardFloor({
   mark: string;
   categoryOrder: string[];
   fit: 'frame' | 'screen';
+  /** Explorer only: a floor that reels never plays the entry wave; each new value spins it past cards onto one. */
+  reelKey?: number;
   onOpen?: (item: CardItem, cover: HTMLElement | null) => void;
 }) {
   const locked = useRef(false);
@@ -63,13 +66,13 @@ export function CardFloor({
   const [open, setOpen] = useState<Open | null>(null);
   const [engaged, setEngaged] = useState(false); // on the Explorer the hint goes once you have touched the floor
   const [size, setSize] = useState({ width: 1290, height: 700 });
-  const { stage, plane, pan, centre } = useFloorPan(locked, ready, fit === 'screen');
+  const { stage, plane, pan, centre } = useFloorPan(locked, ready, fit === 'screen', reelKey ?? 0);
 
   useEffect(() => {
     locked.current = open !== null; // the floor stops panning while a card is open
   }, [open]);
-  // The entry plays on mount and again whenever the floor comes back into view: the Explorer's stage is mounted once
-  // and only hidden, so a replay on "hidden, then shown again" is what makes every arrival start with the cards standing.
+  // The entry plays on mount and again whenever the floor comes back into view ("hidden, then shown again"), except on
+  // a floor that reels: there `fallsIn` keeps every card flat.
   useEffect(() => {
     const el = stage.current;
     if (!ready || !el) return;
@@ -146,7 +149,7 @@ export function CardFloor({
               const item = items[index];
               const key = `${x}:${y}`;
               const style: CSSProperties = { left: x * CELL_W - CARD_W / 2, top: y * CELL_H - CARD_H / 2, width: CARD_W, height: CARD_H };
-              const falls = intro && !calm && depth > INTRO_FAR_LIMIT;
+              const falls = fallsIn(intro, calm, reelKey !== undefined, depth);
               if (falls) style.animationDelay = `${introDelay(depth, cellHash(x, y))}ms`;
               return (
                 <FloorCard

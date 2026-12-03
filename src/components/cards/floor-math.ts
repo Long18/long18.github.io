@@ -69,6 +69,10 @@ export function introDelay(depth: number, noise: number): number {
 /** Only the nearer cards animate in: the far ones are a few pixels tall and not worth the layers. */
 export const INTRO_FAR_LIMIT = -1100;
 
+/** Whether a card plays the entry wave (stand, then fall). A floor that reels (the Explorer) never does. */
+export const fallsIn = (intro: boolean, calm: boolean, reels: boolean, depth: number): boolean =>
+  intro && !calm && !reels && depth > INTRO_FAR_LIMIT;
+
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
 export const rankOf = (index: number): string => RANKS[mod(index, RANKS.length)];
 
@@ -108,3 +112,17 @@ export function flyTransforms(rect: ScreenRect, view: { width: number; height: n
     to: `translate3d(${shift}px,0,0) rotateX(0deg) rotateZ(0deg) scale(${fit})`,
   };
 }
+
+/** The explorer's reel: the floor spins past `cells` cards and stops square on one, counting from the nearest card now. */
+export function reelTarget(y: number, cells: number): number {
+  return (Math.round(y / CELL_H) + cells) * CELL_H;
+}
+
+/** Ease-out cubic over 0..1: fast at the start like a reel, slow into the last card. */
+export function reelEase(t: number): number {
+  const c = Math.min(1, Math.max(0, t));
+  return 1 - (1 - c) ** 3;
+}
+
+/** Floor position `t` (0..1) of the way from `from` to `to` on the reel. */
+export const reelPosition = (from: number, to: number, t: number): number => from + (to - from) * reelEase(t);

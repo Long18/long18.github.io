@@ -2,6 +2,7 @@ import { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '../world-set';
 import { buildClouds } from './timeline-clouds';
+import { sheetOpacity } from './timeline-sheet';
 import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE4_TEXTS } from '../../zero/zero-text-specs';
 import { stageLines } from '../../zero/zero-text-lines';
@@ -11,8 +12,9 @@ const FOV = 30;
 
 /**
  * Zero's stage 4 (D41), from the original page's source: the camera at the origin flies through the cloud deck
- * (`timeline-clouds.ts`). Where Zero fades its aerial city in, the canvas clears to transparent and a white sheet fades out
- * over the same 3.5 s, so the owner's card floor under the canvas (`ZeroFloorBackdrop`) shows through the clouds (owner, 2026-11-27).
+ * (`timeline-clouds.ts`). Where Zero fades its aerial city in, the canvas clears to transparent and a white sheet clears
+ * with the scroll (`timeline-sheet.ts`), so the owner's card floor under the canvas (`ZeroFloorBackdrop`) shows through the
+ * clouds only late in the stage (owner, 2026-11-27 and 2026-12-03).
  */
 const factory: WorldSetFactory = {
   stageId: 'timeline',
@@ -48,7 +50,7 @@ const factory: WorldSetFactory = {
         if (ctx.ground) ctx.ground.visible = false;
         if (ctx.clear) ctx.clear.alpha = 0;
         if (arrived < 0) arrived = time;
-        sheetMat.opacity = ctx.reducedMotion ? 0 : 1 - Math.min(1, (time - arrived) / 3.5); // no clock under reduced motion
+        sheetMat.opacity = sheetOpacity(t, ctx.reducedMotion); // the cloud cover follows the scroll, not the clock
         const f = ctx.reducedMotion ? 1 : Math.min(1, (time - arrived) / 0.3);
         flashMat.opacity = (1 - f) * (1 - f);
         flash.visible = flashMat.opacity > 0.001;
