@@ -50,7 +50,7 @@ export function HudDock({ locale }: HudDockProps) {
             send({ type: 'jumpTo', stageId: '1' });
           }}
         >
-          <img className="dock__logo" src={`${import.meta.env.BASE_URL}assets/zero/ui/zero_icon.jpg`} width={48} height={48} alt="" />
+          <img className="dock__logo" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} width={48} height={48} alt="" />
         </a>
         <a className="dock__cta ink-pill" href={`mailto:${loadSnapshot(locale).profile.email}`}>
           {translate(locale, 'hud.dock.cta')}

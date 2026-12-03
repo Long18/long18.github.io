@@ -1,6 +1,5 @@
 import type { Locale } from '../i18n/messages';
 import { translate } from '../i18n/messages';
-import { zeroUrl } from '../engine/world/zero/zero-assets';
 import { fastVisit, useExperienceStore } from '../store/experience-store';
 
 type HudLoaderProps = { locale: Locale };
@@ -28,7 +27,7 @@ export function HudLoader({ locale }: HudLoaderProps) {
         aria-valuenow={value}
       >
         <span className="loader__count">{99 - Math.floor(loadProgress * 33) * 3}</span>
-        <img className="loader__logo" src={zeroUrl('brand/nav_logo_white.svg')} alt="" />
+        <img className="loader__logo" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
       </div>
     </div>
   );
