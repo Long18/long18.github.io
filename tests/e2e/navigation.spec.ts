@@ -30,7 +30,8 @@ test.describe('page navigation', () => {
 
     await page.goBack();
     await expect(page.locator('.hud')).toBeVisible({ timeout: 30_000 });
-    await page.locator('.ruler__jump').nth(4).click();
+    // The page transition back still covers the ruler for a moment under software WebGL.
+    await page.locator('.ruler__jump').nth(4).click({ timeout: 20_000 });
     const list = page.getByRole('link', { name: 'List' });
     await expect(list).toBeVisible({ timeout: 20_000 });
     await list.click();

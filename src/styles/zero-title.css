@@ -30,7 +30,8 @@
 }
 
 /* ---------- stage 1 text in Zero's hero style: large script lines, no corner title ---------- */
-.layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3'], [data-stage='4']) .stage-title {
+/* Shipped's "See all projects" pill stays: it is the experience's way to /projects/ (D37). */
+.layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3'], [data-stage='4']) .stage-title > :not(.stage-title__all) {
   display: none;
 }
 .layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3'], [data-stage='4']) .beat {

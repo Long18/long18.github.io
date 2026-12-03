@@ -30,6 +30,7 @@ The hold pill sends `holdStart` on pointer down, Space or Enter, and `holdEnd` o
 - Do not drop `onBlur` from the hold pill: a keyboard hold latches when focus leaves while a key is down.
 - Do not put the long continue sentence in the visible pill text: it overflows at 500 px.
 - Do not bring back a drawing-only gate: the pill must stay operable by pointer, Space and Enter.
+- Do not hide the whole `.stage-title` on stages 1–4 (`src/styles/zero-title.css`): Shipped's "See all projects" pill goes with it and the experience loses its way to `/projects/`; hide only the title text.
 
 ## Known gaps
 
