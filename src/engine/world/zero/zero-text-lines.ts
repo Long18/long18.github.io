@@ -5,7 +5,7 @@ import type { TextLine } from './zero-text-specs';
 
 /** The owner's copy for each slot, in the snapshot's locale; a slot with no copy yet reads the content fallback ("Coming soon"). */
 export function stageLines(snapshot: ContentSnapshot, stageId: string, specs: readonly TextLine[]): string[] {
-  const copy = stageCopy(snapshot, snapshot.locale, stageId);
+  const copy = stageCopy(snapshot, snapshot.locale, stageId, true);
   const soon = translate(snapshot.locale, 'hud.dock.comingSoon');
   return specs.map((s) => copy[s.key]?.trim() || soon);
 }

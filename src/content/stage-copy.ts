@@ -8,10 +8,15 @@ export type StageRef = {
   ref_id: string;
 };
 
+/**
+ * The stage's site text by key. A line may mark its key word with stars (`I build *games*`) for the 3D stage's large word;
+ * the stars are removed unless `keepMarks` (only the stage line reader keeps them).
+ */
 export function stageCopy(
   snapshot: ContentSnapshot,
   locale: SnapshotLocale,
   stageId: string,
+  keepMarks = false,
 ): Record<string, string> {
   if (snapshot.locale !== locale) {
     throw new Error(
@@ -22,7 +27,7 @@ export function stageCopy(
   const fields: Record<string, string> = {};
   for (const [key, value] of Object.entries(snapshot.siteText)) {
     if (key.startsWith(prefix)) {
-      fields[key.slice(prefix.length)] = value;
+      fields[key.slice(prefix.length)] = keepMarks ? value : value.replace(/\*/g, '');
     }
   }
   return fields;

@@ -75,6 +75,8 @@
 
   /* Type */
   --font-display: 'Fraunces Variable', ui-serif, Georgia, serif; /* swap for Hobeaux once the full licence exists (docs/assets/manifest.md) */
+  --font-stage-serif: 'Playfair Display Variable', 'Fraunces Variable', ui-serif, Georgia, serif; /* stage lines, Zero's serif tier */
+  --font-stage-script: 'Imperial Script', 'Playfair Display Variable', cursive; /* the key word's swash capital */
   --font-ui: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --font-label: 'Nunito Variable', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
   --font-mono: 'PP Supply Mono', ui-monospace, SFMono-Regular, Menlo, monospace; /* Zero's mono (trial, D41) */
