@@ -60,8 +60,6 @@
   --lineage-font-v3: 'Inter', var(--font-ui); /* v3 */
 
   /* Roles of the ported stage HUD and loader (were Zero's greens; now the lineage) */
-  --dock-mark: var(--lineage-orange-yellow); /* the dock's logo circle and its letter */
-  --dock-mark-ink: var(--lineage-smoky-black);
   --dock-pill: var(--lineage-eerie-black); /* the dock's call-to-action pill and its text */
   --dock-pill-ink: var(--color-paper);
   --menu-ink-on-dark: var(--color-paper); /* dock menu links on dark scenes and on light ones */

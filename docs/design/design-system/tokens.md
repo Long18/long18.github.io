@@ -24,7 +24,7 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 | `--lineage-orange-yellow`, `--lineage-vegas-gold` | The yellow of v1 to v3: the thread through every version, beside v4's `--color-accent` |
 | `--lineage-bittersweet`, `--lineage-amber` | v1 to v3's red, and v3's amber dark-mode accent |
 | `--lineage-font-v1`, `--lineage-font-v3` | The faces of v1/v2 (Poppins) and v3 (Inter), falling back to `--font-ui` (neither is self-hosted) |
-| `--dock-mark`, `--dock-mark-ink`, `--dock-pill`, `--dock-pill-ink` | The HUD dock's logo circle (lineage yellow, smoky-black letter) and its call-to-action pill (eerie black, paper text). Were `--zero-dock-*` |
+| `--dock-pill`, `--dock-pill-ink` | The HUD dock's call-to-action pill (eerie black, paper text). Were `--zero-dock-*`. The dock's avatar has no background circle (owner, 2026-12-03) |
 | `--menu-ink-on-dark`, `--menu-ink-on-light` | Dock menu links over dark and light scenes. Were `--zero-menu-ink-*` |
 | `--loader-field-0` … `--loader-field-3` | The loading field, from its yellow glow to the smoky-black edge. Were `--zero-green-*` |
 | `--line-on-light`, `--line-on-dark` | Stage lines of stages 1 to 4 on light scenes (smoky black) and dark ones (lineage yellow, 7.5:1 or more on the hall and the stack) |

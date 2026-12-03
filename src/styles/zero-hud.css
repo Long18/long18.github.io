@@ -37,7 +37,7 @@ html[data-scene='dark'] .hud {
   left: 20px;
 }
 
-/* dock: a glass track holding the yellow circle, the dark call-to-action pill and the white menu circle */
+/* dock: a glass track holding the owner's avatar, the dark call-to-action pill and the white menu circle */
 .hud .dock {
   bottom: 14px;
   padding: 5px;
@@ -53,8 +53,7 @@ html[data-scene='dark'] .hud {
   box-shadow: none;
 }
 .hud .dock .dock__mark {
-  background: var(--dock-mark);
-  color: var(--dock-mark-ink);
+  background: transparent; /* the owner's avatar sits on the dock glass, no circle behind it (owner, 2026-12-03) */
 }
 .hud .dock .dock__cta {
   background: var(--dock-pill);
