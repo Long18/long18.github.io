@@ -1,4 +1,4 @@
-import { BackSide, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader } from 'three';
+import { BackSide, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, type PerspectiveCamera } from 'three';
 
 import { zeroUrl } from '../../zero/zero-assets';
 
@@ -12,6 +12,7 @@ import { buildZeroTexts } from '../../zero/zero-texts';
 import { STAGE2_TEXTS } from '../../zero/zero-text-specs';
 import { stageLines } from '../../zero/zero-text-lines';
 import { SCENE_COLOURS } from '../../../../styles/scene-palette';
+import { buildRadialPull, STAGE2_RADIAL_PULL } from '../../zero/zero-radial-pull';
 
 /* Stage 2 skin states of `human_hand_2.glb`: clip progress keys and the atlas cells they show, from the original page. */
 const SKIN_KEYS = [0, 0.0408, 0.0714, 0.2245, 0.3061, 0.3673, 0.4796, 0.6327, 0.7755, 0.8061, 0.8265];
@@ -49,7 +50,18 @@ const factory: WorldSetFactory = {
     onCamera.add(curtain.mesh, leatherPlane, shards.root);
     ctx.camera?.add(onCamera);
     const texts = buildZeroTexts(STAGE2_TEXTS, stageLines(ctx.snapshot, 'shipped', STAGE2_TEXTS), SCENE_COLOURS.shippedLine, ctx.camera);
+    const vignette = buildRadialPull(ctx.camera, STAGE2_RADIAL_PULL, 'shippedGate');
     const gate = buildShippedGate(ctx.camera);
+    // Zero draws the curtain and leather as a full-screen background pass; the planes are scaled to cover the view instead
+    const cover = () => {
+      const cam = ctx.camera as PerspectiveCamera | undefined;
+      if (!cam?.isPerspectiveCamera) return;
+      const h = 2 * 40 * Math.tan((cam.fov * Math.PI) / 360);
+      const s = Math.max((h * cam.aspect) / 80, h / 45);
+      curtain.mesh.scale.set(s, s, 1);
+      leatherPlane.scale.set(s, s, 1);
+    };
+    let handP = -1; // Zero eases the hand toward the scroll by 0.15 a frame
     gate.arm(true);
     let lastTime = 0;
     curtain.setVisible(true); // a set is built shown; the host calls `shown(false)` when it builds it hidden
@@ -59,7 +71,10 @@ const factory: WorldSetFactory = {
         if (ctx.ground) ctx.ground.visible = false; // the curtain fills the frame
         gate.update(t, Math.min(0.1, Math.max(0, time - lastTime)));
         lastTime = time;
-        hand.progress(shippedProgress(t));
+        cover();
+        const want = shippedProgress(t);
+        handP = handP < 0 ? want : handP + (want - handP) * 0.15;
+        hand.progress(handP);
         const r = Math.min(1, Math.max(0, (t - 0.85) / 0.15));
         hand.opacity(1 - r);
         leatherMat.opacity = Math.min(1, Math.max(0, (t - 0.93) / 0.07));
@@ -68,6 +83,8 @@ const factory: WorldSetFactory = {
       },
       shown(on) {
         onCamera.visible = on;
+        vignette.mesh.visible = on;
+        handP = -1;
         gate.arm(on);
         texts.shown(on);
         curtain.setVisible(on);
@@ -75,6 +92,7 @@ const factory: WorldSetFactory = {
       dispose() {
         onCamera.removeFromParent();
         gate.dispose();
+        vignette.dispose();
         texts.dispose();
         curtain.dispose();
         leather.dispose();

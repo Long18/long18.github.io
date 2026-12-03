@@ -40,7 +40,23 @@ function forward(q: Quat): [number, number, number] {
   return [-(2 * (x * z + w * y)), -(2 * (y * z - w * x)), -(1 - 2 * (x * x + y * y))];
 }
 
-/** The baked camera at `frame`: its position, and a target one unit along its view direction. */
+/**
+ * Roll that turns a camera aimed along `f` with world up +y onto the baked camera's own up (`q` applied to +y), as the
+ * angle `rotateZ` takes after `lookAt`. Zero copies the whole quaternion, so without it stage 2's raised arm leans.
+ */
+function rollOf(q: Quat, f: readonly number[]): number {
+  const [x, y, z, w] = q;
+  const up = [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)];
+  const len = Math.hypot(f[0]!, f[2]!);
+  if (len < 1e-6) return 0; // looking straight up or down: lookAt has no level to roll from
+  const right = [-f[2]! / len, 0, f[0]! / len];
+  // level up = (-f) x right
+  const lift = [-f[1]! * right[2]!, f[0]! * right[2]! - f[2]! * right[0]!, f[1]! * right[0]!];
+  const dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+  return Math.atan2(-dot(up, right), dot(up, lift));
+}
+
+/** The baked camera at `frame`: its position, a target one unit along its view direction, and its roll. */
 export function bakedShot(keys: readonly BakedKey[], frame: number, out: CameraShot): CameraShot {
   let i = 0;
   while (i < keys.length - 2 && frame > keys[i + 1]![0]!) i += 1;
@@ -53,5 +69,6 @@ export function bakedShot(keys: readonly BakedKey[], frame: number, out: CameraS
   out.target[0] = out.position[0] + f[0];
   out.target[1] = out.position[1] + f[1];
   out.target[2] = out.position[2] + f[2];
+  out.roll = rollOf(qa, f);
   return out;
 }

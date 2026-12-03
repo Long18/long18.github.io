@@ -25,11 +25,14 @@ if (uRippleIntensity > 0.001) {
 
 /** Adds the ripple to a built-in material, before its colour space conversion. */
 export function patchHandRipple(material: Material, uniforms: HandRippleUniforms, key: string) {
-  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
+  const before = material.onBeforeCompile.bind(material); // keeps the skin blend of `zero-skin.ts`
+  const baseKey = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms, renderer) => {
+    before(shader, renderer);
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uRippleTime;\nuniform float uRippleIntensity;\nuniform vec2 uRippleResolution;\nuniform float uRippleHw;')
       .replace('#include <colorspace_fragment>', RIPPLE);
   };
-  material.customProgramCacheKey = () => `zero-hand-ripple-${key}`;
+  material.customProgramCacheKey = () => `${baseKey()}-zero-hand-ripple-${key}`;
 }
