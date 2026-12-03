@@ -1,0 +1,38 @@
+/* ---------- plain /versions/: each generation's palette and type (D47) ---------- */
+.versions {
+  display: grid;
+  gap: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.versions__item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  background: var(--ui-surface);
+}
+.versions__name {
+  margin: 0;
+  font-size: var(--text-title);
+}
+.versions__summary {
+  margin: 0;
+}
+.versions__palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.versions__swatch {
+  width: var(--space-8);
+  height: var(--space-8);
+  border: var(--border-ink);
+  border-radius: var(--radius-pill);
+  background: var(--swatch);
+}

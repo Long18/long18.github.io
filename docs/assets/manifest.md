@@ -23,6 +23,41 @@ Every file under `public/assets/` that ships with v4 is listed here with its lic
 | **Zero University models, atlases, textures, video, audio (NO LICENCE)** | `public/assets/zero/**` (hands, glass shatter, tunnel, rhino; KTX2 atlases of garden, clouds, money, certificates, newspaper clippings, texts, world map; matcap and frost textures; two clips; ten sound effects; on 2026-11-27 also the fonts PP Supply Mono, PP Supply Sans and STK Bureau Serif (commercial typefaces), the cursor atlas, the XP icon, the logo, the money-hand picture and four company card clips), taken from `https://why.zero.university/` on 2026-11-26 and 2026-11-27 | **None.** The property of Zero University (and, in the clippings and certificates, real people and institutions). The owner approved using them in chat on 2026-11-26 as a trial to study and match that site; no permission or licence exists. **Do not push, deploy or publish while this row says so.** The Pages workflow publishes `main`. | Stages 1 to 4 (Zero-style scenes, D41), replacing the jelly worlds. Newspaper quotes and certificates carry real people's names and marks; the owner will replace those pictures. |
 | Draco and Basis decoders | `public/vendor/draco/*`, `public/vendor/basis/*` (copied from `three@0.170` `examples/jsm/libs`) | Apache License 2.0 (Google Draco; Binomial Basis Universal) | Decoders for compressed glTF geometry and KTX2 textures, served from this site rather than a CDN |
 
+## To replace before push
+
+Zero University's files still loaded by stages 1 to 4, the gate and the HUD (D41, D47). None has a licence, so `main` cannot be pushed while any row stays. Each needs owner art (or a licence) and then its row removed. Paths are under `public/assets/zero/`.
+
+| Asset | Loaded by | Notes |
+|---|---|---|
+| `models/loader_hand.glb` | `src/engine/world/sets/press-start/press-start-set.ts` | The green hand under the frost |
+| `models/fancy_hand_2.glb` | `src/engine/world/sets/player/player-hands.ts` | Stage 1's green hand (rig read by `zero/zero-rig.ts`) |
+| `models/human_hand_1.glb` | `src/engine/world/sets/player/player-hands.ts` (through `zero/zero-skin.ts`), `src/engine/world/props/zero-human-hand.ts` | Stage 1's human hand |
+| `models/human_hand_2.glb` | `src/engine/world/sets/shipped/shipped-set.ts` (through `zero/zero-skin.ts`) | Stage 2's raised hand |
+| `models/stage2_glass-shatter.glb` | `src/engine/world/sets/shipped/shipped-gate.ts` | The glass that breaks into stage 2 |
+| `models/glass_shards.glb` | `src/engine/world/sets/shipped/shipped-shards.ts` | Shards carrying the stat cards |
+| `models/tunnel_new_new.glb` | `src/engine/world/sets/stack/stack-tunnel.ts` | Stage 3's tunnel |
+| `atlases/shards-petals-coins.ktx2` | `src/engine/world/sets/player/player-coins.ts`, `player-petals.ts`, `src/engine/world/sets/shipped/shipped-shards.ts` | The coin faces are third-party company logos (Amazon, Nike, Windows, Meta, Google, Tesla, IBM, Apple): replace first |
+| `atlases/garden-godrays.ktx2` | `src/engine/world/sets/player/player-garden.ts` | The garden, columns and god rays |
+| `atlases/human_hands.ktx2` | `src/engine/world/sets/player/player-hands.ts`, `src/engine/world/zero/zero-skin.ts` | Skin of both human hands |
+| `atlases/board-certificates.ktx2` | `src/engine/world/sets/stack/stack-certificates.ts` | Diplomas and chalkboard |
+| `atlases/leather-money-shreds.ktx2` | `src/engine/world/sets/stack/stack-money.ts` | Bills, leather, shreds |
+| `atlases/clouds.ktx2` | `src/engine/world/sets/timeline/timeline-clouds.ts` | Stage 4's clouds |
+| `textures/frost.webp` | `src/hud/zero-frost.ts` | The gate's ice |
+| `textures/frost_normal.webp` | `src/engine/world/sets/shipped/shipped-shards.ts` | Shard normal map |
+| `textures/matcap-hand.webp` | `src/engine/world/sets/press-start/press-start-set.ts`, `src/engine/world/sets/player/player-hands.ts` | Hand shading |
+| `textures/matcap-certificate.webp` | `src/engine/world/sets/stack/stack-certificates.ts`, `stack-clippings.ts` | Paper shading |
+| `textures/stage2_background2.webp` | `src/engine/world/sets/shipped/shipped-set.ts` | The green leather at the end of stage 2 |
+| `textures/stage3_money-hand.webp` | `src/engine/world/sets/stack/stack-money.ts` | The hand on the bill |
+| `videos/stage2_background_video-desktop.mp4` | `src/engine/world/sets/shipped/shipped-set.ts` (through `src/engine/world/props/zero-video-plane.ts`) | The red curtain behind stage 2 |
+| `videos/star_animation_720.mp4` | `src/hud/zero-gate.tsx` | The star burst when the gate opens |
+| `audio/amb_stage1.mp3`, `amb_stage2-3.mp3`, `amb_stage4-5.mp3`, `amb_stage5.mp3` | `src/engine/audio/zero-sound.ts` (levels in `zero-sound-levels.ts`) | Stage beds |
+| `audio/fx_loader.mp3`, `fx_loader-drag.mp3`, `fx_xp-topup.mp3`, `fx_hand-entry.mp3`, `fx_hold-button.mp3`, `fx_glass-shatter.mp3`, `fx_tunnel.mp3`, `fx_money-burn.mp3` | `src/engine/audio/zero-sound.ts` | Effects |
+| `ui/xp.webp` | `src/hud/hud-xp.tsx` | The XP pill's star |
+| `ui/cursors_atlas.webp` | `src/styles/zero-hud.css` | The hand cursor |
+| `fonts/PPSupplyMono-Regular.otf`, `PPSupplySans-Regular.otf`, `STKBureau-SerifBook.otf` | `src/styles/fonts.css` (as `--font-mono`, `--font-hud-sans`, `--font-title-serif`) | Commercial typefaces; the lineage faces are Poppins (v1, v2) and Inter (v3) |
+
+Not loaded any more, kept until the owner decides: `atlases/texts.ktx2` (Zero's words, D47), `atlases/world.ktx2` (D45), `brand/nav_logo_white.svg` and `ui/zero_icon.jpg` (the owner's mark replaced them, D47). Never loaded: `atlases/clouds-mobile.ktx2`, `origami/**`, the four `videos/*-Card.mp4`, `textures/stage3_background1.webp`, `ui/company_card_dummy.svg`, `brand/favicon.*`, `audio/fx_click.mp3`, `audio/fx_whoosh.mp3`. The cameras of stages 1 and 2 (`camera_1.glb`, `camera_2.glb`) are not loaded but their keys are baked into `src/engine/stages/player/player-camera.ts` and `src/engine/stages/shipped/shipped-camera.ts`.
+
 ## Not shipped (Port only)
 
 | Asset | Port file | Licence | Notes |

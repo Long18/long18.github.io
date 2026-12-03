@@ -4,6 +4,7 @@ import { explorePinUvFromIndex } from '../explore-map-pin-layout';
 import type { RawContentRows } from './build-snapshot';
 import { fixtureProjectPageRows } from './fixture-project-page';
 import { stageSiteText } from './fixture-stage-text';
+import { versionSiteText } from './fixture-version-text';
 
 const requiredI18n = { en: 'English copy', vi: 'Bản tiếng Việt' };
 const enOnlyI18n = { en: 'English only' };
@@ -141,7 +142,7 @@ export const snapshotFixture: RawContentRows = {
   ],
   ...fixtureProjectPageRows,
   stage_content: [...stageContentFixture],
-  site_text: [{ key: 'gate.hold', value: enOnlyI18n }, ...stageSiteText],
+  site_text: [{ key: 'gate.hold', value: enOnlyI18n }, ...stageSiteText, ...versionSiteText],
   explore_map: [{ ...defaultExploreMapRow, updated_at: '2026-01-01T00:00:00.000Z' }],
   explore_map_pins: [
     {

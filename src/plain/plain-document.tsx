@@ -6,6 +6,7 @@ import { PlainPageFrame } from './plain-page-frame';
 import { PlainStats } from './plain-stats';
 import { ProjectPage } from './project-page';
 import { ProjectsIndexPage } from './projects-index-page';
+import { VersionsPage } from './versions-page';
 
 export function PlainDocument({
   page,
@@ -23,15 +24,7 @@ export function PlainDocument({
     return <ProjectPage page={page} snapshot={snapshot} />;
   }
   if (page.routeId === 'versions') {
-    return (
-      <PlainPageFrame title={stageCopy(snapshot, page.locale, 'explore')['archive-tile']} page={page}>
-        <ul>
-          <li><a href="/archive/v1/">v1</a></li>
-          <li><a href="/archive/v2/">v2</a></li>
-          <li><a href="/archive/v3/">v3</a></li>
-        </ul>
-      </PlainPageFrame>
-    );
+    return <VersionsPage page={page} snapshot={snapshot} />;
   }
   const player = stageCopy(snapshot, page.locale, 'player');
   return (

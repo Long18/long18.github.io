@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 import type { RawContentRows } from './build-snapshot';
 import { stageSiteText } from './fixture-stage-text';
+import { versionSiteText } from './fixture-version-text';
 
 const CONTENT_TABLES = [
   'profile',
@@ -54,7 +55,7 @@ export async function fetchRows(
 
   // shortcut: stage copy keys added in code but not yet published fall back to the fixture copy; publish them via the admin to override.
   const published = new Set(rows.site_text.map((row) => (row as { key: string }).key));
-  for (const row of stageSiteText) {
+  for (const row of [...stageSiteText, ...versionSiteText]) {
     if (!published.has(row.key)) rows.site_text.push(row as RawContentRows['site_text'][number]);
   }
 
