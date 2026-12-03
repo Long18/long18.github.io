@@ -39,7 +39,8 @@ pnpm dev --host 127.0.0.1 --port 5173
 
 Then `/admin` emails go through Supabase Auth on the **personal** project. Shortcut: copy `.env.admin-remote.local.example` → `.env.admin-remote.local` (anon key), then `pnpm dev:admin-remote` → http://127.0.0.1:5174/admin (port **5174** avoids mixing with local-stack dev on 5173).
 
-1. In the Supabase dashboard → **Authentication → URL configuration**, add redirect URL `https://long18.github.io/admin` (and `http://localhost:5173/admin` for local dev if you use it).
+0. For Google and GitHub sign-in: in **Authentication → Sign In / Providers**, enable each provider and paste its OAuth client ID and secret. The callback URL for both providers is `https://puoxwtvjchihwjgnstpg.supabase.co/auth/v1/callback`. Then sign in once with each provider and add the resulting Auth user id to `private.owner` (step 3).
+1. In the Supabase dashboard → **Authentication → URL configuration**, set **Site URL** to `https://long18.github.io` and add redirect URL `https://long18.github.io/admin` (and `http://localhost:5173/admin` for local dev if you use it). Do not leave Site URL on `http://localhost:5173`: when the `/admin` redirect is not on the allow list, the sign-in email link falls back to Site URL, so the owner gets a localhost link on prod. Check the email link after each change.
 2. Sign in once on the **remote** project (paths A–C). Copy the Auth user UUID from [Users](https://supabase.com/dashboard/project/puoxwtvjchihwjgnstpg/auth/users).
 3. After migration apply (step 2 below), run on the **remote** database:
 

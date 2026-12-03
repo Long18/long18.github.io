@@ -65,6 +65,10 @@ export const adminText = {
   signInCheckEmailTitle: 'Check your email',
   signInCheckEmailBody:
     "If this address is the owner's, a sign-in link is on its way.",
+  signInWithGoogle: 'Continue with Google',
+  signInComingSoon: 'Coming soon',
+  signInWithGitHub: 'Continue with GitHub',
+  signInOr: 'or',
   signInErrorGeneric: 'Could not send the sign-in link.',
   signInLocal: 'Sign in on this machine',
   signInLocalError: 'Could not sign in on this machine.',

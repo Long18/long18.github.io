@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { adminText } from './admin-text';
 import { isLocalSupabaseUrl } from './local-supabase-url';
+import type { OAuthProvider } from './oauth-login';
 import { supabaseClient } from './supabase-client';
 import './admin-signin.css';
 
@@ -14,6 +15,7 @@ type SignInPageViewProps = {
   onEmailChange: (value: string) => void;
   onSubmit: (event: React.FormEvent) => void;
   onLocalSignIn?: () => void;
+  onProvider?: (provider: OAuthProvider) => void;
 };
 
 const showLocalSignIn = isLocalSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
@@ -26,6 +28,7 @@ export function SignInPageView({
   onEmailChange,
   onSubmit,
   onLocalSignIn,
+  onProvider,
 }: SignInPageViewProps) {
   if (sent) {
     return (
@@ -41,9 +44,26 @@ export function SignInPageView({
   return (
     <div className="signin">
       <main className="card">
+        <h1>{adminText.signInTitle}</h1>
+        <p>{adminText.signInIntro}</p>
+        {onProvider ? (
+          <div className="signin__providers">
+            <button className="btn" type="button" disabled>
+              {adminText.signInWithGoogle}
+              <span className="signin__badge">{adminText.signInComingSoon}</span>
+            </button>
+            <button
+              className="btn"
+              type="button"
+              disabled={isPending}
+              onClick={() => onProvider('github')}
+            >
+              {adminText.signInWithGitHub}
+            </button>
+            <p className="signin__or">{adminText.signInOr}</p>
+          </div>
+        ) : null}
         <form className="signin__form" onSubmit={onSubmit}>
-          <h1>{adminText.signInTitle}</h1>
-          <p>{adminText.signInIntro}</p>
           <div className="field">
             <label htmlFor="admin-email">{adminText.signInEmailLabel}</label>
             <input
@@ -85,9 +105,10 @@ export type SignInPageProps = {
   // Called directly, not through Refine's useLogin: useLogin follows ?to= after
   // success, the guard bounces back here and the "check your email" state is lost.
   sendLink: (email: string) => Promise<{ success: boolean; error?: { message?: string } }>;
+  signInWithProvider: (provider: OAuthProvider) => Promise<{ success: boolean; error?: { message?: string } }>;
 };
 
-export function SignInPage({ sendLink }: SignInPageProps) {
+export function SignInPage({ sendLink, signInWithProvider }: SignInPageProps) {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -102,6 +123,20 @@ export function SignInPage({ sendLink }: SignInPageProps) {
       .then((result) => {
         if (result.success) setSent(true);
         else setErrorMessage(result.error?.message ?? adminText.signInErrorGeneric);
+      })
+      .catch((error: unknown) => {
+        setErrorMessage(error instanceof Error ? error.message : adminText.signInErrorGeneric);
+      })
+      .finally(() => setIsPending(false));
+  };
+
+  // The browser leaves for the provider on success; only an error stays on this page.
+  const onProvider = (provider: OAuthProvider) => {
+    setErrorMessage(null);
+    setIsPending(true);
+    signInWithProvider(provider)
+      .then((result) => {
+        if (!result.success) setErrorMessage(result.error?.message ?? adminText.signInErrorGeneric);
       })
       .catch((error: unknown) => {
         setErrorMessage(error instanceof Error ? error.message : adminText.signInErrorGeneric);
@@ -145,6 +180,7 @@ export function SignInPage({ sendLink }: SignInPageProps) {
       onEmailChange={setEmail}
       onSubmit={onSubmit}
       onLocalSignIn={showLocalSignIn ? onLocalSignIn : undefined}
+      onProvider={onProvider}
     />
   );
 }

@@ -20,6 +20,7 @@ import { GameDesignSection } from './game-design/game-design-section';
 import { InsightsSection } from './insights/insights-section';
 import { OverviewPage } from './overview-page';
 import { ResourceListPage } from './resource-list-page';
+import { loginWithProvider } from './oauth-login';
 import { SignInPage } from './sign-in-page';
 import { AboutSection } from './about/about-section';
 import { ProjectCreatePage } from './projects/editor/project-create-page';
@@ -44,6 +45,7 @@ export default function AdminApp() {
   }
 
   const authProvider = createAdminAuthProvider(supabaseClient);
+  const client = supabaseClient;
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -57,7 +59,14 @@ export default function AdminApp() {
         <Routes>
           <Route
             path="sign-in"
-            element={<SignInPage sendLink={(email) => authProvider.login({ email })} />}
+            element={
+              <SignInPage
+                sendLink={(email) => authProvider.login({ email })}
+                signInWithProvider={(provider) =>
+                  loginWithProvider(client, provider, window.location.origin)
+                }
+              />
+            }
           />
           <Route path="not-owner" element={<NotOwnerPage />} />
           <Route
