@@ -31,6 +31,7 @@ The hold pill sends `holdStart` on pointer down, Space or Enter, and `holdEnd` o
 - Do not put the long continue sentence in the visible pill text: it overflows at 500 px.
 - Do not bring back a drawing-only gate: the pill must stay operable by pointer, Space and Enter.
 - Do not hide the whole `.stage-title` on stages 1–4 (`src/styles/zero-title.css`): Shipped's "See all projects" pill goes with it and the experience loses its way to `/projects/`; hide only the title text.
+- Do not hold a gate for a fixed time in an e2e test: stage hold lengths live in `src/engine/core/segments.ts` and change; hold until the stage changes (`tests/e2e/scroll-through.spec.ts`).
 
 ## Known gaps
 

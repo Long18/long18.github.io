@@ -34,7 +34,9 @@ async function holdSpaceOnBody(page: Page): Promise<void> {
 async function worldCanvasHasPixels(page: Page): Promise<boolean> {
   const canvas = page.locator('.world-canvas');
   if ((await canvas.count()) === 0) return false;
-  const png = await canvas.screenshot({
+  // A page shot, not canvas.screenshot(): the canvas is fixed full-viewport, and the element shot's
+  // "stable" wait times out when software WebGL stalls frames on CI.
+  const png = await page.screenshot({
     style: 'body * { visibility: hidden !important; } .world-canvas { visibility: visible !important; }',
   });
   return page.evaluate(async (b64) => {

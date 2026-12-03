@@ -34,8 +34,9 @@ test.describe('scroll through', () => {
       if (before) reached.add(before);
       // A hold stage ends only by holding Space; once the hold completes the stage must change.
       if (before === 'player' || before === 'stack') {
+        // Hold until the stage changes, not a fixed time: stage 1 holds 3 s (segments.ts) and software WebGL stalls frames.
         await page.keyboard.down(' ');
-        await page.waitForTimeout(2_500);
+        await expect.poll(() => currentStage(page), { timeout: 15_000 }).not.toBe(before).catch(() => {});
         await page.keyboard.up(' ');
       }
       const after = await currentStage(page);
