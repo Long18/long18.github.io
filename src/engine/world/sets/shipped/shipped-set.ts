@@ -77,6 +77,13 @@ const factory: WorldSetFactory = {
         hand.progress(handP);
         const r = Math.min(1, Math.max(0, (t - 0.85) / 0.15));
         hand.opacity(1 - r);
+        // opaque (alpha cut) until the fade, so three's transmission capture shows the hand through the shards as Zero's does
+        const fading = r > 0;
+        if (hand.material.transparent !== fading) {
+          hand.material.transparent = fading;
+          hand.material.alphaTest = fading ? 0 : 0.5;
+          hand.material.needsUpdate = true;
+        }
         leatherMat.opacity = Math.min(1, Math.max(0, (t - 0.93) / 0.07));
         shards.update(t, time);
         texts.update(t, time);

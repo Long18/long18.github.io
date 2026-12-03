@@ -1,9 +1,9 @@
-import { DoubleSide, Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PlaneGeometry, Quaternion, RepeatWrapping, TextureLoader, Vector2, type Object3D, type Texture } from 'three';
+import { Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, RepeatWrapping, TextureLoader, type Object3D, type Texture } from 'three';
 
 import { disposeTree } from '../../props/dispose-tree';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
 import { loadZeroAtlas } from '../../zero/zero-ktx2';
-import { SCENE_COLOURS } from '../../../../styles/scene-palette';
+import { buildShardGlass } from './shipped-glass';
 
 /* Zero's floating shards (stage 2), camera-local, from the original page: start/end positions and rotations, lerped by t. */
 const U = [0.02, -0.06, 0.08, -0.04, 0.05, -0.08, 0.05];
@@ -49,12 +49,11 @@ export function buildShards() {
   const root = new Group();
   root.name = 'zero-shards';
   const zero = createZeroLoader();
-  // Zero refracts the scene through the shards (uRefraction 0.25, uDispersion 0.15, frost_normal at 0.3, tiled 3x3);
-  // three's transmission with dispersion and the same normal map stands in for that pass
+  // Zero's refraction map: frost_normal, tiled 3x3 over each shard's UVs
   const frostNormal = new TextureLoader().load(zeroUrl('textures/frost_normal.webp'));
   frostNormal.wrapS = frostNormal.wrapT = RepeatWrapping;
   frostNormal.repeat.set(3, 3);
-  const glass = new MeshPhysicalMaterial({ transmission: 0.86, thickness: 0.25, ior: 1.5, dispersion: 0.15, roughness: 0.04, metalness: 0, normalMap: frostNormal, normalScale: new Vector2(0.3, 0.3), specularIntensity: 1, clearcoat: 1, iridescence: 0.8, emissive: SCENE_COLOURS.shippedGlassGlow, emissiveIntensity: 0.06, side: DoubleSide }); // a little emissive and iridescence for Zero's bright, rainbow-edged faces
+  const glass = buildShardGlass(frostNormal);
   const card = new MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false });
   const fg: Object3D[] = [];
   const bg: Object3D[] = [];
