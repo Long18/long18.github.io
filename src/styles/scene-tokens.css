@@ -1,0 +1,84 @@
+/*
+ * Scene colours (D47, D48). `three` and canvases cannot read CSS variables, so each `--scene-*`
+ * here is sRGB hex and src/styles/scene-palette.ts mirrors it as a key of SCENE_COLOURS;
+ * tests/styles/scene-palette.test.ts keeps the two equal. Add the token here first, then the key.
+ */
+
+:root {
+  /* explore, cards, ink, effects (D48) */
+  --scene-ink-black: #14140f; /* --color-ink */
+  --scene-ink-paper: #f4f3ef; /* --color-paper */
+  --scene-ink-white: #ffffff;
+  --scene-ink-accent: #f2c31a; /* --color-accent */
+  --scene-ink-signal: #c0342a; /* --color-signal */
+  --scene-ink-jelly-yellow: #f6cf6b; /* the jelly actors and the roofs they echo */
+  --scene-ink-jelly-blue: #6b8fae;
+  --scene-ink-jelly-red: #c64a3a;
+  --scene-ink-skin: #e3ac8c; /* a plain skin tone: Zero's hand until its atlas shader is ported */
+  --scene-explore-sea: #cfe4ee;
+  --scene-explore-shallows: #e2eef3;
+  --scene-explore-foam: #fbfaf6;
+  --scene-explore-island-top: #e4dcc0;
+  --scene-explore-beach: #f0e6c4;
+  --scene-explore-sand: #ece3c6;
+  --scene-explore-road: #fffdf4;
+  --scene-explore-wood: #b98d5b;
+  --scene-explore-wood-dark: #8a6a42;
+  --scene-explore-trunk: #9a7650;
+  --scene-explore-stone: #c9c5b8;
+  --scene-explore-mountain: #b3ad96;
+  --scene-explore-foliage: #7fae7a;
+  --scene-explore-foliage-light: #9bc784;
+  --scene-explore-foliage-dark: #659a6f;
+  --scene-explore-wall-cream: #f6e9c2;
+  --scene-explore-wall-tan: #e9dcc5;
+  --scene-explore-cream-light: #fbf1c9;
+  --scene-explore-blade: #fbf5e3;
+  --scene-explore-glass: #bfe0ee;
+  --scene-explore-green: #8db48a;
+  --scene-explore-hill-pale: #c9cfa4;
+  --scene-explore-hill: #a9c58a;
+  --scene-explore-hill-deep: #8db27a;
+  --scene-explore-pad-green: #9cc79a;
+  --scene-explore-pad-blue: #bcd9ea;
+  --scene-explore-zone-meadow: #e8f4e0; /* default zone fills, also drawn by the admin map editor */
+  --scene-explore-zone-village: #f5e6c8;
+  --scene-explore-zone-lake: #c8e0f5;
+  --scene-explore-zone-hills: #ddd8c8;
+
+  /* stages 1–4 and their gate (D47) */
+  --scene-press-start-deep: #121212; /* v1 smoky-black */
+  --scene-press-start-mid: #383838; /* v1 jet */
+  --scene-press-start-glow: #ceb15a; /* v1 vegas-gold */
+  --scene-press-start-light: #ffdb70; /* v1 orange-yellow-crayola */
+  --scene-press-start-fog: #4a4740; /* the frost's tint over the field */
+  --scene-player-sky-top: #ceb15a; /* v1 vegas-gold */
+  --scene-player-glow: #ffdb70; /* v1 orange-yellow-crayola: sky, hold ripple, portal ember */
+  --scene-player-sky-horizon: #f4f3ef; /* v4 paper; also the ground */
+  --scene-player-grass: #b5ad7e; /* ground under the garden picture */
+  --scene-player-coin-side: #efeae0;
+  --scene-player-portal-tip: #ffffff;
+  --scene-player-portal-char: #f59e0b; /* v3 amber */
+  --scene-player-line: #121212; /* stage lines */
+  --scene-shipped-hall: #6e2d2d; /* v1 bittersweet-shimmer, deepened */
+  --scene-shipped-gate: #121212;
+  --scene-shipped-glass-glow: #ffffff; /* the shards' faint glow */
+  --scene-shipped-line: #ffdb70;
+  --scene-stack-sky-top: #6b5d36; /* vegas-gold in shade */
+  --scene-stack-sky-mid: #383838; /* v1 jet */
+  --scene-stack-sky-deep: #202022; /* v1 eerie-black */
+  --scene-stack-glow: #ffdb70; /* the tunnel and the stage lines */
+  --scene-stack-tunnel-emissive: #4a3a0c;
+  --scene-stack-shadow: #121212; /* the tunnel's exit plane, a charred bill */
+  --scene-stack-tunnel-exit: #ceb15a;
+  --scene-stack-tunnel-light: #f2c31a; /* v4 accent */
+  --scene-stack-ember: #ff3003; /* a burning bill, scaled x4 */
+  --scene-stack-ember-tip: #ff400b; /* scaled x6 */
+  --scene-stack-spark-low: #ff4d0d;
+  --scene-stack-spark-high: #ff8014;
+  --scene-stack-dust: #808080;
+  --scene-stack-paper-back: #575549; /* the back of a clipping */
+  --scene-stack-coin-paper: #f4f3ef; /* v4 paper */
+  --scene-stack-coin-ink: #14140f; /* v4 ink */
+  --scene-timeline-line: #121212;
+}

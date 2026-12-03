@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import { AppRoutes } from './app/app-routes';
 import './styles/tokens.css';
+import './styles/scene-tokens.css';
 import './styles/ink.css';
 import './styles/fonts.css';
 import './styles/base.css';

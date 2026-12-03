@@ -29,7 +29,7 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 | `--loader-field-0` … `--loader-field-3` | The loading field, from its yellow glow to the smoky-black edge. Were `--zero-green-*` |
 | `--line-on-light`, `--line-on-dark` | Stage lines of stages 1 to 4 on light scenes (smoky black) and dark ones (lineage yellow, 7.5:1 or more on the hall and the stack) |
 | `--gate-ring-head` | The circle hint's comet on the gate |
-| `--scene-*` | Scene colours of stages 1 to 4 and their gate, as `#rrggbb` because `three` cannot read CSS: `src/styles/scene-palette.ts` mirrors each as a `SCENE_COLOURS` key prefixed by its stage (`pressStart*`, `player*`, `shipped*`, `stack*`, `timeline*`), and `src/styles/scene-rgb.ts` turns a key into shader channels. `tests/styles/scene-palette.test.ts` keeps both sides equal; `tests/styles/scene-literals.test.ts` keeps colour literals out of those stages and the HUD |
+| `--scene-*` | Scene colours of stages 1 to 4 and their gate (D47) and of explore, cards, ink and effects (D48), in `src/styles/scene-tokens.css` as `#rrggbb` because `three` cannot read CSS: `src/styles/scene-palette.ts` mirrors each as a `SCENE_COLOURS` key prefixed by its stage (`pressStart*`, `player*`, `shipped*`, `stack*`, `timeline*`), and `src/styles/scene-rgb.ts` turns a key into shader channels. `tests/styles/scene-palette.test.ts` keeps both sides equal; `tests/styles/scene-literals.test.ts` keeps colour literals out of those stages and the HUD |
 
 ## 2. Type
 
@@ -42,7 +42,7 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 
 ## 3. Motion and space
 
-Durations: 150, 200, 300, 600 ms (0 under reduced motion); page change `--duration-page-out`/`-in`/`-fly`, beat `--duration-beat-in`; curves `--ease-out`, `--ease-in-out`, `--ease-expo`. Rule, enforced by `tests/styles/style-literals.test.ts`: a hex or rgb colour, a `cubic-bezier` or a font family appears only in `tokens.css` (and `fonts.css` for `@font-face`); every other stylesheet reads a token. 3D world colours in `src/engine/world/**` are scene data, outside this rule, except stages 1 to 4, which read `--scene-*` through `SCENE_COLOURS` (D47). Spacing on a 4 px scale. One breakpoint at 768 px. Stacking via `--z-*` only.
+Durations: 150, 200, 300, 600 ms (0 under reduced motion); page change `--duration-page-out`/`-in`/`-fly`, beat `--duration-beat-in`; curves `--ease-out`, `--ease-in-out`, `--ease-expo`. Rule, enforced by `tests/styles/style-literals.test.ts`: a hex or rgb colour, a `cubic-bezier` or a font family appears only in `tokens.css` (and `fonts.css` for `@font-face`); every other stylesheet reads a token. Code follows the same rule (D48): a colour for `three` or a canvas is a `--scene-*` token mirrored in `SCENE_COLOURS` (`src/styles/scene-palette.ts`), and a timer's duration is a `--duration-*` token mirrored in `DURATIONS` (`src/motion/durations.ts`); `tests/styles/ts-colour-literals.test.ts` enforces the colours. Spacing on a 4 px scale. One breakpoint at 768 px. Stacking via `--z-*` only.
 
 ## Known gaps
 

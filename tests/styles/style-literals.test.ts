@@ -11,8 +11,8 @@ const sheets: Record<string, string> = Object.fromEntries(
   walk("src").map((p) => [p, readFileSync(p, "utf8") as string]),
 );
 
-/** tokens.css owns every value; fonts.css owns the @font-face rules. */
-const owners = /\/(tokens|fonts)\.css$/;
+/** tokens.css owns every value (scene-tokens.css the `three` colours); fonts.css owns the @font-face rules. */
+const owners = /\/(tokens|scene-tokens|fonts)\.css$/;
 const files = Object.entries(sheets).filter(([path]) => !owners.test(path));
 
 function offenders(pattern: RegExp): string[] {

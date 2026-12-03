@@ -4,14 +4,14 @@ import { describe, expect, it } from "vitest";
 
 import { SCENE_COLOURS, sceneToken } from "../../src/styles/scene-palette";
 
-const tokens: string = readFileSync("src/styles/tokens.css", "utf8");
+const tokens: string = readFileSync("src/styles/scene-tokens.css", "utf8");
 
 describe("scene palette", () => {
   it("names tokens in kebab case", () => {
     expect(sceneToken("hallRed")).toBe("--scene-hall-red");
   });
 
-  it("mirrors every --scene-* token in tokens.css", () => {
+  it("mirrors every --scene-* token in scene-tokens.css", () => {
     const declared = Object.fromEntries(
       [...tokens.matchAll(/(--scene-[a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2]!.toLowerCase()]),
     );

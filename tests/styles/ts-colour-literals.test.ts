@@ -9,25 +9,10 @@ export const COLOUR_LITERAL = /['"`]#[0-9a-fA-F]{3,8}['"`]|#[0-9a-fA-F]{6}\b|\b0
 const OWNERS = new Set(["src/styles/scene-palette.ts", "src/motion/ease.ts"]);
 
 /**
- * Files that still hold colour literals. Shrink this list, never grow it: move a colour into
- * tokens.css and SCENE_COLOURS instead. These are the Zero and stage 1-4 sets and the HUD,
- * recoloured on their own branch; the list is cut down once that branch merges.
+ * Files that still hold colour literals: none since D47 recoloured stages 1-4 and the HUD.
+ * Never grow it: move a colour into scene-tokens.css and SCENE_COLOURS instead.
  */
-const ALLOWED = new Set([
-  "src/engine/world/sets/player/player-coins.ts",
-  "src/engine/world/sets/player/player-set.ts",
-  "src/engine/world/sets/press-start/press-start-set.ts",
-  "src/engine/world/sets/shipped/shipped-gate.ts",
-  "src/engine/world/sets/shipped/shipped-set.ts",
-  "src/engine/world/sets/shipped/shipped-shards.ts",
-  "src/engine/world/sets/stack/stack-coin-mesh.ts",
-  "src/engine/world/sets/stack/stack-set.ts",
-  "src/engine/world/sets/stack/stack-tunnel-shader.ts",
-  "src/engine/world/sets/stack/stack-tunnel.ts",
-  "src/engine/world/sets/timeline/timeline-set.ts",
-  "src/hud/zero-frost.ts",
-  "src/hud/zero-ring.ts",
-]);
+const ALLOWED = new Set<string>();
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e: { isDirectory(): boolean; name: string }) =>
