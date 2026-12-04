@@ -14,7 +14,7 @@ Paused 2026-11-23. The owner replaced this patch queue with a greenfield rebuild
 |---|---|---|---|
 | Production site | v4 experience + plain + `/admin` | `long18.github.io` still **v3**; `/admin` **404** | `long18_github_io-kyj` — **push `main`** + smoke |
 | Loader → gate | Counter runs; handover to Stage 0 | Fixed locally (`experience-boot`, `fpw.9`); **uncommitted** | Commit + deploy |
-| Project detail in dev | Every project page like prototype | `0lm` closed — `vite-plain-dev-plugin.mjs` | Commit |
+| Project detail in dev | Every project page like prototype | `0lm` closed; its dev plugin was never registered and is removed | Commit |
 
 ## P1 — Experience UI/UX vs prototypes
 
