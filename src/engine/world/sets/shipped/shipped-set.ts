@@ -1,4 +1,4 @@
-import { BackSide, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, type PerspectiveCamera } from 'three';
+import { BackSide, Color, CustomBlending, Group, Mesh, MeshBasicMaterial, NormalBlending, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, type Object3D, type PerspectiveCamera } from 'three';
 
 import { zeroUrl } from '../../zero/zero-assets';
 
@@ -62,6 +62,17 @@ const factory: WorldSetFactory = {
       leatherPlane.scale.set(s, s, 1);
     };
     let handP = -1; // Zero eases the hand toward the scroll by 0.15 a frame
+    // the hand draws after the curtain (0) and the gate pane (10); its meshes arrive with the GLB, so this runs until they do
+    let ordered = false;
+    // NormalBlending's factors; the alpha channel keeps One, or the canvas turns see-through and the hand washes out
+    hand.material.blendSrcAlpha = OneFactor;
+    hand.material.blendDstAlpha = OneMinusSrcAlphaFactor;
+    const order = (o: Object3D) => {
+      if ((o as Mesh).isMesh) {
+        o.renderOrder = 11;
+        ordered = true;
+      }
+    };
     gate.arm(true);
     let lastTime = 0;
     curtain.setVisible(true); // a set is built shown; the host calls `shown(false)` when it builds it hidden
@@ -77,11 +88,14 @@ const factory: WorldSetFactory = {
         hand.progress(handP);
         const r = Math.min(1, Math.max(0, (t - 0.85) / 0.15));
         hand.opacity(1 - r);
-        // opaque (alpha cut) until the fade, so three's transmission capture shows the hand through the shards as Zero's does
+        // in the opaque list until the fade, so three's transmission capture shows the hand through the shards as Zero's
+        // does; custom blending keeps the alpha mask's soft forearm end, which an alpha cut tore off above the screen's edge
+        if (!ordered) hand.root.traverse(order);
         const fading = r > 0;
         if (hand.material.transparent !== fading) {
           hand.material.transparent = fading;
-          hand.material.alphaTest = fading ? 0 : 0.5;
+          hand.material.blending = fading ? NormalBlending : CustomBlending;
+          hand.material.alphaTest = fading ? 0 : 0.01;
           hand.material.needsUpdate = true;
         }
         leatherMat.opacity = Math.min(1, Math.max(0, (t - 0.93) / 0.07));
