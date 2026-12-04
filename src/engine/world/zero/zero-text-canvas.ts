@@ -7,7 +7,7 @@ import { stageTiers } from './zero-text-tiers';
 const SIZE = 150; // the key word's serif size in canvas pixels
 const SMALL = 0.3; // the small tiers over the key size, as in Zero's "That's" over "Bullsh*t"
 const SWASH = 1.55; // the script capital over the key size: Zero's swashes rise above and loop below the serif
-const OVERLAP = 0.62; // the serif rest of the key starts inside the swash's width
+const OVERLAP = 0.9; // the serif rest of the key tucks just inside the swash's ink
 const TRACK = -0.03; // Zero's serif is set tight, in em
 const WRAP = 16; // characters per small row
 const PAD = 0.25; // room for the reveal's blur, as a share of the key size
@@ -33,8 +33,10 @@ function compose(g: CanvasRenderingContext2D, text: string): Run[] {
   let keyRight = 0;
   if (/^\p{Lu}/u.test(key)) {
     const cap: Run = { text: key[0]!, font: script(SIZE * SWASH), size: SIZE * SWASH, x: 0, y: 0 };
-    const capW = measure(g, cap).width;
-    restX = capW * OVERLAP;
+    // the ink's right edge, not the advance: a swash's main stroke sits right of its advance and the rest would cover it
+    const capInk = measure(g, cap);
+    restX = capInk.actualBoundingBoxRight * OVERLAP;
+    top = Math.min(top, -capInk.actualBoundingBoxAscent - SIZE * SMALL * 0.15); // the tier above clears the swash's top loop
     const rest: Run = { text: key.slice(1), font: serif(SIZE), size: SIZE, x: restX, y: 0 };
     keyRight = restX + measure(g, rest).width;
     runs.push(cap, rest);
