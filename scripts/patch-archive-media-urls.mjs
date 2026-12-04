@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MAP = path.join(ROOT, 'generated/portfolio-v4-url-map.json');
+const MAP = path.join(ROOT, 'scripts/data/portfolio-v4-url-map.json');
 const ARCHIVE = path.join(ROOT, 'public/archive');
 
 const { urlMap } = JSON.parse(fs.readFileSync(MAP, 'utf8'));

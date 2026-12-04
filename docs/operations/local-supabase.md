@@ -42,7 +42,7 @@ Requires the `private.owner` table and `is_owner()` RPC from migrations (bead `l
 
 ### Sign in without mail (local only)
 
-When `VITE_SUPABASE_URL` is `http://127.0.0.1` or `http://localhost` (any port), `/admin/sign-in` also shows **Sign in on this machine**. It posts to the dev-only route `/__local-owner-session` (`vite-local-owner-plugin.mjs`, registered for `pnpm dev` only), which calls `auth/v1/admin/generate_link` and `auth/v1/verify` on the local stack and hands the session to the browser. No email is sent. The owner check still applies: the account must be in `private.owner`.
+When `VITE_SUPABASE_URL` is `http://127.0.0.1` or `http://localhost` (any port), `/admin/sign-in` also shows **Sign in on this machine**. It posts to the dev-only route `/__local-owner-session` (`scripts/vite/local-owner-plugin.mjs`, registered for `pnpm dev` only), which calls `auth/v1/admin/generate_link` and `auth/v1/verify` on the local stack and hands the session to the browser. No email is sent. The owner check still applies: the account must be in `private.owner`.
 
 Add to `.env.local` (server-only, no `VITE_` prefix):
 

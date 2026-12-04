@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SEED = path.join(ROOT, 'supabase/seed.sql');
-const MAP = path.join(ROOT, 'generated/portfolio-v4-url-map.json');
+const MAP = path.join(ROOT, 'scripts/data/portfolio-v4-url-map.json');
 
 const { urlMap } = JSON.parse(fs.readFileSync(MAP, 'utf8'));
 let seed = fs.readFileSync(SEED, 'utf8');

@@ -16,7 +16,7 @@ Remote seed smoke (verified 2026-11-23 with `.env.admin-remote.local`): `pnpm db
 
 | Order | Bead | Evidence already | You do |
 |---|---|---|---|
-| 1 | `63z.1` | Ref `puoxwtvjchihwjgnstpg`; remote schema live | Auth redirect `https://long18.github.io/admin`; sign in; `INSERT INTO private.owner` — template `scripts/m3-owner-insert-owner.sql.example` |
+| 1 | `63z.1` | Ref `puoxwtvjchihwjgnstpg`; remote schema live | Auth redirect `https://long18.github.io/admin`; sign in; `INSERT INTO private.owner` — template `scripts/m3/owner-insert-owner.sql.example` |
 | 2 | `63z.2` | Seed counts OK; `pnpm db:check-remote-seed`; `pnpm content:snapshot` → `source=supabase` | Review RLS notes on bead; `bd close 63z.2` |
 | 3 | `63z.3` | `publish` deployed; dispatch token on Supabase; Actions `VITE_*` | **Push `main`**; admin **Publish site** smoke (202, workflow run) |
 | 4 | `63z` (epic) | All M3 code beads closed | After 1–3: edit row in admin → publish → live site shows change |

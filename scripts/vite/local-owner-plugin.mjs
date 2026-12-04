@@ -1,7 +1,7 @@
 import { loadEnv } from 'vite';
 
 // Vite bundles the config, so this TS import resolves at dev time.
-import { isLocalSupabaseUrl } from './src/admin/local-supabase-url.ts';
+import { isLocalSupabaseUrl } from '../../src/admin/local-supabase-url.ts';
 
 const ROUTE = '/__local-owner-session';
 

@@ -46,7 +46,7 @@ Then `/admin` emails go through Supabase Auth on the **personal** project. Short
 
 ```sql
 insert into private.owner (user_id) values ('<your-auth-user-uuid>');
--- Template: `scripts/m3-owner-insert-owner.sql.example`
+-- Template: `scripts/m3/owner-insert-owner.sql.example`
 ```
 
 4. Tell the orchestrator the sign-in email (for bead notes only; not committed). Close `63z.1`.
