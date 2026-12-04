@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Uploads the archived Unity WebGL builds (Games/<name>/Build/*) to the Storage `media` bucket under portfolio/games/.
-// The pages in public/Games/<name>/index.html load their Build files from there (see docs/assets/pipeline.md).
+// Uploads the archived Unity WebGL builds (Games/<name>/Build/* and StreamingAssets/**) to the Storage `media` bucket
+// under portfolio/games/. The pages in public/Games/<name>/index.html load them from there (see docs/assets/pipeline.md).
+// Only the games present in Games/ are uploaded, so keep there just the ones to send.
 // `.gz` files are stored unpacked: Storage sends no Content-Encoding header and those loaders have no JS fallback.
 // Usage: SUPABASE_SERVICE_ROLE_KEY=… node scripts/upload-games-to-storage.mjs [--dry-run]
 import fs from 'node:fs';
@@ -13,15 +14,20 @@ const SUPABASE_URL = (process.env.SUPABASE_URL ?? 'https://puoxwtvjchihwjgnstpg.
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const dryRun = process.argv.includes('--dry-run');
 
-const MIME = { '.js': 'application/javascript', '.wasm': 'application/wasm' };
+const MIME = { '.js': 'application/javascript', '.wasm': 'application/wasm', '.json': 'application/json' };
 
-const uploads = fs.readdirSync(GAMES).flatMap((game) => {
-  const dir = path.join(GAMES, game, 'Build');
-  return fs.readdirSync(dir).map((file) => {
-    const name = file.replace(/\.gz$/, '');
-    return { local: path.join(dir, file), gz: file !== name, key: `portfolio/games/${game}/Build/${name}` };
-  });
-});
+const uploads = fs.readdirSync(GAMES).flatMap((game) =>
+  ['Build', 'StreamingAssets'].flatMap((part) => {
+    const dir = path.join(GAMES, game, part);
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir, { recursive: true }).flatMap((rel) => {
+      const local = path.join(dir, rel);
+      if (!fs.statSync(local).isFile() || path.basename(rel).startsWith('.')) return [];
+      const name = rel.split(path.sep).join('/').replace(/\.gz$/, '');
+      return [{ local, gz: local.endsWith('.gz'), key: `portfolio/games/${game}/${part}/${name}` }];
+    });
+  }),
+);
 
 if (!dryRun && !KEY) {
   console.error('Missing SUPABASE_SERVICE_ROLE_KEY');

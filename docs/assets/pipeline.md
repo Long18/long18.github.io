@@ -6,7 +6,7 @@ Status: In progress (stage art ships from `public/art/dontlookup/` (D33); legacy
 2. Stages carry no 3D models (D33). Stage images go under `public/art/` as plain files with a manifest row.
 3. Copy or rebuild into the matching v4 `public/` path; add a row in [manifest.md](manifest.md) with licence and source in the same change.
 4. Stage code references images under `import.meta.env.BASE_URL`; do not hardcode absolute CDN URLs for first-party art.
-5. Archived Unity WebGL games: the pages stay in `public/Games/<name>/`, their `Build/` files live in the Storage `media` bucket under `portfolio/games/<name>/Build/` and the page's `buildUrl` points there. The local `Games/` folder is gitignored; upload it with `scripts/upload-games-to-storage.mjs`. Do not commit `Build/` folders: the repository grew by 40 MB for four games.
+5. Archived Unity WebGL games: the pages stay in `public/Games/<name>/index.html` (a `window.GAME` config on the shared `public/Games/shell.js` and `shell.css`), their `Build/` and `StreamingAssets/` files live in the Storage `media` bucket under `portfolio/games/<name>/` and the config's `build` points there. The local `Games/` folder is gitignored; upload it with `scripts/upload-games-to-storage.mjs`, which sends every game present in that folder. Do not commit `Build/` folders: the repository grew by 40 MB for four games.
 6. README screenshots live in `.github/media/` as JPEG (1200 px hero, 720 px thumbnails), converted from `node scripts/fidelity-shots.mjs` output. Retake them when a stage changes its look.
 
 ## Known gaps

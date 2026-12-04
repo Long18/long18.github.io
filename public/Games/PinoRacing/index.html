@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Pino Racing</title>
+    <link rel="stylesheet" href="../shell.css">
+  </head>
+  <body>
+    <main class="shell">
+      <canvas id="unity-canvas" tabindex="-1" width="960" height="600"></canvas>
+      <div class="shell__load" role="progressbar" aria-label="Pino Racing" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <p class="shell__title">Pino Racing</p>
+        <span class="shell__count">0</span>
+        <div class="shell__bar"><span></span></div>
+        <p class="shell__label"></p>
+      </div>
+    </main>
+    <script>
+      // Build files live in Supabase Storage (scripts/upload-games-to-storage.mjs); public/Games/shell.js runs them.
+      window.GAME = {
+        build: "https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/games/PinoRacing/Build",
+        loader: "docs.loader.js",
+        data: "docs.data",
+        framework: "docs.framework.js",
+        code: "docs.wasm",
+        streamingAssets: "https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/games/PinoRacing/StreamingAssets",
+        company: "Indigames",
+        product: "Pino Racing",
+        version: "0.1.0",
+        width: 960,
+        height: 600,
+      };
+    </script>
+    <script src="../shell.js"></script>
+  </body>
+</html>

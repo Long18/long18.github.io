@@ -1,0 +1,91 @@
+/* Shared page for the archived Unity games. Colours copy the lineage tokens in src/styles/tokens.css
+   (smoky-black, jet, vegas-gold, orange-yellow); this file is served as-is, outside the Vite bundle. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #121212;
+  color: #f4f3ef;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html[data-embed],
+html[data-embed] body {
+  background: transparent;
+}
+.shell {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+#unity-canvas {
+  display: block;
+  background: #121212;
+  outline: none;
+}
+
+/* Loader: the site's dark field with its yellow glow, a big counter and a hairline bar. */
+.shell__load {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  gap: 0.75rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: radial-gradient(ellipse 90% 70% at 50% 100%, #ffd877 0%, #c9a74f 38%, #383838 68%, #121212 100%);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.6s;
+}
+html[data-embed] .shell__load {
+  display: none; /* the project page draws its own loader */
+}
+.shell__load[data-done] {
+  opacity: 0;
+  visibility: hidden;
+}
+.shell__title {
+  margin: 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.shell__count {
+  font-size: clamp(4rem, 18vh, 10rem);
+  font-weight: 700;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+.shell__count::after {
+  content: '%';
+  font-size: 0.35em;
+  vertical-align: top;
+}
+.shell__bar {
+  height: 2px;
+  background: rgb(244 243 239 / 0.25);
+  overflow: hidden;
+}
+.shell__bar span {
+  display: block;
+  height: 100%;
+  background: #f4f3ef;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
+}
+.shell__label {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+.shell__load[data-failed] .shell__bar span {
+  background: #c0342a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell__load,
+  .shell__bar span {
+    transition: none;
+  }
+}

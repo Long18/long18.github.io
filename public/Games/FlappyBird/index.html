@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Flappy Bird</title>
+    <link rel="stylesheet" href="../shell.css">
+  </head>
+  <body>
+    <main class="shell">
+      <canvas id="unity-canvas" tabindex="-1" width="360" height="600"></canvas>
+      <div class="shell__load" role="progressbar" aria-label="Flappy Bird" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <p class="shell__title">Flappy Bird</p>
+        <span class="shell__count">0</span>
+        <div class="shell__bar"><span></span></div>
+        <p class="shell__label"></p>
+      </div>
+    </main>
+    <script>
+      // Build files live in Supabase Storage (scripts/upload-games-to-storage.mjs); public/Games/shell.js runs them.
+      window.GAME = {
+        build: "https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/games/FlappyBird/Build",
+        loader: "FlappyBird.loader.js",
+        data: "FlappyBird.data",
+        framework: "FlappyBird.framework.js",
+        code: "FlappyBird.wasm",
+        company: "William",
+        product: "FlappyBird",
+        version: "1.0",
+        width: 360,
+        height: 600,
+      };
+    </script>
+    <script src="../shell.js"></script>
+  </body>
+</html>
