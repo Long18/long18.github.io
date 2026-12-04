@@ -39,7 +39,7 @@ Token values live in `src/styles/tokens.css` as a Tailwind 4 `@theme` block (nam
 | `--font-stage-serif`, `--font-stage-script` | Playfair Display and Imperial Script: the stage lines' serif and the key word's swash, in Zero's composition (D51) |
 | `--font-ui` | Nunito |
 | `--font-label` | Nunito 800, uppercase, tracked |
-| `--font-hud-sans`, `--font-title-serif`, `--font-mono` | Zero's trial faces on the HUD and loader (were `--font-zero-*`); to replace before a push (`docs/assets/manifest.md`) |
+| `--font-hud-sans`, `--font-title-serif`, `--font-mono` | Zero's trial faces on the HUD and loader (were `--font-zero-*`); to replace with owner faces (`docs/assets/manifest.md`) |
 
 ## 3. Motion and space
 
