@@ -1,6 +1,6 @@
 # Portfolio v4: documentation
 
-Status: Draft (greenfield rebuild of `src/` is on `greenfield/reset`; the HUD shell follows Port `20-hud` and is waiting on a 1440 px and 500 px compare)
+Status: In progress (v4 runs from `main`; what exists and what does not is in section 2)
 
 This folder holds what is planned and what is verified for portfolio v4. Documents describe the current state, not session history.
 
