@@ -6,8 +6,8 @@
   var embed = /[?&]embed=1\b/.test(location.search);
   var vi = /[?&]lang=vi\b/.test(location.search) || (!/[?&]lang=/.test(location.search) && /^vi\b/i.test(navigator.language));
   var text = vi
-    ? { loading: 'Đang tải', starting: 'Đang khởi động', failed: 'Không tải được game.' }
-    : { loading: 'Downloading', starting: 'Starting', failed: 'The game could not load.' };
+    ? { loading: 'Đang tải', device: 'Đang mở bản đã lưu trên máy', starting: 'Đang khởi động', failed: 'Không tải được game.' }
+    : { loading: 'Downloading', device: 'Opening the copy saved on this device', starting: 'Starting', failed: 'The game could not load.' };
 
   var root = document.documentElement;
   if (embed) root.setAttribute('data-embed', '');
@@ -73,20 +73,40 @@
   // Phones: draw at 1x to keep the frame rate (Unity's own template does the same).
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = 1;
 
+  // The download (kept on the device by build-cache.js) fills 90% of the bar; Unity starting up fills the rest.
+  var files = [config.dataUrl, config.frameworkUrl, config.codeUrl];
+  var network = { urls: files, fromDevice: false, release: function () {} };
+  var cached = window.gameBuildCache
+    ? window.gameBuildCache(files, function (value) {
+        progress(value * 0.9);
+      }).catch(function () {
+        return network;
+      })
+    : Promise.resolve(network);
+
   var script = document.createElement('script');
   script.src = game.build + '/' + game.loader;
   script.onerror = function () {
     fail('loader');
   };
   script.onload = function () {
-    window
-      .createUnityInstance(canvas, config, progress)
-      .then(function () {
-        load.setAttribute('data-done', '');
-        canvas.focus();
-        tell('ready');
-      })
-      .catch(fail);
+    cached.then(function (build) {
+      if (build.fromDevice) label.textContent = text.device;
+      config.dataUrl = build.urls[0];
+      config.frameworkUrl = build.urls[1];
+      config.codeUrl = build.urls[2];
+      window
+        .createUnityInstance(canvas, config, function (value) {
+          progress(0.9 + value * 0.1);
+        })
+        .then(function () {
+          build.release();
+          load.setAttribute('data-done', '');
+          canvas.focus();
+          tell('ready');
+        })
+        .catch(fail);
+    });
   };
   document.body.appendChild(script);
 })();

@@ -54,6 +54,7 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - `GamePlayer` (`src/plain/project/game-player.tsx`) catches the click and opens a modal dialog. `flyGame` (`game-flight.ts`) hands the View Transition name `game-stage` from the hero to the frame, so the hero grows into the player; closing shrinks it back and removes the iframe, which unloads the game.
 - The iframe loads the game page with `?embed=1&lang=<locale>`. The page (`public/Games/shell.js`) fits the canvas at the game's own ratio and posts `progress`, `ready`, `error` and `close` (Esc inside the game) to the parent; `readGameEvent` (`game-events.ts`) reads them. The player draws the loader's field with a counter and a hairline bar, then fades the game in.
 - Opened on its own (the archive's links), a game page draws the same loader itself.
+- Downloads are kept on the device (D55): `build-cache.js` stores the data, framework and code files in Cache Storage and passes blob URLs to Unity. The download fills 90% of the bar and Unity's start-up the rest. A second visit sends only a HEAD per file and refetches a file whose `Last-Modified` changed.
 - Labels live in `src/plain/project/client-labels.ts`; styles in `src/styles/project-page/game.css`.
 - Admin: **Play URL** in the project form's links row.
 
@@ -67,6 +68,8 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 
 - Do not rely on the dialog's own Esc while a game plays: focus is inside the iframe, so the key never reaches the parent and the player stayed open. The game page forwards Esc as a `close` message, which dispatches the dialog's `cancel`.
 - Do not link a game page by its folder (`/Games/<name>/`) in `links.play`: the Vite dev server answers a folder with the app, not the folder's `index.html`. Use `/Games/<name>/index.html`.
+- Do not count on Unity's own data cache for these builds: Storage hides `ETag` from scripts (CORS), so its revalidation logs "Refused to get unsafe header ETag" and stores nothing; `build-cache.js` compares `Last-Modified` instead.
+- Files Unity loads at runtime (Pino Racing's `StreamingAssets` bundles, about 14 MB) are not in Cache Storage; they rely on the browser's HTTP cache.
 - The Works and Explore cards do not mark which projects can be played; only the project page shows Play.
 - Phones run the Unity builds at 1x pixel ratio; the older builds were made for desktop and may run slowly there.
 
