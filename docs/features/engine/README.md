@@ -33,6 +33,7 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 `Experience` keeps a smoothed scroll speed (`stepVelocity` in `src/engine/core/scroll-velocity.ts`, 0.1 per 60 Hz frame as in why.zero) and publishes it as `scrollVelocity` (vh per second, signed). `createHandoverDriver` (`src/app/handover-step.ts`) writes `velocityVar(...)`, a value from -1 to 1, as `--scroll-velocity` on `:root`; `.beat` skews by it in `content-layer.css`. Nothing is written under reduced motion. While a stage hold is pressed (`stageHolding`), `scrollBy` is ignored, so a held gate cannot be scrolled away from, as in why.zero's `setHeld`.
 
 - Do not let `scrollBy` move the target while a stage hold is pressed: the visitor could scroll back out of the stage mid-hold and the hold ring kept filling.
+- Do not keep `stageHolding` across a stage change: the hold control unmounts with its stage, its `holdEnd` never arrives, and the wheel stayed ignored at the start of the next stage. `runExperienceRunningStep` returns `stageHoldingReset` when the stage index changes.
 
 ## Opening gate stroke
 

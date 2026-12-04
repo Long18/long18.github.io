@@ -60,6 +60,8 @@ export function runExperienceRunningStep(input: RunningStepInput): RunningStepRe
     stageHold?.reset();
     stageHold = null;
     gateShown = false;
+    // the hold control unmounts with its stage, so its release may never arrive: a new stage ends the hold
+    stageHoldingReset = true;
   }
 
   if (input.locateExplore()) {

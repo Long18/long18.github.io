@@ -45,6 +45,21 @@ describe('stage advance', () => {
     expect(exp.snapshot().stageId).toBe('2');
   });
 
+  it('takes the wheel again on the next stage when the hold control unmounts before its release arrives', () => {
+    const exp = runningExperience();
+    wheelUntilStill(exp);
+    exp.apply({ type: 'holdStart' });
+    for (let i = 0; i < 600 && exp.snapshot().stageId === '1'; i += 1) {
+      exp.step(16.7);
+      vi.advanceTimersByTime(17);
+    }
+    expect(exp.snapshot().stageId).toBe('2');
+    settle(exp, 100);
+    wheelUntilStill(exp);
+    wheelUntilStill(exp);
+    expect(exp.snapshot().stageId).toBe('3');
+  });
+
   it('leaves the auto stage without any input once its end is reached', () => {
     const exp = runningExperience();
     exp.apply({ type: 'jumpTo', stageId: '4' });
