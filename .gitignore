@@ -44,3 +44,5 @@ CLAUDE.local.md
 .superpowers/
 .show-your-work/
 
+# Unity builds served from Storage (scripts/upload-games-to-storage.mjs)
+/Games/
