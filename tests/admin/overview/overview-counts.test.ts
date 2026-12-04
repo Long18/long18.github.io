@@ -16,7 +16,7 @@ const project = (partial: Partial<ProjectRow> & Pick<ProjectRow, 'id' | 'title' 
   outcome: { en: '' },
   highlights: [],
   tech: [],
-  links: { store: null, site: null, source: null, video: null },
+  links: { store: null, site: null, source: null, video: null, play: null },
   metrics: { downloads: { mode: 'live', sources: [] } },
   featured: false,
   published: true,

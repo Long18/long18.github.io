@@ -24,6 +24,8 @@ export const projectLinksSchema = z.object({
   site: z.string().nullable(),
   source: z.string().nullable(),
   video: z.string().nullable(),
+  /** A web build the project page opens in its player, e.g. `/Games/ToiletTapTap/`. Older rows have no key. */
+  play: z.string().nullable().default(null),
 });
 
 const projectHighlightSchema = z.object({

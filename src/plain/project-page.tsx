@@ -8,6 +8,7 @@ import { PlainPageFrame } from './plain-page-frame';
 import { PlainTopbar } from './plain-topbar';
 import { MediaFrame } from './project/media-frame';
 import { figureShape } from './project/media-steps';
+import { GamePlayer } from './project/game-player';
 import { ProjectBlockView } from './project/project-block-view';
 import { projectTimeline, publishedProjects } from './project/project-facts';
 import { ProjectIntro } from './project/project-intro';
@@ -141,6 +142,7 @@ export function ProjectPage({ page, snapshot }: { page: PlainPage; snapshot: Con
       </div>
       {sections.length ? <ProjectRail sections={sections} label={worksLabel(page.locale, 'sections')} /> : null}
       <ProjectViewer locale={page.locale} />
+      {project.links.play ? <GamePlayer play={project.links.play} title={project.title} locale={page.locale} /> : null}
       <ProjectMotion key={project.slug} />
     </PlainPageFrame>
   );

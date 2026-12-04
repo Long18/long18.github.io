@@ -116,6 +116,7 @@ export const projectsText = {
     linksSite: 'Site URL',
     linksSource: 'Source URL',
     linksVideo: 'Video URL',
+    linksPlay: 'Play URL (web build, e.g. /Games/ToiletTapTap/)',
     featured: 'Featured',
     published: 'Published',
     highlights: 'Highlights',

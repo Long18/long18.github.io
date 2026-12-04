@@ -48,6 +48,15 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Grid: the picture opens a quick-look sheet with the project's facts and link. Escape, the close button, and the backdrop dismiss it.
 - Styles: `src/styles/works.css` imports the layout sheets.
 
+## Game player (D54)
+
+- A project with `links.play` (for example `/Games/ToiletTapTap/index.html`) leads its intro links with **Play in the browser** (`a[data-play]`). Without JavaScript it is a plain link to the game page.
+- `GamePlayer` (`src/plain/project/game-player.tsx`) catches the click and opens a modal dialog. `flyGame` (`game-flight.ts`) hands the View Transition name `game-stage` from the hero to the frame, so the hero grows into the player; closing shrinks it back and removes the iframe, which unloads the game.
+- The iframe loads the game page with `?embed=1&lang=<locale>`. The page (`public/Games/shell.js`) fits the canvas at the game's own ratio and posts `progress`, `ready`, `error` and `close` (Esc inside the game) to the parent; `readGameEvent` (`game-events.ts`) reads them. The player draws the loader's field with a counter and a hairline bar, then fades the game in.
+- Opened on its own (the archive's links), a game page draws the same loader itself.
+- Labels live in `src/plain/project/client-labels.ts`; styles in `src/styles/project-page/game.css`.
+- Admin: **Play URL** in the project form's links row.
+
 ## Admin (Page tab)
 
 - Sections and every block kind are editable in `/admin` (`src/admin/sections/**`); **media**, **gallery** and **embed** blocks use the shared media field (`src/admin/media/**`).
@@ -55,6 +64,11 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Opening a project from any plain page (the list in every layout, About, ...) is a router navigation inside a View Transition: `useProjectFlight` (`src/plain/use-project-flight.ts`, mounted in `PlainScreen`) catches clicks on `/projects/<slug>/` links, takes the picture of the card the link sits in (`closest('article, li')` then `.frame`), names it `project-cover` through `usePageNavigate` and scrolls the new page to the top inside the transition. Before this, the list's link did not contain the picture, so `page-swap.ts` found no cover and only the page slide played. Modifier clicks and new-tab links stay normal. The list also names the card under the pointer in a `CursorChip` (`data-title` on each card) and opens each card's picture like a mask when it scrolls into view (`useWorksReveal`).
 
 ## Known gaps
+
+- Do not rely on the dialog's own Esc while a game plays: focus is inside the iframe, so the key never reaches the parent and the player stayed open. The game page forwards Esc as a `close` message, which dispatches the dialog's `cancel`.
+- Do not link a game page by its folder (`/Games/<name>/`) in `links.play`: the Vite dev server answers a folder with the app, not the folder's `index.html`. Use `/Games/<name>/index.html`.
+- The Works and Explore cards do not mark which projects can be played; only the project page shows Play.
+- Phones run the Unity builds at 1x pixel ratio; the older builds were made for desktop and may run slowly there.
 
 - Cards: only a still picture folds; a video or GIF cover stays one panel. The floor takes drags, so on a touch screen a swipe that starts on it pans the floor and does not scroll the page (the toolbar above and the hint below do scroll). The image-heavy first paint loads about 30 covers at once (`eager`, because lazy loading never reports a 3D card as visible).
 - The pre-built `/projects/` page ignores `?cat=` and `?layout=` until JavaScript runs.

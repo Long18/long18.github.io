@@ -52,6 +52,7 @@ export function LinksFields({
           ['linksSite', 'site'],
           ['linksSource', 'source'],
           ['linksVideo', 'video'],
+          ['linksPlay', 'play'],
         ] as const
       ).map(([labelKey, linkKey]) => (
         <Field key={linkKey} label={projectsText.fields[labelKey]}>
