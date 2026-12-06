@@ -156,7 +156,7 @@ export function usePublishSite(client: SupabaseClient) {
 
   const fetchWorkflowStatus = useCallback(async (): Promise<WorkflowStatus | null> => {
     try {
-      const { data, error } = await client.functions.invoke('publish-status', { method: 'GET' });
+      const { data, error } = await client.functions.invoke('publish-workflow/status', { method: 'GET' });
       if (error || !data) return null;
       return data as WorkflowStatus;
     } catch {
@@ -247,7 +247,7 @@ export function usePublishSite(client: SupabaseClient) {
     setState({ kind: 'pending', requestedAt });
     writeStoredState({ kind: 'pending', requestedAt });
 
-    const { data, error } = await client.functions.invoke('publish', { method: 'POST' });
+    const { data, error } = await client.functions.invoke('publish-workflow', { method: 'POST' });
     const next = nextPublishStateFromInvoke(
       error,
       data as { requestedAt?: string } | null,

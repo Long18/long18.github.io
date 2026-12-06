@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { handlePublishStatus, type PublishStatusDeps } from './handler.ts';
+import { handlePublish, handlePublishStatus, type PublishDeps } from './handler.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
 const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
@@ -8,7 +8,7 @@ const githubApiBase = Deno.env.get('GITHUB_API_URL') ?? 'https://api.github.com'
 const repository = Deno.env.get('GITHUB_REPOSITORY') ?? 'Long18/long18.github.io';
 const githubToken = Deno.env.get('GITHUB_DISPATCH_TOKEN');
 
-function buildDeps(authHeader: string): PublishStatusDeps {
+function buildDeps(authHeader: string): PublishDeps {
   const client = createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { Authorization: authHeader } },
   });
@@ -16,7 +16,7 @@ function buildDeps(authHeader: string): PublishStatusDeps {
   const githubHeaders = {
     Authorization: `Bearer ${githubToken}`,
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'long18-portfolio-publish-status',
+    'User-Agent': 'long18-portfolio-publish-workflow',
   };
 
   async function assertOwner(): Promise<boolean> {
@@ -26,6 +26,22 @@ function buildDeps(authHeader: string): PublishStatusDeps {
   }
 
   return {
+    isOwner: assertOwner,
+    dispatch: () => {
+      if (!githubToken) {
+        return Promise.resolve(new Response('misconfigured', { status: 500 }));
+      }
+      return fetch(`${githubApiBase}/repos/${repository}/dispatches`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${githubToken}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          'User-Agent': 'long18-portfolio-publish-workflow',
+        },
+        body: JSON.stringify({ event_type: 'publish' }),
+      });
+    },
     fetchRuns: async () => {
       if (!(await assertOwner())) {
         return new Response('forbidden', { status: 403 });
@@ -55,13 +71,30 @@ function buildDeps(authHeader: string): PublishStatusDeps {
 }
 
 Deno.serve(async (req) => {
+  const url = new URL(req.url);
+  const path = url.pathname.replace('/functions/v1/publish-workflow', '');
   const authHeader = req.headers.get('Authorization');
+
   if (!authHeader) {
-    return handlePublishStatus(req, {
+    const emptyDeps: PublishDeps = {
+      isOwner: async () => false,
+      dispatch: async () => new Response(null, { status: 204 }),
       fetchRuns: async () => new Response('unauthorized', { status: 401 }),
       fetchJobs: async () => new Response('unauthorized', { status: 401 }),
       now: () => new Date(),
-    });
+    };
+
+    if (req.method === 'GET' && path === '/status') {
+      return handlePublishStatus(req, emptyDeps);
+    }
+    return handlePublish(req, emptyDeps);
   }
-  return handlePublishStatus(req, buildDeps(authHeader));
+
+  const deps = buildDeps(authHeader);
+
+  if (req.method === 'GET' && path === '/status') {
+    return handlePublishStatus(req, deps);
+  }
+
+  return handlePublish(req, deps);
 });

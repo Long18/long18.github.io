@@ -5,7 +5,9 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:5174',
 ]);
 
-export type PublishStatusDeps = {
+export type PublishDeps = {
+  isOwner: (authHeader: string) => Promise<boolean>;
+  dispatch: () => Promise<Response>;
   fetchRuns: () => Promise<Response>;
   fetchJobs: (runId: number) => Promise<Response>;
   now: () => Date;
@@ -13,7 +15,7 @@ export type PublishStatusDeps = {
 
 function corsHeaders(origin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers':
       'authorization, x-client-info, apikey, content-type',
     'Content-Type': 'application/json',
@@ -84,21 +86,51 @@ export type PublishStatusResult = {
   polledAt: string;
 };
 
-async function findLatestPublishRun(deps: PublishStatusDeps): Promise<GitHubRun | null> {
+async function findLatestPublishRun(deps: PublishDeps): Promise<GitHubRun | null> {
   const runsRes = await deps.fetchRuns();
   if (!runsRes.ok) return null;
 
   const runsData: GitHubRunsResponse = await runsRes.json();
-  // Filter for repository_dispatch events with event_type 'publish'
   const publishRuns = runsData.workflow_runs.filter(
     (run) => run.event === 'repository_dispatch'
   );
   return publishRuns.length > 0 ? publishRuns[0] : null;
 }
 
+export async function handlePublish(
+  req: Request,
+  deps: PublishDeps,
+): Promise<Response> {
+  const origin = req.headers.get('Origin');
+
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+
+  if (req.method !== 'POST') {
+    return json({ error: 'method_not_allowed' }, 405, origin);
+  }
+
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader) {
+    return json({ error: 'unauthorized' }, 401, origin);
+  }
+
+  if (!(await deps.isOwner(authHeader))) {
+    return json({ error: 'forbidden' }, 403, origin);
+  }
+
+  const dispatchRes = await deps.dispatch();
+  if (!dispatchRes.ok) {
+    return json({ error: 'dispatch_failed', status: dispatchRes.status }, 502, origin);
+  }
+
+  return json({ requestedAt: deps.now().toISOString() }, 202, origin);
+}
+
 export async function handlePublishStatus(
   req: Request,
-  deps: PublishStatusDeps,
+  deps: PublishDeps,
 ): Promise<Response> {
   const origin = req.headers.get('Origin');
 
