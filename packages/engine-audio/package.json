@@ -1,0 +1,20 @@
+{
+  "name": "@portfolio/engine-audio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./audio-director": "./src/audio-director.ts",
+    "./gate-audio": "./src/gate-audio.ts",
+    "./zero-sound": "./src/zero-sound.ts",
+    "./reduced-motion": "./src/reduced-motion.ts",
+    "./stage-bed": "./src/stage-bed.ts",
+    "./ducking": "./src/ducking.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@long18/engine-world",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./actors": "./src/actors.ts",
+    "./camera": "./src/camera.ts",
+    "./zero": "./src/zero.ts",
+    "./sets": "./src/sets.ts",
+    "./props": "./src/props.ts",
+    "./effects": "./src/effects.ts",
+    "./loader-game": "./src/loader-game.ts",
+    "./ground-texture": "./src/ground-texture.ts",
+    "./screen-to-ground": "./src/screen-to-ground.ts",
+    "./display-font": "./src/display-font.ts",
+    "./default-shots": "./src/default-shots.ts",
+    "./camera-rig": "./src/camera-rig.ts",
+    "./camera-path": "./src/camera-path.ts",
+    "./camera-shot": "./src/camera-shot.ts",
+    "./warm-gpu": "./src/warm-gpu.ts",
+    "./world-layer": "./src/world-layer.ts",
+    "./world-lights": "./src/world-lights.ts",
+    "./world-set": "./src/world-set.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
