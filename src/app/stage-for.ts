@@ -1,4 +1,4 @@
-import type { ExperienceSnapshot } from '../engine/core/snapshot';
+import type { ExperienceSnapshot } from '@long18/engine-core/snapshot';
 
 const CONTENT_STAGE: Record<string, string> = {
   '1': 'player',

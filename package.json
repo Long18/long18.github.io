@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@9.15.9",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev": "vite",
     "dev:admin-remote": "vite --mode admin-remote --host 127.0.0.1 --port 5174 --strictPort",

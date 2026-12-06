@@ -21,6 +21,16 @@ describe('glitchBands', () => {
 
   it('creates band elements and returns cleanup under normal motion', () => {
     reduce(false);
+    // Mock requestAnimationFrame to not actually loop
+    let rafId = 0;
+    const rafCallbacks = new Map<number, FrameRequestCallback>();
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      rafId += 1;
+      rafCallbacks.set(rafId, cb);
+      return rafId;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => { rafCallbacks.delete(id); });
+
     const el = document.createElement('div');
     el.textContent = 'Test Title';
     el.style.position = 'static';
@@ -31,25 +41,30 @@ describe('glitchBands', () => {
     const bands = el.querySelectorAll('.glitch-band');
     expect(bands.length).toBe(3);
     expect(() => cleanup()).not.toThrow();
+    // Verify RAF was cancelled
+    expect(rafCallbacks.size).toBe(0);
     el.remove();
   });
 
-  it('does not schedule glitches when progress is 0', () => {
+  it('cleans up RAF loop when progress stays 0', () => {
     reduce(false);
-    const rafCallbacks: FrameRequestCallback[] = [];
-    const originalRaf = global.requestAnimationFrame;
-    const originalCaf = global.cancelAnimationFrame;
-    vi.stubGlobal('requestAnimationFrame', (cb) => { rafCallbacks.push(cb); return originalRaf(cb); });
-    vi.stubGlobal('cancelAnimationFrame', originalCaf);
+    let rafId = 0;
+    const rafCallbacks = new Map<number, FrameRequestCallback>();
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      rafId += 1;
+      rafCallbacks.set(rafId, cb);
+      return rafId;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => { rafCallbacks.delete(id); });
 
     const el = document.createElement('div');
     el.textContent = 'Test';
     el.style.position = 'static';
     document.body.appendChild(el);
     const cleanup = glitchBands(el, () => 0);
-    // Advance time - no glitches should be scheduled since progress is 0
-    for (const cb of rafCallbacks) cb(performance.now());
+    // Call cleanup immediately - should cancel the RAF loop
     expect(() => cleanup()).not.toThrow();
+    expect(rafCallbacks.size).toBe(0);
     el.remove();
   });
 });

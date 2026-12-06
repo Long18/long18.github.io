@@ -1,6 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
-import { createAudioGraph } from '../../../src/engine/audio/audio-graph';
-import { createDucking, type DuckingController, DEFAULT_DUCKING_CONFIG } from '../../../src/engine/audio/ducking';
+import { createAudioGraph, createDucking, type DuckingController, DEFAULT_DUCKING_CONFIG } from '@portfolio/engine-audio';
 
 describe('DuckingController', () => {
   let graph: ReturnType<typeof createAudioGraph>;

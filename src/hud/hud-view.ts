@@ -1,4 +1,4 @@
-import type { Phase } from '../engine/core/snapshot';
+import type { Phase } from '@long18/engine-core/snapshot';
 
 export type HudDataState = 'loading' | 'gate' | 'running' | 'menu';
 

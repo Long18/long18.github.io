@@ -1,4 +1,4 @@
-import type { ExperienceSnapshot } from '../core/snapshot';
+import type { ExperienceSnapshot } from '@long18/engine-core/snapshot';
 import { createAudioGraph, type AudioGraph } from './audio-graph';
 import { getStageBed, type StageBed, type BedLayer } from './beds';
 import type { DuckingController } from './ducking';

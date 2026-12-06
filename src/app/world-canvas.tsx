@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import type { WorldLayer } from '../engine/world/world-layer';
 import { useExperienceStore } from '../store/experience-store';
-import type { QualityTier } from '../engine/core/snapshot';
+import type { QualityTier } from '@long18/engine-core/snapshot';
 
 /** Paper world canvas under the DOM stages; the world chunk is requested at mount. */
 export function WorldCanvas({ tier, onLayer }: { tier: QualityTier; onLayer: (layer: WorldLayer | null) => void }) {

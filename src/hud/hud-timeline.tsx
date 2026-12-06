@@ -1,4 +1,4 @@
-import { SEGMENTS } from '../engine/core/segments';
+import { SEGMENTS } from '@long18/engine-core/segments';
 import type { Locale } from '../i18n/messages';
 import { stageLabel } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';

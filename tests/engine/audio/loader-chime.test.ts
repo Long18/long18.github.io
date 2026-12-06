@@ -1,6 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { createAudioGraph } from '../../../src/engine/audio/audio-graph';
-import { createLoaderChime, type LoaderChime } from '../../../src/engine/audio/loader-chime';
+import { createAudioGraph, createLoaderChime, type LoaderChime, createGateAudio } from '@portfolio/engine-audio';
 
 describe('LoaderChime', () => {
   let graph: ReturnType<typeof createAudioGraph>;
@@ -71,7 +70,6 @@ describe('LoaderChime integration with GateAudio', () => {
   });
 
   it('GateAudio creates a chime instance internally', async () => {
-    const { createGateAudio } = await import('../../../src/engine/audio/gate-audio');
     const gateAudio = createGateAudio(graph);
     // GateAudio should have created a chime internally
     // We can't directly test the private chime, but we can verify sync doesn't throw

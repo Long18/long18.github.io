@@ -1,5 +1,5 @@
 import type { StageContent } from '../../content/stages';
-import type { Segment } from '../core/timeline/timeline';
+import type { Segment } from '@long18/engine-core/timeline';
 import { toStageSegment } from './stage-segment';
 
 export function toSegment(stage: StageContent): Segment {

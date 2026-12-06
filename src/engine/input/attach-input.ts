@@ -1,4 +1,4 @@
-import type { Intent } from '../core/snapshot';
+import type { Intent } from '@long18/engine-core/snapshot';
 import { keyDeltaVh, touchDeltaVh, wheelDeltaVh } from './scroll-input-constants';
 
 export type AttachInputOptions = {

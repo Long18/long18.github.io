@@ -187,6 +187,15 @@ export function usePublishSite(client: SupabaseClient) {
 
   const pollWorkflow = useCallback(async () => {
     const status = await fetchWorkflowStatus();
+    // Debug: log what GitHub API returns
+    console.debug('[pollWorkflow] status:', status?.run ? {
+      id: status.run.id,
+      status: status.run.status,
+      conclusion: status.run.conclusion,
+      updated_at: status.run.updated_at,
+      jobsCount: status.jobs.length,
+    } : 'no run');
+
     if (!status?.run) {
       // No run found yet, keep polling
       scheduleNextPoll();
@@ -194,7 +203,9 @@ export function usePublishSite(client: SupabaseClient) {
     }
 
     currentRunId.current = status.run.id;
-    const isComplete = status.run.status === 'completed';
+    // Workflow is complete when status is 'completed' AND conclusion is not null
+    // GitHub API: status='completed' + conclusion='success'|'failure'|'cancelled'|...
+    const isComplete = status.run.status === 'completed' && status.run.conclusion !== null;
 
     setState((prev) => {
       if (prev.kind !== 'polling' && prev.kind !== 'pending') return prev;

@@ -1,8 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { createStageBed, bedFrequency } from '../../../src/engine/audio/stage-bed';
-import { getStageBed, BED_STAGE_IDS } from '../../../src/engine/audio/beds';
-import { createAudioGraph } from '../../../src/engine/audio/audio-graph';
-import { createDucking } from '../../../src/engine/audio/ducking';
+import { createStageBed, bedFrequency, getStageBed, BED_STAGE_IDS, createAudioGraph, createDucking } from '@portfolio/engine-audio';
 import type { ExperienceSnapshot } from '../../../src/engine/core/snapshot';
 
 const baseSnapshot: ExperienceSnapshot = {

@@ -13,8 +13,13 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
+    "paths": {
+      "@long18/engine-core/*": ["packages/engine-core/src/*"],
+      "@long18/engine-world/*": ["packages/engine-world/src/*"]
+    }
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "packages/*/src"],
   "exclude": ["node_modules", "tests/e2e"]
 }

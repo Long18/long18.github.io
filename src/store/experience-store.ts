@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 
-import { Experience } from '../engine/core/experience';
-import { resolveInitialQuality } from '../engine/core/quality/quality-manager';
-import type { ExperienceSnapshot, Intent, QualityTier } from '../engine/core/snapshot';
+import { Experience } from '@long18/engine-core/experience';
+import { resolveInitialQuality } from '@long18/engine-core/quality';
+import type { ExperienceSnapshot, Intent, QualityTier } from '@long18/engine-core/snapshot';
 
 const LOADED_KEY = 'portfolio.loaded:v1';
 const LOCALE_KEY = 'portfolio.locale';

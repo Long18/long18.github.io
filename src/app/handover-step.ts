@@ -1,8 +1,8 @@
-import { velocityVar } from '../engine/core/scroll-velocity';
-import type { ExperienceSnapshot } from '../engine/core/snapshot';
+import { velocityVar } from '@long18/engine-core/scroll';
+import type { ExperienceSnapshot } from '@long18/engine-core/snapshot';
 import { applyVars } from '../engine/stages/dom-stage-host';
 import { createMotion, MOTION_REST, motionVars, stepMotion } from '../engine/stages/covers/handover-motion';
-import type { CameraShot } from '../engine/world/camera-shot';
+import type { CameraShot } from '@long18/engine-world/camera';
 import { handoverShot } from './handover-shot';
 
 /** The stage handover for one StageHost: steps the motion from the snapshot, writes its CSS variables on the root, bends the camera. */
