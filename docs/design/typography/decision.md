@@ -1,6 +1,8 @@
 # Hobeaux Display Font Licence Decision
 
-Status: Pending owner decision
+Status: Decided — keep Fraunces; Hobeaux only if legally obtainable at no/low cost
+
+**Owner decision (2026-12-06)**: Keep Fraunces Variable as the permanent display font. If Hobeaux can be obtained legally (e.g., a free/commercial licence that permits self-hosting as WOFF2 subsets), evaluate switching; otherwise Fraunces stays.
 
 ## Current State
 
@@ -24,9 +26,9 @@ Status: Pending owner decision
 3. **Budget**: Fraunces is free (OFL); Hobeaux requires a paid licence.
 4. **Maintenance**: Keeping Fraunces means zero font work. Switching means rebuilding subsets, updating `fonts.css`, `tokens.css`, `display-font.ts`, tests, and the asset manifest.
 
-## Recommendation
+## Decision
 
-**Keep Fraunces Variable as the permanent display font.**
+**Keep Fraunces Variable as the permanent display font.** (Owner confirmed 2026-12-06)
 
 Rationale:
 - Fraunces Variable is a capable, well-hinted variable font with full Vietnamese coverage already produced and tested.
@@ -34,10 +36,10 @@ Rationale:
 - Zero ongoing cost and zero font-engineering work.
 - The stage lines already use Playfair Display + Imperial Script (both OFL) for the serif/script tier, giving the typographic system a licensed, coherent free-licence foundation.
 
-## If Owner Chooses Hobeaux
+## Hobeaux as Stretch Goal
 
-If the owner decides to purchase Hobeaux:
-1. Purchase the appropriate desktop + web licence from Colophon Foundry.
+The owner noted: if Hobeaux can be obtained legally (e.g., a free/commercial licence that permits self-hosting as WOFF2 subsets) at no or low cost, evaluate switching. Steps if that becomes viable:
+1. Obtain legal licence for Hobeaux permitting WOFF2 subset self-hosting.
 2. Generate WOFF2 subsets for latin, latin-ext, vietnamese.
 3. Add `@font-face` rules in `src/styles/fonts.css` (three subsets, same pattern as Fraunces).
 4. Update `--font-display` in `src/styles/tokens.css` to `'Hobeaux Variable'` (or the licensed family name).
@@ -48,5 +50,5 @@ If the owner decides to purchase Hobeaux:
 
 ## Known gaps
 
-- Owner decision pending (keep Fraunces or purchase Hobeaux).
-- If Hobeaux is chosen: subset generation, licence verification, `fonts.css`, `tokens.css`, `display-font.ts`, test updates, and manifest update needed before next deploy.
+- Hobeaux legal availability unconfirmed; Fraunces remains the shipping display font.
+- If Hobeaux becomes legally obtainable: subset generation, licence verification, `fonts.css`, `tokens.css`, `display-font.ts`, test updates, and manifest update needed before next deploy.
