@@ -377,6 +377,9 @@ verify_jwt = true
 [functions.track-client-event]
 verify_jwt = false
 
+[functions.publish-status]
+verify_jwt = true
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.

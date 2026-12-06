@@ -6,7 +6,7 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
 const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const githubApiBase = Deno.env.get('GITHUB_API_URL') ?? 'https://api.github.com';
 const repository = Deno.env.get('GITHUB_REPOSITORY') ?? 'Long18/long18.github.io';
-const githubToken = Deno.env.get('GITHUB_ACTIONS_TOKEN');
+const githubToken = Deno.env.get('GITHUB_DISPATCH_TOKEN');
 
 function buildDeps(authHeader: string): PublishStatusDeps {
   const client = createClient(supabaseUrl, supabaseAnonKey, {
