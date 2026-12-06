@@ -15,7 +15,7 @@
     "test:a11y": "playwright test",
     "test:consent-bypass": "vitest run tests/analytics/consent-bypass-probe.test.ts tests/analytics/consent-bypass-audit.test.ts tests/analytics/consent-gate.test.ts tests/analytics/anonymous-telemetry.test.ts",
     "content:snapshot": "node scripts/build-content-snapshot.mjs",
-    "verify": "pnpm run typecheck && pnpm run lint && node scripts/check-file-length.mjs && pnpm run test:unit && node scripts/check-pages-workflow.mjs && pnpm run build && node scripts/check-prerender.mjs && node scripts/check-admin-split.mjs && node scripts/check-archive.mjs && node scripts/check-docs.mjs",
+    "verify": "pnpm run typecheck && pnpm run lint && node scripts/check-file-length.mjs && pnpm run test:unit && node scripts/check-pages-workflow.mjs && pnpm run build && node scripts/check-prerender.mjs && node scripts/check-admin-split.mjs && node scripts/check-archive.mjs && node scripts/check-docs.mjs && node scripts/check-feature-gates.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",

@@ -12,7 +12,7 @@ INSERT INTO public.profile (id, display_name, full_name, role, location, stateme
   '+84 918 399 443',
   '2000-06-18',
   '[{"label": "GitHub", "url": "https://github.com/long18"}, {"label": "Facebook", "url": "https://www.facebook.com/William.2418/"}, {"label": "Twitter", "url": "https://twitter.com/Willlee186"}, {"label": "LinkedIn", "url": "https://www.linkedin.com/in/william186/"}, {"label": "Phone", "url": "tel:+84918399443"}]'::jsonb,
-  '/assets/images/avatar.png',
+  'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/avatar.png',
   '/assets/resume/William_Resume.pdf',
   NULL
 );
@@ -241,63 +241,63 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000001-cover', 'p1000001-0000-4000-8000-000000000001', 'cover', NULL, 'image', '/assets/v4/heroic-defense/cover.png', NULL, NULL, NULL,
+  'pm10000001-cover', 'p1000001-0000-4000-8000-000000000001', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/heroic-defense/cover.png', NULL, NULL, NULL,
   '{"en": "Heroic Defense cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
 );
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000001-hero', 'p1000001-0000-4000-8000-000000000001', 'hero', NULL, 'image', '/assets/v4/heroic-defense/cover.png', NULL, NULL, NULL,
+  'pm10000001-hero', 'p1000001-0000-4000-8000-000000000001', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/heroic-defense/cover.png', NULL, NULL, NULL,
   '{"en": "Heroic Defense cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
 );
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000002-cover', 'p1000002-0000-4000-8000-000000000002', 'cover', NULL, 'image', '/assets/v4/ice-breaking-battle/cover.png', NULL, NULL, NULL,
+  'pm10000002-cover', 'p1000002-0000-4000-8000-000000000002', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/ice-breaking-battle/cover.png', NULL, NULL, NULL,
   '{"en": "Ice Breaking Battle cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
 );
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000002-hero', 'p1000002-0000-4000-8000-000000000002', 'hero', NULL, 'image', '/assets/v4/ice-breaking-battle/cover.png', NULL, NULL, NULL,
+  'pm10000002-hero', 'p1000002-0000-4000-8000-000000000002', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/ice-breaking-battle/cover.png', NULL, NULL, NULL,
   '{"en": "Ice Breaking Battle cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
 );
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000003-cover', 'p1000003-0000-4000-8000-000000000003', 'cover', NULL, 'image', '/assets/v4/metame-amusement-park/cover.png', NULL, NULL, NULL,
+  'pm10000003-cover', 'p1000003-0000-4000-8000-000000000003', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/metame-amusement-park/cover.png', NULL, NULL, NULL,
   '{"en": "Metame Amusement Park cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
 );
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000003-hero', 'p1000003-0000-4000-8000-000000000003', 'hero', NULL, 'image', '/assets/v4/metame-amusement-park/cover.png', NULL, NULL, NULL,
+  'pm10000003-hero', 'p1000003-0000-4000-8000-000000000003', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/metame-amusement-park/cover.png', NULL, NULL, NULL,
   '{"en": "Metame Amusement Park cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
 );
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000007-cover', 'p1000007-0000-4000-8000-000000000007', 'cover', NULL, 'image', '/assets/v4/betakuma/cover.png', NULL, NULL, NULL,
+  'pm10000007-cover', 'p1000007-0000-4000-8000-000000000007', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/betakuma/cover.png', NULL, NULL, NULL,
   '{"en": "Betakuma cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
 );
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000007-hero', 'p1000007-0000-4000-8000-000000000007', 'hero', NULL, 'image', '/assets/v4/betakuma/cover.png', NULL, NULL, NULL,
+  'pm10000007-hero', 'p1000007-0000-4000-8000-000000000007', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/betakuma/cover.png', NULL, NULL, NULL,
   '{"en": "Betakuma cover", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 1024, 'still', 1
 );
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000004-cover', 'p1000004-0000-4000-8000-000000000004', 'cover', NULL, 'image', '/assets/images/game/cryptoquest.png', NULL, NULL, NULL,
+  'pm10000004-cover', 'p1000004-0000-4000-8000-000000000004', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/cryptoquest.png', NULL, NULL, NULL,
   '{"en": "Turn-based RPG exploration and battles in Crypto Quest.", "vi": "RPG theo lượt: khám phá và chiến đấu trong Crypto Quest."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1024, 896, 'still', 1
@@ -306,7 +306,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000004-hero', 'p1000004-0000-4000-8000-000000000004', 'hero', NULL, 'image', '/assets/images/game/cryptoquest.png', NULL, NULL, NULL,
+  'pm10000004-hero', 'p1000004-0000-4000-8000-000000000004', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/cryptoquest.png', NULL, NULL, NULL,
   '{"en": "Turn-based RPG exploration and battles in Crypto Quest.", "vi": "RPG theo lượt: khám phá và chiến đấu trong Crypto Quest."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1024, 896, 'still', 1
@@ -323,7 +323,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000004-vid', 'p1000004-0000-4000-8000-000000000004', 'block', 'pb10000004-gameplay-media', 'video', '/assets/videos/CryptoQuest.mp4', NULL, '/assets/images/game/cryptoquest.png', 'loop',
+  'pm10000004-vid', 'p1000004-0000-4000-8000-000000000004', 'block', 'pb10000004-gameplay-media', 'video', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/CryptoQuest.mp4', NULL, 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/cryptoquest.png', 'loop',
   '{"en": "Turn-based RPG exploration and battles in Crypto Quest.", "vi": "RPG theo lượt: khám phá và chiến đấu trong Crypto Quest."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1280, 720, 'auto', 1
@@ -332,7 +332,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000005-cover', 'p1000005-0000-4000-8000-000000000005', 'cover', NULL, 'image', '/assets/images/game/boombang.png', NULL, NULL, NULL,
+  'pm10000005-cover', 'p1000005-0000-4000-8000-000000000005', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/boombang.png', NULL, NULL, NULL,
   '{"en": "Casual Kantan Game match on the Fire Fire Fire grid.", "vi": "Gameplay casual trên lưới Fire Fire Fire cho Kantan Game."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   815, 412, 'still', 1
@@ -341,7 +341,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000005-hero', 'p1000005-0000-4000-8000-000000000005', 'hero', NULL, 'image', '/assets/images/game/boombang.png', NULL, NULL, NULL,
+  'pm10000005-hero', 'p1000005-0000-4000-8000-000000000005', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/boombang.png', NULL, NULL, NULL,
   '{"en": "Casual Kantan Game match on the Fire Fire Fire grid.", "vi": "Gameplay casual trên lưới Fire Fire Fire cho Kantan Game."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   815, 412, 'still', 1
@@ -358,7 +358,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000005-ex1', 'p1000005-0000-4000-8000-000000000005', 'block', 'pb10000005-gameplay-gal', 'image', '/assets/images/game/menu_boombang.png', NULL, NULL, NULL,
+  'pm10000005-ex1', 'p1000005-0000-4000-8000-000000000005', 'block', 'pb10000005-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/menu_boombang.png', NULL, NULL, NULL,
   '{"en": "Menu screen from the legacy Kantan Game build.", "vi": "Màn hình menu bản Kantan Game cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   815, 409, 'still', 1
@@ -367,7 +367,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000006-cover', 'p1000006-0000-4000-8000-000000000006', 'cover', NULL, 'image', '/assets/images/game/BatteryManRun.png', NULL, NULL, NULL,
+  'pm10000006-cover', 'p1000006-0000-4000-8000-000000000006', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/BatteryManRun.png', NULL, NULL, NULL,
   '{"en": "Runner gameplay with ad reward flows in The Brave.", "vi": "Gameplay runner và thưởng quảng cáo trong The Brave."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1920, 1080, 'still', 1
@@ -376,7 +376,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000006-hero', 'p1000006-0000-4000-8000-000000000006', 'hero', NULL, 'image', '/assets/images/game/BatteryManRun.png', NULL, NULL, NULL,
+  'pm10000006-hero', 'p1000006-0000-4000-8000-000000000006', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/BatteryManRun.png', NULL, NULL, NULL,
   '{"en": "Runner gameplay with ad reward flows in The Brave.", "vi": "Gameplay runner và thưởng quảng cáo trong The Brave."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1920, 1080, 'still', 1
@@ -385,7 +385,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000008-cover', 'p1000008-0000-4000-8000-000000000008', 'cover', NULL, 'image', '/assets/images/game/mugenhorror.jpeg', NULL, NULL, NULL,
+  'pm10000008-cover', 'p1000008-0000-4000-8000-000000000008', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/mugenhorror.jpeg', NULL, NULL, NULL,
   '{"en": "Explore haunted spaces, solve puzzles, then fight the ghost.", "vi": "Khám phá chỗ ma ám, giải đố, rồi đánh con ma."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1200, 680, 'still', 1
@@ -394,7 +394,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000008-hero', 'p1000008-0000-4000-8000-000000000008', 'hero', NULL, 'image', '/assets/images/game/mugenhorror.jpeg', NULL, NULL, NULL,
+  'pm10000008-hero', 'p1000008-0000-4000-8000-000000000008', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/mugenhorror.jpeg', NULL, NULL, NULL,
   '{"en": "Explore haunted spaces, solve puzzles, then fight the ghost.", "vi": "Khám phá chỗ ma ám, giải đố, rồi đánh con ma."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1200, 680, 'still', 1
@@ -411,7 +411,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000008-vid', 'p1000008-0000-4000-8000-000000000008', 'block', 'pb10000008-gameplay-media', 'video', '/assets/videos/mugenhorror.mp4', NULL, '/assets/images/game/mugenhorror.jpeg', 'loop',
+  'pm10000008-vid', 'p1000008-0000-4000-8000-000000000008', 'block', 'pb10000008-gameplay-media', 'video', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/mugenhorror.mp4', NULL, 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/mugenhorror.jpeg', 'loop',
   '{"en": "Explore haunted spaces, solve puzzles, then fight the ghost.", "vi": "Khám phá chỗ ma ám, giải đố, rồi đánh con ma."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   720, 1280, 'auto', 1
@@ -420,7 +420,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000009-cover', 'p1000009-0000-4000-8000-000000000009', 'cover', NULL, 'image', '/assets/videos/machingbaccarat.jpg', NULL, NULL, NULL,
+  'pm10000009-cover', 'p1000009-0000-4000-8000-000000000009', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/machingbaccarat.jpg', NULL, NULL, NULL,
   '{"en": "Live baccarat matching for streamers and viewers.", "vi": "Baccarat live cho streamer và người xem chơi chung."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1280, 720, 'still', 1
@@ -429,7 +429,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000009-hero', 'p1000009-0000-4000-8000-000000000009', 'hero', NULL, 'image', '/assets/videos/machingbaccarat.jpg', NULL, NULL, NULL,
+  'pm10000009-hero', 'p1000009-0000-4000-8000-000000000009', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/machingbaccarat.jpg', NULL, NULL, NULL,
   '{"en": "Live baccarat matching for streamers and viewers.", "vi": "Baccarat live cho streamer và người xem chơi chung."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1280, 720, 'still', 1
@@ -446,7 +446,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000009-vid', 'p1000009-0000-4000-8000-000000000009', 'block', 'pb10000009-gameplay-media', 'video', '/assets/videos/machingbaccarat.mp4', NULL, '/assets/videos/machingbaccarat.jpg', 'loop',
+  'pm10000009-vid', 'p1000009-0000-4000-8000-000000000009', 'block', 'pb10000009-gameplay-media', 'video', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/machingbaccarat.mp4', NULL, 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/machingbaccarat.jpg', 'loop',
   '{"en": "Live baccarat matching for streamers and viewers.", "vi": "Baccarat live cho streamer và người xem chơi chung."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1920, 1080, 'auto', 1
@@ -459,7 +459,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000009-ex1', 'p1000009-0000-4000-8000-000000000009', 'block', 'pb10000009-gameplay-gal', 'image', '/assets/images/game/play.png', NULL, NULL, NULL,
+  'pm10000009-ex1', 'p1000009-0000-4000-8000-000000000009', 'block', 'pb10000009-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/play.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   990, 560, 'still', 1
@@ -468,7 +468,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000010-cover', 'p1000010-0000-4000-8000-000000000010', 'cover', NULL, 'image', '/assets/videos/pinoracing.jpg', NULL, NULL, NULL,
+  'pm10000010-cover', 'p1000010-0000-4000-8000-000000000010', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/pinoracing.jpg', NULL, NULL, NULL,
   '{"en": "WebGL ice-cream carton racing for the Morinaga Pino campaign.", "vi": "Đua WebGL trên thùng kem chiến dịch Pino Morinaga."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1200, 675, 'still', 1
@@ -477,7 +477,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000010-hero', 'p1000010-0000-4000-8000-000000000010', 'hero', NULL, 'image', '/assets/videos/pinoracing.jpg', NULL, NULL, NULL,
+  'pm10000010-hero', 'p1000010-0000-4000-8000-000000000010', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/pinoracing.jpg', NULL, NULL, NULL,
   '{"en": "WebGL ice-cream carton racing for the Morinaga Pino campaign.", "vi": "Đua WebGL trên thùng kem chiến dịch Pino Morinaga."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1200, 675, 'still', 1
@@ -494,7 +494,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000010-vid', 'p1000010-0000-4000-8000-000000000010', 'block', 'pb10000010-gameplay-media', 'video', '/assets/videos/pinoracing.mp4', NULL, '/assets/videos/pinoracing.jpg', 'loop',
+  'pm10000010-vid', 'p1000010-0000-4000-8000-000000000010', 'block', 'pb10000010-gameplay-media', 'video', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/pinoracing.mp4', NULL, 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/videos/pinoracing.jpg', 'loop',
   '{"en": "WebGL ice-cream carton racing for the Morinaga Pino campaign.", "vi": "Đua WebGL trên thùng kem chiến dịch Pino Morinaga."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1280, 720, 'auto', 1
@@ -503,7 +503,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000011-cover', 'p1000011-0000-4000-8000-000000000011', 'cover', NULL, 'image', '/assets/images/game/animal_huting.png', NULL, NULL, NULL,
+  'pm10000011-cover', 'p1000011-0000-4000-8000-000000000011', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/animal_huting.png', NULL, NULL, NULL,
   '{"en": "Team fishing hunt mini-game built with classmates.", "vi": "Mini-game bắn cá làm chung với bạn học."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1919, 950, 'still', 1
@@ -512,7 +512,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000011-hero', 'p1000011-0000-4000-8000-000000000011', 'hero', NULL, 'image', '/assets/images/game/animal_huting.png', NULL, NULL, NULL,
+  'pm10000011-hero', 'p1000011-0000-4000-8000-000000000011', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/animal_huting.png', NULL, NULL, NULL,
   '{"en": "Team fishing hunt mini-game built with classmates.", "vi": "Mini-game bắn cá làm chung với bạn học."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1919, 950, 'still', 1
@@ -521,7 +521,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000012-cover', 'p1000012-0000-4000-8000-000000000012', 'cover', NULL, 'image', '/assets/images/game/ToiletTapTap.png', NULL, NULL, NULL,
+  'pm10000012-cover', 'p1000012-0000-4000-8000-000000000012', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/ToiletTapTap.png', NULL, NULL, NULL,
   '{"en": "Fly through toilet-paper rolls without hitting obstacles.", "vi": "Bay qua cuộn giấy vệ sinh, tránh chướng ngại."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   365, 599, 'still', 1
@@ -530,7 +530,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000012-hero', 'p1000012-0000-4000-8000-000000000012', 'hero', NULL, 'image', '/assets/images/game/ToiletTapTap.png', NULL, NULL, NULL,
+  'pm10000012-hero', 'p1000012-0000-4000-8000-000000000012', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/ToiletTapTap.png', NULL, NULL, NULL,
   '{"en": "Fly through toilet-paper rolls without hitting obstacles.", "vi": "Bay qua cuộn giấy vệ sinh, tránh chướng ngại."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   365, 599, 'still', 1
@@ -539,7 +539,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000013-cover', 'p1000013-0000-4000-8000-000000000013', 'cover', NULL, 'image', '/assets/images/game/DoggyMovement.png', NULL, NULL, NULL,
+  'pm10000013-cover', 'p1000013-0000-4000-8000-000000000013', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/DoggyMovement.png', NULL, NULL, NULL,
   '{"en": "Character movement study with a dog avatar.", "vi": "Bài tập di chuyển nhân vật chó."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   960, 600, 'still', 1
@@ -548,7 +548,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000013-hero', 'p1000013-0000-4000-8000-000000000013', 'hero', NULL, 'image', '/assets/images/game/DoggyMovement.png', NULL, NULL, NULL,
+  'pm10000013-hero', 'p1000013-0000-4000-8000-000000000013', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/DoggyMovement.png', NULL, NULL, NULL,
   '{"en": "Character movement study with a dog avatar.", "vi": "Bài tập di chuyển nhân vật chó."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   960, 600, 'still', 1
@@ -557,7 +557,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000014-cover', 'p1000014-0000-4000-8000-000000000014', 'cover', NULL, 'image', '/assets/images/game/Homewithgrandma.png', NULL, NULL, NULL,
+  'pm10000014-cover', 'p1000014-0000-4000-8000-000000000014', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/Homewithgrandma.png', NULL, NULL, NULL,
   '{"en": "Staying home with grandma during the COVID-19 lockdown.", "vi": "Ở nhà cùng bà trong mùa COVID."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   992, 557, 'still', 1
@@ -566,7 +566,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000014-hero', 'p1000014-0000-4000-8000-000000000014', 'hero', NULL, 'image', '/assets/images/game/Homewithgrandma.png', NULL, NULL, NULL,
+  'pm10000014-hero', 'p1000014-0000-4000-8000-000000000014', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/Homewithgrandma.png', NULL, NULL, NULL,
   '{"en": "Staying home with grandma during the COVID-19 lockdown.", "vi": "Ở nhà cùng bà trong mùa COVID."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   992, 557, 'still', 1
@@ -583,7 +583,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000014-ex1', 'p1000014-0000-4000-8000-000000000014', 'block', 'pb10000014-gameplay-gal', 'image', '/assets/images/game/HWG.png', NULL, NULL, NULL,
+  'pm10000014-ex1', 'p1000014-0000-4000-8000-000000000014', 'block', 'pb10000014-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/HWG.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   504, 245, 'still', 1
@@ -592,7 +592,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000014-ex2', 'p1000014-0000-4000-8000-000000000014', 'block', 'pb10000014-gameplay-gal', 'image', '/assets/images/game/BG_HWG.png', NULL, NULL, NULL,
+  'pm10000014-ex2', 'p1000014-0000-4000-8000-000000000014', 'block', 'pb10000014-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/BG_HWG.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   992, 557, 'still', 2
@@ -601,7 +601,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000015-cover', 'p1000015-0000-4000-8000-000000000015', 'cover', NULL, 'image', '/assets/images/application/ffats/logo.png', NULL, NULL, NULL,
+  'pm10000015-cover', 'p1000015-0000-4000-8000-000000000015', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/ffats/logo.png', NULL, NULL, NULL,
   '{"en": "Android food delivery roles for clients, restaurants, and shippers.", "vi": "App giao đồ ăn cho khách, quán và shipper."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1200, 1200, 'still', 1
@@ -610,7 +610,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000015-hero', 'p1000015-0000-4000-8000-000000000015', 'hero', NULL, 'image', '/assets/images/application/ffats/logo.png', NULL, NULL, NULL,
+  'pm10000015-hero', 'p1000015-0000-4000-8000-000000000015', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/ffats/logo.png', NULL, NULL, NULL,
   '{"en": "Android food delivery roles for clients, restaurants, and shippers.", "vi": "App giao đồ ăn cho khách, quán và shipper."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1200, 1200, 'still', 1
@@ -627,7 +627,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000015-ex1', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/client.png', NULL, NULL, NULL,
+  'pm10000015-ex1', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/ffats/client.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   355, 733, 'still', 1
@@ -636,7 +636,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000015-ex2', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/server.png', NULL, NULL, NULL,
+  'pm10000015-ex2', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/ffats/server.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   371, 682, 'still', 2
@@ -645,7 +645,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000015-ex3', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/shipper.png', NULL, NULL, NULL,
+  'pm10000015-ex3', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/ffats/shipper.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   328, 605, 'still', 3
@@ -654,7 +654,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000015-ex4', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/home.png', NULL, NULL, NULL,
+  'pm10000015-ex4', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/ffats/home.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   720, 1560, 'still', 4
@@ -663,7 +663,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000015-ex5', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', '/assets/images/application/ffats/map.png', NULL, NULL, NULL,
+  'pm10000015-ex5', 'p1000015-0000-4000-8000-000000000015', 'block', 'pb10000015-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/ffats/map.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   720, 1560, 'still', 5
@@ -672,7 +672,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000016-cover', 'p1000016-0000-4000-8000-000000000016', 'cover', NULL, 'image', '/assets/images/application/icon_application.png', NULL, NULL, NULL,
+  'pm10000016-cover', 'p1000016-0000-4000-8000-000000000016', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/icon_application.png', NULL, NULL, NULL,
   '{"en": "Group workout scheduling screens by muscle group.", "vi": "Màn hình lên lịch tập nhóm theo nhóm cơ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1200, 1200, 'still', 1
@@ -681,7 +681,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000016-hero', 'p1000016-0000-4000-8000-000000000016', 'hero', NULL, 'image', '/assets/images/application/icon_application.png', NULL, NULL, NULL,
+  'pm10000016-hero', 'p1000016-0000-4000-8000-000000000016', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/icon_application.png', NULL, NULL, NULL,
   '{"en": "Group workout scheduling screens by muscle group.", "vi": "Màn hình lên lịch tập nhóm theo nhóm cơ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   1200, 1200, 'still', 1
@@ -698,7 +698,7 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000016-ex1', 'p1000016-0000-4000-8000-000000000016', 'block', 'pb10000016-gameplay-gal', 'image', '/assets/images/application/fn_home.png', NULL, NULL, NULL,
+  'pm10000016-ex1', 'p1000016-0000-4000-8000-000000000016', 'block', 'pb10000016-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/fn_home.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   185, 328, 'still', 1
@@ -707,7 +707,7 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES (
-  'pm10000016-ex2', 'p1000016-0000-4000-8000-000000000016', 'block', 'pb10000016-gameplay-gal', 'image', '/assets/images/application/fn_recent.png', NULL, NULL, NULL,
+  'pm10000016-ex2', 'p1000016-0000-4000-8000-000000000016', 'block', 'pb10000016-gameplay-gal', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/application/fn_recent.png', NULL, NULL, NULL,
   '{"en": "Additional gameplay still from the legacy portfolio.", "vi": "Ảnh gameplay từ portfolio cũ."}'::jsonb,
   '{"en": "", "vi": ""}'::jsonb,
   185, 328, 'still', 2
@@ -716,36 +716,36 @@ INSERT INTO public.project_media (
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES
-  ('pm1000018-cover', 'p1000018-0000-4000-8000-000000000018', 'cover', NULL, 'image', '/assets/images/game/dopameme.jpg', NULL, NULL, NULL, '{"en": "Dopameme store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 719, 'still', 1),
-  ('pm1000018-hero', 'p1000018-0000-4000-8000-000000000018', 'hero', NULL, 'image', '/assets/images/game/dopameme.jpg', NULL, NULL, NULL, '{"en": "Dopameme store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 719, 'still', 1),
-  ('pm1000019-cover', 'p1000019-0000-4000-8000-000000000019', 'cover', NULL, 'image', '/assets/images/game/jewel-sort.jpg', NULL, NULL, NULL, '{"en": "Jewel Sort store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 720, 'still', 1),
-  ('pm1000019-hero', 'p1000019-0000-4000-8000-000000000019', 'hero', NULL, 'image', '/assets/images/game/jewel-sort.jpg', NULL, NULL, NULL, '{"en": "Jewel Sort store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 720, 'still', 1),
-  ('pm1000020-cover', 'p1000020-0000-4000-8000-000000000020', 'cover', NULL, 'image', '/assets/images/game/decor-room.jpg', NULL, NULL, NULL, '{"en": "Decor Room store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 714, 'still', 1),
-  ('pm1000020-hero', 'p1000020-0000-4000-8000-000000000020', 'hero', NULL, 'image', '/assets/images/game/decor-room.jpg', NULL, NULL, NULL, '{"en": "Decor Room store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 714, 'still', 1),
-  ('pm1000021-cover', 'p1000021-0000-4000-8000-000000000021', 'cover', NULL, 'image', '/assets/images/game/tap-music.jpg', NULL, NULL, NULL, '{"en": "Tap Music store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
-  ('pm1000021-hero', 'p1000021-0000-4000-8000-000000000021', 'hero', NULL, 'image', '/assets/images/game/tap-music.jpg', NULL, NULL, NULL, '{"en": "Tap Music store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
-  ('pm1000022-cover', 'p1000022-0000-4000-8000-000000000022', 'cover', NULL, 'image', '/assets/images/game/word-music.jpg', NULL, NULL, NULL, '{"en": "Word Music store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
-  ('pm1000022-hero', 'p1000022-0000-4000-8000-000000000022', 'hero', NULL, 'image', '/assets/images/game/word-music.jpg', NULL, NULL, NULL, '{"en": "Word Music store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
-  ('pm1000023-cover', 'p1000023-0000-4000-8000-000000000023', 'cover', NULL, 'image', '/assets/images/game/cat-band.jpg', NULL, NULL, NULL, '{"en": "Cat Band store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
-  ('pm1000023-hero', 'p1000023-0000-4000-8000-000000000023', 'hero', NULL, 'image', '/assets/images/game/cat-band.jpg', NULL, NULL, NULL, '{"en": "Cat Band store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
-  ('pm1000024-cover', 'p1000024-0000-4000-8000-000000000024', 'cover', NULL, 'image', '/assets/images/game/singing-cats.jpg', NULL, NULL, NULL, '{"en": "The Singing Cats store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
-  ('pm1000024-hero', 'p1000024-0000-4000-8000-000000000024', 'hero', NULL, 'image', '/assets/images/game/singing-cats.jpg', NULL, NULL, NULL, '{"en": "The Singing Cats store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1);
+  ('pm1000018-cover', 'p1000018-0000-4000-8000-000000000018', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/dopameme.jpg', NULL, NULL, NULL, '{"en": "Dopameme store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 719, 'still', 1),
+  ('pm1000018-hero', 'p1000018-0000-4000-8000-000000000018', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/dopameme.jpg', NULL, NULL, NULL, '{"en": "Dopameme store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 719, 'still', 1),
+  ('pm1000019-cover', 'p1000019-0000-4000-8000-000000000019', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/jewel-sort.jpg', NULL, NULL, NULL, '{"en": "Jewel Sort store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 720, 'still', 1),
+  ('pm1000019-hero', 'p1000019-0000-4000-8000-000000000019', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/jewel-sort.jpg', NULL, NULL, NULL, '{"en": "Jewel Sort store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 720, 'still', 1),
+  ('pm1000020-cover', 'p1000020-0000-4000-8000-000000000020', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/decor-room.jpg', NULL, NULL, NULL, '{"en": "Decor Room store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 714, 'still', 1),
+  ('pm1000020-hero', 'p1000020-0000-4000-8000-000000000020', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/decor-room.jpg', NULL, NULL, NULL, '{"en": "Decor Room store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 714, 'still', 1),
+  ('pm1000021-cover', 'p1000021-0000-4000-8000-000000000021', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/tap-music.jpg', NULL, NULL, NULL, '{"en": "Tap Music store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
+  ('pm1000021-hero', 'p1000021-0000-4000-8000-000000000021', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/tap-music.jpg', NULL, NULL, NULL, '{"en": "Tap Music store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
+  ('pm1000022-cover', 'p1000022-0000-4000-8000-000000000022', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/word-music.jpg', NULL, NULL, NULL, '{"en": "Word Music store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
+  ('pm1000022-hero', 'p1000022-0000-4000-8000-000000000022', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/word-music.jpg', NULL, NULL, NULL, '{"en": "Word Music store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
+  ('pm1000023-cover', 'p1000023-0000-4000-8000-000000000023', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/cat-band.jpg', NULL, NULL, NULL, '{"en": "Cat Band store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
+  ('pm1000023-hero', 'p1000023-0000-4000-8000-000000000023', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/cat-band.jpg', NULL, NULL, NULL, '{"en": "Cat Band store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
+  ('pm1000024-cover', 'p1000024-0000-4000-8000-000000000024', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/singing-cats.jpg', NULL, NULL, NULL, '{"en": "The Singing Cats store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1),
+  ('pm1000024-hero', 'p1000024-0000-4000-8000-000000000024', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/singing-cats.jpg', NULL, NULL, NULL, '{"en": "The Singing Cats store banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1280, 853, 'still', 1);
 
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES
-  ('pm1000017-cover', 'p1000017-0000-4000-8000-000000000017', 'cover', NULL, 'image', '/assets/images/game/melody-connect.jpg', NULL, NULL, NULL, '{"en": "Melody Connect: Tile Master cover", "vi": "Ảnh bìa Melody Connect: Tile Master"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 576, 'still', 1),
-  ('pm1000017-hero', 'p1000017-0000-4000-8000-000000000017', 'hero', NULL, 'image', '/assets/images/game/melody-connect.jpg', NULL, NULL, NULL, '{"en": "Melody Connect: Tile Master cover", "vi": "Ảnh bìa Melody Connect: Tile Master"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 576, 'still', 1),
-  ('pm1000025-cover', 'p1000025-0000-4000-8000-000000000025', 'cover', NULL, 'image', '/assets/images/game/amakara.jpg', NULL, NULL, NULL, '{"en": "AmaKara stage lobby on the TV", "vi": "Sảnh sân khấu AmaKara trên TV"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
-  ('pm1000025-hero', 'p1000025-0000-4000-8000-000000000025', 'hero', NULL, 'image', '/assets/images/game/amakara.jpg', NULL, NULL, NULL, '{"en": "AmaKara stage lobby on the TV", "vi": "Sảnh sân khấu AmaKara trên TV"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
-  ('pm1000026-cover', 'p1000026-0000-4000-8000-000000000026', 'cover', NULL, 'image', '/assets/images/game/fairpay.jpg', NULL, NULL, NULL, '{"en": "FairPay banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1200, 630, 'still', 1),
-  ('pm1000026-hero', 'p1000026-0000-4000-8000-000000000026', 'hero', NULL, 'image', '/assets/images/game/fairpay.jpg', NULL, NULL, NULL, '{"en": "FairPay banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1200, 630, 'still', 1),
-  ('pm1000029-cover', 'p1000029-0000-4000-8000-000000000029', 'cover', NULL, 'image', '/assets/v4/music-night/cover.jpg', NULL, NULL, NULL, '{"en": "Amanotes Music Night 2026 key visual", "vi": "Ảnh chính Amanotes Music Night 2026"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
-  ('pm1000029-hero', 'p1000029-0000-4000-8000-000000000029', 'hero', NULL, 'image', '/assets/v4/music-night/cover.jpg', NULL, NULL, NULL, '{"en": "Amanotes Music Night 2026 key visual", "vi": "Ảnh chính Amanotes Music Night 2026"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
-  ('pm1000027-cover', 'p1000027-0000-4000-8000-000000000027', 'cover', NULL, 'image', '/assets/v4/team-building-2025/cover.jpg', NULL, NULL, NULL, '{"en": "The 2025 team event at the pool", "vi": "Đợt team building 2025 ở hồ bơi"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
-  ('pm1000027-hero', 'p1000027-0000-4000-8000-000000000027', 'hero', NULL, 'image', '/assets/v4/team-building-2025/cover.jpg', NULL, NULL, NULL, '{"en": "The 2025 team event at the pool", "vi": "Đợt team building 2025 ở hồ bơi"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
-  ('pm1000028-cover', 'p1000028-0000-4000-8000-000000000028', 'cover', NULL, 'image', '/assets/v4/decor-room-assets/cover.jpg', NULL, NULL, NULL, '{"en": "A Decor Room assembled from the asset template", "vi": "Một phòng Decor Room ghép từ bộ asset"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1400, 1475, 'still', 1),
-  ('pm1000028-hero', 'p1000028-0000-4000-8000-000000000028', 'hero', NULL, 'image', '/assets/v4/decor-room-assets/cover.jpg', NULL, NULL, NULL, '{"en": "A Decor Room assembled from the asset template", "vi": "Một phòng Decor Room ghép từ bộ asset"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1400, 1475, 'still', 1);
+  ('pm1000017-cover', 'p1000017-0000-4000-8000-000000000017', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/melody-connect.jpg', NULL, NULL, NULL, '{"en": "Melody Connect: Tile Master cover", "vi": "Ảnh bìa Melody Connect: Tile Master"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 576, 'still', 1),
+  ('pm1000017-hero', 'p1000017-0000-4000-8000-000000000017', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/melody-connect.jpg', NULL, NULL, NULL, '{"en": "Melody Connect: Tile Master cover", "vi": "Ảnh bìa Melody Connect: Tile Master"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1024, 576, 'still', 1),
+  ('pm1000025-cover', 'p1000025-0000-4000-8000-000000000025', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/amakara.jpg', NULL, NULL, NULL, '{"en": "AmaKara stage lobby on the TV", "vi": "Sảnh sân khấu AmaKara trên TV"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
+  ('pm1000025-hero', 'p1000025-0000-4000-8000-000000000025', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/images/game/amakara.jpg', NULL, NULL, NULL, '{"en": "AmaKara stage lobby on the TV", "vi": "Sảnh sân khấu AmaKara trên TV"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
+  ('pm1000026-cover', 'p1000026-0000-4000-8000-000000000026', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/cover.jpg', NULL, NULL, NULL, '{"en": "FairPay banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1200, 630, 'still', 1),
+  ('pm1000026-hero', 'p1000026-0000-4000-8000-000000000026', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/cover.jpg', NULL, NULL, NULL, '{"en": "FairPay banner", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1200, 630, 'still', 1),
+  ('pm1000029-cover', 'p1000029-0000-4000-8000-000000000029', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/music-night/cover.jpg', NULL, NULL, NULL, '{"en": "Amanotes Music Night 2026 key visual", "vi": "Ảnh chính Amanotes Music Night 2026"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
+  ('pm1000029-hero', 'p1000029-0000-4000-8000-000000000029', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/music-night/cover.jpg', NULL, NULL, NULL, '{"en": "Amanotes Music Night 2026 key visual", "vi": "Ảnh chính Amanotes Music Night 2026"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
+  ('pm1000027-cover', 'p1000027-0000-4000-8000-000000000027', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/team-building-2025/cover.jpg', NULL, NULL, NULL, '{"en": "The 2025 team event at the pool", "vi": "Đợt team building 2025 ở hồ bơi"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
+  ('pm1000027-hero', 'p1000027-0000-4000-8000-000000000027', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/team-building-2025/cover.jpg', NULL, NULL, NULL, '{"en": "The 2025 team event at the pool", "vi": "Đợt team building 2025 ở hồ bơi"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1920, 1080, 'still', 1),
+  ('pm1000028-cover', 'p1000028-0000-4000-8000-000000000028', 'cover', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/decor-room-assets/cover.jpg', NULL, NULL, NULL, '{"en": "A Decor Room assembled from the asset template", "vi": "Một phòng Decor Room ghép từ bộ asset"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1400, 1475, 'still', 1),
+  ('pm1000028-hero', 'p1000028-0000-4000-8000-000000000028', 'hero', NULL, 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/decor-room-assets/cover.jpg', NULL, NULL, NULL, '{"en": "A Decor Room assembled from the asset template", "vi": "Một phòng Decor Room ghép từ bộ asset"}'::jsonb, '{"en": "", "vi": ""}'::jsonb, 1400, 1475, 'still', 1);
 
 INSERT INTO public.project_section (id, project_id, slug, title, sort) VALUES (
   'ps1000026-screens', 'p1000026-0000-4000-8000-000000000026', 'screens', '{"en": "Screens", "vi": "Màn hình"}'::jsonb, 1
@@ -758,175 +758,175 @@ INSERT INTO public.project_block (id, section_id, kind, heading, body, items, wi
 INSERT INTO public.project_media (
   id, project_id, slot, block_id, kind, path, url, poster_path, playback, alt, caption, width, height, speed, sort
 ) VALUES
-  ('pm1000026-s01', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/01-dashboard-balances.png', NULL, NULL, NULL,
+  ('pm1000026-s01', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/01-dashboard-balances.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: dashboard balances", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 1),
-  ('pm1000026-s02', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/02-dashboard-recent-activity.png', NULL, NULL, NULL,
+  ('pm1000026-s02', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/02-dashboard-recent-activity.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: dashboard recent activity", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 2),
-  ('pm1000026-s03', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/03-dashboard-history-transactions.png', NULL, NULL, NULL,
+  ('pm1000026-s03', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/03-dashboard-history-transactions.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: dashboard history transactions", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 3),
-  ('pm1000026-s04', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/04-dashboard-history-people.png', NULL, NULL, NULL,
+  ('pm1000026-s04', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/04-dashboard-history-people.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: dashboard history people", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 4),
-  ('pm1000026-s05', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/05-connections-groups.png', NULL, NULL, NULL,
+  ('pm1000026-s05', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/05-connections-groups.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: connections groups", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 5),
-  ('pm1000026-s06', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/06-connections-friends.png', NULL, NULL, NULL,
+  ('pm1000026-s06', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/06-connections-friends.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: connections friends", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 6),
-  ('pm1000026-s07', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/07-group-activity.png', NULL, NULL, NULL,
+  ('pm1000026-s07', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/07-group-activity.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: group activity", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 7),
-  ('pm1000026-s08', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/08-group-balances.png', NULL, NULL, NULL,
+  ('pm1000026-s08', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/08-group-balances.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: group balances", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 8),
-  ('pm1000026-s09', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/09-group-members.png', NULL, NULL, NULL,
+  ('pm1000026-s09', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/09-group-members.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: group members", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 9),
-  ('pm1000026-s10', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/10-group-recurring.png', NULL, NULL, NULL,
+  ('pm1000026-s10', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/10-group-recurring.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: group recurring", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 10),
-  ('pm1000026-s11', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/11-friend-detail-activity.png', NULL, NULL, NULL,
+  ('pm1000026-s11', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/11-friend-detail-activity.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: friend detail activity", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 11),
-  ('pm1000026-s12', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/12-friend-detail-balances.png', NULL, NULL, NULL,
+  ('pm1000026-s12', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/12-friend-detail-balances.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: friend detail balances", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 12),
-  ('pm1000026-s13', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/13-debt-breakdown.png', NULL, NULL, NULL,
+  ('pm1000026-s13', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/13-debt-breakdown.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: debt breakdown", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 13),
-  ('pm1000026-s14', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/14-expense-detail.png', NULL, NULL, NULL,
+  ('pm1000026-s14', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/14-expense-detail.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: expense detail", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 14),
-  ('pm1000026-s15', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/15-payment-detail.png', NULL, NULL, NULL,
+  ('pm1000026-s15', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/15-payment-detail.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: payment detail", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 15),
-  ('pm1000026-s16', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/16-expenses-create.png', NULL, NULL, NULL,
+  ('pm1000026-s16', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/16-expenses-create.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: expenses create", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 16),
-  ('pm1000026-s17', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/17-balances-charts-insights.png', NULL, NULL, NULL,
+  ('pm1000026-s17', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/17-balances-charts-insights.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: balances charts insights", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 17),
-  ('pm1000026-s18', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/18-balances-breakdown.png', NULL, NULL, NULL,
+  ('pm1000026-s18', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/18-balances-breakdown.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: balances breakdown", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 18),
-  ('pm1000026-s19', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/19-balances-you-owe.png', NULL, NULL, NULL,
+  ('pm1000026-s19', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/19-balances-you-owe.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: balances you owe", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 19),
-  ('pm1000026-s20', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/20-balances-owed-to-you.png', NULL, NULL, NULL,
+  ('pm1000026-s20', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/20-balances-owed-to-you.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: balances owed to you", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 20),
-  ('pm1000026-s21', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/21-balances-top-spenders.png', NULL, NULL, NULL,
+  ('pm1000026-s21', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/21-balances-top-spenders.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: balances top spenders", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 21),
-  ('pm1000026-s22', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/22-recurring.png', NULL, NULL, NULL,
+  ('pm1000026-s22', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/22-recurring.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: recurring", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 22),
-  ('pm1000026-s23', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/23-profile-overview.png', NULL, NULL, NULL,
+  ('pm1000026-s23', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/23-profile-overview.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: profile overview", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 23),
-  ('pm1000026-s24', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/24-profile-balances.png', NULL, NULL, NULL,
+  ('pm1000026-s24', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/24-profile-balances.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: profile balances", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 24),
-  ('pm1000026-s25', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/25-profile-groups.png', NULL, NULL, NULL,
+  ('pm1000026-s25', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/25-profile-groups.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: profile groups", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 25),
-  ('pm1000026-s26', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/26-profile-friends.png', NULL, NULL, NULL,
+  ('pm1000026-s26', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/26-profile-friends.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: profile friends", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 26),
-  ('pm1000026-s27', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/27-settings-display.png', NULL, NULL, NULL,
+  ('pm1000026-s27', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/27-settings-display.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: settings display", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 27),
-  ('pm1000026-s28', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/28-settings-notifications.png', NULL, NULL, NULL,
+  ('pm1000026-s28', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/28-settings-notifications.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: settings notifications", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 28),
-  ('pm1000026-s29', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/29-settings-privacy.png', NULL, NULL, NULL,
+  ('pm1000026-s29', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/29-settings-privacy.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: settings privacy", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 29),
-  ('pm1000026-s30', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/30-settings-bank.png', NULL, NULL, NULL,
+  ('pm1000026-s30', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/30-settings-bank.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: settings bank", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 30),
-  ('pm1000026-s31', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/31-settings-momo.png', NULL, NULL, NULL,
+  ('pm1000026-s31', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/31-settings-momo.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: settings momo", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 31),
-  ('pm1000026-s32', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/32-settings-sepay.png', NULL, NULL, NULL,
+  ('pm1000026-s32', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/32-settings-sepay.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: settings sepay", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 32),
-  ('pm1000026-s33', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/33-settings-pay2s.png', NULL, NULL, NULL,
+  ('pm1000026-s33', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/33-settings-pay2s.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: settings pay2s", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 33),
-  ('pm1000026-s34', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/34-settings-donation.png', NULL, NULL, NULL,
+  ('pm1000026-s34', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/34-settings-donation.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: settings donation", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 34),
-  ('pm1000026-s35', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/35-admin-overview.png', NULL, NULL, NULL,
+  ('pm1000026-s35', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/35-admin-overview.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin overview", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 35),
-  ('pm1000026-s36', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/36-admin-overview-registrations.png', NULL, NULL, NULL,
+  ('pm1000026-s36', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/36-admin-overview-registrations.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin overview registrations", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 36),
-  ('pm1000026-s37', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/37-admin-overview-categories.png', NULL, NULL, NULL,
+  ('pm1000026-s37', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/37-admin-overview-categories.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin overview categories", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 37),
-  ('pm1000026-s38', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/38-admin-people-users.png', NULL, NULL, NULL,
+  ('pm1000026-s38', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/38-admin-people-users.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin people users", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 38),
-  ('pm1000026-s39', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/39-admin-people-groups.png', NULL, NULL, NULL,
+  ('pm1000026-s39', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/39-admin-people-groups.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin people groups", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 39),
-  ('pm1000026-s40', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/40-admin-people-friendships.png', NULL, NULL, NULL,
+  ('pm1000026-s40', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/40-admin-people-friendships.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin people friendships", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 40),
-  ('pm1000026-s41', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/41-admin-people-invite.png', NULL, NULL, NULL,
+  ('pm1000026-s41', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/41-admin-people-invite.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin people invite", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 41),
-  ('pm1000026-s42', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/42-admin-transactions-expenses.png', NULL, NULL, NULL,
+  ('pm1000026-s42', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/42-admin-transactions-expenses.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin transactions expenses", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 42),
-  ('pm1000026-s43', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/43-admin-transactions-payments.png', NULL, NULL, NULL,
+  ('pm1000026-s43', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/43-admin-transactions-payments.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin transactions payments", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 43),
-  ('pm1000026-s44', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/44-admin-transactions-notifications.png', NULL, NULL, NULL,
+  ('pm1000026-s44', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/44-admin-transactions-notifications.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin transactions notifications", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 44),
-  ('pm1000026-s45', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/45-admin-reactions.png', NULL, NULL, NULL,
+  ('pm1000026-s45', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/45-admin-reactions.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin reactions", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 45),
-  ('pm1000026-s46', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/46-admin-devtool-audit-logs.png', NULL, NULL, NULL,
+  ('pm1000026-s46', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/46-admin-devtool-audit-logs.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin devtool audit logs", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 46),
-  ('pm1000026-s47', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/47-admin-devtool-agent-ops.png', NULL, NULL, NULL,
+  ('pm1000026-s47', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/47-admin-devtool-agent-ops.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin devtool agent ops", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 47),
-  ('pm1000026-s48', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/48-admin-devtool-moderation.png', NULL, NULL, NULL,
+  ('pm1000026-s48', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/48-admin-devtool-moderation.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin devtool moderation", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 48),
-  ('pm1000026-s49', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/49-admin-devtool-email.png', NULL, NULL, NULL,
+  ('pm1000026-s49', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/49-admin-devtool-email.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin devtool email", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 49),
-  ('pm1000026-s50', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/50-admin-devtool-email-templates.png', NULL, NULL, NULL,
+  ('pm1000026-s50', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/50-admin-devtool-email-templates.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin devtool email templates", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 50),
-  ('pm1000026-s51', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/51-admin-devtool-utm.png', NULL, NULL, NULL,
+  ('pm1000026-s51', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/51-admin-devtool-utm.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin devtool utm", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 51),
-  ('pm1000026-s52', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/52-admin-devtool-og-preview.png', NULL, NULL, NULL,
+  ('pm1000026-s52', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/52-admin-devtool-og-preview.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin devtool og preview", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 52),
-  ('pm1000026-s53', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/53-admin-marketing-growth.png', NULL, NULL, NULL,
+  ('pm1000026-s53', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/53-admin-marketing-growth.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin marketing growth", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 53),
-  ('pm1000026-s54', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/54-admin-marketing-retention.png', NULL, NULL, NULL,
+  ('pm1000026-s54', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/54-admin-marketing-retention.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin marketing retention", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 54),
-  ('pm1000026-s55', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/55-admin-marketing-emails.png', NULL, NULL, NULL,
+  ('pm1000026-s55', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/55-admin-marketing-emails.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin marketing emails", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 55),
-  ('pm1000026-s56', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/56-admin-marketing-experiments.png', NULL, NULL, NULL,
+  ('pm1000026-s56', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/56-admin-marketing-experiments.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin marketing experiments", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 56),
-  ('pm1000026-s57', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', '/assets/v4/fair-pay/57-admin-user-journey.png', NULL, NULL, NULL,
+  ('pm1000026-s57', 'p1000026-0000-4000-8000-000000000026', 'block', 'pb1000026-gallery', 'image', 'https://puoxwtvjchihwjgnstpg.supabase.co/storage/v1/object/public/media/portfolio/v4/fair-pay/57-admin-user-journey.png', NULL, NULL, NULL,
   '{"en": "FairPay screen: admin user journey", "vi": ""}'::jsonb, '{"en": "", "vi": ""}'::jsonb,
   1440, 900, 'still', 57);
 

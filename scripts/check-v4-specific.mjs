@@ -33,7 +33,7 @@ async function checkFolder(folder) {
 }
 
 async function main() {
-  const folders = ['crypto-quest', 'mugen-horror', 'matching-casino', 'pino-racing', 'site', 'fire-fire-fire', 'the-brave', 'ffats', 'fitness-scheduler', 'home-with-grandma', 'doggy-movement', 'toilet-tap-tap', 'hunting-animal'];
+  const folders = ['crypto-quest', 'mugen-horror', 'matching-casino', 'pino-racing', 'site', 'fire-fire-fire', 'the-brave', 'ffats', 'fitness-scheduler', 'home-with-grandma', 'doggy-movement', 'toilet-tap-tap', 'hunting-animal', 'fair-pay'];
   for (const f of folders) await checkFolder(f);
 }
 

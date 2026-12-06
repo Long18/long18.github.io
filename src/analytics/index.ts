@@ -1,5 +1,5 @@
 export * from './consent-gate'
-export * from './consent-bypass-probe'
+export * from './consent-bypass'
 export * from './consent-enforcement'
 export * from './pseudonym'
 export * from './anonymous-telemetry'

@@ -1,6 +1,8 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { createStageBed, bedFrequency } from '../../../src/engine/audio/stage-bed';
 import { getStageBed, BED_STAGE_IDS } from '../../../src/engine/audio/beds';
+import { createAudioGraph } from '../../../src/engine/audio/audio-graph';
+import { createDucking } from '../../../src/engine/audio/ducking';
 import type { ExperienceSnapshot } from '../../../src/engine/core/snapshot';
 
 const baseSnapshot: ExperienceSnapshot = {
@@ -19,6 +21,13 @@ const baseSnapshot: ExperienceSnapshot = {
   sceneTone: 'dark',
   scrollVelocity: 0,
 };
+
+/** Create a minimal ducking controller for testing. */
+function createTestDucking() {
+  const graph = createAudioGraph();
+  graph.unlock();
+  return { ducking: createDucking(graph), graph };
+}
 
 describe('StageBed definitions', () => {
   it('has a bed definition for each stage 1-5', () => {
@@ -73,13 +82,17 @@ describe('StageBed definitions', () => {
 
 describe('createStageBed', () => {
   let bed: ReturnType<typeof createStageBed>;
+  let testDucking: ReturnType<typeof createTestDucking>;
 
   beforeEach(() => {
-    bed = createStageBed();
+    testDucking = createTestDucking();
+    bed = createStageBed(testDucking.ducking);
   });
 
   afterEach(() => {
     bed.stop();
+    testDucking.ducking.stop();
+    testDucking.graph.stop();
   });
 
   it('unlock initialises AudioGraph', () => {

@@ -1,4 +1,3 @@
-// @ts-expect-error node:fs stays out of the DOM lib used by the app
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DURATIONS } from "../../src/motion/durations";

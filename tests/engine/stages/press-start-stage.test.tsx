@@ -1,4 +1,3 @@
-// @ts-expect-error node:fs stays out of the DOM lib used by the app
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';

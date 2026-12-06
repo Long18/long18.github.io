@@ -7,7 +7,7 @@ import {
   clearRejectedTrackerCookies,
   trackerCookieNamesToClear,
   FIRST_PARTY_TRACKER_KEYS,
-} from '../../src/analytics/consent-bypass-probe'
+} from '../../src/analytics/consent-bypass'
 
 describe('consent-bypass-probe', () => {
   beforeEach(() => {

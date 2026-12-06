@@ -1,0 +1,1 @@
+export { anonymousTelemetry } from './manager'

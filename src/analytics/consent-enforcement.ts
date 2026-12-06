@@ -3,7 +3,7 @@ import {
   type ConsentChoices,
   type ConsentState,
 } from './consent-gate'
-import { clearRejectedTrackerCookies } from './consent-bypass-probe'
+import { clearRejectedTrackerCookies } from './consent-bypass'
 import { anonymousTelemetry } from './anonymous-telemetry'
 import { journeyTracking } from './journey-tracking/manager'
 

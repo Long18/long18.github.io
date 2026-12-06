@@ -148,7 +148,7 @@ describe('DuckingController with custom config', () => {
 
   it('uses custom attack time', () => {
     const ducking = createDucking(graph, { attackTime: 0.1 });
-    const bedGain = ducking.getBedGain();
+    ducking.getBedGain(); // ensure bedGain exists
     ducking.startDuck();
     // With longer attack, the gain should not reach target immediately
     // We can't easily test the exact ramp, but we verify it starts
@@ -195,6 +195,7 @@ describe('DuckingController integration with AudioGraph', () => {
     // We can't directly inspect connections, but we can verify the nodes exist
     expect(graph.direct).toBeInstanceOf(GainNode);
     expect(graph.muffle.input).toBeInstanceOf(GainNode);
+    void bedGain; // suppress unused warning
   });
 
   it('route switching does not break ducking', () => {

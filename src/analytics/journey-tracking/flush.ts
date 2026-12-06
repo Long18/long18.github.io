@@ -20,7 +20,7 @@ export async function sendTrackingEventsWithSplitRetry(
       const result = await sendBatch(currentBatch)
       dropped.push(...result.dropped)
       break
-    } catch (error) {
+    } catch {
       if (currentBatch.length === 1) {
         dropped.push(currentBatch[0])
         break

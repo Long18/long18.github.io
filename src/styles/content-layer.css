@@ -30,6 +30,20 @@
 
 .stage-title__text {
   min-width: 0;
+  position: relative;
+}
+
+/* Glitch band overlays for the recede effect (D38-4). */
+.glitch-band {
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch-band {
+    display: none;
+  }
 }
 
 .stage-title__kicker,

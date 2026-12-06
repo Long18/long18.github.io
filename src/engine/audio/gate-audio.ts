@@ -2,7 +2,7 @@
 
 import type { AudioGraph } from './audio-graph';
 import { createLoaderChime, type LoaderChime } from './loader-chime';
-import { createDucking, type DuckingController } from './ducking';
+import type { DuckingController } from './ducking';
 import type { ExperienceSnapshot } from '../core/snapshot';
 
 /** Configuration for the gate drawing sound. */

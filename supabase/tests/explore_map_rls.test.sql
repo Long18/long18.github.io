@@ -13,10 +13,10 @@ VALUES (:'owner_id'::uuid);
 INSERT INTO public.category (id, slug, label, sort, published)
 VALUES ('cat-pub', 'game', '{"en": "Game"}'::jsonb, 1, true);
 
-INSERT INTO public.project (id, slug, title, headline, category_id, engine, started_on, published, sort)
+INSERT INTO public.project (id, slug, title, headline, category_id, engine, started_on, published, featured, sort)
 VALUES
-  ('proj-pub', 'published-app', 'Published App', '{"en": "Headline"}'::jsonb, 'cat-pub', 'unity', '2024-01', true, 1),
-  ('proj-draft', 'draft-app', 'Draft App', '{"en": "Hidden"}'::jsonb, 'cat-pub', 'unity', '2024-01', false, 2);
+  ('proj-pub', 'published-app', 'Published App', '{"en": "Headline"}'::jsonb, 'cat-pub', 'unity', '2024-01', true, false, 1),
+  ('proj-draft', 'draft-app', 'Draft App', '{"en": "Hidden"}'::jsonb, 'cat-pub', 'unity', '2024-01', false, false, 2);
 
 INSERT INTO public.explore_map (id, zones, roads, props, published)
 VALUES ('main', '[]'::jsonb, '[]'::jsonb, '[]'::jsonb, true);

@@ -47,8 +47,6 @@ function dbToGain(db: number): number {
 /** Create the ducking controller. */
 export function createDucking(graph: AudioGraph, config: Partial<DuckingConfig> = {}) {
   const fullConfig: DuckingConfig = { ...DEFAULT_DUCKING_CONFIG, ...config };
-  const duckGainLinear = dbToGain(fullConfig.duckDepthDb);
-  const floorGain = Math.max(fullConfig.minGain, duckGainLinear);
 
   const state: DuckingState = {
     config: fullConfig,

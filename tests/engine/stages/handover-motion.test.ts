@@ -95,3 +95,24 @@ describe('depthOffset', () => {
     expect(depthOffset(100, 900, 0.2)).toBeCloseTo(2 * depthOffset(100, 900, 0.1));
   });
 });
+
+describe('titleOpacity', () => {
+  it('stays at 1 during early recede, then fades after 0.5', () => {
+    expect(motionVars({ index: 1, rise: 0, recede: 0 })['--title-opacity']).toBe(1);
+    expect(motionVars({ index: 1, rise: 0, recede: 0.25 })['--title-opacity']).toBe(1);
+    expect(motionVars({ index: 1, rise: 0, recede: 0.5 })['--title-opacity']).toBe(1);
+    expect(motionVars({ index: 1, rise: 0, recede: 0.75 })['--title-opacity']).toBeCloseTo(0.5);
+    expect(motionVars({ index: 1, rise: 0, recede: 1 })['--title-opacity']).toBe(0);
+  });
+  it('follows cover veil during rise', () => {
+    // At rise=1, cover-veil=1 (clamped), title-opacity=0
+    expect(motionVars({ index: 1, rise: 1, recede: 0 })['--title-opacity']).toBe(0);
+    // At rise=0.5, cover-veil=0.8, title-opacity=0.2
+    expect(motionVars({ index: 1, rise: 0.5, recede: 0 })['--title-opacity']).toBeCloseTo(0.2);
+    // At rise=0, cover-veil=0, title-opacity=1
+    expect(motionVars({ index: 1, rise: 0, recede: 0 })['--title-opacity']).toBe(1);
+  });
+  it('is 1 at rest', () => {
+    expect(motionVars(createMotion())['--title-opacity']).toBe(1);
+  });
+});

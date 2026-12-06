@@ -1,32 +1,27 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 import { readConsentState, writeConsentState, hasConsentChoice } from '../../analytics/consent-gate'
 import { CONSENT_CATEGORIES } from '../../analytics/consent-gate'
 import { translate } from '../../i18n/messages'
 
-export function ConsentBanner() {
-  const [visible, setVisible] = useState(false)
-  const [customizeOpen, setCustomizeOpen] = useState(false)
-  const [choices, setChoices] = useState<{ preferences: boolean; experience: boolean; marketing: boolean }>({
-    preferences: true,
-    experience: false,
-    marketing: false,
-  })
+function getInitialVisible(): boolean {
+  return !hasConsentChoice()
+}
 
-  useEffect(() => {
-    if (!hasConsentChoice()) {
-      setVisible(true)
-    } else {
-      const state = readConsentState()
-      if (state) {
-        setChoices({
-          preferences: state.preferences === 'accepted',
-          experience: state.experience === 'accepted',
-          marketing: state.marketing === 'accepted',
-        })
-      }
-    }
-  }, [])
+function getInitialChoices(): { preferences: boolean; experience: boolean; marketing: boolean } {
+  const state = readConsentState()
+  if (!state) return { preferences: true, experience: false, marketing: false }
+  return {
+    preferences: state.preferences === 'accepted',
+    experience: state.experience === 'accepted',
+    marketing: state.marketing === 'accepted',
+  }
+}
+
+export function ConsentBanner() {
+  const [visible, setVisible] = useState(getInitialVisible)
+  const [customizeOpen, setCustomizeOpen] = useState(false)
+  const [choices, setChoices] = useState(getInitialChoices)
 
   const handleAcceptAll = () => {
     const nextChoices = { preferences: true, experience: true, marketing: true }

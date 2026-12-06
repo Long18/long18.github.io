@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { globSync } from 'glob'
-import { findHardcodedTrackers, TRACKER_HOSTS } from '../../src/analytics/consent-bypass-probe'
+import { findHardcodedTrackers, TRACKER_HOSTS } from '../../src/analytics/consent-bypass'
 
 describe('Consent bypass audit', () => {
   /** Scans source files for tracker hosts that lack consent gate markers. */

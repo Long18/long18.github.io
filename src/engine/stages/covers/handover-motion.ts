@@ -59,14 +59,21 @@ export function stepMotion(motion: Motion, input: MotionInput, dt: number): Moti
 }
 
 /** Resting values: nothing recedes, no veil, no drift. */
-export const MOTION_REST: StageVars = { '--cover-veil': 0, '--recul': 1, '--drift': 0 };
+export const MOTION_REST: StageVars = { '--cover-veil': 0, '--recul': 1, '--drift': 0, '--title-opacity': 1 };
 
 /** Pure: the CSS variables for `motion`. Elements converge on the centre while the scene recedes, then settle from outside as the next one rises. */
 export function motionVars(motion: Motion): StageVars {
   const depth = Math.max(motion.recede, motion.rise);
+  const coverVeil = Math.max(motion.recede, Math.min(1, motion.rise * VEIL_GAIN));
+  // Title opacity: during recede, stay fully visible until cover-veil > 0.5, then fade.
+  // During rise, follow the cover veil (the title has already receded).
+  const titleOpacity = motion.recede > 0
+    ? (motion.recede <= 0.5 ? 1 : 2 * (1 - motion.recede))
+    : 1 - coverVeil;
   return {
-    '--cover-veil': Math.max(motion.recede, Math.min(1, motion.rise * VEIL_GAIN)),
+    '--cover-veil': coverVeil,
     '--recul': 1 - (1 - RECUL_MIN) * smooth(depth),
     '--drift': smooth(motion.recede) - smooth(motion.rise),
+    '--title-opacity': titleOpacity,
   };
 }

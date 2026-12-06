@@ -15,7 +15,10 @@ const SKIP = new Set(['/assets/resume/William_Resume.pdf']);
 
 const out = src.replaceAll(/'(\/assets\/[^']+)'/g, (_m, assetPath) => {
   if (SKIP.has(assetPath)) return `'${assetPath}'`;
-  const suffix = assetPath.replace(/^\/assets\//, '');
+  // For v4 assets under /assets/v4/, strip /assets/v4/ to avoid double v4/ in URL
+  const suffix = assetPath.startsWith('/assets/v4/')
+    ? assetPath.replace(/^\/assets\/v4\//, '')
+    : assetPath.replace(/^\/assets\//, '');
   const url = `${BASE}/${suffix}`;
   return `'${url}'`;
 });
