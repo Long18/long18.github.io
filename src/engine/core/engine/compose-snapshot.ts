@@ -29,6 +29,7 @@ export type SnapshotComposeCtx = {
   machine: HandoverMachine;
   gateHolding: boolean;
   soundOn: boolean;
+  audioOff: boolean;
   idleHint: IdleHintCue;
 };
 
@@ -118,6 +119,7 @@ export function composeEngineSnapshot(ctx: SnapshotComposeCtx): EngineSnapshot {
     hint: resolveHint(ctx, phase, local, holdGateActive, segment?.kind),
     tier: ctx.quality.tier(),
     soundOn: ctx.soundOn,
+    audioOff: ctx.audioOff,
     sceneTone: tone,
   };
 }

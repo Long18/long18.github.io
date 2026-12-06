@@ -13,6 +13,17 @@
       try {
         if (sessionStorage.getItem('portfolio.loaded:v1')) document.documentElement.dataset.fast = '';
       } catch (e) {}
+      /* Cross-document View Transitions fallback detection.
+       * Runs before hydration to apply .no-cross-doc-vt class for fade fallback in Safari/Firefox. */
+      (function () {
+        if (typeof window === 'undefined') return;
+        // Cross-document VT requires pageswap event and @view-transition navigation (Chrome 125+, Edge 125+).
+        // Safari 18+ and Firefox 133+ support same-document VT (document.startViewTransition) but not cross-document.
+        var supportsCrossDocVT = 'PageSwapEvent' in window && 'startViewTransition' in document;
+        if (!supportsCrossDocVT) {
+          document.documentElement.classList.add('no-cross-doc-vt');
+        }
+      })();
     </script>
     <style>
       html[data-fast] #fp-backdrop__counter {

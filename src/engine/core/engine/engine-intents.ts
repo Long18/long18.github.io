@@ -31,6 +31,7 @@ export type IntentBindings = {
   advanceGate: () => void;
   setGateHolding: (holding: boolean) => void;
   setSoundOn: (on: boolean) => void;
+  setAudioOff: (on: boolean) => void;
   publish: () => void;
 };
 
@@ -47,6 +48,7 @@ export function createEngineIntents(bind: IntentBindings) {
     advanceGate,
     setGateHolding,
     setSoundOn,
+    setAudioOff,
     publish,
   } = bind;
 
@@ -97,7 +99,6 @@ export function createEngineIntents(bind: IntentBindings) {
       const stroke = ensureStroke(gate);
       const accepted = stroke.end();
       if (accepted) {
-        gate.strokeChime = true;
         advanceGate();
       }
       publish();
@@ -146,6 +147,10 @@ export function createEngineIntents(bind: IntentBindings) {
     },
     setSound: (on: boolean) => {
       setSoundOn(on);
+      publish();
+    },
+    setAudioOff: (on: boolean) => {
+      setAudioOff(on);
       publish();
     },
     frameKept: () => {

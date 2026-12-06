@@ -46,3 +46,8 @@ CLAUDE.local.md
 
 # Unity builds served from Storage (scripts/upload-games-to-storage.mjs)
 /Games/
+
+# Large assets served from Supabase Storage
+public/assets/apk/
+public/assets/videos/
+public/assets/zip/

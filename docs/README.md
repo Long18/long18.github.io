@@ -14,6 +14,7 @@ This folder holds what is planned and what is verified for portfolio v4. Documen
 | [features/](features/README.md) | One folder per feature |
 | [design/](design/README.md) | Design contract, tokens, rules, motion |
 | [assets/](assets/README.md) | Pipeline and manifest |
+| [analytics/](analytics/README.md) | Consent, telemetry tiers, compliance CI |
 | [operations/](operations/README.md) | Deployment, performance, search, greenfield salvage |
 | [learning/](learning/README.md) | Lessons in Vietnamese |
 | [orchestration/](orchestration/README.md) | Orchestrator brief, worker briefs, METRICS reports |

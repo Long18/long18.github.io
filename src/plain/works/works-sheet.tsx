@@ -48,8 +48,8 @@ export function WorksSheet({
             {project.summary && project.summary !== project.headline ? <p>{project.summary}</p> : null}
             {project.highlights.length ? (
               <ul className="cards">
-                {project.highlights.map((highlight) => (
-                  <li key={highlight.title}>
+                {project.highlights.map((highlight, index) => (
+                  <li key={index}>
                     <strong>{highlight.title}</strong>
                     {highlight.text}
                   </li>

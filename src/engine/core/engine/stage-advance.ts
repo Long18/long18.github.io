@@ -57,7 +57,13 @@ export function resetHold(state: GateAdvanceState): void {
 export const OPENING_GATE_ID = 'press-start';
 
 export function ensureStroke(state: GateAdvanceState): CircleStroke {
-  if (!state.stroke) state.stroke = createCircleStroke();
+  if (!state.stroke) {
+    state.stroke = createCircleStroke({
+      onAccept: () => {
+        state.strokeChime = true;
+      },
+    });
+  }
   return state.stroke;
 }
 

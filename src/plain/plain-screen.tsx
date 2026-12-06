@@ -7,10 +7,12 @@ import { matchPlainPage } from './plain-page-list';
 import { applyConsentEnforcementFromState } from '../analytics/consent-enforcement';
 import { readConsentState } from '../analytics/consent-gate';
 import { mountConsentClient } from '../panels/consent';
+import { readStoredLocale } from '../i18n';
 import '../styles/plain.css';
 
 export function PlainScreen({ pathname }: { pathname: string }) {
-  const page = matchPlainPage(pathname, loadSnapshot('en'));
+  const storedLocale = readStoredLocale();
+  const page = matchPlainPage(pathname, loadSnapshot(storedLocale));
   useProjectFlight();
   useEffect(() => {
     // Initialize consent enforcement and mount consent banner for plain mode

@@ -40,6 +40,8 @@ export class Experience {
   private viewportHeightPx: number;
   private activeIndex = 0;
   private soundOn = true;
+  private audioOff = false;
+  private strokeAccepted = false;
   private paused = false;
   private openingHolding = false;
   private stageHolding = false;
@@ -47,7 +49,11 @@ export class Experience {
   private stillMs = 0;
   private scrolled = false;
   private phase: Phase = 'loading';
-  private readonly stroke: CircleStroke = createCircleStroke();
+  private readonly stroke: CircleStroke = createCircleStroke({
+    onAccept: () => {
+      this.strokeAccepted = true;
+    },
+  });
   private readonly tier: QualityTier;
 
   constructor(tier: QualityTier = 'high', options: ExperienceOptions | boolean = {}) {
@@ -92,6 +98,7 @@ export class Experience {
         syncScrollClamp: () => this.syncScrollClamp(),
         onStageMaybeChanged: () => this.onStageMaybeChanged(),
         setSound: (on) => { this.soundOn = on; },
+        setAudioOff: (on) => { this.audioOff = on; },
         setPaused: (on) => { this.paused = on; },
         sceneReady: () => this.boot.done(BOOT_STAGE_HOST),
         loadAdd: (id, weight, group) => this.boot.register(id, { weight, group }),
@@ -149,6 +156,8 @@ export class Experience {
       openingHolding: this.openingHolding,
       stageHolding: this.stageHolding,
     });
+    const strokeAccepted = this.strokeAccepted;
+    this.strokeAccepted = false;
     return buildExperienceSnapshot({
       phase: this.phase,
       narrow: this.narrow,
@@ -162,10 +171,12 @@ export class Experience {
       holdProgress,
       holding,
       cover: segment.cover,
+      strokeAccepted,
       stillMs: this.stillMs,
       scrolled: this.scrolled,
       tier: this.tier,
       soundOn: this.soundOn,
+      audioOff: this.audioOff,
       scrollVelocity: this.scroll.velocity,
     });
   }
@@ -191,7 +202,7 @@ export class Experience {
   }
 
   private passGate(): void {
-    ({ phase: this.phase, openingHolding: this.openingHolding, stillMs: this.stillMs } =
+    ({ phase: this.phase, openingHolding: this.openingHolding, stillMs: this.stillMs, strokeAccepted: this.strokeAccepted } =
       passOpeningGate(this.stroke, this.openingHold));
   }
 }

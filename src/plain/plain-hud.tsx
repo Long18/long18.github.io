@@ -5,6 +5,7 @@ import type { ResolvedProfile } from '../content/snapshot/snapshot-types';
 import { DockView, type DockMenuId } from '../hud/dock-view';
 import { translate } from '../i18n/messages';
 import { alternatePath, type PlainPage } from './plain-page-list';
+import { writeStoredLocale } from '../i18n';
 import '../styles/zero-page-hud.css';
 
 /**
@@ -14,6 +15,12 @@ import '../styles/zero-page-hud.css';
 export function PlainHud({ page, profile }: { page: PlainPage; profile: ResolvedProfile }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { locale } = page;
+  const nextLocale = locale === 'vi' ? 'en' : 'vi';
+  const handleLanguageSwitch = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    writeStoredLocale(nextLocale);
+    window.location.href = alternatePath(page);
+  };
   return (
     <div className="hud plain-hud" data-state={menuOpen ? 'menu' : 'running'}>
       <div className="hud__top-left">
@@ -27,6 +34,7 @@ export function PlainHud({ page, profile }: { page: PlainPage; profile: Resolved
           className="hud-pill ink-pill plain-hud__language"
           href={alternatePath(page)}
           aria-label={translate(locale, locale === 'en' ? 'hud.language.ariaEn' : 'hud.language.ariaVi')}
+          onClick={handleLanguageSwitch}
         >
           {translate(locale, locale === 'en' ? 'hud.language.current.en' : 'hud.language.current.vi')}{' '}
           <span className="hud-pill__muted">

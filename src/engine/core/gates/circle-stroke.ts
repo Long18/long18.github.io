@@ -88,9 +88,17 @@ export type CircleStroke = {
   speed: () => number;
 };
 
+export type CircleStrokeOptions = {
+  config?: CircleStrokeConfig;
+  /** Called once when the stroke is accepted (end() returns true). */
+  onAccept?: () => void;
+};
+
 export function createCircleStroke(
-  config: CircleStrokeConfig = DEFAULT_CIRCLE_STROKE_CONFIG,
+  options: CircleStrokeOptions = {},
 ): CircleStroke {
+  const config = options.config ?? DEFAULT_CIRCLE_STROKE_CONFIG;
+  const onAccept = options.onAccept;
   const samples: StrokeSample[] = [];
   let active = false;
   let lastSpeed = 0;
@@ -133,6 +141,7 @@ export function createCircleStroke(
     end() {
       const ok = this.matches();
       reset();
+      if (ok && onAccept) onAccept();
       return ok;
     },
     reset,

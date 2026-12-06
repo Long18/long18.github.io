@@ -45,10 +45,11 @@ export function ensureStageEndHold(
 export function passOpeningGate(
   stroke: CircleStroke,
   openingHold: HoldTimeline,
-): { phase: Phase; openingHolding: boolean; stillMs: number } {
+): { phase: Phase; openingHolding: boolean; stillMs: number; strokeAccepted: boolean } {
+  const strokeAccepted = stroke.end();
   stroke.reset();
   openingHold.reset();
-  return { phase: 'running', openingHolding: false, stillMs: 0 };
+  return { phase: 'running', openingHolding: false, stillMs: 0, strokeAccepted };
 }
 export function tickBootDisplay(
   display: LoadingDisplay,
@@ -69,7 +70,9 @@ export function sampleGateStroke(stroke: CircleStroke, phase: Phase, x: number, 
 
 /** Ends the stroke; true when it completed the circle, otherwise the stroke restarts. */
 export function endGateStroke(stroke: CircleStroke, phase: Phase): boolean {
-  if (phase === 'gate' && stroke.matches()) return true;
-  stroke.reset();
-  return false;
+  if (phase !== 'gate') {
+    stroke.reset();
+    return false;
+  }
+  return stroke.end();
 }

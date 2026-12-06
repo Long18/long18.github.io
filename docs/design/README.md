@@ -6,6 +6,7 @@ Status: Planned
 |---|---|
 | [design-system/](design-system/README.md) | Tokens and interface rules |
 | [motion/](motion/README.md) | Motion inventory |
+| [typography/](typography/README.md) | Font licence decisions |
 | [stages-redesign.md](stages-redesign.md) | Ink-on-paper SVG/DOM stages, loader and shared look (planned) |
 | [stages-redesign-plan.md](stages-redesign-plan.md) | Task plan for that redesign |
 

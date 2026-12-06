@@ -15,10 +15,12 @@ export function buildExperienceSnapshot(fields: {
   holdProgress: number;
   holding: boolean;
   cover: string | null;
+  strokeAccepted: boolean;
   stillMs: number;
   scrolled: boolean;
   tier: QualityTier;
   soundOn: boolean;
+  audioOff: boolean;
   scrollVelocity: number;
 }): ExperienceSnapshot {
   const total = timelineLength(fields.narrow);
@@ -28,6 +30,7 @@ export function buildExperienceSnapshot(fields: {
     fields.cover,
     fields.holdProgress,
     fields.holding,
+    fields.strokeAccepted,
   );
   return {
     phase: fields.phase,
@@ -41,6 +44,7 @@ export function buildExperienceSnapshot(fields: {
     hint: idleHintKind(fields.phase, fields.gateShown, fields.stillMs, fields.scrolled),
     tier: fields.tier,
     soundOn: fields.soundOn,
+    audioOff: fields.audioOff,
     sceneTone: fields.sceneTone,
     scrollVelocity: fields.scrollVelocity,
   };

@@ -9,6 +9,7 @@ export type IntentHandlers = {
   next: () => void;
   jumpTo: (stageId: string) => void;
   setSound: (on: boolean) => void;
+  setAudioOff: (on: boolean) => void;
   pause: () => void;
   resume: () => void;
   scrollToLocal: (stageId: string, t: number) => void;
@@ -22,6 +23,8 @@ export function dispatchIntent(intent: EngineIntent, on: IntentHandlers): void {
       return on.jumpTo(intent.stageId);
     case 'setSound':
       return on.setSound(intent.on);
+    case 'setAudioOff':
+      return on.setAudioOff(intent.on);
     case 'holdStart':
     case 'holdEnd':
       return on[intent.type]();

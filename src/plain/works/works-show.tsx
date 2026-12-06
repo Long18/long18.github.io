@@ -23,8 +23,8 @@ export function WorksShow({ item, text }: { item: WorksItem; text: WorksText }) 
         </p>
         <h2>{project.headline}</h2>
         <p className="show__tags label">
-          {item.tags.map((tag) => (
-            <span key={tag}>#{tag}</span>
+          {item.tags.map((tag, index) => (
+            <span key={index}>#{tag}</span>
           ))}
         </p>
       </header>
@@ -49,8 +49,8 @@ export function WorksShow({ item, text }: { item: WorksItem; text: WorksText }) 
       </div>
       {project.highlights.length ? (
         <ul className="cards show__cards">
-          {project.highlights.map((highlight) => (
-            <li key={highlight.title}>
+          {project.highlights.map((highlight, index) => (
+            <li key={index}>
               <strong>{highlight.title}</strong>
               {highlight.text}
             </li>

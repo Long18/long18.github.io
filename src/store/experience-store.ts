@@ -5,6 +5,7 @@ import { resolveInitialQuality } from '../engine/core/quality/quality-manager';
 import type { ExperienceSnapshot, Intent, QualityTier } from '../engine/core/snapshot';
 
 const LOADED_KEY = 'portfolio.loaded:v1';
+const LOCALE_KEY = 'portfolio.locale';
 
 function readFastVisit(): boolean {
   try {
@@ -22,6 +23,26 @@ function markLoaded(): void {
     sessionStorage.setItem(LOADED_KEY, '1');
   } catch {
     /* private mode */
+  }
+}
+
+function readStoredLocale(): 'en' | 'vi' {
+  if (typeof window === 'undefined') return 'en';
+  try {
+    const stored = localStorage.getItem(LOCALE_KEY);
+    if (stored === 'en' || stored === 'vi') return stored;
+  } catch {
+    // private mode or localStorage unavailable
+  }
+  return 'en';
+}
+
+function writeStoredLocale(locale: 'en' | 'vi'): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(LOCALE_KEY, locale);
+  } catch {
+    // private mode or localStorage unavailable
   }
 }
 
@@ -78,7 +99,7 @@ if (typeof window !== 'undefined') {
 
 export const useExperienceStore = create<ExperienceState>((set) => ({
   snapshot: engine.snapshot(),
-  locale: 'en',
+  locale: readStoredLocale(),
   menuOpen: false,
   send: (intent) => {
     const wasLoading = useExperienceStore.getState().snapshot.phase === 'loading';
@@ -87,7 +108,10 @@ export const useExperienceStore = create<ExperienceState>((set) => ({
     if (wasLoading && snapshot.phase !== 'loading') markLoaded();
     set({ snapshot });
   },
-  setLocale: (locale) => set({ locale }),
+  setLocale: (locale) => {
+    writeStoredLocale(locale);
+    set({ locale });
+  },
   toggleMenu: () => set((state) => ({ menuOpen: !state.menuOpen })),
   closeMenu: () => set({ menuOpen: false }),
   step: (dtMs) => {

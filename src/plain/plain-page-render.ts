@@ -5,30 +5,38 @@ import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
 import { PlainDocument } from './plain-document';
 import type { PlainPage } from './plain-page-list';
 import { SITE_ORIGIN } from './seo/site-origin';
+import { translate, fill } from '../i18n/messages';
 
 function meta(page: PlainPage, snapshot: ContentSnapshot) {
+  const { locale } = page;
   if (page.routeId === 'project') {
     const project = snapshot.projects.find((row) => row.slug === page.slug);
+    const summary = project?.summary || project?.headline || snapshot.profile.statement;
     return {
-      title: `${project?.title ?? 'Project'} · ${snapshot.profile.display_name}`,
-      description: project?.summary || project?.headline || snapshot.profile.statement,
+      title: fill(translate(locale, 'plain.project.title'), {
+        projectTitle: project?.title ?? 'Project',
+        displayName: snapshot.profile.display_name,
+      }),
+      description: fill(translate(locale, 'plain.project.description'), {
+        projectSummary: summary,
+      }),
     };
   }
   if (page.routeId === 'projects') {
     return {
-      title: `Projects · ${snapshot.profile.display_name}`,
-      description: snapshot.profile.statement,
+      title: translate(locale, 'plain.projects.title'),
+      description: translate(locale, 'plain.projects.description'),
     };
   }
   if (page.routeId === 'versions') {
     return {
-      title: `Earlier versions · ${snapshot.profile.display_name}`,
-      description: snapshot.profile.statement,
+      title: translate(locale, 'plain.versions.title'),
+      description: translate(locale, 'plain.versions.description'),
     };
   }
   return {
-    title: `${snapshot.profile.full_name} · ${snapshot.profile.role}`,
-    description: snapshot.profile.statement,
+    title: translate(locale, 'plain.about.title'),
+    description: translate(locale, 'plain.about.description'),
   };
 }
 

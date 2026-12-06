@@ -19,8 +19,9 @@ export function gateSnapshotForPhase(
   cover: string | null,
   holdProgress: number,
   holding: boolean,
+  strokeAccepted: boolean,
 ) {
-  const base = { holdProgress, holding };
+  const base = { holdProgress, holding, strokeAccepted };
   if (phase === 'gate') return { shown: true, ...base, cover: 'paper' as const };
   if (!gateShown) return null;
   return { shown: true, ...base, cover };

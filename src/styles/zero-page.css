@@ -182,6 +182,40 @@ body:has(.plain.zero)::after {
   }
 }
 
+/* ---------- ink surface overrides for dark scene pages (M6-5) ----------
+   .ink-card and .ink-pill are designed for light/paper surfaces.
+   Within the dark scene (.plain.zero), force them to the dark aesthetic:
+   dark semi-transparent backgrounds, subtle paper borders, paper text. */
+.plain.zero .ink-card,
+.plain.zero .ink-photo {
+  background: color-mix(in srgb, black 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, black 80%, transparent);
+  color: var(--color-paper);
+}
+
+.plain.zero .ink-pill {
+  background: color-mix(in srgb, black 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, black 80%, transparent);
+  color: var(--color-paper);
+}
+
+.plain.zero .ink-pill[data-pressed],
+.plain.zero .ink-pill:active {
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, black 80%, transparent);
+  transform: translate(2px, 2px);
+}
+
+.plain.zero .ink-meter {
+  background: color-mix(in srgb, black 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
+}
+
+.plain.zero .ink-label {
+  color: var(--accent-quest);
+}
+
 @media (prefers-reduced-motion: reduce) {
   body:has(.plain.zero)::before { animation: none; }
 }

@@ -49,8 +49,8 @@ export function WorksDeckCard({
           <p>{project.headline}</p>
           {project.highlights.length ? (
             <ul>
-              {project.highlights.map((highlight) => (
-                <li key={highlight.title}>{highlight.title}</li>
+              {project.highlights.map((highlight, index) => (
+                <li key={index}>{highlight.title}</li>
               ))}
             </ul>
           ) : null}

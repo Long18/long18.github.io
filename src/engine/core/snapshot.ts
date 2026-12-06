@@ -8,6 +8,8 @@ export type GateSnapshot = {
   holdProgress: number;
   holding: boolean;
   cover: string | null;
+  /** True for exactly one frame when the circle stroke is accepted. */
+  strokeAccepted: boolean;
 };
 
 export type HandoverSnapshot = {
@@ -29,6 +31,7 @@ export type ExperienceSnapshot = {
   hint: HintKind | null;
   tier: QualityTier;
   soundOn: boolean;
+  audioOff: boolean;
   sceneTone: SceneTone;
   /** Smoothed scroll speed in vh per second, signed (see scroll-velocity.ts). */
   scrollVelocity: number;
@@ -43,6 +46,7 @@ export type Intent =
   | { type: 'next' }
   | { type: 'jumpTo'; stageId: string }
   | { type: 'setSound'; on: boolean }
+  | { type: 'setAudioOff'; on: boolean }
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'sceneReady' }

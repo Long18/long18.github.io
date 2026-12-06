@@ -35,6 +35,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
 
   let paused = false;
   let soundOn = false;
+  let audioOff = false;
   let gateHolding = false;
 
   const gate: GateAdvanceState = {
@@ -76,6 +77,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
     machine,
     gateHolding,
     soundOn,
+    audioOff,
     idleHint,
   });
 
@@ -159,6 +161,9 @@ export function createEngine(options: CreateEngineOptions): Engine {
     },
     setSoundOn: (on) => {
       soundOn = on;
+    },
+    setAudioOff: (on) => {
+      audioOff = on;
     },
     publish,
   });

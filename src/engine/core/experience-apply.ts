@@ -17,6 +17,7 @@ export type ApplyContext = {
   syncScrollClamp: () => void;
   onStageMaybeChanged: () => void;
   setSound: (on: boolean) => void;
+  setAudioOff: (on: boolean) => void;
   setPaused: (on: boolean) => void;
   sceneReady: () => void;
   loadAdd: (id: string, weight?: number, group?: LoadGroup) => void;
@@ -47,6 +48,9 @@ export function applyExperienceIntent(ctx: ApplyContext, intent: Intent): void {
     }
     case 'setSound':
       ctx.setSound(intent.on);
+      break;
+    case 'setAudioOff':
+      ctx.setAudioOff(intent.on);
       break;
     case 'holdStart':
       if (ctx.phase === 'gate') {

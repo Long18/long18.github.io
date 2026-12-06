@@ -53,11 +53,11 @@
   }
 }
 
-/* No View Transitions: the new page just fades in. */
-@supports not (view-transition-name: none) {
-  body {
-    animation: page-fade 300ms ease both;
-  }
+/* No cross-document View Transitions: the new page just fades in.
+ * Applied when the browser doesn't support @view-transition navigation (Safari, Firefox).
+ * Same-document View Transitions (document.startViewTransition) are handled separately in page-transition.ts. */
+.no-cross-doc-vt body {
+  animation: page-fade 300ms ease both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -65,7 +65,7 @@
     navigation: none;
   }
 
-  body {
+  .no-cross-doc-vt body {
     animation: none;
   }
 

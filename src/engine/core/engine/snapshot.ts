@@ -35,6 +35,7 @@ export type EngineSnapshot = {
   hint: EngineHint;
   tier: QualityTier;
   soundOn: boolean;
+  audioOff: boolean;
   sceneTone: SceneTone;
 };
 
@@ -47,6 +48,7 @@ export type EngineIntent =
   | { type: 'next' }
   | { type: 'jumpTo'; stageId: string }
   | { type: 'setSound'; on: boolean }
+  | { type: 'setAudioOff'; on: boolean }
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'scrollToLocal'; stageId: string; t: number };
@@ -96,6 +98,7 @@ export function snapshotChanged(
     prev.hint !== next.hint ||
     prev.tier !== next.tier ||
     prev.soundOn !== next.soundOn ||
+    prev.audioOff !== next.audioOff ||
     prev.sceneTone !== next.sceneTone
   );
 }
