@@ -1,5 +1,5 @@
-import { explorePinUvFromIndex } from '../../../../content/explore-map-pin-layout';
-import type { ExploreMapPinRow } from '../../../../content/schema/explore-map';
+import { explorePinUvFromIndex } from '@long18/content/explore-map-pin-layout';
+import type { ExploreMapPinRow } from '@long18/content/schema/explore-map';
 
 const SAME = 2e-6;
 

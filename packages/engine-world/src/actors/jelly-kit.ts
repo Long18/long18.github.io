@@ -10,9 +10,9 @@ import {
   SphereGeometry,
 } from 'three';
 
-import type { ActorColor } from '@long18/engine-world/actors';
+import type { ActorColor } from './actor-types';
 import { inkShell } from './ink-shell';
-import { SCENE_COLOURS } from '../../../styles/scene-palette';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 /** Body proportions in actor heights (1 = `ACTOR_HEIGHT_PX`): big round body, small head, stubby limbs. */
 export const JELLY = {

@@ -1,4 +1,4 @@
-import { SCENE_COLOURS as C } from '../../../../styles/scene-palette';
+import { SCENE_COLOURS as C } from '@long18/styles/scene-palette';
 
 /** Ink-on-paper palette for the Explore map; zone colours come from the data. */
 export const INK = C.inkBlack;

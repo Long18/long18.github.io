@@ -17,9 +17,14 @@
     "baseUrl": ".",
     "paths": {
       "@long18/engine-core/*": ["packages/engine-core/src/*"],
-      "@long18/engine-world/*": ["packages/engine-world/src/*"]
+      "@long18/engine-world/*": ["packages/engine-world/src/*"],
+      "@portfolio/engine-audio/*": ["packages/engine-audio/src/*"],
+      "@long18/styles/*": ["styles/*"],
+      "@long18/content/*": ["content/*"],
+      "@long18/i18n/*": ["i18n/*"],
+      "@long18/stages/*": ["src/engine/stages/*"]
     }
   },
-  "include": ["src", "tests", "packages/*/src"],
+  "include": ["src", "tests", "packages/*/src", "styles", "content", "i18n", "src/engine/stages"],
   "exclude": ["node_modules", "tests/e2e"]
 }

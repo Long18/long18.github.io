@@ -1,24 +1,15 @@
 {
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "useDefineForClassFields": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "isolatedModules": true,
-    "moduleDetection": "force",
-    "noEmit": true,
-    "jsx": "react-jsx",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@long18/engine-core/*": ["../engine-core/src/*"]
+      "@long18/engine-core/*": ["../engine-core/src/*"],
+      "@long18/styles/*": ["../../src/styles/*"],
+      "@long18/content/*": ["../../content/*"],
+      "@long18/i18n/*": ["../../i18n/*"],
+      "@long18/stages/*": ["../../src/engine/stages/*"]
     }
   },
-  "include": ["src"],
+  "include": ["src/**/*", "../../styles/**/*", "../../content/**/*", "../../i18n/**/*", "../../src/engine/stages/**/*"],
   "exclude": ["node_modules"]
 }

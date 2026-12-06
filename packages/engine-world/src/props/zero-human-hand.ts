@@ -1,8 +1,8 @@
 import { AnimationMixer, Box3, Group, MeshStandardMaterial, Vector3, type AnimationAction, type Bone, type Mesh } from 'three';
 
-import { disposeTree } from '@long18/engine-world/props';
+import { disposeTree } from './dispose-tree';
 import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero';
-import { SCENE_COLOURS } from '../../../styles/scene-palette';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 
 /**

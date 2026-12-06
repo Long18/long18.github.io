@@ -9,15 +9,15 @@ import {
   type Object3D,
 } from 'three';
 
-import { projectCoverSrc } from '../../../stages/project-cover-src';
+import { projectCoverSrc } from '@long18/stages/project-cover-src';
 import { effectiveFov } from '@long18/engine-world/camera';
 import type { WorldSet, WorldSetContext } from '@long18/engine-world/sets';
 import { buildCodeMap } from './explore-map-mesh';
 import { createExploreMaterials } from './explore-map-materials';
 import { exploreModelPublicUrl } from './explore-media-url';
 import { explorePanBridgeRef } from './explore-pan-bridge';
-import { exploreMode } from '../../../stages/explore/explore-mode';
-import { exploreOpenPinRef } from '../../../stages/explore/explore-open-pin';
+import { exploreMode } from '@long18/stages/explore/explore-mode';
+import { exploreOpenPinRef } from '@long18/stages/explore/explore-open-pin';
 import { buildExploreBuilding, disposeBuildingGeometry, type ExploreBuilding } from './explore-building';
 import { buildingKindFor } from './explore-building-geometry';
 import { exploreMapData } from './explore-map-data';

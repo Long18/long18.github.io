@@ -1,5 +1,5 @@
 import type { CameraShot } from '@long18/engine-world/camera';
-import type { Pan } from '../../../stages/explore/explore-pan';
+import type { Pan } from '@long18/stages/explore/explore-pan';
 
 export type ExplorePanBridge = {
   pan: Pan;
