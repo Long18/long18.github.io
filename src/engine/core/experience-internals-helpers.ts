@@ -3,7 +3,7 @@ import { createStageEnterHold } from './stage-enter-hold';
 import { Scroll } from './scroll/index';
 import type { ExperienceBootLoading } from './loading/experience-boot-loading';
 import type { Phase } from './snapshot';
-import { locate, type Segment, scaledLength, segmentStarts } from './segments';
+import { locate, type Segment } from './segments';
 import { scrollBounds } from './scroll-bounds';
 
 /** Ensure a stage hold exists for the segment, creating one if needed. */

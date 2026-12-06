@@ -1,5 +1,5 @@
 import { createHold, type HoldTimeline } from './gates/hold';
-import { ensureStageEndHold, onExperienceStageChanged, endGateStroke, passOpeningGate, passGateByHold, sampleGateStroke, syncExperienceScrollClamp, tickBootDisplay } from './experience-internals-helpers';
+import { ensureStageEndHold, onExperienceStageChanged, endGateStroke, passGateByHold, sampleGateStroke, syncExperienceScrollClamp, tickBootDisplay } from './experience-internals-helpers';
 import { experienceResizeScroll } from './experience-resize';
 import { locate, timelineLength } from './segments';
 import { createStageEnterHold } from './stage-enter-hold';
