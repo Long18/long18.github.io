@@ -38,7 +38,7 @@ export const MILESTONES_0_3 = [
       { name: 'Supabase migrations folder exists', type: 'dir', path: 'supabase/migrations' },
       { name: 'RLS tests exist', type: 'file', path: 'supabase/tests/explore_map_rls.test.sql' },
       { name: 'Build-time snapshot script exists', type: 'file', path: 'scripts/build-content-snapshot.mjs' },
-      { name: 'Publish Edge Function exists', type: 'file', path: 'supabase/functions/publish/index.ts' },
+      { name: 'Publish Edge Function exists', type: 'file', path: 'supabase/functions/publish-workflow/index.ts' },
       { name: 'Content schemas exist', type: 'dir', path: 'src/content/schema' },
       { name: 'Admin folder exists (lazy loaded)', type: 'dir', path: 'src/admin' },
     ],
