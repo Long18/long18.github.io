@@ -1,17 +1,29 @@
 import { useEffect } from 'react';
 
 import { createZeroSound } from '../engine/audio/zero-sound';
+import { createAudioDirector } from '../engine/audio/audio-director';
+import { createGateAudio } from '../engine/audio/gate-audio';
 import { BOOT_FONTS } from '../engine/core/loading/boot-unit-ids';
 import { attachInput } from '../engine/input/attach-input';
 import { HudRoot } from '../hud/hud-root';
 import { StageLayer } from '../panels/stage-layer';
 import { useExperienceStore } from '../store/experience-store';
 import { StageHost } from './stage-host';
+import { applyConsentEnforcementFromState } from '../analytics/consent-enforcement';
+import { readConsentState } from '../analytics/consent-gate';
+import { mountConsentClient } from '../panels/consent';
 
 export function BootApp() {
   const phase = useExperienceStore((state) => state.snapshot.phase);
   const sceneTone = useExperienceStore((state) => state.snapshot.sceneTone);
   const step = useExperienceStore((state) => state.step);
+
+  useEffect(() => {
+    // Initialize consent enforcement and mount consent banner
+    applyConsentEnforcementFromState(readConsentState())
+    const unmountConsent = mountConsentClient()
+    return unmountConsent
+  }, [])
 
   useEffect(() => {
     const send = useExperienceStore.getState().send;
@@ -43,6 +55,26 @@ export function BootApp() {
       sound.stop();
     };
   }, [step]);
+
+  useEffect(() => {
+    const director = createAudioDirector();
+    director.unlock();
+    const gateAudio = createGateAudio(director.graph);
+    const detachGate = gateAudio.attach();
+    let frame = 0;
+    const tick = () => {
+      director.sync(useExperienceStore.getState().snapshot);
+      gateAudio.sync(useExperienceStore.getState().snapshot);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      detachGate();
+      gateAudio.stop();
+      director.stop();
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.scene = sceneTone;

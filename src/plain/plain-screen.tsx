@@ -4,11 +4,20 @@ import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { PlainDocument } from './plain-document';
 import { useProjectFlight } from './use-project-flight';
 import { matchPlainPage } from './plain-page-list';
+import { applyConsentEnforcementFromState } from '../analytics/consent-enforcement';
+import { readConsentState } from '../analytics/consent-gate';
+import { mountConsentClient } from '../panels/consent';
 import '../styles/plain.css';
 
 export function PlainScreen({ pathname }: { pathname: string }) {
   const page = matchPlainPage(pathname, loadSnapshot('en'));
   useProjectFlight();
+  useEffect(() => {
+    // Initialize consent enforcement and mount consent banner for plain mode
+    applyConsentEnforcementFromState(readConsentState())
+    const unmountConsent = mountConsentClient()
+    return unmountConsent
+  }, [])
   useEffect(() => {
     const backdrop = document.getElementById('fp-backdrop');
     if (backdrop) backdrop.hidden = true;
