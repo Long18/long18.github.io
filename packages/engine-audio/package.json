@@ -1,5 +1,5 @@
 {
-  "name": "@portfolio/engine-audio",
+  "name": "@long18/engine-audio",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,5 +16,14 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@long18/engine-core": "workspace:*",
+    "web-audio-api": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.13"
   }
 }
