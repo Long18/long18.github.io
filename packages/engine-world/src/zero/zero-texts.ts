@@ -1,8 +1,8 @@
 import { Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2, type Object3D, type PerspectiveCamera, type Texture } from 'three';
 
-import { drawStageLine } from '@long18/engine-world/zero';
-import { TEXT_FRAG, TEXT_VERT } from '@long18/engine-world/zero';
-import type { TextLine } from '@long18/engine-world/zero';
+import { drawStageLine } from './zero-text-canvas';
+import { TEXT_FRAG, TEXT_VERT } from './zero-text-shader';
+import type { TextLine } from './zero-text-specs';
 
 const DEPTH = 1; // the sprites hang one unit in front of the camera
 const outExpo = (x: number) => (x >= 1 ? 1 : 1 - 2 ** (-10 * x));
@@ -13,7 +13,7 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
  * each appears over 4 s (out-expo) while the local scroll is inside its window and wipes away in 0.3 s outside it, laid out
  * by Zero's rules (reference size clamp(min(vw, vh), 1728, 3686)).
  */
-export function buildZeroTexts(specs: readonly TextLine[], lines: readonly string[], colour: string, camera: Object3D | undefined) {
+export function buildZeroTexts(specs: readonly TextLine[], lines: readonly string[], colour: number | string, camera: Object3D | undefined) {
   const root = new Group();
   root.name = 'zero-texts';
   root.position.z = -DEPTH;

@@ -2,7 +2,7 @@ import { DoubleSide, Group, MeshBasicMaterial, type Object3D, type PerspectiveCa
 
 import { buildZeroGrade } from '@long18/engine-world/zero';
 import { buildZeroRig } from '@long18/engine-world/zero';
-import { SCENE_COLOURS } from '../../../../styles/scene-palette';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 const GATE_S = 3; // Zero's `Jb`
 const LAG = 0.15; // Zero's `Qb`: the pane holds before it breaks

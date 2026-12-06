@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 
 import { stageCopy } from '../../content/stage-copy';
 import type { ContentSnapshot } from '../../content/snapshot/snapshot-types';
-import { playerData } from '../../engine/stages/player/player-data';
+import { playerData } from '@long18/stages/player/player-data';
 import { translate } from '../../i18n/messages';
 import { PlainContact } from '../plain-contact';
 import { PlainHud } from '../plain-hud';

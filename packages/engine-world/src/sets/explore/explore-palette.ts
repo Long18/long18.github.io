@@ -36,7 +36,7 @@ export const HILLS = [C.exploreHillPale, C.exploreHill, C.exploreHillDeep];
 export const PADS = [C.explorePadGreen, C.explorePadBlue];
 
 /** Pin accent per project category slug (game / web / app / tool). */
-export const CATEGORY_ACCENT: Record<string, string> = {
+export const CATEGORY_ACCENT: Record<string, number | string> = {
   game: JELLY_RED,
   web: JELLY_BLUE,
   app: JELLY_YELLOW,

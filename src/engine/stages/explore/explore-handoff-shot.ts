@@ -1,4 +1,4 @@
-import type { CameraShot } from '../../world/camera-shot';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 import { exploreCameraShot } from './explore-camera';
 import { START_ZOOM } from './explore-marker-spot';
 

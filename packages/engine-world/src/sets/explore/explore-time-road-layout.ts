@@ -1,6 +1,7 @@
 import type { Pt } from './explore-geometry';
 import { HILLTOP, curveAt } from './explore-road-curve';
 
+/** Minimal project shape needed for road layout: id, start date, and sort order. */
 export type TimedProject = { id: string; started_on: string; sort: number };
 
 /** One building beside the road: arc length `s`, ground position, the side of the road (+1 left, -1 right) and the yaw that faces it. */
@@ -22,6 +23,11 @@ const YEAR_GAP = 2.6;
 /** Oldest first: by started_on, then the higher `sort` (shown later in lists) first, then id. */
 export function oldestFirst<T extends TimedProject>(projects: readonly T[]): T[] {
   return [...projects].sort((a, b) => a.started_on.localeCompare(b.started_on) || b.sort - a.sort || a.id.localeCompare(b.id));
+}
+
+/** Narrow a project array to those with the minimal TimedProject fields. */
+export function asTimedProjects<T extends TimedProject>(projects: readonly T[]): readonly TimedProject[] {
+  return projects as readonly TimedProject[];
 }
 
 /** Arc length where the road first comes within `CLIMB` of the hilltop. */

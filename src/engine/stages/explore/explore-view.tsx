@@ -1,4 +1,4 @@
-import type { CameraShot } from '../../world/camera-shot';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 import type { StageContext } from '../stage-view';
 import { ExploreCards } from './explore-cards';
 import { ExploreMap } from './explore-map';

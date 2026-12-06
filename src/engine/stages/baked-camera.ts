@@ -1,4 +1,4 @@
-import type { CameraShot } from '../world/camera-shot';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 
 /*
  * A camera baked in one of Zero's GLB files, as keys copied into code: frame, position (x y z), quaternion (x y z w), linear.

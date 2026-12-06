@@ -1,6 +1,6 @@
 import { DoubleSide, MeshPhysicalMaterial, type Texture } from 'three';
 
-import { sceneGlsl } from '../../../../styles/scene-rgb';
+import { sceneGlsl } from '@long18/styles/scene-rgb';
 
 /*
  * Zero's glass shard composite (`J_` of the original page), run on the shard itself: the scene behind is three's transmission

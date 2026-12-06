@@ -1,7 +1,7 @@
 import { Mesh, PlaneGeometry, ShaderMaterial, type Object3D } from 'three';
 
-import { sceneGlsl } from '../../../styles/scene-rgb';
-import type { SceneColour } from '../../../styles/scene-palette';
+import { sceneGlsl } from '@long18/styles/scene-rgb';
+import type { SceneColour } from '@long18/styles/scene-palette';
 
 /* Zero's `radialPull` overlay (`pg` of the original page): an edge darkening whose alpha runs from the top edge to the bottom. */
 export type RadialPullSpec = {

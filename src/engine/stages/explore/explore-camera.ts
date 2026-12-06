@@ -4,8 +4,8 @@
  * | 0 (entry)  | tilted top-down Q9, 50 deg     | full map    | guide idle    | headline + hint at t=0    |
  * | ongoing    | pan/zoom from input    | pins thumbs | guide → pin   | card on tap (Q12)         |
  */
-import type { CameraShot } from '../../world/camera-shot';
-import { EXPLORE_TILT, exploreTilt } from '../../world/sets/explore/explore-map-uv';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
+import { EXPLORE_TILT, exploreTilt } from '@long18/engine-world/sets/explore/explore-map-uv';
 import type { Pan } from './explore-pan';
 
 const MAP = 40;

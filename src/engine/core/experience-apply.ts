@@ -1,7 +1,7 @@
 import type { HoldTimeline } from './gates/hold';
 import { locate, SEGMENTS, stageStart } from './segments';
 import type { Intent, LoadGroup, Phase } from './snapshot';
-import type { Scroll } from './scroll';
+import type { Scroll } from './scroll/index';
 
 export type ApplyContext = {
   phase: Phase;

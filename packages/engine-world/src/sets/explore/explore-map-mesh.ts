@@ -1,6 +1,6 @@
 import { Group, type Object3D } from 'three';
 
-import type { ExploreMapProp, ExploreMapZone } from '../../../../content/schema/explore-map';
+import type { ExploreMapProp, ExploreMapZone } from '@long18/content/explore-map-defaults';
 import { addDistrictProps, collectSpots, type PropSpots } from './explore-districts-mesh';
 import { planCoast, pondPolygon, planDistrict, zoneKind, type DistrictPlan } from './explore-district-plan';
 import { type Pt, pointInPolygon, roundPolygon } from './explore-geometry';

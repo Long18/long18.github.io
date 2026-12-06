@@ -3,7 +3,7 @@ import { BackSide, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, Me
 import { disposeTree } from '@long18/engine-world/props';
 import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero';
 import type { WorldSet, WorldSetFactory } from '@long18/engine-world/sets';
-import { SCENE_COLOURS } from '../../../../styles/scene-palette';
+import { SCENE_COLOURS, hexToCss } from '@long18/styles/scene-palette';
 
 const HAND_SCALE = 6; // Zero's `vO`: scale 6, 2 units along the pointer ray, eased 0.2 per frame
 const HAND_DISTANCE = 2;
@@ -17,10 +17,10 @@ function fieldTexture(): CanvasTexture {
   const g = c.getContext('2d');
   if (g) {
     const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, SCENE_COLOURS.pressStartDeep);
-    grad.addColorStop(0.45, SCENE_COLOURS.pressStartMid);
-    grad.addColorStop(0.8, SCENE_COLOURS.pressStartGlow);
-    grad.addColorStop(1, SCENE_COLOURS.pressStartLight);
+    grad.addColorStop(0, hexToCss(SCENE_COLOURS.pressStartDeep));
+    grad.addColorStop(0.45, hexToCss(SCENE_COLOURS.pressStartMid));
+    grad.addColorStop(0.8, hexToCss(SCENE_COLOURS.pressStartGlow));
+    grad.addColorStop(1, hexToCss(SCENE_COLOURS.pressStartLight));
     g.fillStyle = grad;
     g.fillRect(0, 0, 4, 256);
   }

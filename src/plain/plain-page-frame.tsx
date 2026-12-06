@@ -4,6 +4,7 @@ import { translate } from '../i18n/messages';
 import { revealImage, useReveal } from '../motion';
 import type { PlainPage } from './plain-page-list';
 import '../styles/zero-page.css';
+import '../styles/zero-page-ink.css';
 
 export function PlainPageFrame({
   title,

@@ -1,5 +1,5 @@
 import { locate, scaledLength, stageStart, timelineLength } from './segments';
-import type { Scroll } from './scroll';
+import type { Scroll } from './scroll/index';
 import { scrollBounds } from './scroll-bounds';
 
 export function experienceResizeScroll(opts: {

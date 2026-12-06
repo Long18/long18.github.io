@@ -1,5 +1,5 @@
-import { cameraAt } from '../engine/world/camera-path';
-import type { CameraShot } from '../engine/world/camera-shot';
+import { cameraAt } from '@long18/engine-world/camera-path';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 
 const SHOT: CameraShot = { position: [0, 9, 16], target: [0, 1, 0], fov: 35 };
 

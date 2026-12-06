@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
-import { createZeroSound } from '@portfolio/engine-audio';
-import { createAudioDirector } from '@portfolio/engine-audio';
-import { createGateAudio } from '@portfolio/engine-audio';
+import { createZeroSound } from '@long18/engine-audio/zero-sound';
+import { createAudioDirector } from '@long18/engine-audio/audio-director';
+import { createGateAudio } from '@long18/engine-audio/gate-audio';
 import { BOOT_FONTS } from '@long18/engine-core/loading';
 import { attachInput } from '../engine/input/attach-input';
 import { HudRoot } from '../hud/hud-root';

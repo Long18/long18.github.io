@@ -2,7 +2,7 @@ import { idleHintKind } from './experience-hint';
 import { runExperienceRunningStep } from './experience-running-step';
 import type { HoldTimeline } from './gates/hold';
 import type { StageEnterHold } from './stage-enter-hold';
-import type { Scroll } from './scroll';
+import type { Scroll } from './scroll/index';
 import type { Phase } from './snapshot';
 
 export type ExperienceStepHost = {

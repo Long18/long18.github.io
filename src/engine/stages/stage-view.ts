@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 
-import type { ActorLayout, ActorPose } from '../world/actors/actor-types';
-import type { CameraShot } from '../world/camera-shot';
+import type { ActorLayout, ActorPose } from '@long18/engine-world/actors/actor-types';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 import type { StageContext } from './stage-context';
 
 export type { StageContext } from './stage-context';

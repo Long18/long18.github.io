@@ -1,4 +1,4 @@
-import { sceneGlsl } from '../../../../styles/scene-rgb';
+import { sceneGlsl } from '@long18/styles/scene-rgb';
 
 /*
  * Zero University's certificate shaders, copied from the original page: ten strips that tear and fall (vertex `wx`, fragment

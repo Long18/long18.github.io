@@ -1,13 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 
-import type { ActorLayout, ActorPose } from '@long18/engine-world/actors';
-import { measureAnchors } from '@long18/engine-world/actors';
+import type { ActorLayout, ActorPose } from '@long18/engine-world/actors/actor-types';
+import { measureAnchors } from '@long18/engine-world/actors/measure-anchors';
 import { BOOT_WORLD } from '@long18/engine-core/loading';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
-import { applyRig, easeAt60, easePointer, pointerInfluence } from '@long18/engine-world/camera';
-import { defaultCameraKeys } from '@long18/engine-world/camera';
-import type { CameraShot } from '@long18/engine-world/camera';
-import type { WorldLayer } from '@long18/engine-world';
+import { applyRig, easeAt60, easePointer, pointerInfluence } from '@long18/engine-world/camera-rig';
+import { defaultCameraKeys } from '@long18/engine-world/default-shots';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
+import type { WorldLayer } from '@long18/engine-world/world-layer';
 import { useExperienceStore } from '../store/experience-store';
 import { createFrameProbe } from './create-frame-probe';
 import { createAnchorWatch } from './create-anchor-watch';

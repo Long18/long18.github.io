@@ -3,6 +3,7 @@
 
 export * from './actors';
 export * from './camera';
+export * from './display-font';
 export * from './effects';
 export * from './loader-game';
 export * from './props';

@@ -1,4 +1,4 @@
-import type { ActorAction } from '@long18/engine-world/actors';
+import type { ActorAction } from './actor-types';
 
 /** Angles in radians about the side axis (+ = forward); `bodyY` in actor heights (0 = standing); `squash` 1 = rest. */
 export type JointPose = {

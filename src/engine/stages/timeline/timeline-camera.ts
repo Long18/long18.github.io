@@ -1,4 +1,4 @@
-import type { CameraShot } from '../../world/camera-shot';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 
 /*
  * Zero's stage 4 camera stands still at the origin looking down -z (fov 30); the clouds and the city move instead

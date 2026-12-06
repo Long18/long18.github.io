@@ -1,6 +1,6 @@
 import { Color, Group, Mesh, type BufferGeometry } from 'three';
 
-import { inkShell } from '../../actors/ink-shell';
+import { inkShell } from "@long18/engine-world/actors/ink-shell";
 import { type Pt, centroid, convexHull, offsetPolygon, pointInPolygon, roundPolygon } from './explore-geometry';
 import type { ExploreMaterials } from './explore-map-materials';
 import { BEACH, FOAM, INK, ISLAND_TOP, SAND, SEA, SHALLOWS } from './explore-palette';
@@ -15,7 +15,7 @@ const DEPTH = 0.95;
 const SHORE = 4.2;
 const SLAB_H: Record<ZoneKind, number> = { village: 0.1, meadow: 0.06, lake: 0.06, hills: 0.12 };
 
-export type TerrainZone = { id: string; color: string; poly: Pt[]; pond: Pt[] | null };
+export type TerrainZone = { id: string; color: number | string; poly: Pt[]; pond: Pt[] | null };
 
 export type Terrain = {
   group: Group;
@@ -24,7 +24,7 @@ export type Terrain = {
   groundAt(x: number, z: number): number;
 };
 
-const darker = (hex: string, k: number) => `#${new Color(hex).lerp(new Color(INK), k).getHexString()}`;
+const darker = (hex: number | string, k: number) => `#${new Color(hex).lerp(new Color(INK), k).getHexString()}`;
 
 /** Rounded landmass round every zone, with a wobble so it reads as an island and not a card. */
 export function islandOutline(zones: { poly: Pt[] }[]): Pt[] {
@@ -44,7 +44,7 @@ export function buildTerrain(zones: TerrainZone[], mats: ExploreMaterials): Terr
   const group = new Group();
   const island = islandOutline(zones);
   const kinds = zones.map((z) => zoneKind(z.id));
-  const flat = (geom: BufferGeometry, color: string, y: number) => {
+  const flat = (geom: BufferGeometry, color: number | string, y: number) => {
     const m = new Mesh(geom, mats.toon(color));
     m.position.y = y;
     group.add(m);

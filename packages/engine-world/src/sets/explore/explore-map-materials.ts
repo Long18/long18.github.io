@@ -12,9 +12,9 @@ export type ExploreMaterials = {
   /** Toon material that reads each vertex's colour (merged building bodies). */
   body: MeshToonMaterial;
   /** Shared toon material for one flat colour. */
-  toon(color: string): MeshToonMaterial;
+  toon(color: number | string): MeshToonMaterial;
   /** Shared unlit material for one flat colour (pin boards read the same under any light). */
-  flat(color: string): MeshBasicMaterial;
+  flat(color: number | string): MeshBasicMaterial;
   dispose(): void;
 };
 
@@ -24,8 +24,8 @@ export function createExploreMaterials(outline: boolean): ExploreMaterials {
   ramp.magFilter = NearestFilter;
   ramp.generateMipmaps = false;
   ramp.needsUpdate = true;
-  const made = new Map<string, MeshToonMaterial>();
-  const toon = (color: string) => {
+  const made = new Map<number | string, MeshToonMaterial>();
+  const toon = (color: number | string) => {
     let m = made.get(color);
     if (!m) {
       m = new MeshToonMaterial({ color, gradientMap: ramp, fog: false });
@@ -33,8 +33,8 @@ export function createExploreMaterials(outline: boolean): ExploreMaterials {
     }
     return m;
   };
-  const unlit = new Map<string, MeshBasicMaterial>();
-  const flat = (color: string) => {
+  const unlit = new Map<number | string, MeshBasicMaterial>();
+  const flat = (color: number | string) => {
     let m = unlit.get(color);
     if (!m) {
       m = new MeshBasicMaterial({ color, fog: false });

@@ -1,5 +1,5 @@
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points, ShaderMaterial } from 'three';
-import { sceneGlsl } from '../../../../styles/scene-rgb';
+import { sceneGlsl } from '@long18/styles/scene-rgb';
 
 /* Zero's ember points (vertex `Nx`, fragment `Px`), with `uScale` added because the money set works larger than Zero's scene. */
 const VERT = /* glsl */ `

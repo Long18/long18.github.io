@@ -6,7 +6,7 @@ import { sheetOpacity } from './timeline-sheet';
 import { buildZeroTexts } from '@long18/engine-world/zero';
 import { STAGE4_TEXTS } from '@long18/engine-world/zero';
 import { stageLines } from '@long18/engine-world/zero';
-import { SCENE_COLOURS } from '../../../../styles/scene-palette';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 const FOV = 30;
 

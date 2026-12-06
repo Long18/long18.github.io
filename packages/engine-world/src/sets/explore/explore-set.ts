@@ -60,7 +60,11 @@ function build(ctx: WorldSetContext): WorldSet {
   const data = exploreMapData(ctx.snapshot);
   const town = exploreTown(ctx.snapshot);
   const projects = new Map(ctx.snapshot.projects.map((p) => [p.id, p]));
-  const slugs = new Map(ctx.snapshot.categories.map((c) => [c.id, c.slug]));
+  // Build project_id -> category_id (slug) from project's category_id
+  const projectSlugs = new Map<string, string>();
+  for (const project of ctx.snapshot.projects) {
+    if (project.category_id) projectSlugs.set(project.id, project.category_id);
+  }
   // Props keep clear of buildings, year posts, the pier and the hilltop.
   const feet: [number, number][] = [
     ...town.spots.map((s) => [s.x, s.z] as [number, number]),
@@ -75,7 +79,7 @@ function build(ctx: WorldSetContext): WorldSet {
   const footY: number[] = [];
   for (const spot of town.spots) {
     const project = projects.get(spot.id)!;
-    const slug = slugs.get(project.category_id) ?? '';
+    const slug = projectSlugs.get(project.id) ?? '';
     const accent = CATEGORY_ACCENT[slug] ?? ACCENT_FALLBACK;
     const one = buildExploreBuilding(spot, buildingKindFor(slug), projectCoverSrc(project), accent, mats);
     footY.push(map.groundAt(spot.x, spot.z));

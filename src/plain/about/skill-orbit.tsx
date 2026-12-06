@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 import type { SkillRow } from '../../content/schema';
-import { resolveSkillCoinFace } from '../../engine/stages/stack/skill-icons';
+import { resolveSkillCoinFace } from '@long18/stages/stack/skill-icons';
 import '../../styles/skill-orbit.css';
 
 const INNER_MAX = 6;

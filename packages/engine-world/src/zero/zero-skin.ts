@@ -1,7 +1,7 @@
 import { Group, MeshBasicMaterial, Vector2, type CompressedTexture, type Texture } from 'three';
 
-import { loadZeroAtlas } from '@long18/engine-world/zero';
-import { buildZeroRig } from '@long18/engine-world/zero';
+import { loadZeroAtlas } from './zero-ktx2';
+import { buildZeroRig } from './zero-rig';
 
 /** `human_hands.ktx2` is a 4x4 grid of 1024 px cells; Zero addresses cell (c, r) with offset (c/4, 1 - r/4) and repeat (1/4, -1/4). */
 export function atlasCell(tex: Texture, c: number, r: number) {

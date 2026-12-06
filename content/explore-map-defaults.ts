@@ -15,3 +15,52 @@ export const EXPLORE_MAP_DEFAULTS = {
 } as const;
 
 export type ExploreMapDefaults = typeof EXPLORE_MAP_DEFAULTS;
+
+/** Extended explore map with zones, props and model path from the snapshot. */
+export type ExploreMapRow = ExploreMapDefaults & {
+  zones?: { id: string; color: number | string; poly: [number, number][]; pond: [number, number][] | null }[];
+  props?: { x: number; z: number; type: string }[];
+  model_path?: string;
+  pinRows?: ExploreMapPinRow[];
+};
+
+/** Default explore map row with all optional fields empty. */
+export const defaultExploreMapRow: ExploreMapRow = {
+  ...EXPLORE_MAP_DEFAULTS,
+  zones: [],
+  props: [],
+  model_path: '',
+  pinRows: [],
+};
+
+/** One pin row from the admin panel / Supabase. */
+export type ExploreMapPinRow = {
+  id: string;
+  u: number;
+  v: number;
+  category_id: string;
+  project_id: string;
+  order: number;
+};
+
+/** One zone from the explore map. */
+export type ExploreMapZone = {
+  id: string;
+  color: number | string;
+  polygon: [number, number][];
+  pond: [number, number][] | null;
+};
+
+/** One prop from the explore map. */
+export type ExploreMapProp = {
+  u: number;
+  v: number;
+  scale: number;
+  kind: 'tree' | 'house' | 'rock' | 'water';
+  /** @deprecated Use u/v instead */
+  x?: number;
+  /** @deprecated Use u/v instead */
+  z?: number;
+  /** @deprecated Use kind instead */
+  type?: string;
+};

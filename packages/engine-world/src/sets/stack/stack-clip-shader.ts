@@ -1,4 +1,4 @@
-import { sceneGlsl } from '../../../../styles/scene-rgb';
+import { sceneGlsl } from '@long18/styles/scene-rgb';
 
 /*
  * Zero University's money-clipping shaders, copied from the original page: a waving sheet lit by a matcap (vertex `Dx`,

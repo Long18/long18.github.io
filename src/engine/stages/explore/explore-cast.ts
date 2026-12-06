@@ -1,8 +1,8 @@
-import type { ActorLayout, ActorPose } from '../../world/actors/actor-types';
-import { walkPhase } from '../../world/actors/walk-phase';
-import { type Pt } from '../../world/sets/explore/explore-geometry';
-import { curveAt, curveLength, timeRoadCurve } from '../../world/sets/explore/explore-road-curve';
-import { exploreTownRef } from '../../world/sets/explore/explore-town';
+import type { ActorLayout, ActorPose } from '@long18/engine-world/actors/actor-types';
+import { walkPhase } from '@long18/engine-world/actors/walk-phase';
+import { type Pt } from '@long18/engine-world/sets/explore/explore-geometry';
+import { curveAt, curveLength, timeRoadCurve } from '@long18/engine-world/sets/explore/explore-road-curve';
+import { exploreTownRef } from '@long18/engine-world/sets/explore/explore-town';
 import { exploreOpenPinRef } from './explore-open-pin';
 
 const PROFILE = 1.1;

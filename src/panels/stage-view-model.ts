@@ -1,12 +1,12 @@
 import { translate } from '../i18n/messages';
 import { stageCopy } from '../content/stage-copy';
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
-import { newestFirst } from '../engine/stages/explore/explore-order';
-import { playerData } from '../engine/stages/player/player-data';
-import { shippedProjects } from '../engine/stages/shipped/shipped-projects';
-import { stageDataStack } from '../engine/stages/stage-data';
-import { timelineData } from '../engine/stages/timeline/timeline-snapshot-data';
-import { activeYear } from '../engine/stages/timeline/timeline-vars';
+import { newestFirst } from '@long18/stages/explore/explore-order';
+import { playerData } from '@long18/stages/player/player-data';
+import { shippedProjects } from '@long18/stages/shipped/shipped-projects';
+import { stageDataStack } from '@long18/stages/stage-data';
+import { timelineData } from '@long18/stages/timeline/timeline-snapshot-data';
+import { activeYear } from '@long18/stages/timeline/timeline-vars';
 import type { ScheduledBeat } from './beat-schedule';
 import { STAGE_BEATS } from './stage-text-beats';
 

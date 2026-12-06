@@ -2,7 +2,7 @@ import type { CompressedTexture } from 'three';
 import { WebGLRenderer } from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 
-import { zeroUrl } from '@long18/engine-world/zero';
+import { zeroUrl } from './zero-assets';
 
 let loader: KTX2Loader | null = null;
 

@@ -1,5 +1,5 @@
-import { coverLeaving } from '../../core/covers/cover-kind';
-import { SEGMENTS } from '../../core/segments';
+import { coverLeaving } from '@long18/engine-core/covers/cover-kind';
+import { SEGMENTS } from '@long18/engine-core/segments';
 import type { StageVars } from '../stage-view';
 
 /** Page "recul": the scene scale at full depth (neuv eases 1 to 0.92). */

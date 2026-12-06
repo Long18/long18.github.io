@@ -1,7 +1,7 @@
-import { stageCopy } from '../../../content/stage-copy';
-import type { ContentSnapshot } from '../../../content/snapshot/build-snapshot';
-import { translate } from '../../../i18n/messages';
-import type { TextLine } from '@long18/engine-world/zero';
+import { stageCopy } from '@long18/content/stage-copy';
+import type { ContentSnapshot } from '@long18/content/snapshot/snapshot-types';
+import { translate } from '@long18/i18n/messages';
+import type { TextLine } from './zero-text-specs';
 
 /** The owner's copy for each slot, in the snapshot's locale; a slot with no copy yet reads the content fallback ("Coming soon"). */
 export function stageLines(snapshot: ContentSnapshot, stageId: string, specs: readonly TextLine[]): string[] {

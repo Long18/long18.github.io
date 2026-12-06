@@ -1,12 +1,12 @@
 import { Mesh, type BufferGeometry, type Group } from 'three';
 
-import { inkShell } from '../../actors/ink-shell';
+import { inkShell } from "@long18/engine-world/actors/ink-shell";
 import type { ExploreMaterials } from './explore-map-materials';
 
 const INK_BY = 0.07;
 
 /** Adds one inked part (toon mesh plus its ink shell when outlines are on) to `g` and returns the mesh. */
-export function part(g: Group, geom: BufferGeometry, color: string, mats: ExploreMaterials, x: number, y: number, z: number): Mesh {
+export function part(g: Group, geom: BufferGeometry, color: number | string, mats: ExploreMaterials, x: number, y: number, z: number): Mesh {
   const m = new Mesh(geom, mats.toon(color));
   m.position.set(x, y, z);
   g.add(m);

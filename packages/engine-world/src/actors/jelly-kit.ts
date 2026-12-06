@@ -25,7 +25,7 @@ export const JELLY = {
   outline: 0.035,
 } as const;
 
-const COLORS: Record<ActorColor, string> = { yellow: SCENE_COLOURS.inkJellyYellow, blue: SCENE_COLOURS.inkJellyBlue, red: SCENE_COLOURS.inkJellyRed };
+const COLORS: Record<ActorColor, number> = { yellow: SCENE_COLOURS.inkJellyYellow, blue: SCENE_COLOURS.inkJellyBlue, red: SCENE_COLOURS.inkJellyRed };
 const INK = SCENE_COLOURS.inkBlack;
 
 /** Ink drawn as if `pull` actor heights nearer the camera (screen size unchanged), so an arm in front of the body keeps its line. */
@@ -49,7 +49,7 @@ export function createJellyKit(outline: boolean) {
   ramp.magFilter = NearestFilter;
   ramp.generateMipmaps = false;
   ramp.needsUpdate = true;
-  const toon = (color: string) => new MeshToonMaterial({ color, gradientMap: ramp });
+  const toon = (color: number) => new MeshToonMaterial({ color, gradientMap: ramp });
   const body = new CapsuleGeometry(JELLY.body.r, JELLY.body.len, 8, 20);
   const head = new SphereGeometry(JELLY.head.r, 20, 14);
   const arm = new CapsuleGeometry(JELLY.arm.r, JELLY.arm.len, 4, 10);

@@ -1,6 +1,6 @@
-import type { Motion } from '../engine/stages/covers/handover-motion';
-import { smooth } from '../engine/stages/covers/handover-motion';
-import type { CameraShot } from '../engine/world/camera-shot';
+import type { Motion } from '@long18/stages/covers/handover-motion';
+import { smooth } from '@long18/stages/covers/handover-motion';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 
 const DOLLY = 0.3; // share of the camera-to-target distance pulled back at full depth
 const CRANE = 5; // world units the next stage's camera starts above its rest and lowers from

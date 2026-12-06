@@ -1,4 +1,4 @@
-import type { ActorLayout } from '@long18/engine-world/actors';
+import type { ActorLayout } from './actor-types';
 
 export type AnchorRect = { id: string; x: number; y: number; w: number; h: number };
 

@@ -3,8 +3,8 @@ import type { CSSProperties } from 'react';
 import { coverAssetPathForDevice } from '../../content/cover-platform';
 import { stageCopy } from '../../content/stage-copy';
 import type { ContentSnapshot } from '../../content/snapshot/snapshot-types';
-import { projectCoverSrc } from '../../engine/stages/project-cover-src';
-import { shippedProjects } from '../../engine/stages/shipped/shipped-projects';
+import { projectCoverSrc } from '@long18/stages/project-cover-src';
+import { shippedProjects } from '@long18/stages/shipped/shipped-projects';
 import { projectYear } from '../project/project-facts';
 import '../../styles/shipped-shelf.css';
 

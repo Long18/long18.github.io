@@ -8,8 +8,8 @@ export type ContentSnapshot = {
   version: number;
   /** Locale this snapshot was built for. */
   locale: SnapshotLocale;
-  /** All stage copy keyed by stageId -> key -> text. */
-  stages: Record<string, Record<string, string>>;
+  /** All stage copy keyed by stageId -> key -> text (string or { en, vi } i18n object). */
+  stages: Record<string, Record<string, string | { en: string; vi: string }>>;
   /** Explore map config (merged with defaults). */
   exploreMap: ExploreMapDefaults;
   /** Project metadata for cards. */
@@ -26,6 +26,14 @@ export type ProjectMeta = {
   thumbnail: string;
   url?: string;
   repo?: string;
+  /** ISO date string for timeline ordering. */
+  started_on?: string;
+  /** Sort order for projects with the same started_on. */
+  sort?: number;
+  /** Whether the project is published and should appear in the explore town. */
+  published?: boolean;
+  /** Category slug (game, web, app, tool) for pin accent. */
+  category_id?: string;
 };
 
 export type GlobalCopy = {

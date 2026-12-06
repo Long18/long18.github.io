@@ -1,13 +1,27 @@
-import { defaultExploreMapRow } from '../../../../content/explore-map-defaults';
-import type { ContentSnapshot } from '../../../../content/snapshot/build-snapshot';
+import type { ContentSnapshot, ResolvedExploreMapZone, ExploreMapPinRow as SrcExploreMapPinRow, ExploreMapProp as SrcExploreMapProp } from '@long18/content/snapshot/snapshot-types';
+
+interface ExploreMapData {
+  zones: { id: string; color: number | string; polygon: [number, number][]; pond: [number, number][] | null }[];
+  roads: { mainWidth: number; sideWidth: number; junctionRadius: number };
+  props: SrcExploreMapProp[];
+  model_path: string;
+  pins: SrcExploreMapPinRow[];
+}
 
 /** The map the snapshot holds, or the built-in default while the admin has published none. */
-export function exploreMapData(snapshot: ContentSnapshot) {
-  const row = snapshot.exploreMap;
+export function exploreMapData(snapshot: ContentSnapshot): ExploreMapData {
+  const map = snapshot.exploreMap;
+  const zones = map?.zones ?? [];
   return {
-    zones: row?.zones ?? defaultExploreMapRow.zones,
-    roads: row?.roads ?? defaultExploreMapRow.roads,
-    props: row?.props ?? defaultExploreMapRow.props,
-    model_path: row?.model_path ?? defaultExploreMapRow.model_path,
+    zones: zones.map((z: ResolvedExploreMapZone) => ({
+      id: z.id,
+      color: z.color,
+      polygon: z.polygon,
+      pond: null,
+    })),
+    roads: { mainWidth: 6, sideWidth: 3, junctionRadius: 8 },
+    props: map?.props ?? [],
+    model_path: map?.model_path ?? '',
+    pins: snapshot.explorePins ?? [],
   };
 }

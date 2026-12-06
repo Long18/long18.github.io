@@ -1,5 +1,5 @@
-import { effectiveFov, type CameraShot } from '../../world/camera-shot';
-import { EXPLORE_MAP_SIZE } from '../../world/sets/explore/explore-map-uv';
+import { effectiveFov, type CameraShot } from '@long18/engine-world/camera-shot';
+import { EXPLORE_MAP_SIZE } from '@long18/engine-world/sets/explore/explore-map-uv';
 export type Viewport = { w: number; h: number };
 export type Rect = { left: number; top: number; right: number; bottom: number };
 

@@ -1,5 +1,5 @@
-import { cameraAt, type CameraKey } from '../../world/camera-path';
-import type { CameraShot } from '../../world/camera-shot';
+import { cameraAt, type CameraKey } from '@long18/engine-world/camera-path';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 
 /*
  * Beat sheet (local t), from Zero's stage 3: the camera starts 0.19 from the first bill (x20 here) and pulls back to 2 over

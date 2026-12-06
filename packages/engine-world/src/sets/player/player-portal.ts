@@ -1,7 +1,7 @@
 import { CircleGeometry, DataTexture, DoubleSide, Mesh, RGBAFormat, ShaderMaterial, Vector2, Vector3 } from 'three';
 
 import { BURN_FRAG, BURN_VERT } from '../stack/stack-burn-shader';
-import { sceneRgb } from '../../../../styles/scene-rgb';
+import { sceneRgb } from '@long18/styles/scene-rgb';
 
 /**
  * Zero's stage-1 portal: a white disc burned open from the centre with a yellow ember (the same burn shader as the bills,

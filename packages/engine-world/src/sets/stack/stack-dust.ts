@@ -1,5 +1,5 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial } from 'three';
-import { sceneGlsl } from '../../../../styles/scene-rgb';
+import { sceneGlsl } from '@long18/styles/scene-rgb';
 
 const COUNT = 250;
 

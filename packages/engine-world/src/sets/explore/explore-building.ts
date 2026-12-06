@@ -1,6 +1,6 @@
 import { BoxGeometry, type BufferGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, type Texture } from 'three';
 
-import { inkShell } from '../../actors/ink-shell';
+import { inkShell } from "@long18/engine-world/actors/ink-shell";
 import { BUILDING_D, BUILDING_W, buildBuildingBody, type BuildingKind } from './explore-building-geometry';
 import type { ExploreMaterials } from './explore-map-materials';
 import { ACCENT_FALLBACK, FOAM, WHITE, YELLOW } from './explore-palette';
@@ -70,7 +70,7 @@ export function buildExploreBuilding(
   spot: RoadSpot,
   kind: BuildingKind,
   coverUrl: string | null,
-  accent: string | null,
+  accent: number | string | null,
   mats: ExploreMaterials,
   onTexture?: () => void,
 ): ExploreBuilding {

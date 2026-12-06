@@ -1,6 +1,6 @@
 import { DataTexture, RGBAFormat, SRGBColorSpace, UnsignedByteType, LinearFilter } from 'three';
 
-import { sceneRgb } from '../../../styles/scene-rgb';
+import { sceneRgb255 } from '@long18/styles/scene-palette';
 
 /* Zero's `dualRadial` background (`hg` of the original page): a sky base with a pale glow from the top and the bottom edge. */
 export type DualRadialSpec = {
@@ -14,8 +14,8 @@ export type DualRadialSpec = {
 
 /** Stage 1 background A in the lineage: the sky's gold base, its paper glow, Zero's centres (0.5, 0) and (0.5, 1) and radii (0.85, 0.7). */
 export const STAGE1_DUAL_RADIAL: DualRadialSpec = {
-  baseColor: sceneRgb('playerSkyTop', 255).map(Math.round),
-  glowColor: sceneRgb('playerSkyHorizon', 255).map(Math.round),
+  baseColor: sceneRgb255('playerSkyTop'),
+  glowColor: sceneRgb255('playerSkyHorizon'),
   topCenter: [0.5, 0],
   bottomCenter: [0.5, 1],
   topRadius: [0.85, 0.7],

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { translate, type Locale } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
-import { zeroUrl } from '../engine/world/zero/zero-assets';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
 import { startFrost } from './zero-frost';
 import { startRing } from './zero-ring';
 

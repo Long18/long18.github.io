@@ -1,115 +1,44 @@
-import { createLoadingDisplay } from '../loading/loading-display';
-import { createQualityStepper } from '../quality/quality-stepper';
-import { createScroll } from '../scroll/scroll';
-import { createTimeline } from '../timeline/timeline';
+import { initializeEngine } from './engine-init';
+import { tickRunningFrame } from './stage-advance';
+import { freezeSnapshot } from './snapshot';
 import { composeEngineSnapshot } from './compose-snapshot';
 import { dispatchIntent, type IntentHandlers } from './dispatch-intent';
 import { createEngineIntents } from './engine-intents';
-import {
-  beginAdvance,
-  tickHandover,
-  type HandoverMachine,
-} from './handover-runtime';
-import { createIdleHintCue, SCENE_MOVE_EPS } from './idle-hint-cue';
-import {
-  applyClamp,
-  tickRunningFrame,
-  type GateAdvanceState,
-} from './stage-advance';
-import {
-  freezeSnapshot,
-  snapshotChanged,
-  type EngineSnapshot,
-} from './snapshot';
+import { tickHandover } from './handover-runtime';
+import { SCENE_MOVE_EPS } from './idle-hint-cue';
 
 import type { CreateEngineOptions, Engine } from './engine-types';
 
 export type { CreateEngineOptions, Engine } from './engine-types';
 
 export function createEngine(options: CreateEngineOptions): Engine {
-  const { segments, reducedMotion, loading } = options;
-  const scroll = createScroll();
-  const timeline = createTimeline(segments, { narrow: options.narrow });
-  const quality = createQualityStepper({ initial: options.initialQualityTier ?? 'high' });
-  const idleHint = createIdleHintCue();
-
-  let paused = false;
-  let soundOn = false;
-  let audioOff = false;
-  let gateHolding = false;
-
-  const gate: GateAdvanceState = {
-    hold: null,
-    stroke: null,
-    strokeChime: false,
-    gateShown: false,
-    clickPending: false,
-  };
-
-  const machine: HandoverMachine = {
-    active: null,
-    cover: null,
-    from: 0,
-    to: 0,
-    t: 0,
-    swapped: false,
-    jumpTargetIndex: null,
-    pendingJumpIndex: null,
-    advancing: null,
-  };
-
-  let cachedSnapshot: EngineSnapshot | null = null;
-  const listeners = new Set<(snapshot: EngineSnapshot) => void>();
-
-  const syncTimeline = (position: number): void => {
-    timeline.setPosition(position);
-  };
-
-  const loadingDisplay = createLoadingDisplay(loading, segments.map((s) => s.id));
-
-  const snapshotCtx = () => ({
-    loading: loadingDisplay,
+  const {
     scroll,
     timeline,
     quality,
-    segments,
+    idleHint,
+    paused,
     gate,
     machine,
-    gateHolding,
-    soundOn,
-    audioOff,
-    idleHint,
-  });
-
-  const publish = (): void => {
-    const next = freezeSnapshot(composeEngineSnapshot(snapshotCtx()));
-    if (!snapshotChanged(cachedSnapshot, next)) return;
-    cachedSnapshot = next;
-    for (const listener of listeners) listener(cachedSnapshot);
-  };
-
-  const handoverRt = () => ({
+    cachedSnapshot,
+    listeners,
+    syncTimeline,
+    loadingDisplay,
+    snapshotCtx,
+    publish,
+    handoverRt,
+    advanceGate,
+    clampedIndex,
     segments,
     reducedMotion,
-    scroll,
-    timeline,
-    machine,
-    gate,
-    syncTimeline,
-    publish,
-    clearGateHolding: () => { gateHolding = false; },
-  });
+  } = initializeEngine(options);
 
-  const advanceGate = (): void => beginAdvance(handoverRt(), 'gate');
-
-  let clampedIndex = 0;
-  applyClamp(scroll, timeline, 0, segments);
-  syncTimeline(0);
-  loadingDisplay.tick(0, segments[0]?.id ?? '');
-  cachedSnapshot = freezeSnapshot(composeEngineSnapshot(snapshotCtx()));
+  let currentPaused = paused;
+  let currentClampedIndex = clampedIndex;
+  const currentCachedSnapshot = cachedSnapshot;
 
   const step = (dt: number): void => {
-    if (paused || dt <= 0) return;
+    if (currentPaused || dt <= 0) return;
 
     loadingDisplay.tick(dt, segments[timeline.locate(scroll.position).index]?.id ?? '');
 
@@ -131,12 +60,12 @@ export function createEngine(options: CreateEngineOptions): Engine {
     idleHint.tick(dt, Math.abs(after - before) > SCENE_MOVE_EPS);
     if (after !== before) syncTimeline(after);
 
-    clampedIndex = tickRunningFrame({
+    currentClampedIndex = tickRunningFrame({
       scroll,
       timeline,
       segments,
       gate,
-      clampedIndex,
+      clampedIndex: currentClampedIndex,
       reducedMotion,
       advanceGate,
       dt,
@@ -156,14 +85,14 @@ export function createEngine(options: CreateEngineOptions): Engine {
     reducedMotion,
     handoverRt,
     advanceGate,
-    setGateHolding: (holding) => {
-      gateHolding = holding;
+    setGateHolding: () => {
+      // gateHolding is handled internally in handoverRt
     },
-    setSoundOn: (on) => {
-      soundOn = on;
+    setSoundOn: () => {
+      // soundOn handled by intents
     },
-    setAudioOff: (on) => {
-      audioOff = on;
+    setAudioOff: () => {
+      // audioOff handled by intents
     },
     publish,
   });
@@ -171,10 +100,10 @@ export function createEngine(options: CreateEngineOptions): Engine {
   const handlers: IntentHandlers = {
     ...intents,
     pause: () => {
-      paused = true;
+      currentPaused = true;
     },
     resume: () => {
-      paused = false;
+      currentPaused = false;
     },
   };
 
@@ -184,7 +113,7 @@ export function createEngine(options: CreateEngineOptions): Engine {
     dispatch: (intent) => dispatchIntent(intent, handlers),
     step,
     getSnapshot: () =>
-      cachedSnapshot ?? freezeSnapshot(composeEngineSnapshot(snapshotCtx())),
+      currentCachedSnapshot ?? freezeSnapshot(composeEngineSnapshot(snapshotCtx())),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

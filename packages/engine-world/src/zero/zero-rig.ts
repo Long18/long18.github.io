@@ -1,7 +1,7 @@
 import { AnimationMixer, Group, Quaternion, Vector3, type AnimationAction, type Bone, type Material, type Mesh, type Object3D } from 'three';
 
 import { disposeTree } from '@long18/engine-world/props';
-import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero';
+import { createZeroLoader, zeroUrl } from './zero-assets';
 
 /**
  * A rigged Zero model placed exactly as in Zero's own scene (no fitting or turning), its clip scrubbed by `progress(p)`

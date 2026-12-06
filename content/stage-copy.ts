@@ -1,23 +1,21 @@
 /** Stage copy accessor — reads from snapshot. */
-import type { ContentSnapshot } from './snapshot/build-snapshot';
+import type { ContentSnapshot } from './snapshot/snapshot-types';
+
+const stageKeyPrefix = (stageId: string) => `stage.${stageId}.`;
 
 /** Get copy for a stage in a locale, with fallback to English. */
 export function stageCopy(
   snapshot: ContentSnapshot,
-  locale: 'en' | 'vi',
+  _locale: 'en' | 'vi',
   stageId: string,
-  fallbackToEn = true,
+  keepMarks = false,
 ): Record<string, string> {
-  const stage = snapshot.stages[stageId];
-  if (!stage) return {};
-  const result: Record<string, string> = {};
-  for (const [key, value] of Object.entries(stage)) {
-    if (typeof value === 'object' && value !== null) {
-      const v = value as { en: string; vi: string };
-      result[key] = v[locale] ?? (fallbackToEn ? v.en : '') ?? '';
-    } else {
-      result[key] = String(value);
+  const prefix = stageKeyPrefix(stageId);
+  const fields: Record<string, string> = {};
+  for (const [key, value] of Object.entries(snapshot.siteText)) {
+    if (key.startsWith(prefix)) {
+      fields[key.slice(prefix.length)] = keepMarks ? value : value.replace(/\*/g, '');
     }
   }
-  return result;
+  return fields;
 }

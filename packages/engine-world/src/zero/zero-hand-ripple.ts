@@ -1,5 +1,5 @@
 import { Vector2, type Material, type WebGLProgramParametersWithUniforms } from 'three';
-import { sceneGlsl } from '../../../styles/scene-rgb';
+import { sceneGlsl } from '@long18/styles/scene-rgb';
 
 /** Uniforms shared by every hand that carries Zero's hold ripple. */
 export function handRippleUniforms() {

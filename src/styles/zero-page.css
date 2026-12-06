@@ -24,14 +24,12 @@ html:has(.plain.zero) {
   color-scheme: dark;
 }
 
-/* body must not be its own scroller (plain.css sets overflow on both): sticky and scroll-driven effects need the viewport */
 body:has(.plain.zero) {
   overflow: visible;
   background: transparent;
   color: var(--color-paper);
 }
 
-/* a soft yellow glow drifting behind the page, and a film grain over the field (both behind the content) */
 body:has(.plain.zero)::before,
 body:has(.plain.zero)::after {
   content: '';
@@ -59,7 +57,6 @@ body:has(.plain.zero)::after {
   to { translate: -45vw 40vh; }
 }
 
-/* ---------- the page: centred beats on the field ---------- */
 .plain.zero {
   max-width: 56rem;
   padding: var(--space-scene-top) var(--space-6) calc(var(--dock-height) + var(--space-scene-beat));
@@ -128,7 +125,6 @@ body:has(.plain.zero)::after {
   color: color-mix(in srgb, var(--color-paper) 85%, transparent);
 }
 
-/* ---------- phone and birthday: small glass chips under the lead ---------- */
 .plain.zero .contact {
   display: flex;
   flex-wrap: wrap;
@@ -155,7 +151,6 @@ body:has(.plain.zero)::after {
   margin: 0;
 }
 
-/* ---------- beats rise out of a blur as they scroll in, as Zero's lines do ---------- */
 @keyframes zero-beat-in {
   from {
     opacity: 0;
@@ -180,42 +175,4 @@ body:has(.plain.zero)::after {
       animation-range: entry 0% entry 100%;
     }
   }
-}
-
-/* ---------- ink surface overrides for dark scene pages (M6-5) ----------
-   .ink-card and .ink-pill are designed for light/paper surfaces.
-   Within the dark scene (.plain.zero), force them to the dark aesthetic:
-   dark semi-transparent backgrounds, subtle paper borders, paper text. */
-.plain.zero .ink-card,
-.plain.zero .ink-photo {
-  background: color-mix(in srgb, black 40%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, black 80%, transparent);
-  color: var(--color-paper);
-}
-
-.plain.zero .ink-pill {
-  background: color-mix(in srgb, black 35%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, black 80%, transparent);
-  color: var(--color-paper);
-}
-
-.plain.zero .ink-pill[data-pressed],
-.plain.zero .ink-pill:active {
-  box-shadow: 0 2px 6px -2px color-mix(in srgb, black 80%, transparent);
-  transform: translate(2px, 2px);
-}
-
-.plain.zero .ink-meter {
-  background: color-mix(in srgb, black 40%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
-}
-
-.plain.zero .ink-label {
-  color: var(--accent-quest);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:has(.plain.zero)::before { animation: none; }
 }

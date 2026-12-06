@@ -1,8 +1,8 @@
 import { gateVisible } from './gates/gate-visible';
-import type { HoldTimeline } from './gates/hold';
+import { createHold, type HoldTimeline } from './gates/hold';
 import { scrollBounds } from './scroll-bounds';
 import type { StageEnterHold } from './stage-enter-hold';
-import type { Scroll } from './scroll';
+import type { Scroll } from './scroll/index';
 import { SEGMENTS, segmentStarts } from './segments';
 
 /** An auto stage leaves at 99% of its length (the clamp stops 1e-9 short of its end). */
@@ -73,12 +73,16 @@ export function runExperienceRunningStep(input: RunningStepInput): RunningStepRe
 
   const gateBefore = gateShown;
   // only a stage that ends on a hold shows the hold control; run and auto stages carry on by themselves
-  gateShown = SEGMENTS[index]?.end === 'hold' && gateVisible(gateShown, input.locateLocal());
-  if (gateBefore && !gateShown) {
+  const gateNow = SEGMENTS[index]?.end === 'hold' && gateVisible(gateShown, input.locateLocal());
+  if (gateBefore && !gateNow) {
     stageHoldingReset = true;
     stageHold?.reset();
     stageHold = null;
   }
+  if (!gateBefore && gateNow && !stageHold) {
+    stageHold = createHold({ duration: SEGMENTS[index]?.holdSeconds ?? 1 });
+  }
+  gateShown = gateNow;
   stageHold?.step(dtMs / 1000);
 
   const following = SEGMENTS[index + 1];

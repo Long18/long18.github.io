@@ -16,12 +16,19 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
+      "@long18/engine-core": ["packages/engine-core/src/index.ts"],
       "@long18/engine-core/*": ["packages/engine-core/src/*"],
+      "@long18/engine-world": ["packages/engine-world/src/index.ts"],
       "@long18/engine-world/*": ["packages/engine-world/src/*"],
-      "@portfolio/engine-audio/*": ["packages/engine-audio/src/*"],
+      "@long18/engine-audio": ["packages/engine-audio/src/index.ts"],
+      "@long18/engine-audio/*": ["packages/engine-audio/src/*"],
+      "@long18/styles": ["styles/index.ts"],
       "@long18/styles/*": ["styles/*"],
+      "@long18/content": ["content/index.ts"],
       "@long18/content/*": ["content/*"],
+      "@long18/i18n": ["i18n/index.ts"],
       "@long18/i18n/*": ["i18n/*"],
+      "@long18/stages": ["src/engine/stages/index.ts"],
       "@long18/stages/*": ["src/engine/stages/*"]
     }
   },

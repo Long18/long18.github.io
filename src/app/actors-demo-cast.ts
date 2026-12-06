@@ -1,4 +1,4 @@
-import type { ActorAction, ActorPose } from '../engine/world/actors/actor-types';
+import type { ActorAction, ActorPose } from '@long18/engine-world/actors/actor-types';
 
 const ACTIONS: ActorAction[] = ['idle', 'walk', 'run', 'jump', 'carry', 'drop', 'cheer', 'wave', 'lean', 'point'];
 const STEP_S = 1.6;

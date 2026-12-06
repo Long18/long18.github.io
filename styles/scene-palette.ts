@@ -6,6 +6,7 @@ export const SCENE_COLOURS = {
   inkBlack: 0x1a1a1a,
   inkSkin: 0xf5d8c8,
   inkSignal: 0xe53935,
+  inkAccent: 0x0066ff,
 
   // Player / Zero stages
   playerSkyTop: 0xffe8a0,
@@ -14,6 +15,8 @@ export const SCENE_COLOURS = {
   playerCoinSide: 0xffd700,
   playerGrass: 0x4caf50,
   playerLine: 0x8d6e63,
+  playerPortalTip: 0xffcc00,
+  playerPortalChar: 0x8d6e63,
 
   // Jelly actors
   inkJellyYellow: 0xffd93d,
@@ -31,14 +34,27 @@ export const SCENE_COLOURS = {
   shippedShard: 0xffaa44,
   shippedGate: 0xff6f00,
   shippedHall: 0x263238,
+  shippedLine: 0xe53935,
 
   // Stack
   stackEmber: 0xff5522,
+  stackEmberTip: 0xff8844,
   stackCoin: 0xffdd44,
+  stackCoinPaper: 0xf4f3ef,
+  stackCoinInk: 0x1a1a1a,
   stackBurn: 0xff3311,
+  stackSkyTop: 0x86a390,
+  stackSkyMid: 0x446652,
+  stackSkyDeep: 0x22342a,
+  stackGlow: 0x4caf50,
+  stackShadow: 0x1a1a1a,
+  stackTunnelExit: 0x22342a,
+  stackTunnelEmissive: 0xff5522,
+  stackTunnelLight: 0xffdd44,
 
   // Timeline
   timelineCloud: 0xaaaacc,
+  timelineLine: 0x8d6e63,
 
   // Explore
   exploreTerrain: 0x88aa66,
@@ -96,4 +112,15 @@ export function sceneRgb(name: SceneColour): [number, number, number] {
 export function sceneRgb255(name: SceneColour): [number, number, number] {
   const hex = SCENE_COLOURS[name];
   return [(hex >> 16) & 0xff, (hex >> 8) & 0xff, hex & 0xff];
+}
+
+/** Convert a hex colour number to a CSS color string (e.g., 0xff5522 -> '#ff5522'). */
+export function sceneCss(name: SceneColour): string {
+  const hex = SCENE_COLOURS[name];
+  return '#' + hex.toString(16).padStart(6, '0');
+}
+
+/** Convert a raw hex colour number to a CSS color string. */
+export function hexToCss(hex: number): string {
+  return '#' + hex.toString(16).padStart(6, '0');
 }

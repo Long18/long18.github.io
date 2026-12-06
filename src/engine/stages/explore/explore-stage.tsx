@@ -1,5 +1,5 @@
-import type { CameraShot } from '../../world/camera-shot';
-import { explorePanBridgeRef } from '../../world/sets/explore/explore-pan-bridge';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
+import { explorePanBridgeRef } from '@long18/engine-world/sets/explore/explore-pan-bridge';
 import type { StageVars, StageView } from '../stage-view';
 import { createExploreCast } from './explore-cast';
 import { exploreCameraShot } from './explore-camera';

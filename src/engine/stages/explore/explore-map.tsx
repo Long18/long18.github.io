@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { stageCopy } from '../../../content/stage-copy';
-import { pickExplorePin } from '../../world/sets/explore/explore-pick';
-import { explorePinScreenPx } from '../../world/sets/explore/explore-pin-project';
-import { pinBoardY, pinScaleAt, PIN_FOOT_GUESS, SIGN_Z } from '../../world/sets/explore/explore-pin-scale';
-import { exploreTown } from '../../world/sets/explore/explore-town';
+import { pickExplorePin } from '@long18/engine-world/sets/explore/explore-pick';
+import { explorePinScreenPx } from '@long18/engine-world/sets/explore/explore-pin-project';
+import { pinBoardY, pinScaleAt, PIN_FOOT_GUESS, SIGN_Z } from '@long18/engine-world/sets/explore/explore-pin-scale';
+import { exploreTown } from '@long18/engine-world/sets/explore/explore-town';
 import type { StageContext } from '../stage-view';
 import { attachExploreInput } from './explore-input';
 import { exploreOpenPinRef } from './explore-open-pin';

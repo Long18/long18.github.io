@@ -2,7 +2,7 @@ import { BackSide, Color, CustomBlending, Group, Mesh, MeshBasicMaterial, Normal
 
 import { zeroUrl } from '@long18/engine-world/zero';
 
-import { shippedProgress } from '../../../stages/shipped/shipped-camera';
+import { shippedProgress } from '@long18/stages/shipped/shipped-camera';
 import { buildVideoPlane } from '@long18/engine-world/props';
 import { buildSkinnedHand } from '@long18/engine-world/zero';
 import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets';
@@ -11,7 +11,7 @@ import { buildShards } from './shipped-shards';
 import { buildZeroTexts } from '@long18/engine-world/zero';
 import { STAGE2_TEXTS } from '@long18/engine-world/zero';
 import { stageLines } from '@long18/engine-world/zero';
-import { SCENE_COLOURS } from '../../../../styles/scene-palette';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 import { buildRadialPull, STAGE2_RADIAL_PULL } from '@long18/engine-world/zero';
 
 /* Stage 2 skin states of `human_hand_2.glb`: clip progress keys and the atlas cells they show, from the original page. */

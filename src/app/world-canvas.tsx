@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
-import type { WorldLayer } from '../engine/world/world-layer';
+import type { WorldLayer } from '@long18/engine-world/world-layer';
 import { useExperienceStore } from '../store/experience-store';
 import type { QualityTier } from '@long18/engine-core/snapshot';
 
@@ -14,7 +14,7 @@ export function WorldCanvas({ tier, onLayer }: { tier: QualityTier; onLayer: (la
     if (!canvas) return;
     let layer: WorldLayer | null = null;
     let cancelled = false;
-    import('../engine/world/world-layer')
+    import('@long18/engine-world/world-layer')
       .then(({ createWorldLayer }) => {
         if (cancelled) return;
         const snapshot = loadSnapshot(useExperienceStore.getState().locale);

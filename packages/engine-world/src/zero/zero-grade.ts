@@ -1,5 +1,5 @@
 import { AdditiveBlending, CustomBlending, DstColorFactor, Mesh, PlaneGeometry, ShaderMaterial, ZeroFactor, type Object3D, type PerspectiveCamera } from 'three';
-import { sceneGlsl } from '../../../styles/scene-rgb';
+import { sceneGlsl } from '@long18/styles/scene-rgb';
 
 /*
  * The end of Zero's foreground pass (`h_` of the original page) as two screen quads on the camera: the mint ripple ring

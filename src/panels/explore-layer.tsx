@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 
 import '../styles/explore-layer.css';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
-import { onExploreOpen } from '../engine/stages/explore/explore-map-events';
-import { arriveAtExplore } from '../engine/stages/explore/explore-reel';
-import { setExploreMode } from '../engine/stages/explore/explore-mode';
-import { useExploreMode } from '../engine/stages/explore/use-explore-mode';
+import { onExploreOpen } from '@long18/stages/explore/explore-map-events';
+import { arriveAtExplore } from '@long18/stages/explore/explore-reel';
+import { setExploreMode } from '@long18/stages/explore/explore-mode';
+import { useExploreMode } from '@long18/stages/explore/use-explore-mode';
 import { pagePath } from '../app/page-transition';
 import { usePageNavigate } from '../app/use-page-navigate';
 import { translate } from '../i18n/messages';

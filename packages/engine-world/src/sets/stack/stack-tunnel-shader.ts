@@ -1,5 +1,5 @@
 import { Color, type WebGLProgramParametersWithUniforms } from 'three';
-import { SCENE_COLOURS } from '../../../../styles/scene-palette';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 /** Uniforms Zero's tunnel patch (`cS` of the original page) reads; z values and widths are in world units. */
 export function tunnelUniforms() {

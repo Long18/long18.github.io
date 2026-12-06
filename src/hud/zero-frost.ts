@@ -1,5 +1,5 @@
 import type { Intent } from '@long18/engine-core/snapshot';
-import { zeroUrl } from '../engine/world/zero/zero-assets';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
 import { SCENE_COLOURS } from '../styles/scene-palette';
 import { sceneAlpha } from '../styles/scene-rgb';
 

@@ -1,4 +1,4 @@
-import { ACTOR_HEIGHT_PX, type ActorPose } from '@long18/engine-world/actors';
+import { ACTOR_HEIGHT_PX, type ActorPose } from './actor-types';
 import type { JellyPerson } from './build-jelly-person';
 import { JELLY } from './jelly-kit';
 import type { JointPose } from './joint-pose';

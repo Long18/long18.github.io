@@ -4,7 +4,7 @@ import '../styles/zero-floor-backdrop.css';
 import { CardFloor } from '../components/cards/card-floor';
 import { cardLabels } from '../components/cards/card-labels';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
-import { exploreCardItems } from '../engine/stages/explore/explore-card-items';
+import { exploreCardItems } from '@long18/stages/explore/explore-card-items';
 import { translate } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
 

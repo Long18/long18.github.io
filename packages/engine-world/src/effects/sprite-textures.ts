@@ -1,8 +1,9 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
-import { SCENE_COLOURS } from '../../../styles/scene-palette';
+import { SCENE_COLOURS, hexToCss } from '@long18/styles/scene-palette';
 
-const { inkBlack: INK, inkWhite: WHITE } = SCENE_COLOURS;
+const INK = hexToCss(SCENE_COLOURS.inkBlack);
+const WHITE = hexToCss(SCENE_COLOURS.inkWhite);
 
 const draw = (size: number, paint: (ctx: CanvasRenderingContext2D, s: number) => void): CanvasTexture => {
   const canvas = document.createElement('canvas');

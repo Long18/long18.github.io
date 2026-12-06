@@ -1,5 +1,5 @@
 /** GLSL snippets for scene colours — used in shaders via template literal. */
-import { sceneRgb, sceneRgb255 } from './scene-palette';
+import { sceneRgb } from './scene-palette';
 
 const fmt = (c: [number, number, number]) => `${c[0].toFixed(3)}, ${c[1].toFixed(3)}, ${c[2].toFixed(3)}`;
 
@@ -9,6 +9,7 @@ const inkWhite = fmt(sceneRgb('inkWhite'));
 const inkBlack = fmt(sceneRgb('inkBlack'));
 const inkSkin = fmt(sceneRgb('inkSkin'));
 const inkSignal = fmt(sceneRgb('inkSignal'));
+const inkAccent = fmt(sceneRgb('inkAccent'));
 
 // Player / Zero stages
 const playerSkyTop = fmt(sceneRgb('playerSkyTop'));
@@ -17,6 +18,8 @@ const playerGlow = fmt(sceneRgb('playerGlow'));
 const playerCoinSide = fmt(sceneRgb('playerCoinSide'));
 const playerGrass = fmt(sceneRgb('playerGrass'));
 const playerLine = fmt(sceneRgb('playerLine'));
+const playerPortalTip = fmt(sceneRgb('playerPortalTip'));
+const playerPortalChar = fmt(sceneRgb('playerPortalChar'));
 
 // Jelly actors
 const inkJellyYellow = fmt(sceneRgb('inkJellyYellow'));
@@ -34,14 +37,27 @@ const shippedGlass = fmt(sceneRgb('shippedGlass'));
 const shippedShard = fmt(sceneRgb('shippedShard'));
 const shippedGate = fmt(sceneRgb('shippedGate'));
 const shippedHall = fmt(sceneRgb('shippedHall'));
+const shippedLine = fmt(sceneRgb('shippedLine'));
 
 // Stack
 const stackEmber = fmt(sceneRgb('stackEmber'));
+const stackEmberTip = fmt(sceneRgb('stackEmberTip'));
 const stackCoin = fmt(sceneRgb('stackCoin'));
+const stackCoinPaper = fmt(sceneRgb('stackCoinPaper'));
+const stackCoinInk = fmt(sceneRgb('stackCoinInk'));
 const stackBurn = fmt(sceneRgb('stackBurn'));
+const stackSkyTop = fmt(sceneRgb('stackSkyTop'));
+const stackSkyMid = fmt(sceneRgb('stackSkyMid'));
+const stackSkyDeep = fmt(sceneRgb('stackSkyDeep'));
+const stackGlow = fmt(sceneRgb('stackGlow'));
+const stackShadow = fmt(sceneRgb('stackShadow'));
+const stackTunnelExit = fmt(sceneRgb('stackTunnelExit'));
+const stackTunnelEmissive = fmt(sceneRgb('stackTunnelEmissive'));
+const stackTunnelLight = fmt(sceneRgb('stackTunnelLight'));
 
 // Timeline
 const timelineCloud = fmt(sceneRgb('timelineCloud'));
+const timelineLine = fmt(sceneRgb('timelineLine'));
 
 // Explore
 const exploreTerrain = fmt(sceneRgb('exploreTerrain'));
@@ -84,12 +100,15 @@ export const SCENE_GLSL: Record<string, string> = {
   inkBlack,
   inkSkin,
   inkSignal,
+  inkAccent,
   playerSkyTop,
   playerSkyHorizon,
   playerGlow,
   playerCoinSide,
   playerGrass,
   playerLine,
+  playerPortalTip,
+  playerPortalChar,
   inkJellyYellow,
   inkJellyBlue,
   inkJellyRed,
@@ -101,10 +120,23 @@ export const SCENE_GLSL: Record<string, string> = {
   shippedShard,
   shippedGate,
   shippedHall,
+  shippedLine,
   stackEmber,
+  stackEmberTip,
   stackCoin,
+  stackCoinPaper,
+  stackCoinInk,
   stackBurn,
+  stackSkyTop,
+  stackSkyMid,
+  stackSkyDeep,
+  stackGlow,
+  stackShadow,
+  stackTunnelExit,
+  stackTunnelEmissive,
+  stackTunnelLight,
   timelineCloud,
+  timelineLine,
   exploreTerrain,
   exploreRoad,
   exploreBuilding,
