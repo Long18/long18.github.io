@@ -1,0 +1,26 @@
+{
+  "name": "@long18/engine-world",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./actors": "./src/actors/index.ts",
+    "./camera": "./src/camera/index.ts",
+    "./effects": "./src/effects/index.ts",
+    "./loader-game": "./src/loader-game/index.ts",
+    "./props": "./src/props/index.ts",
+    "./sets": "./src/sets/index.ts",
+    "./zero": "./src/zero/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@long18/engine-core": "workspace:*",
+    "three": "0.187.0",
+    "typescript": "^5.9.3"
+  }
+}
