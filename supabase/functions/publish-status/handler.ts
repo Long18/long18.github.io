@@ -1,0 +1,140 @@
+const ALLOWED_ORIGINS = new Set([
+  'https://long18.github.io',
+  'http://localhost:5173',
+  'http://127.0.0.1:5174',
+  'http://localhost:5174',
+]);
+
+export type PublishStatusDeps = {
+  fetchRuns: () => Promise<Response>;
+  fetchJobs: (runId: number) => Promise<Response>;
+  now: () => Date;
+};
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers':
+      'authorization, x-client-info, apikey, content-type',
+    'Content-Type': 'application/json',
+  };
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
+}
+
+function json(body: unknown, status: number, origin: string | null): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: corsHeaders(origin),
+  });
+}
+
+type GitHubRun = {
+  id: number;
+  name: string;
+  head_branch: string;
+  head_sha: string;
+  run_number: number;
+  event: string;
+  status: 'queued' | 'in_progress' | 'completed';
+  conclusion: 'success' | 'failure' | 'neutral' | 'cancelled' | 'skipped' | 'timed_out' | 'action_required' | null;
+  created_at: string;
+  updated_at: string;
+  html_url: string;
+  jobs_url: string;
+  run_started_at: string | null;
+};
+
+type GitHubRunsResponse = {
+  total_count: number;
+  workflow_runs: GitHubRun[];
+};
+
+type GitHubJob = {
+  id: number;
+  run_id: number;
+  name: string;
+  status: 'queued' | 'in_progress' | 'completed';
+  conclusion: 'success' | 'failure' | 'neutral' | 'cancelled' | 'skipped' | 'timed_out' | 'action_required' | null;
+  started_at: string | null;
+  completed_at: string | null;
+  steps: GitHubStep[];
+  html_url: string;
+};
+
+type GitHubStep = {
+  name: string;
+  status: 'queued' | 'in_progress' | 'completed';
+  conclusion: 'success' | 'failure' | 'neutral' | 'cancelled' | 'skipped' | 'timed_out' | 'action_required' | null;
+  number: number;
+  started_at: string | null;
+  completed_at: string | null;
+};
+
+type GitHubJobsResponse = {
+  total_count: number;
+  jobs: GitHubJob[];
+};
+
+export type PublishStatusResult = {
+  run: GitHubRun | null;
+  jobs: GitHubJob[];
+  polledAt: string;
+};
+
+async function findLatestPublishRun(deps: PublishStatusDeps): Promise<GitHubRun | null> {
+  const runsRes = await deps.fetchRuns();
+  if (!runsRes.ok) return null;
+
+  const runsData: GitHubRunsResponse = await runsRes.json();
+  // Filter for repository_dispatch events with event_type 'publish'
+  const publishRuns = runsData.workflow_runs.filter(
+    (run) => run.event === 'repository_dispatch'
+  );
+  return publishRuns.length > 0 ? publishRuns[0] : null;
+}
+
+export async function handlePublishStatus(
+  req: Request,
+  deps: PublishStatusDeps,
+): Promise<Response> {
+  const origin = req.headers.get('Origin');
+
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+
+  if (req.method !== 'GET') {
+    return json({ error: 'method_not_allowed' }, 405, origin);
+  }
+
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader) {
+    return json({ error: 'unauthorized' }, 401, origin);
+  }
+
+  try {
+    const run = await findLatestPublishRun(deps);
+
+    if (!run) {
+      return json({ run: null, jobs: [], polledAt: deps.now().toISOString() }, 200, origin);
+    }
+
+    const jobsRes = await deps.fetchJobs(run.id);
+    if (!jobsRes.ok) {
+      return json({ run, jobs: [], polledAt: deps.now().toISOString() }, 200, origin);
+    }
+
+    const jobsData: GitHubJobsResponse = await jobsRes.json();
+
+    return json(
+      { run, jobs: jobsData.jobs, polledAt: deps.now().toISOString() },
+      200,
+      origin,
+    );
+  } catch (error) {
+    return json({ error: 'internal_error', message: String(error) }, 500, origin);
+  }
+}

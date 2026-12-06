@@ -7,6 +7,7 @@ import { OverviewCountsView } from './overview-counts-view';
 import type { OverviewCounts } from './overview-counts';
 import { PublishSiteView } from './publish-site-view';
 import { overviewText } from './overview-text';
+import type { ExtendedPublishUiState, GitHubJob, GitHubStep } from './use-publish-site';
 
 type OverviewContentViewProps = {
   loading: boolean;
@@ -15,9 +16,13 @@ type OverviewContentViewProps = {
   comingSoon: ComingSoonItem[];
   lastBuildIso: string | null;
   editedSince: EditedSinceRow[];
-  publishBusy: boolean;
-  publishError?: string;
+  publishState: ExtendedPublishUiState;
   onPublish: () => void;
+  onReset: () => void;
+  getJobStatusText: (job: GitHubJob) => string;
+  getStepStatusText: (step: GitHubStep) => string;
+  formatTime: (iso: string | null) => string;
+  getStepDuration: (step: GitHubStep) => string;
 };
 
 export function OverviewContentView({
@@ -27,9 +32,13 @@ export function OverviewContentView({
   comingSoon,
   lastBuildIso,
   editedSince,
-  publishBusy,
-  publishError,
+  publishState,
   onPublish,
+  onReset,
+  getJobStatusText,
+  getStepStatusText,
+  formatTime,
+  getStepDuration,
 }: OverviewContentViewProps) {
   if (loading) {
     return <p className="muted">{overviewText.loading}</p>;
@@ -41,6 +50,8 @@ export function OverviewContentView({
       </p>
     );
   }
+
+  const publishBusy = publishState.kind === 'pending' || publishState.kind === 'polling';
 
   return (
     <>
@@ -75,9 +86,13 @@ export function OverviewContentView({
         <PublishSiteView
           lastBuildIso={lastBuildIso}
           editedSince={editedSince}
-          busy={publishBusy}
-          errorMessage={publishError}
+          publishState={publishState}
           onPublish={onPublish}
+          onReset={onReset}
+          getJobStatusText={getJobStatusText}
+          getStepStatusText={getStepStatusText}
+          formatTime={formatTime}
+          getStepDuration={getStepDuration}
         />
       </div>
     </>

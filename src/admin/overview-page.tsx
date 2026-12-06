@@ -26,7 +26,15 @@ import { supabaseClient } from './supabase-client';
 
 export function OverviewPage() {
   const client = supabaseClient!;
-  const { publishState, publish } = usePublishSite(client);
+  const {
+    publishState,
+    publish,
+    reset,
+    getJobStatusText,
+    getStepStatusText,
+    formatTime,
+    getStepDuration,
+  } = usePublishSite(client);
 
   const projects = useList<ProjectRow>({ resource: 'project', pagination: { mode: 'off' } });
   const categories = useList<CategoryRow>({ resource: 'category', pagination: { mode: 'off' } });
@@ -69,7 +77,11 @@ export function OverviewPage() {
   );
 
   const lastBuildIso =
-    publishState.kind === 'done' ? publishState.requestedAt : readLastBuildRequest();
+    (publishState.kind === 'done' || publishState.kind === 'polling') && publishState.workflowStatus.run
+      ? publishState.workflowStatus.run.created_at
+      : publishState.kind === 'done'
+      ? publishState.requestedAt
+      : readLastBuildRequest();
 
   const counts = useMemo(
     () =>
@@ -116,9 +128,6 @@ export function OverviewPage() {
     lastBuildIso,
   ]);
 
-  const publishBusy = publishState.kind === 'pending';
-  const publishError = publishState.kind === 'error' ? publishState.message : undefined;
-
   return (
     <>
       <OverviewContentView
@@ -128,9 +137,13 @@ export function OverviewPage() {
         comingSoon={comingSoon}
         lastBuildIso={lastBuildIso}
         editedSince={editedSince}
-        publishBusy={publishBusy}
-        publishError={publishError}
+        publishState={publishState}
         onPublish={() => void publish()}
+        onReset={reset}
+        getJobStatusText={getJobStatusText}
+        getStepStatusText={getStepStatusText}
+        formatTime={formatTime}
+        getStepDuration={getStepDuration}
       />
       {!loading && !error ? <VisitorsView /> : null}
     </>
