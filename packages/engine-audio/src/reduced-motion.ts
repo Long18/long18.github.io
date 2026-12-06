@@ -2,7 +2,7 @@
 
 import type { ExperienceSnapshot } from '@long18/engine-core/snapshot';
 import { createAudioDirector, type AudioDirector } from '@long18/engine-audio/audio-director';
-import { prefersReducedMotion } from '../../motion/reduced';
+import { prefersReducedMotion } from '@long18/engine-core/motion';
 
 export type ReducedMotionAudio = {
   /** The underlying audio director. */

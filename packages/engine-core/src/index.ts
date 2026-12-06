@@ -34,3 +34,4 @@ export * from './quality';
 export * from './timeline';
 export * from './engine';
 export * from './covers';
+export * from './motion';
