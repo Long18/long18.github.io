@@ -69,6 +69,10 @@ export function mountZeroCursorClient(): () => void {
   const container = document.createElement('div');
   container.id = 'zero-cursor-root';
   container.setAttribute('data-zero-cursor-root', '');
+  container.style.position = 'fixed';
+  container.style.inset = '0';
+  container.style.zIndex = '999999';
+  container.style.pointerEvents = 'none';
   document.body.appendChild(container);
 
   cursorRoot = createRoot(container);

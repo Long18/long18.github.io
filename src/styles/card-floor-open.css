@@ -12,6 +12,7 @@
   overflow: hidden;
   background: transparent;
   color: var(--color-ink);
+  z-index: 1000000; /* above cursor (999999) and consent banner (1000) */
 }
 
 .floor__veil::backdrop {
