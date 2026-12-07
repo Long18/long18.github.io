@@ -3,7 +3,7 @@ import { currentBuildInfo } from '../../lib/build-info'
 import { isAllowedTrackingEventName } from '../journey-tracking/allowed-events'
 import { sanitizeTrackingPath, sanitizeTrackingReferrer } from '../journey-tracking/url'
 import { pseudonymousSubjectKey } from '../pseudonym'
-import { supabaseClient } from '../../admin/supabase-client'
+import { watchAuthSession } from '../watch-auth-session'
 import { SESSION_STORAGE_KEY, MAX_QUEUE, FLUSH_BATCH, FLUSH_DELAY_MS, PAGE_DEDUP_MS, BLOCKED_PROPERTY_KEYS } from './constants'
 import { sessionId, deviceType } from './utils'
 import { AnonymousTelemetryFlush } from './flush'
@@ -44,18 +44,11 @@ class AnonymousTelemetryManager {
 
     this.active = true
 
-    if (supabaseClient) {
-      supabaseClient.auth.getSession().then(({ data }: { data: { session: { access_token: string | null; user: { id: string } | null } | null } }) => {
-        this.flush.setAccessToken(data.session?.access_token ?? null)
-        if (data.session?.user?.id) void this.identify(data.session.user.id)
-      }).catch(() => {})
-
-      supabaseClient.auth.onAuthStateChange((_event: string, session: { access_token: string | null; user: { id: string } | null } | null) => {
-        this.flush.setAccessToken(session?.access_token ?? null)
-        if (session?.user?.id) void this.identify(session.user.id)
-        else this.clearUser()
-      })
-    }
+    watchAuthSession((session, initial) => {
+      this.flush.setAccessToken(session?.access_token ?? null)
+      if (session?.user?.id) void this.identify(session.user.id)
+      else if (!initial) this.clearUser()
+    })
 
     document.addEventListener('visibilitychange', this.handleVisibility)
     window.addEventListener('pagehide', this.handlePageHide)

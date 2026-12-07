@@ -32,6 +32,8 @@ Sign-in is never gated. Journey events and XP require experience consent.
 - Delegated clicks: `src/analytics/track-clicks.ts` (`data-track-id`, optional `data-track-*` fields).
 - Init: `initAnalytics()` from `src/main.tsx`; experience events via `attachExperienceTracking` in `src/app.tsx` (`stage_entered`, `gate_passed`, `stage_jumped`, `webgl_context_lost`).
 - Dev log: `[Analytics] <event_name>` in non-production builds.
+- Sign-in session: both managers read the Supabase session (access token, anon merge on sign-in) through `watchAuthSession` in `src/analytics/watch-auth-session.ts`, which loads `src/admin/supabase-client.ts` with a dynamic `import()`.
+- Do not statically import `src/admin/**`, `@supabase/supabase-js` or `@refinedev/*` from public code: the client lands in the public entry chunk and `scripts/check-admin-split.mjs` fails. `tests/analytics/admin-split.test.ts` guards the source.
 
 ## 3. Scope
 
