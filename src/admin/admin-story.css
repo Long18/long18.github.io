@@ -3,7 +3,7 @@
   padding: var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-ink);
-  color: var(--ui-fg);
+  color: var(--color-paper);
   font-family: var(--font-display);
   font-size: var(--text-lead);
   font-weight: 700;
@@ -71,7 +71,7 @@
   height: 1.75rem;
   border-radius: 50%;
   background: var(--color-ink);
-  color: var(--ui-fg);
+  color: var(--color-paper);
   font-family: var(--font-display);
   font-weight: 700;
 }
