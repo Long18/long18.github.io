@@ -38,6 +38,7 @@
   touch-action: none; /* a drag pans the floor; in a page, the toolbar above and the hint below are where a swipe scrolls */
   cursor: grab;
   user-select: none;
+  z-index: 1; /* below cursor (999999) and consent banner (1000) */
 }
 
 .floor[data-fit='screen'] .floor__stage {
