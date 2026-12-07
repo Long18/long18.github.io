@@ -20,10 +20,21 @@ export function BootApp() {
   const step = useExperienceStore((state) => state.step);
 
   useEffect(() => {
-    // Initialize consent enforcement and mount consent banner
+    // Initialize consent enforcement immediately
     applyConsentEnforcementFromState(readConsentState())
-    const unmountConsent = mountConsentClient()
-    return unmountConsent
+
+    // Mount consent banner only after gate phase completes (phase === 'running')
+    let unmountConsent: (() => void) | null = null
+    const unsub = useExperienceStore.subscribe((state) => {
+      if (state.snapshot.phase === 'running' && !unmountConsent) {
+        unmountConsent = mountConsentClient()
+        unsub()
+      }
+    })
+    return () => {
+      unsub()
+      unmountConsent?.()
+    }
   }, [])
 
   useEffect(() => attachExperienceTracking(useExperienceStore), []);

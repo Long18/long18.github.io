@@ -10,8 +10,8 @@ import { HudRuler } from './hud-ruler';
 import { HudSound } from './hud-sound';
 import { HudTimeline } from './hud-timeline';
 import { HudXp } from './hud-xp';
-import { ZeroCursor } from './zero-cursor';
 import { ZeroGate } from './zero-gate';
+import { mountZeroCursorClient } from './zero-cursor-client';
 import { hudDataState } from './hud-view';
 import { translate } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
@@ -32,6 +32,13 @@ export function HudRoot() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [closeMenu]);
+
+  // Mount custom cursor in body portal so it's above all other content (including consent banner)
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const unmount = mountZeroCursorClient();
+    return unmount;
+  }, []);
 
   return (
     <div className="layer layer--hud">
@@ -56,7 +63,6 @@ export function HudRoot() {
         <ZeroGate locale={locale} />
         <HudLoader locale={locale} />
         <HudKeys locale={locale} state={state} gateShown={gateShown} />
-        <ZeroCursor />
       </div>
     </div>
   );

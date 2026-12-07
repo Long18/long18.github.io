@@ -1,3 +1,4 @@
+import { createRoot } from 'react-dom/client'
 import { useEffect, useRef } from 'react';
 
 /* Zero's hand cursor: a 3x2 atlas (arrow, pointer, grab / grabbed, text, move), drawn at 56 px, hot spot at its top-left. */
@@ -14,8 +15,7 @@ function stateAt(el: Element | null, down: boolean): CursorState {
   return 'arrow';
 }
 
-/** The custom cursor; off on touch screens, where the platform's own pointer (none) is kept. */
-export function ZeroCursor() {
+function ZeroCursorInner() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -59,4 +59,31 @@ export function ZeroCursor() {
     };
   }, []);
   return <div ref={ref} className="zcursor" aria-hidden="true" />;
+}
+
+let cursorRoot: ReturnType<typeof createRoot> | null = null;
+
+export function mountZeroCursorClient(): () => void {
+  if (typeof document === 'undefined') return () => {};
+
+  const container = document.createElement('div');
+  container.id = 'zero-cursor-root';
+  container.setAttribute('data-zero-cursor-root', '');
+  document.body.appendChild(container);
+
+  cursorRoot = createRoot(container);
+  cursorRoot.render(<ZeroCursorInner />);
+
+  return () => {
+    cursorRoot?.unmount();
+    cursorRoot = null;
+    container.remove();
+  };
+}
+
+export function unmountZeroCursorClient(): void {
+  cursorRoot?.unmount();
+  cursorRoot = null;
+  const container = document.getElementById('zero-cursor-root');
+  container?.remove();
 }

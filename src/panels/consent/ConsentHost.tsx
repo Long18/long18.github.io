@@ -9,6 +9,10 @@ export function mountConsentClient(): () => void {
   const container = document.createElement('div')
   container.id = 'consent-root'
   container.setAttribute('data-consent-root', '')
+  container.style.position = 'fixed'
+  container.style.inset = '0'
+  container.style.zIndex = '1000'
+  container.style.pointerEvents = 'none'
   document.body.appendChild(container)
 
   consentRoot = createRoot(container)
