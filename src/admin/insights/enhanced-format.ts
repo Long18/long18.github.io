@@ -33,7 +33,7 @@ export function formatRelativeTime(iso: string): string {
 
 /** Event name in plain sentence case: `cta_click` reads "Cta click". */
 export function getEventDisplayName(eventName: string): string {
-  const words = eventName.replace(/_/g, ' ');
+  const words = eventName.replace(/_/g, ' ').replace(/\bcta\b/g, 'CTA');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

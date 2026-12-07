@@ -30,7 +30,7 @@ describe('camelizeKeys', () => {
 
 describe('display helpers', () => {
   it('names events in plain sentence case', () => {
-    expect(getEventDisplayName('cta_click')).toBe('Cta click');
+    expect(getEventDisplayName('cta_click')).toBe('CTA click');
     expect(getEventDisplayName('page_view')).toBe('Page view');
   });
 
