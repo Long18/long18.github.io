@@ -38,6 +38,16 @@ Runs on push to `main`, `workflow_dispatch`, and `repository_dispatch` with type
 
 An environment check fails the build when a required variable is missing, mistyped, or when a service-role key would be exposed to the browser.
 
+## 4a. Edge Functions
+
+| Function | Deploy | `verify_jwt` |
+|---|---|---|
+| `track-client-event` | `supabase functions deploy track-client-event --no-verify-jwt` | off: anonymous visitors post without a JWT; `sendBeacon` cannot send headers |
+| `publish-workflow` | `supabase functions deploy publish-workflow` | on |
+
+- Do not deploy `track-client-event` with JWT verification on: every anonymous visitor gets 401 and only signed-in sessions are recorded.
+- Do not import a name in `index.ts` that `handler.ts` does not export: the worker fails at boot and every request returns 503 (`tests/supabase/track-client-event-exports.test.ts`).
+
 ## 4. Before first release
 
 - Confirm the `github.io` address / custom domain.

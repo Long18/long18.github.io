@@ -1,5 +1,7 @@
 import { ALLOWED_TRACKING_EVENT_NAMES } from './allowlist.ts';
 
+export { ALLOWED_TRACKING_EVENT_NAMES };
+
 const ALLOWED_ORIGINS = new Set([
   'https://long18.github.io',
   'http://localhost:5173',
