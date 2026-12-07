@@ -12,6 +12,7 @@ SELECT unnest(ARRAY[
   'link_click',
   'project_card_click',
   'project_try_click',
+  'project_play',
   'external_link_click',
   'cta_click',
   'content_section_view',

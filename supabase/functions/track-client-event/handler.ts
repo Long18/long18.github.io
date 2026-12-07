@@ -8,6 +8,9 @@ const ALLOWED_ORIGINS = new Set([
 
 const SERVER_ONLY_EVENTS = new Set(['xp_awarded', 'level_reached']);
 
+/** Events that trigger project play count increment. */
+const PLAY_COUNT_EVENTS = new Set(['project_play']);
+
 const BLOCKED_PROPERTY_KEYS = new Set([
   'password',
   'token',
@@ -77,6 +80,7 @@ export type TrackClientEventDeps = {
     userAgentHash: string | null;
   }) => Promise<void>;
   insertEvents: (rows: TrackInsertRow[]) => Promise<void>;
+  incrementProjectPlayCount: (projectId: string) => Promise<void>;
   now: () => Date;
 };
 
@@ -229,6 +233,16 @@ export async function handleTrackClientEvent(
     userAgentHash,
   });
   await deps.insertEvents(acceptedRows);
+
+  // Increment play_count for project_play events
+  for (const row of acceptedRows) {
+    if (PLAY_COUNT_EVENTS.has(row.event_name)) {
+      const projectId = row.properties?.project_id as string | undefined;
+      if (projectId) {
+        await deps.incrementProjectPlayCount(projectId);
+      }
+    }
+  }
 
   return json({ accepted: acceptedRows.length, rejected }, 200, origin);
 }

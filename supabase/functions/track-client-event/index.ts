@@ -83,6 +83,12 @@ function buildDeps(req: Request): TrackClientEventDeps {
       const { error } = await service.from('user_tracking_events').insert(rows);
       if (error) throw error;
     },
+    incrementProjectPlayCount: async (projectId) => {
+      const { error } = await service.rpc('increment_project_play_count', {
+        project_id: projectId,
+      });
+      if (error) throw error;
+    },
     now: () => new Date(),
   };
 }
