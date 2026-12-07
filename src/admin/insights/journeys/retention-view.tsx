@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import type { RetentionInsightsPayload, RetentionPeriod } from '../enhanced-types';
 import { fetchRetentionInsights, formatDateTime, formatMetricValue } from '../enhanced-data';
 import './retention-view.css';
+import './retention-view-cells.css';
 
 interface RetentionViewProps {
   from: Date;
@@ -127,7 +128,7 @@ export function RetentionView({
         <h4>How to read</h4>
         <div className="legend-items">
           <div className="legend-item">
-            <span className="legend-color" style={{ background: 'linear-gradient(90deg, #0d1117, #3fb950)' }}></span>
+            <span className="legend-color" style={{ background: 'linear-gradient(90deg, var(--scene-insights-background), var(--scene-insights-green))' }}></span>
             <span>Darker green = higher retention rate</span>
           </div>
           <div className="legend-item">
@@ -156,9 +157,10 @@ interface RetentionCellProps {
 
 function RetentionCell({ period, cohortSize, maxRate }: RetentionCellProps) {
   const intensity = maxRate > 0 ? period.rate / maxRate : 0;
-  const green = Math.round(63 + intensity * (185 - 63)); // 63 to 185 (green range)
-  const bgColor = `rgba(${green}, 185, 80, ${0.15 + intensity * 0.25})`;
-  const textColor = intensity > 0.5 ? '#0d1117' : '#3fb950';
+  // red channel 63 to 185: green at no retention, green-peak at the highest rate
+  const tint = `color-mix(in srgb, var(--scene-insights-green-peak) ${intensity * 100}%, var(--scene-insights-green))`;
+  const bgColor = `color-mix(in srgb, ${tint} ${(0.15 + intensity * 0.25) * 100}%, transparent)`;
+  const textColor = intensity > 0.5 ? 'var(--scene-insights-background)' : 'var(--scene-insights-green)';
 
   if (period.period === 0) {
     return (

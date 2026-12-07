@@ -21,22 +21,22 @@
   padding: 0;
   font-size: 14px;
   background: transparent;
-  border: 1px solid var(--color-border, #30363d);
+  border: 1px solid var(--color-border, var(--scene-insights-border));
   border-radius: 6px;
-  color: var(--color-text-muted, #8b949e);
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
   cursor: pointer;
   transition: all 0.15s ease;
   flex-shrink: 0;
 }
 
 .btn-journey:hover {
-  background: var(--color-accent, #58a6ff);
-  border-color: var(--color-accent, #58a6ff);
-  color: #0d1117;
+  background: var(--color-accent, var(--scene-insights-blue));
+  border-color: var(--color-accent, var(--scene-insights-blue));
+  color: var(--scene-insights-background);
   transform: scale(1.05);
 }
 
 .btn-journey:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--color-accent, #58a6ff);
+  box-shadow: 0 0 0 2px var(--color-accent, var(--scene-insights-blue));
 }

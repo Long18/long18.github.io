@@ -7,6 +7,7 @@ import type { FunnelInsightsPayload, FunnelStep } from '../enhanced-types';
 import { fetchFunnelInsights, DEFAULT_FUNNEL_STEPS } from '../enhanced-data';
 import { formatMetricValue } from '../insights-helpers';
 import './funnel-view.css';
+import './funnel-view-metrics.css';
 
 interface FunnelViewProps {
   from: Date;

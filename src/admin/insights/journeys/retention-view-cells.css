@@ -1,0 +1,158 @@
+/* Retention cohort cells, legend and the narrow layout; imported right after retention-view.css */
+.col-cohort {
+  width: 140px;
+  text-align: left !important;
+  padding-left: 12px !important;
+}
+
+.cohort-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cohort-date {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--color-text, var(--scene-insights-text));
+}
+
+.cohort-range {
+  font-size: 10px;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+}
+
+.col-size {
+  width: 80px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent, var(--scene-insights-blue));
+}
+
+.cohort-size {
+  font-size: 13px;
+}
+
+.col-period {
+  min-width: 100px;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.period-date {
+  display: block;
+  font-size: 9px;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+  font-weight: 400;
+}
+
+.col-period-cell {
+  min-width: 100px;
+  padding: 6px 4px !important;
+}
+
+.retention-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.retention-cell.period-zero {
+  font-weight: 700;
+}
+
+.retention-cell:hover {
+  transform: scale(1.02);
+  box-shadow: 0 2px 8px color-mix(in srgb, black 30%, transparent);
+  z-index: 20;
+}
+
+.cell-rate {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cell-count {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.cell-drop {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.retention-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+  text-align: center;
+}
+
+.retention-legend {
+  padding: 16px;
+  background: var(--color-surface, var(--scene-insights-surface));
+  border: 1px solid var(--color-border, var(--scene-insights-border));
+  border-radius: 8px;
+}
+
+.retention-legend h4 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text, var(--scene-insights-text));
+}
+
+.legend-color {
+  width: 24px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border, var(--scene-insights-border));
+}
+
+.legend-icon {
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .retention-table-container {
+    margin: 0 -16px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .retention-table th:first-child,
+  .retention-table th:nth-child(2),
+  .retention-table td:first-child,
+  .retention-table td:nth-child(2) {
+    position: static;
+    left: auto;
+  }
+}

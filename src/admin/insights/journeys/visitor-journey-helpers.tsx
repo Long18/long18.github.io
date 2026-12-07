@@ -49,24 +49,24 @@ export const CanvasLegend = ({ journey }: { journey: VisitorJourneyPayload | nul
   return (
     <div className="canvas-legend">
       <div className="legend-item">
-        <span className="legend-dot" style={{ background: '#3fb950' }}></span>
+        <span className="legend-dot" style={{ background: 'var(--scene-insights-green)' }}></span>
         <span>Authenticated</span>
       </div>
       <div className="legend-item">
-        <span className="legend-dot" style={{ background: '#f78166' }}></span>
+        <span className="legend-dot" style={{ background: 'var(--scene-insights-orange)' }}></span>
         <span>Anonymous</span>
       </div>
       <div className="legend-item">
-        <span className="legend-line" style={{ background: '#238636' }}></span>
+        <span className="legend-line" style={{ background: 'var(--scene-insights-green-dark)' }}></span>
         <span>Current Session</span>
       </div>
       <div className="legend-item">
-        <span className="legend-line" style={{ background: '#30363d' }}></span>
+        <span className="legend-line" style={{ background: 'var(--scene-insights-border)' }}></span>
         <span>Past Sessions</span>
       </div>
       {journey?.merged && (
         <div className="legend-item merged">
-          <span className="legend-dot" style={{ background: '#a371f7' }}></span>
+          <span className="legend-dot" style={{ background: 'var(--scene-insights-purple)' }}></span>
           <span>Merged from Anonymous</span>
         </div>
       )}

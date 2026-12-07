@@ -1,0 +1,138 @@
+/* Visitor journey attribution, sessions and the narrow layout; imported right after visitor-journey-tab.css */
+.journey-attribution {
+  padding: 16px;
+  background: var(--color-surface, var(--scene-insights-surface));
+  border: 1px solid var(--color-border, var(--scene-insights-border));
+  border-radius: 8px;
+}
+
+.journey-attribution h4 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.attribution-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.attribution-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attribution-item label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.attribution-item value {
+  font-size: 13px;
+  color: var(--color-text, var(--scene-insights-text));
+  word-break: break-all;
+}
+
+.journey-sessions {
+  padding: 16px;
+  background: var(--color-surface, var(--scene-insights-surface));
+  border: 1px solid var(--color-border, var(--scene-insights-border));
+  border-radius: 8px;
+}
+
+.journey-sessions h4 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sessions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.session-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--color-background, var(--scene-insights-background));
+  border: 1px solid var(--color-border, var(--scene-insights-border));
+  border-radius: 6px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+
+.session-number {
+  width: 32px;
+  font-weight: 600;
+  color: var(--color-accent, var(--scene-insights-blue));
+}
+
+.session-time {
+  width: 160px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text, var(--scene-insights-text));
+}
+
+.session-landing {
+  flex: 1;
+  min-width: 150px;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.session-events {
+  width: 80px;
+  font-weight: 500;
+  color: var(--color-text, var(--scene-insights-text));
+}
+
+.session-device,
+.session-locale {
+  width: 100px;
+  font-size: 11px;
+  color: var(--color-text-muted, var(--scene-insights-text-muted));
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .journey-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .session-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .session-time,
+  .session-events,
+  .session-device,
+  .session-locale {
+    width: auto;
+  }
+
+  .attribution-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -82,4 +82,20 @@
   --scene-stack-coin-paper: #f4f3ef; /* v4 paper */
   --scene-stack-coin-ink: #14140f; /* v4 ink */
   --scene-timeline-line: #121212;
+  /* admin insights: the journey canvas (GitHub dark) and the journeys panels around it, which read the same tokens */
+  --scene-insights-background: #0d1117;
+  --scene-insights-surface: #161b22; /* panels and the canvas tooltip */
+  --scene-insights-raised: #21262d; /* buttons and the canvas grid */
+  --scene-insights-border: #30363d;
+  --scene-insights-text: #e6edf3;
+  --scene-insights-text-muted: #8b949e;
+  --scene-insights-blue: #58a6ff; /* accent and the canvas hover ring */
+  --scene-insights-blue-light: #79b8ff;
+  --scene-insights-green: #3fb950; /* signed-in events, gains */
+  --scene-insights-green-dark: #238636; /* the newest session's line */
+  --scene-insights-green-peak: #b9b950; /* the retention cell at the highest rate */
+  --scene-insights-amber: #d29922;
+  --scene-insights-orange: #f78166; /* anonymous events */
+  --scene-insights-red: #f85149;
+  --scene-insights-purple: #a371f7; /* merged sessions */
 }

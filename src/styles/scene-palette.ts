@@ -80,6 +80,22 @@ export const SCENE_COLOURS = {
   stackCoinPaper: '#f4f3ef',
   stackCoinInk: '#14140f',
   timelineLine: '#121212',
+  // admin insights
+  insightsBackground: '#0d1117',
+  insightsSurface: '#161b22',
+  insightsRaised: '#21262d',
+  insightsBorder: '#30363d',
+  insightsText: '#e6edf3',
+  insightsTextMuted: '#8b949e',
+  insightsBlue: '#58a6ff',
+  insightsBlueLight: '#79b8ff',
+  insightsGreen: '#3fb950',
+  insightsGreenDark: '#238636',
+  insightsGreenPeak: '#b9b950',
+  insightsAmber: '#d29922',
+  insightsOrange: '#f78166',
+  insightsRed: '#f85149',
+  insightsPurple: '#a371f7',
 } as const satisfies Record<string, `#${string}`>;
 
 export type SceneColour = keyof typeof SCENE_COLOURS;

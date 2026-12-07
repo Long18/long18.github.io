@@ -10,6 +10,7 @@ import { fetchVisitorJourney, formatDateTime } from '../enhanced-data';
 import type { VisitorJourneyPayload } from '../enhanced-types';
 import { journeysText as t } from './journeys-text';
 import './visitor-journey-tab.css';
+import './visitor-journey-sessions.css';
 
 export function VisitorJourneyTab() {
   const [searchParams] = useSearchParams();
