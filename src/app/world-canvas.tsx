@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import { trackEvent } from '../analytics/track';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import type { WorldLayer } from '@long18/engine-world/world-layer';
 import { useExperienceStore } from '../store/experience-store';
@@ -14,6 +15,9 @@ export function WorldCanvas({ tier, onLayer }: { tier: QualityTier; onLayer: (la
     if (!canvas) return;
     let layer: WorldLayer | null = null;
     let cancelled = false;
+    const onContextLost = () =>
+      trackEvent({ event_name: 'webgl_context_lost', event_category: 'experience', properties: { tier } });
+    canvas.addEventListener('webglcontextlost', onContextLost);
     import('@long18/engine-world/world-layer')
       .then(({ createWorldLayer }) => {
         if (cancelled) return;
@@ -38,6 +42,7 @@ export function WorldCanvas({ tier, onLayer }: { tier: QualityTier; onLayer: (la
       });
     return () => {
       cancelled = true;
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       onLayer(null);
       layer?.stop();
     };

@@ -5,7 +5,7 @@ import { worksLabel } from '../works/works-labels';
 type Locale = 'en' | 'vi';
 
 export type ProjectFact = { label: string; value: string; soon?: boolean };
-export type ProjectLink = { href: string; label: string };
+export type ProjectLink = { href: string; label: string; kind: 'store' | 'app-store' | 'site' | 'source' | 'video' };
 
 /** Published projects in the Works order. */
 export function publishedProjects(projects: ResolvedProject[]): ResolvedProject[] {
@@ -58,10 +58,10 @@ function storeLabel(href: string, locale: Locale): string {
 export function projectLinks(project: ResolvedProject, locale: Locale): ProjectLink[] {
   const { store, appStore, site, source, video } = project.links;
   return [
-    store ? { href: store, label: storeLabel(store, locale) } : null,
-    appStore ? { href: appStore, label: storeLabel(appStore, locale) } : null,
-    site ? { href: site, label: worksLabel(locale, 'site') } : null,
-    source ? { href: source, label: worksLabel(locale, 'source') } : null,
-    video ? { href: video, label: worksLabel(locale, 'video') } : null,
+    store ? { href: store, label: storeLabel(store, locale), kind: 'store' as const } : null,
+    appStore ? { href: appStore, label: storeLabel(appStore, locale), kind: 'app-store' as const } : null,
+    site ? { href: site, label: worksLabel(locale, 'site'), kind: 'site' as const } : null,
+    source ? { href: source, label: worksLabel(locale, 'source'), kind: 'source' as const } : null,
+    video ? { href: video, label: worksLabel(locale, 'video'), kind: 'video' as const } : null,
   ].filter((link): link is ProjectLink => link !== null);
 }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { trackEvent } from '../analytics/track';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import type { Locale } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
@@ -25,6 +26,7 @@ export function HudDock({ locale }: HudDockProps) {
       markHref="#start"
       onMark={(event) => {
         event.preventDefault();
+        trackEvent({ event_name: 'stage_jumped', event_category: 'experience', properties: { to_stage: '1', source: 'dock' } });
         send({ type: 'jumpTo', stageId: '1' });
       }}
       renderLink={(href, label, onClick) => (

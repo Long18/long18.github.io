@@ -28,6 +28,10 @@ export function ProjectIntro({ project, locale }: { project: ResolvedProject; lo
                 className={index === 0 && !play ? 'pill pill--solid' : 'pill ink-pill'}
                 href={link.href}
                 rel="noopener"
+                data-track-id={`project-${link.kind}`}
+                data-track-event="project_link_clicked"
+                data-track-kind={link.kind}
+                data-track-project-id={project.slug}
               >
                 {link.label} <PillIcon icon={ArrowUpRight} />
               </a>

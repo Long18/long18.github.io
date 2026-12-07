@@ -59,7 +59,7 @@ export function WorksSheet({
             <p className="label muted sheet__role">
               {text.roleLabel}: {item.role}
             </p>
-            <a className="pill pill--solid" href={item.href}>
+            <a className="pill pill--solid" href={item.href} data-track-id="works-sheet-view" data-track-event="project_opened" data-track-project-id={item.project.slug}>
               {text.action} <PillIcon icon={ArrowRight} />
             </a>
           </div>

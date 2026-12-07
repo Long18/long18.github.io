@@ -81,6 +81,8 @@ export function StageTitle({ view }: { view: StageView }) {
         <a
           className="stage-title__all ink-pill ink-label"
           href={projects}
+          data-track-id="stage-all-projects"
+          data-track-event="cta_click"
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
             event.preventDefault();

@@ -1,3 +1,4 @@
+import { trackEvent } from '../analytics/track';
 import { RULER_MARKS } from '../engine/core/segments';
 import type { Locale } from '../i18n/messages';
 import { stageLabel, translate } from '../i18n/messages';
@@ -117,7 +118,11 @@ export function HudRuler({ locale }: HudRulerProps) {
             aria-controls={`ruler-panel-${index}`}
             id={`ruler-tab-${index}`}
             data-testid={`ruler-tab-${index}`}
-            onClick={() => send({ type: 'jumpTo', stageId: String(index + 1) })}
+            onClick={() => {
+              const stageId = String(index + 1);
+              trackEvent({ event_name: 'stage_jumped', event_category: 'experience', properties: { to_stage: stageId, source: 'ruler' } });
+              send({ type: 'jumpTo', stageId });
+            }}
             onKeyDown={(e) => handleKeyDown(e, index)}
           >
             {stageLabel(locale, index)}

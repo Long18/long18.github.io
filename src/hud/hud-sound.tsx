@@ -1,3 +1,4 @@
+import { trackEvent } from '../analytics/track';
 import type { Locale } from '../i18n/messages';
 import { translate } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
@@ -15,7 +16,10 @@ export function HudSound({ locale }: HudSoundProps) {
         type="button"
         aria-label={translate(locale, 'hud.sound.label')}
         aria-pressed={soundOn}
-        onClick={() => send({ type: 'setSound', on: !soundOn })}
+        onClick={() => {
+          trackEvent({ event_name: 'sound_toggled', event_category: 'preference', properties: { on: !soundOn } });
+          send({ type: 'setSound', on: !soundOn });
+        }}
       >
         <svg
           width="22"

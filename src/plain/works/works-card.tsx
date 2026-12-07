@@ -27,6 +27,9 @@ export function WorksCard({
             type="button"
             aria-label={`${lookLabel}: ${project.title}`}
             onClick={() => onLook(item)}
+            data-track-id="works-look"
+            data-track-event="project_quick_look_opened"
+            data-track-project-id={project.slug}
           />
         </MediaFrame>
         <div className="card__meta">
@@ -38,7 +41,7 @@ export function WorksCard({
         <p className="card__sub">{project.summary || project.headline}</p>
         <div className="card__foot">
           <span className="label muted">{item.tags.map((tag) => `#${tag}`).join(' ')}</span>
-          <a className="pill pill--solid" href={item.href}>
+          <a className="pill pill--solid" href={item.href} data-track-id="works-view" data-track-event="project_opened" data-track-project-id={project.slug}>
             {text.view} <PillIcon icon={ArrowUpRight} />
           </a>
         </div>

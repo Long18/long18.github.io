@@ -62,7 +62,7 @@ export function DockView({
     <div className="dock ink-card">
       <ul className="dock__menu" id="dock-menu">
         {MENU.map(([key, id], i) => (
-          <li key={id} style={{ '--i': i } as CSSProperties}>
+          <li key={id} style={{ '--i': i } as CSSProperties} data-track-id={`dock-${id}`}>
             {renderLink(menuHref(locale, id, resumeUrl), translate(locale, key), onCloseMenu, current === id)}
           </li>
         ))}
@@ -71,12 +71,13 @@ export function DockView({
         <a
           className="dock__round dock__mark ink-pill"
           href={markHref}
+          data-track-id="dock-mark"
           aria-label={translate(locale, 'hud.dock.mark.aria')}
           onClick={onMark}
         >
           <img className="dock__logo" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} width={48} height={48} alt="" />
         </a>
-        <a className="dock__cta ink-pill" href={`mailto:${email}`}>
+        <a className="dock__cta ink-pill" href={`mailto:${email}`} data-track-id="dock-email" data-track-event="contact_opened">
           {translate(locale, 'hud.dock.cta')}
         </a>
         <button
@@ -85,6 +86,8 @@ export function DockView({
           aria-label={translate(locale, 'hud.dock.menu.aria')}
           aria-expanded={menuOpen}
           aria-controls="dock-menu"
+          data-track-id={menuOpen ? undefined : 'dock-menu'}
+          data-track-event="menu_opened"
           onClick={onToggleMenu}
         >
           <span className="dock__bars" aria-hidden="true">

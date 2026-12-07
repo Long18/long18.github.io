@@ -8,6 +8,7 @@ import { attachInput } from '../engine/input/attach-input';
 import { HudRoot } from '../hud/hud-root';
 import { StageLayer } from '../panels/stage-layer';
 import { useExperienceStore } from '../store/experience-store';
+import { attachExperienceTracking } from './attach-experience-tracking';
 import { StageHost } from './stage-host';
 import { applyConsentEnforcementFromState } from '../analytics/consent-enforcement';
 import { readConsentState } from '../analytics/consent-gate';
@@ -24,6 +25,8 @@ export function BootApp() {
     const unmountConsent = mountConsentClient()
     return unmountConsent
   }, [])
+
+  useEffect(() => attachExperienceTracking(useExperienceStore), []);
 
   useEffect(() => {
     const send = useExperienceStore.getState().send;

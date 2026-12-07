@@ -57,7 +57,7 @@ export function WorksDeckCard({
           <p className="label">
             {text.roleLabel}: {item.role}
           </p>
-          <a className="pill pill--solid" href={item.href}>
+          <a className="pill pill--solid" href={item.href} data-track-id="works-deck-view" data-track-event="project_opened" data-track-project-id={item.project.slug}>
             {text.action} <PillIcon icon={ArrowRight} />
           </a>
         </div>

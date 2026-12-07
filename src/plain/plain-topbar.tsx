@@ -1,3 +1,4 @@
+import { trackEvent } from '../analytics/track';
 import { translate } from '../i18n/messages';
 import { alternatePath, type PlainPage } from './plain-page-list';
 import { writeStoredLocale } from '../i18n';
@@ -16,6 +17,7 @@ export function PlainTopbar({ page, backHref, backLabel, title }: PlainTopbarPro
   const nextLocale = page.locale === 'vi' ? 'en' : 'vi';
   const handleLanguageSwitch = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
+    trackEvent({ event_name: 'language_switched', event_category: 'preference', properties: { from: page.locale, to: nextLocale } });
     writeStoredLocale(nextLocale);
     window.location.href = alternatePath(page);
   };

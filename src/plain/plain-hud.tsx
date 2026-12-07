@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'runeicons-react';
 
+import { trackEvent } from '../analytics/track';
 import type { ResolvedProfile } from '../content/snapshot/snapshot-types';
 import { DockView, type DockMenuId } from '../hud/dock-view';
 import { translate } from '../i18n/messages';
@@ -18,13 +19,14 @@ export function PlainHud({ page, profile }: { page: PlainPage; profile: Resolved
   const nextLocale = locale === 'vi' ? 'en' : 'vi';
   const handleLanguageSwitch = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
+    trackEvent({ event_name: 'language_switched', event_category: 'preference', properties: { from: locale, to: nextLocale } });
     writeStoredLocale(nextLocale);
     window.location.href = alternatePath(page);
   };
   return (
     <div className="hud plain-hud" data-state={menuOpen ? 'menu' : 'running'}>
       <div className="hud__top-left">
-        <a className="hud-pill ink-pill plain-hud__back" href="/">
+        <a data-track-id="plain-experience" className="hud-pill ink-pill plain-hud__back" href="/">
           <ArrowLeft aria-hidden="true" size={16} />
           {translate(locale, 'plain.experience')}
         </a>

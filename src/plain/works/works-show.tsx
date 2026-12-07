@@ -42,7 +42,7 @@ export function WorksShow({ item, text }: { item: WorksItem; text: WorksText }) 
             </p>
             {project.outcome ? <ShowResult text={project.outcome} /> : null}
           </div>
-          <a className="pill pill--solid" href={item.href}>
+          <a className="pill pill--solid" href={item.href} data-track-id="works-show-view" data-track-event="project_opened" data-track-project-id={item.project.slug}>
             {text.action} <PillIcon icon={ArrowRight} />
           </a>
         </div>

@@ -38,6 +38,9 @@ export function ExploreLayer({ view }: { view: StageView }) {
           className="explore__view ink-pill ink-label"
           type="button"
           aria-pressed={mode === 'map'}
+          data-track-id="explore-view"
+          data-track-event="works_layout_changed"
+          data-track-layout={mode === 'map' ? 'cards' : 'map'}
           onClick={() => setExploreMode(mode === 'map' ? 'cards' : 'map')}
         >
           {translate(locale, mode === 'map' ? 'explore.cards' : 'explore.map')}
@@ -45,6 +48,7 @@ export function ExploreLayer({ view }: { view: StageView }) {
         <a
           className="explore__view ink-pill ink-label"
           href={projects}
+          data-track-id="explore-list"
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
             event.preventDefault();
@@ -57,7 +61,7 @@ export function ExploreLayer({ view }: { view: StageView }) {
       <ul className="tiles" aria-label={view.allLabel}>
         {view.tiles.map((tile) => (
           <li key={tile.slug}>
-            <a className="tile ink-card" href={`/projects/${tile.slug}/`}>
+            <a className="tile ink-card" href={`/projects/${tile.slug}/`} data-track-id="explore-tile" data-track-event="project_opened" data-track-project-id={tile.slug}>
               <strong>{tile.title}</strong>
               <span className="ink-label">{tile.label}</span>
             </a>
