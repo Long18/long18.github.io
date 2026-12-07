@@ -62,7 +62,7 @@ export function DockView({
     <div className="dock ink-card">
       <ul className="dock__menu" id="dock-menu">
         {MENU.map(([key, id], i) => (
-          <li key={id} style={{ '--i': i } as CSSProperties} data-track-id={`dock-${id}`}>
+          <li key={id} style={{ '--i': i } as CSSProperties} data-track-id={`dock-${id}`} data-track-event="nav_click">
             {renderLink(menuHref(locale, id, resumeUrl), translate(locale, key), onCloseMenu, current === id)}
           </li>
         ))}
