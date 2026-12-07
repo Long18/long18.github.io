@@ -22,7 +22,9 @@ Refine admin at `/admin` for every content resource and publish. Spec §1–§2:
 - Projects list and Categories match `projects.html`: sort marks, `★ n` featured order, Reorder mode from the kit.
 - About (`src/admin/about/`): Profile grid (Identity, Résumé segmented choice, Contact links), Experience, Education and Skills lists with drag handles and the detail beside the list; Skills preview Simple Icons names.
 - Story (`src/admin/story/`): site text keys are fixed (no New key), VI missing badges, `*accent*` check; Stage content shows one card per stage, read-only for stages that follow Profile or a featured flag, an editable list for Timeline; **Map** tab (`src/admin/explore-map/`) edits the Explore top-down SVG (zones, roads, props), drags project pins to `(u,v)`, uploads an optional GLB to Storage (`explore/main/model.glb`) or clears `model_path`.
-- Insights (`src/admin/insights/`): Traffic tab with date and source/campaign filters, five metrics and bar lists from `owner_insights_traffic_enhanced`; Journeys, Health, Funnel (`owner_insights_funnel`), Retention (`owner_insights_retention`), Live (`owner_insights_live_log`) and the per-visitor journey (`owner_insights_visitor_journey`).
+- Insights (`src/admin/insights/`): on paper like the rest of the admin, laid out after Supabase's report and log pages (D61): one date range (`InsightsRangeSeg`, last 7/30/90 days, `?range=`) above Traffic, Funnel and Retention; plain `.metric` cards, `.rank` bar lists and dense `.table`s; a row opens its detail beside the list. Traffic (`owner_insights_traffic_enhanced`, source and campaign selects), Journeys (session list, session detail, per-visitor timeline from `owner_insights_visitor_journey` drawn on a canvas that reads token colours), Health (`owner_insights_health`, hour chart with 6-hour ticks), Funnel (`owner_insights_funnel`), Retention (`owner_insights_retention`, weekly cohorts tinted by rate) and Live (`owner_insights_live_log`, event filter, pause).
+- Do not put emoji or decorative icons in Insights text, labels, badges or event names: D61. `getEventDisplayName` and `getUserStateBadge` return plain text.
+- Do not show a retention period that starts after the range end as 0%: it has not happened yet. `retentionCellText` (`journeys/retention-logic.ts`) renders it as a muted dash.
 - Do not add an absolute `<Navigate to="/">` or root-relative links (`/projects`) inside `AdminApp`: it is mounted at `/admin/*`, so `/` is the public site and the owner is sent home. Admin links and Refine resource routes keep the `/admin/` prefix.
 - Do not read `locale` or `last_seen_at` from `private.insights_sessions`: it does not return them, so an RPC that does fails with 42703. Join `user_tracking_sessions` (`20261207140000_fix_traffic_enhanced_columns.sql`).
 - Do not cast an enhanced insights RPC result straight to its payload type: the RPCs return snake_case keys, so camelCase fields read `undefined` and the tab crashes in `formatMetricValue`. `enhanced-data.ts` passes every result through `camelizeKeys` (`enhanced-format.ts`), which keeps `properties` as sent.
@@ -39,7 +41,10 @@ Refine admin at `/admin` for every content resource and publish. Spec §1–§2:
 ## Known gaps
 - Hosted migration history has ten entries (from `insights_enhanced_fixed` to `fix_owner_insights_traffic_enhanced_properties`) with no file in `supabase/migrations/`; a fresh local database does not match the hosted one.
 - Funnel default steps `stage_completed`, `project_opened`, `project_try` and `auth_signin_success` are not in the tracking allowlist, so they always count 0.
-- Wire remaining placeholder list routes; profile avatar field; draft preview; Insights, Game Design.
+- Wire remaining placeholder list routes; profile avatar field; draft preview; Game Design.
+- The Insights session detail has no Medium or Locale: `owner_insights_sessions` does not return them.
+- Live shows an empty log, not an error, when `owner_insights_live_log` fails: `fetchLiveLog` returns `[]` on error.
+- The Insights redesign (D61) is checked by code against the Health tab and in Helium on production only after deploy; local `/admin` sign-in returns to the hosted site.
 - The embed host allowlist lives only in admin (`embed-hosts.ts`); plain pages trust the stored URL.
 - Abandoned uploads before save are not cleaned from the bucket.
 - Production publish still needs hosted `GITHUB_DISPATCH_TOKEN` on the Supabase `publish` function.

@@ -154,3 +154,19 @@ export function journeyMetaLine(
 export function startedCell(startedAt: string): string {
   return formatRelativeTime(startedAt);
 }
+/** Steps in time order. */
+export function sortSteps(events: StepEvent[]): StepEvent[] {
+  return [...events].sort((a, b) => Date.parse(a.occurred_at) - Date.parse(b.occurred_at));
+}
+
+/** Time from the first to the last step; 0 when there are fewer than two. */
+export function stepsDurationMs(events: StepEvent[]): number {
+  if (events.length < 2) return 0;
+  const times = events.map((e) => Date.parse(e.occurred_at));
+  return Math.max(...times) - Math.min(...times);
+}
+
+/** First 8 characters of an id, for a compact mono cell. */
+export function shortId(id: string): string {
+  return id.length > 8 ? id.slice(0, 8) : id;
+}

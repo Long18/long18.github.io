@@ -1,7 +1,5 @@
 export type InsightsTab = 'traffic' | 'journeys' | 'health' | 'funnel' | 'retention' | 'live' | 'journey';
 
-export type BreakdownTab = 'traffic' | 'content' | 'signups' | 'conversion';
-
 export type RankRow = { key: string; value: number };
 
 export type TrafficFilters = {
@@ -17,25 +15,24 @@ export function parseInsightsTab(raw: string | null): InsightsTab {
   return (INSIGHTS_TABS as readonly string[]).includes(raw ?? '') ? (raw as InsightsTab) : 'traffic';
 }
 
-export const INSIGHTS_TAB_LABELS: Record<InsightsTab, string> = {
-  traffic: '📊 Traffic',
-  journeys: '🛤️ Journeys',
-  health: '💚 Health',
-  funnel: '📉 Funnel',
-  retention: '📊 Retention',
-  live: '📡 Live Log',
-  journey: '🛤️ Journey',
-};
 
-export const INSIGHTS_TAB_DESCRIPTIONS: Record<InsightsTab, string> = {
-  traffic: 'Overview of sessions, visitors, and traffic sources',
-  journeys: 'Individual visitor sessions and timelines',
-  health: 'Tracking system health and event coverage',
-  funnel: 'Conversion rates between key journey steps',
-  retention: 'Cohort retention analysis over time',
-  live: 'Real-time event stream',
-  journey: 'Visual timeline for a specific visitor',
-};
+export type InsightsRange = '7d' | '30d' | '90d';
+
+export const INSIGHTS_RANGES: InsightsRange[] = ['7d', '30d', '90d'];
+
+const RANGE_DAYS: Record<InsightsRange, number> = { '7d': 7, '30d': 30, '90d': 90 };
+
+export function parseInsightsRange(raw: string | null): InsightsRange {
+  return (INSIGHTS_RANGES as readonly string[]).includes(raw ?? '') ? (raw as InsightsRange) : '30d';
+}
+
+/** The range ends now and starts at local midnight, today included. */
+export function insightsRangeDates(range: InsightsRange, now = new Date()): { from: Date; to: Date } {
+  const from = new Date(now);
+  from.setHours(0, 0, 0, 0);
+  from.setDate(from.getDate() - (RANGE_DAYS[range] - 1));
+  return { from, to: now };
+}
 
 export function formatDateInput(date: Date): string {
   const y = date.getFullYear();

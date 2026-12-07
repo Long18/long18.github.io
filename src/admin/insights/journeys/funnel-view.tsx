@@ -1,148 +1,105 @@
-/**
- * Funnel Analysis View
- * Visualizes conversion rates between key user journey steps
- */
-import { useEffect, useState } from 'react';
-import type { FunnelInsightsPayload, FunnelStep } from '../enhanced-types';
-import { fetchFunnelInsights, DEFAULT_FUNNEL_STEPS } from '../enhanced-data';
-import { formatMetricValue } from '../insights-helpers';
-import './funnel-view.css';
-import './funnel-view-metrics.css';
+import { useEffect, useState, type CSSProperties } from 'react';
 
-interface FunnelViewProps {
+import type { FunnelInsightsPayload } from '../enhanced-types';
+import { DEFAULT_FUNNEL_STEPS, fetchFunnelInsights, formatMetricValue } from '../enhanced-data';
+
+import { funnelRows, funnelSummary } from './funnel-logic';
+import { funnelText as t } from './funnel-text';
+import './funnel-view.css';
+
+type FunnelViewProps = {
   from: Date;
   to: Date;
   steps?: readonly string[];
-  onStepClick?: (step: FunnelStep) => void;
-}
+};
 
-export function FunnelView({ from, to, steps = DEFAULT_FUNNEL_STEPS, onStepClick }: FunnelViewProps) {
-  const [data, setData] = useState<FunnelInsightsPayload | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+type FunnelState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: FunnelInsightsPayload };
+
+export function FunnelView({ from, to, steps = DEFAULT_FUNNEL_STEPS }: FunnelViewProps) {
+  const [state, setState] = useState<FunnelState>({ status: 'loading' });
 
   useEffect(() => {
     let cancelled = false;
-    fetchFunnelInsights(from, to, steps).then(result => {
-      if (!cancelled) {
-        setData(result);
-        setLoading(false);
-        if (!result) setError('Failed to load funnel data');
-      }
+    void fetchFunnelInsights(from, to, steps).then((result) => {
+      if (!cancelled) setState(result ? { status: 'ready', data: result } : { status: 'error' });
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [from, to, steps]);
 
-  if (loading) {
+  if (state.status === 'loading') {
     return (
-      <div className="funnel-view">
-        <div className="funnel-loading">Loading funnel analysis...</div>
-      </div>
+      <section role="tabpanel">
+        <p className="muted">{t.loading}</p>
+      </section>
+    );
+  }
+  if (state.status === 'error') {
+    return (
+      <section role="tabpanel">
+        <p className="muted" role="alert">
+          {t.error}
+        </p>
+      </section>
     );
   }
 
-  if (error || !data) {
-    return (
-      <div className="funnel-view">
-        <div className="funnel-error">{error ?? 'No funnel data available'}</div>
-      </div>
-    );
-  }
-
-  const maxCount = Math.max(...data.steps.map(s => s.count), 1);
+  const rows = funnelRows(state.data.steps);
+  const summary = funnelSummary(state.data.steps);
 
   return (
-    <section className="funnel-view" role="region" aria-label="Conversion funnel">
-      <div className="funnel-header">
-        <h3>📉 Conversion Funnel</h3>
-        <div className="funnel-meta">
-          <span>📅 {from.toLocaleDateString()} – {to.toLocaleDateString()}</span>
-          <span>👥 {formatMetricValue(data.steps[0]?.count ?? 0)} visitors at start</span>
+    <section role="tabpanel">
+      <div className="panel-toolbar">
+        <p className="muted">
+          {t.summary(formatMetricValue(summary.start), formatMetricValue(summary.completed), summary.overall)}
+        </p>
+      </div>
+      <section className="card">
+        <div className="card__head">
+          <h2>{t.title}</h2>
         </div>
-      </div>
-
-      <div className="funnel-container">
-        {data.steps.map((step, index) => (
-          <FunnelStepView
-            key={step.step}
-            step={step}
-            index={index}
-            maxCount={maxCount}
-            previousStep={index > 0 ? data.steps[index - 1] : null}
-            onClick={() => onStepClick?.(step)}
-          />
-        ))}
-      </div>
-
-      <div className="funnel-summary">
-        <h4>Summary</h4>
-        <div className="summary-grid">
-          {data.steps.map((step, index) => (
-            <div key={step.step} className="summary-item">
-              <span className="summary-step">{index + 1}. {step.step.replace(/_/g, ' ')}</span>
-              <span className="summary-count">{formatMetricValue(step.count)}</span>
-              <span className="summary-rate">{step.rate.toFixed(1)}%</span>
-              {index > 0 && (
-                <span className="summary-drop">−{step.dropOff.toFixed(1)}%</span>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-interface FunnelStepViewProps {
-  step: FunnelStep;
-  index: number;
-  maxCount: number;
-  previousStep: FunnelStep | null;
-  onClick?: () => void;
-}
-
-function FunnelStepView({ step, index, maxCount, previousStep, onClick }: FunnelStepViewProps) {
-  const widthPercent = (step.count / maxCount) * 100;
-  const isFirst = index === 0;
-  const dropOff = previousStep ? previousStep.count - step.count : 0;
-
-  return (
-    <div className="funnel-step" onClick={onClick} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onClick?.()}>
-      <div className="step-visual">
-        <div className="step-bar-container">
-          <div
-            className="step-bar"
-            style={{ width: `${Math.max(widthPercent, 2)}%` }}
-          >
-            <span className="step-count">{formatMetricValue(step.count)}</span>
+        {summary.start === 0 ? (
+          <div className="card__body">
+            <p className="muted">{t.empty}</p>
           </div>
-        </div>
-
-        {!isFirst && previousStep && (
-          <div className="step-drop" style={{ left: `${widthPercent}%` }}>
-            <span className="drop-arrow">⬇</span>
-            <span className="drop-count">−{formatMetricValue(dropOff)}</span>
-            <span className="drop-rate">({step.dropOff.toFixed(1)}%)</span>
-          </div>
+        ) : (
+          <table className="table cards funnel">
+            <thead>
+              <tr>
+                <th className="num">{t.colStep}</th>
+                <th>{t.colName}</th>
+                <th className="num">{t.colVisitors}</th>
+                <th className="funnel__bar-col">{t.colBar}</th>
+                <th className="num">{t.colConversion}</th>
+                <th className="num">{t.colDropOff}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, index) => (
+                <tr key={row.key}>
+                  <td className="num">{index + 1}</td>
+                  <td data-label={t.colName}>
+                    <b>{row.name}</b>
+                  </td>
+                  <td className="num" data-label={t.colVisitors}>
+                    {formatMetricValue(row.count)}
+                  </td>
+                  <td className="funnel__bar-col">
+                    <span className="rank__bar" style={{ '--w': row.width } as CSSProperties} />
+                  </td>
+                  <td className="num" data-label={t.colConversion}>
+                    {row.conversion ?? t.none}
+                  </td>
+                  <td className="num" data-label={t.colDropOff}>
+                    {row.dropOff ?? t.none}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
-      </div>
-
-      <div className="step-info">
-        <div className="step-label">
-          <span className="step-number">{index + 1}</span>
-          <span className="step-name">{step.step.replace(/_/g, ' ')}</span>
-        </div>
-        <div className="step-metrics">
-          <span className="metric conversion-rate">
-            📈 {step.rate.toFixed(1)}% of previous
-          </span>
-          {previousStep && (
-            <span className="metric drop-rate">
-              📉 {step.dropOff.toFixed(1)}% drop-off
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
+      </section>
+    </section>
   );
 }

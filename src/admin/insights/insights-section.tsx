@@ -3,7 +3,14 @@ import { useSearchParams } from 'react-router';
 
 import '../admin-insights.css';
 
-import { parseInsightsTab, type InsightsTab } from './insights-helpers';
+import {
+  insightsRangeDates,
+  parseInsightsRange,
+  parseInsightsTab,
+  type InsightsRange,
+  type InsightsTab,
+} from './insights-helpers';
+import { InsightsRangeSeg } from './insights-range-seg';
 import { InsightsTabsView } from './insights-tabs-view';
 import { HealthTab } from './health/health-tab';
 import { JourneysTab } from './journeys/journeys-tab';
@@ -13,38 +20,28 @@ import { RetentionView } from './journeys/retention-view';
 import { LiveLogView } from './journeys/live-log-view';
 import { VisitorJourneyTab } from './journeys/visitor-journey-tab';
 
-function parseDateParam(param: string | null): Date | null {
-  if (!param) return null;
-  const date = new Date(param);
-  return isNaN(date.getTime()) ? null : date;
-}
-
 export function InsightsSection() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = parseInsightsTab(searchParams.get('tab'));
 
-  // Parse date range from URL params directly, avoiding effect
-  const dateRange = useMemo(() => {
-    const from = parseDateParam(searchParams.get('from'));
-    const to = parseDateParam(searchParams.get('to'));
-    if (from && to) return { from, to };
-    const now = new Date();
-    const defaultFrom = new Date(now);
-    defaultFrom.setDate(defaultFrom.getDate() - 29);
-    return { from: defaultFrom, to: now };
-  }, [searchParams]);
+  const range = parseInsightsRange(searchParams.get('range'));
+  const dateRange = useMemo(() => insightsRangeDates(range), [range]);
 
-  const onTab = (next: InsightsTab) => {
+  const setParam = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams);
-    if (next === 'traffic') params.delete('tab');
-    else params.set('tab', next);
+    if (value === null) params.delete(key);
+    else params.set(key, value);
     setSearchParams(params, { replace: true });
   };
+  const onRange = (next: InsightsRange) => setParam('range', next === '30d' ? null : next);
+  const ranged = tab === 'traffic' || tab === 'funnel' || tab === 'retention';
+
+  const onTab = (next: InsightsTab) => setParam('tab', next === 'traffic' ? null : next);
 
   const renderTab = () => {
     switch (tab) {
       case 'traffic':
-        return <TrafficEnhancedTab />;
+        return <TrafficEnhancedTab from={dateRange.from} to={dateRange.to} />;
       case 'journeys':
         return <JourneysTab />;
       case 'health':
@@ -58,13 +55,18 @@ export function InsightsSection() {
       case 'journey':
         return <VisitorJourneyTab />;
       default:
-        return <TrafficEnhancedTab />;
+        return <TrafficEnhancedTab from={dateRange.from} to={dateRange.to} />;
     }
   };
 
   return (
     <>
       <InsightsTabsView activeTab={tab} onTab={onTab} />
+      {ranged ? (
+        <div className="panel-toolbar">
+          <InsightsRangeSeg value={range} onChange={onRange} />
+        </div>
+      ) : null}
       {renderTab()}
     </>
   );

@@ -1,64 +1,72 @@
-/** The live log's event table. */
 import type { LiveLogEvent } from '../enhanced-types';
-import { formatDateTime, formatRelativeTime, getEventDisplayName } from '../enhanced-data';
+import { formatDateTime, formatRelativeTime, getEventDisplayName, getUserStateBadge } from '../enhanced-data';
 
-export function LiveLogTable({ events, onRowClick }: { events: LiveLogEvent[]; onRowClick: (event: LiveLogEvent) => void }) {
+import { liveLogText as t } from './live-log-text';
+
+type LiveLogTableProps = {
+  events: LiveLogEvent[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+};
+
+export function LiveLogTable({ events, selectedId, onSelect }: LiveLogTableProps) {
+  if (events.length === 0) {
+    return (
+      <div className="card__body">
+        <p className="muted">{t.empty}</p>
+      </div>
+    );
+  }
   return (
-    <div className="live-log-table-container">
-      <table className="live-log-table">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Event</th>
-            <th>Page</th>
-            <th>Visitor</th>
-            <th>State</th>
-            <th>Source</th>
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((event, index) => (
+    <table className="table cards live-log" aria-label={t.tableAria}>
+      <thead>
+        <tr>
+          <th>{t.colTime}</th>
+          <th>{t.colEvent}</th>
+          <th>{t.colPage}</th>
+          <th>{t.colVisitor}</th>
+          <th>{t.colState}</th>
+          <th>{t.colSource}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {events.map((event) => {
+          const state = getUserStateBadge(event.userId ? 'authenticated' : 'anonymous');
+          return (
             <tr
               key={event.id}
-              onClick={() => onRowClick(event)}
-              className={index === 0 ? 'newest' : ''}
-              data-user-state={event.userId ? 'authenticated' : 'anonymous'}
+              data-row-link=""
+              tabIndex={0}
+              aria-selected={event.id === selectedId}
+              onClick={() => onSelect(event.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onSelect(event.id);
+              }}
             >
-              <td className="col-time" title={formatDateTime(event.occurredAt)}>
+              <td className="live-log__mono" title={formatDateTime(event.occurredAt)}>
                 {formatRelativeTime(event.occurredAt)}
               </td>
-              <td className="col-event">
-                <span className="event-name">{getEventDisplayName(event.eventName)}</span>
+              <td>
+                <b>{getEventDisplayName(event.eventName)}</b>
               </td>
-              <td className="col-page" title={event.pagePath}>
+              <td className="live-log__page" data-label={t.colPage} title={event.pagePath}>
                 {event.pagePath}
               </td>
-              <td className="col-visitor">
-                <span className="visitor-id">{event.visitorId.slice(0, 8)}…</span>
-                {event.userId && <span className="user-id" title={event.userId}>👤 {event.userId.slice(0, 8)}…</span>}
+              <td className="live-log__mono" data-label={t.colVisitor} title={event.visitorId}>
+                {event.visitorId.slice(0, 8)}
               </td>
-              <td className="col-state">
-                <span className={`state-badge ${event.userId ? 'authenticated' : 'anonymous'}`}>
-                  {event.userId ? '👤 Auth' : '👻 Anon'}
-                </span>
+              <td>
+                <span className={state.className}>{state.label}</span>
               </td>
-              <td className="col-source">
-                {event.attributionSource ? (
-                  <>
-                    <span className="source-badge">{event.attributionSource}</span>
-                    {event.attributionMedium && <span className="medium-badge">{event.attributionMedium}</span>}
-                  </>
-                ) : (
-                  <span className="direct-badge">Direct</span>
-                )}
+              <td data-label={t.colSource}>
+                {event.attributionSource
+                  ? [event.attributionSource, event.attributionMedium].filter(Boolean).join(' / ')
+                  : t.direct}
               </td>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      {events.length === 0 && (
-        <div className="live-log-empty">No events in this time range</div>
-      )}
-    </div>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

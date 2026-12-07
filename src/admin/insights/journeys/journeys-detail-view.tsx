@@ -1,15 +1,21 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
 import { supabaseClient } from '../../supabase-client';
 import { ConfirmDialog } from '../../kit/confirm-dialog';
+import { formatDateTime } from '../enhanced-data';
 
+import { JourneysStepsTable } from './journeys-steps-table';
 import {
-  buildJourneyStepLines,
-  journeyMetaLine,
+  formatDurationMs,
   parseStepEvents,
+  sortSteps,
+  stepsDurationMs,
   type JourneySessionRow,
+  type StepEvent,
 } from './journeys-logic';
 import { journeysText as t } from './journeys-text';
+import './journeys-kv.css';
 
 type JourneysDetailViewProps = {
   session: JourneySessionRow;
@@ -19,26 +25,20 @@ type JourneysDetailViewProps = {
 
 export function JourneysDetailView({ session, onIgnoredChange, onDeleted }: JourneysDetailViewProps) {
   const client = supabaseClient;
-  const [stepsText, setStepsText] = useState<string | null>(null);
+  const [steps, setSteps] = useState<StepEvent[] | null>(null);
   const [ignored, setIgnored] = useState(session.ignored);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const signedIn = Boolean(session.user_id);
-  const loadingSteps = stepsText === null;
 
   useEffect(() => {
     if (!client) return;
     let cancelled = false;
     void client.rpc('owner_insights_session_steps', { p_session_id: session.id }).then(({ data, error }) => {
       if (cancelled) return;
-      if (error) {
-        setStepsText('');
-        return;
-      }
-      const lines = buildJourneyStepLines(parseStepEvents(data));
-      setStepsText(lines.join('\n'));
+      setSteps(error ? [] : sortSteps(parseStepEvents(data)));
     });
     return () => {
       cancelled = true;
@@ -75,18 +75,41 @@ export function JourneysDetailView({ session, onIgnoredChange, onDeleted }: Jour
     onDeleted();
   };
 
+  const fields: Array<[string, string]> = [
+    [t.visitor, `${session.user_id ? t.signedIn : t.anonymous} · ${session.visitor_id}`],
+    [t.source, session.source],
+    [t.campaign, session.campaign],
+    [t.device, session.device_type || t.unknown],
+    [t.started, formatDateTime(session.started_at)],
+    [t.duration, steps ? formatDurationMs(stepsDurationMs(steps)) : t.unknown],
+    [t.pages, String(session.pages)],
+    [t.events, String(session.events)],
+  ];
+
   return (
     <>
-      <p className="journey__meta">
-        {journeyMetaLine(session.source, session.campaign, session.started_at, session.device_type)}
-      </p>
-      {loadingSteps ? <p className="muted">{t.loading}</p> : null}
-      {!loadingSteps && stepsText ? (
-        <output className="journey__steps" aria-live="polite">
-          {stepsText}
-        </output>
+      <dl className="kv">
+        {fields.map(([label, value]) => (
+          <Fragment key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      {session.visitor_id ? (
+        <div className="adm-actions" style={{ marginTop: 'var(--space-4)' }}>
+          <Link className="btn btn--sm" to={`/admin/insights?tab=journey&visitor=${encodeURIComponent(session.visitor_id)}`}>
+            {t.openTimeline}
+          </Link>
+        </div>
       ) : null}
-      <div className="adm-actions" style={{ marginTop: 'var(--space-4)' }}>
+
+      <h3 className="kv-heading">{t.stepsTitle}</h3>
+      {steps === null ? <p className="muted">{t.loadingSteps}</p> : null}
+      {steps?.length === 0 ? <p className="muted">{t.noSteps}</p> : null}
+      {steps && steps.length > 0 ? <JourneysStepsTable steps={steps} /> : null}
+
+      <div className="adm-actions" style={{ marginTop: 'var(--space-6)' }}>
         <label className="switch" title={signedIn ? undefined : t.stopTrackingHint}>
           <input
             type="checkbox"

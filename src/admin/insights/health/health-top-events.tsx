@@ -21,7 +21,7 @@ export function HealthTopEvents({ rows }: HealthTopEventsProps) {
           <ol className="rank">
             {rows.map((row) => (
               <li key={row.key}>
-                <span>{row.key}</span>
+                <span title={row.key}>{row.key}</span>
                 <span
                   className="rank__bar"
                   style={{ '--w': rankBarWidth(row.value, max) } as CSSProperties}

@@ -31,59 +31,16 @@ export function formatRelativeTime(iso: string): string {
   }
 }
 
-/**
- * Get event display name with emoji
- */
+/** Event name in plain sentence case: `cta_click` reads "Cta click". */
 export function getEventDisplayName(eventName: string): string {
-  const eventEmoji: Record<string, string> = {
-    session_started: '🟢',
-    page_view: '📄',
-    nav_click: '🔗',
-    cta_click: '🎯',
-    gate_passed: '🚪',
-    stage_entered: '🎬',
-    stage_completed: '✅',
-    stage_jumped: '⏭️',
-    menu_opened: '☰',
-    language_switched: '🌐',
-    sound_toggled: '🔊',
-    plain_offer_opened: '📖',
-    works_layout_changed: '📐',
-    works_filter_applied: '🔍',
-    project_quick_look_opened: '👁️',
-    project_opened: '📁',
-    project_section_viewed: '📖',
-    project_media_opened: '🖼️',
-    project_media_played: '▶️',
-    project_embed_played: '🎮',
-    project_link_clicked: '🔗',
-    project_shared: '📤',
-    contact_opened: '📧',
-    contact_submitted: '📨',
-    contact_success: '✅',
-    contact_failed: '❌',
-    auth_signin_started: '🔐',
-    auth_signin_success: '🎉',
-    auth_signin_failed: '❌',
-    auth_signout: '👋',
-    profile_opened: '👤',
-    error_boundary_caught: '💥',
-    webgl_context_lost: '🖥️',
-    api_error: '⚠️',
-    xp_awarded: '⭐',
-    level_reached: '🆙',
-  };
-  return `${eventEmoji[eventName] ?? '📍'} ${eventName.replace(/_/g, ' ')}`;
+  const words = eventName.replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/**
- * Get user state badge
- */
+/** User state as a plain text badge using the admin `.badge` classes. */
 export function getUserStateBadge(userState: 'anonymous' | 'authenticated'): { label: string; className: string } {
-  if (userState === 'authenticated') {
-    return { label: '👤 Authenticated', className: 'badge-authenticated' };
-  }
-  return { label: '👻 Anonymous', className: 'badge-anonymous' };
+  if (userState === 'authenticated') return { label: 'Signed in', className: 'badge badge--soon' };
+  return { label: 'Anonymous', className: 'badge' };
 }
 
 /**

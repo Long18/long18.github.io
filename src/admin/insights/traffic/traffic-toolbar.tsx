@@ -1,69 +1,54 @@
 import { insightsText } from '../insights-text';
-import type { TrafficFilters } from '../insights-helpers';
 
 type TrafficToolbarProps = {
-  filters: TrafficFilters;
+  source: string;
+  campaign: string;
   sources: string[];
   campaigns: string[];
-  onChange: (next: TrafficFilters) => void;
+  onSource: (next: string) => void;
+  onCampaign: (next: string) => void;
   onRefresh: () => void;
 };
 
-export function TrafficToolbar({ filters, sources, campaigns, onChange, onRefresh }: TrafficToolbarProps) {
-  const patch = (partial: Partial<TrafficFilters>) => onChange({ ...filters, ...partial });
-
+export function TrafficToolbar({
+  source,
+  campaign,
+  sources,
+  campaigns,
+  onSource,
+  onCampaign,
+  onRefresh,
+}: TrafficToolbarProps) {
   return (
     <div className="panel-toolbar">
-      <div className="toolbar">
-        <label className="inline-field">
-          {insightsText.from}
-          {' '}
-          <input
-            className="input"
-            type="date"
-            value={filters.from}
-            onChange={(e) => patch({ from: e.target.value })}
-          />
-        </label>
-        <label className="inline-field">
-          {insightsText.to}
-          {' '}
-          <input
-            className="input"
-            type="date"
-            value={filters.to}
-            onChange={(e) => patch({ to: e.target.value })}
-          />
-        </label>
+      <div className="toolbar" role="group" aria-label={insightsText.filtersAria}>
         <select
           className="select"
           aria-label={insightsText.sourceAria}
-          value={filters.source}
-          onChange={(e) => patch({ source: e.target.value })}
+          value={source}
+          onChange={(e) => onSource(e.target.value)}
         >
           <option value="">{insightsText.allSources}</option>
-          {sources.map((source) => (
-            <option key={source} value={source}>
-              {source}
+          {sources.map((s) => (
+            <option key={s} value={s}>
+              {s}
             </option>
           ))}
         </select>
         <select
           className="select"
           aria-label={insightsText.campaignAria}
-          value={filters.campaign}
-          onChange={(e) => patch({ campaign: e.target.value })}
+          value={campaign}
+          onChange={(e) => onCampaign(e.target.value)}
         >
           <option value="">{insightsText.allCampaigns}</option>
-          {campaigns.map((campaign) => (
-            <option key={campaign} value={campaign}>
-              {campaign}
+          {campaigns.map((c) => (
+            <option key={c} value={c}>
+              {c}
             </option>
           ))}
         </select>
-      </div>
-      <div className="adm-actions">
-        <button className="btn" type="button" onClick={onRefresh}>
+        <button className="btn btn--sm" type="button" onClick={onRefresh}>
           {insightsText.refresh}
         </button>
       </div>

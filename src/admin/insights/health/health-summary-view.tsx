@@ -20,8 +20,7 @@ export function HealthSummaryView({ data }: HealthSummaryViewProps) {
     <div className="panel-toolbar">
       <p className="muted" style={{ margin: 0 }}>
         <b className="health__total">{formatHealthTotal(data.totalCurrent, t.eventsWord)}</b> ·{' '}
-        {t.namesSent(sent, data.allowlistCount)} · {t.missingMetric} {t.refused} · {t.missingMetric}{' '}
-        {t.rateLimited} ·{' '}
+        {t.namesSent(sent, data.allowlistCount)} ·{' '}
         <span className={trendClass}>
           {trend.text} {t.vsPrior}
         </span>

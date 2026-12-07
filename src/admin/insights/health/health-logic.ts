@@ -85,3 +85,8 @@ export function hourBarGeometry(
 export function formatHealthTotal(n: number, eventsWord: string): string {
   return `${formatMetricValue(n)} ${eventsWord}`;
 }
+/** Local hour (0-23) of an hour bucket's ISO start, or null when the start is not a date. */
+export function hourOfStart(start: string): number | null {
+  const date = new Date(start);
+  return Number.isNaN(date.getTime()) ? null : date.getHours();
+}

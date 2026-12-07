@@ -1,164 +1,135 @@
-/** Drawing for the visitor journey canvas: sizes, colours and the grid, session and event passes. */
+/** Drawing for the visitor journey canvas: sizes, the token palette, and the grid, session and event passes. */
 import type { VisitorJourneyPayload, VisitorJourneyTimelineEvent } from '../enhanced-types';
-import { SCENE_COLOURS } from '../../../styles/scene-palette';
 import { getEventDisplayName } from '../enhanced-data';
+import { visitorJourneyText as t } from './visitor-journey-text';
 
-// Canvas dimensions
 export const CANVAS_WIDTH = 1200;
-export const CANVAS_HEIGHT = 600;
 export const MARGIN = 60;
 export const SESSION_ROW_HEIGHT = 80;
-export const EVENT_RADIUS = 8;
+export const EVENT_RADIUS = 6;
+const TICKS = 6;
+const KEY_EVENTS = ['gate_passed', 'stage_completed', 'project_opened', 'auth_signin_success', 'project_shared'];
 
-// Colors
-export const COLORS = {
-  background: SCENE_COLOURS.insightsBackground,
-  grid: SCENE_COLOURS.insightsRaised,
-  text: SCENE_COLOURS.insightsText,
-  textMuted: SCENE_COLOURS.insightsTextMuted,
-  sessionLine: SCENE_COLOURS.insightsBorder,
-  sessionActive: SCENE_COLOURS.insightsGreenDark,
-  eventAnonymous: SCENE_COLOURS.insightsOrange,
-  eventAuthenticated: SCENE_COLOURS.insightsGreen,
-  eventCurrent: SCENE_COLOURS.insightsAmber,
-  hoverHighlight: SCENE_COLOURS.insightsBlue,
-  tooltipBg: SCENE_COLOURS.insightsSurface,
-  tooltipBorder: SCENE_COLOURS.insightsBorder,
-  merged: SCENE_COLOURS.insightsPurple,
-};
+/** Colours and font read from the admin tokens on the canvas element. */
+export type Palette = { ink: string; muted: string; line: string; accent: string; paper: string; font: string };
+
+export function readPalette(el: HTMLElement): Palette {
+  const style = getComputedStyle(el);
+  const token = (name: string) => style.getPropertyValue(name).trim();
+  return {
+    ink: token('--color-ink'),
+    muted: token('--color-ink-muted'),
+    line: token('--color-line'),
+    accent: token('--color-accent'),
+    paper: token('--color-paper'),
+    font: `${style.fontSize} ${style.fontFamily}`,
+  };
+}
+
+export const canvasHeight = (journey: VisitorJourneyPayload) =>
+  MARGIN * 2 + Math.max(1, journey.sessions.length) * SESSION_ROW_HEIGHT;
+
+export const rowY = (index: number) => MARGIN + index * SESSION_ROW_HEIGHT + SESSION_ROW_HEIGHT / 2;
 
 export const getTimeRange = (journey: VisitorJourneyPayload) => {
   let min = Infinity;
   let max = -Infinity;
-  journey.timeline.forEach(event => {
-    const t = new Date(event.occurredAt).getTime();
-    min = Math.min(min, t);
-    max = Math.max(max, t);
+  journey.timeline.forEach((event) => {
+    const time = new Date(event.occurredAt).getTime();
+    min = Math.min(min, time);
+    max = Math.max(max, time);
   });
   if (min === Infinity) return null;
   return { min: min - 3_600_000, max: max + 3_600_000 };
 };
 
-export const drawGrid = (ctx: CanvasRenderingContext2D, journey: VisitorJourneyPayload) => {
-  ctx.strokeStyle = COLORS.grid;
-  ctx.lineWidth = 1;
+type TimeRange = { min: number; max: number };
 
-  journey.sessions.forEach((_session, index) => {
-    const y = MARGIN + index * SESSION_ROW_HEIGHT + SESSION_ROW_HEIGHT / 2;
+const timeX = (time: number, range: TimeRange) =>
+  MARGIN + ((time - range.min) / (range.max - range.min)) * (CANVAS_WIDTH - 2 * MARGIN);
+
+/** Where an event's dot sits, or null when its session is not in the payload. */
+export function eventPoint(event: VisitorJourneyTimelineEvent, journey: VisitorJourneyPayload, range: TimeRange) {
+  const index = journey.sessions.findIndex((s) => s.id === event.sessionId);
+  if (index < 0) return null;
+  return { x: timeX(new Date(event.occurredAt).getTime(), range), y: rowY(index) };
+}
+
+export const drawGrid = (ctx: CanvasRenderingContext2D, journey: VisitorJourneyPayload, p: Palette) => {
+  const height = canvasHeight(journey);
+  ctx.strokeStyle = p.line;
+  ctx.lineWidth = 1;
+  const range = getTimeRange(journey);
+  if (!range) return;
+  const multiDay = range.max - range.min > 36 * 3_600_000;
+  ctx.fillStyle = p.muted;
+  ctx.font = p.font;
+  ctx.textAlign = 'center';
+  for (let i = 0; i <= TICKS; i++) {
+    const time = range.min + ((range.max - range.min) * i) / TICKS;
+    const x = timeX(time, range);
     ctx.beginPath();
-    ctx.moveTo(MARGIN, y);
-    ctx.lineTo(CANVAS_WIDTH - MARGIN, y);
+    ctx.moveTo(x, MARGIN);
+    ctx.lineTo(x, height - MARGIN);
     ctx.stroke();
+    const date = new Date(time);
+    const label = multiDay
+      ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      : date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    ctx.fillText(label, x, MARGIN - 12);
+  }
+};
+
+export const drawSessions = (ctx: CanvasRenderingContext2D, journey: VisitorJourneyPayload, p: Palette) => {
+  const range = getTimeRange(journey);
+  if (!range) return;
+  ctx.font = p.font;
+
+  journey.sessions.forEach((session, index) => {
+    const y = rowY(index);
+    ctx.strokeStyle = p.muted;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(timeX(new Date(session.startedAt).getTime(), range), y);
+    ctx.lineTo(timeX(new Date(session.lastSeenAt).getTime(), range), y);
+    ctx.stroke();
+
+    ctx.fillStyle = p.muted;
+    ctx.textAlign = 'left';
+    const date = new Date(session.startedAt).toLocaleDateString('en-US');
+    ctx.fillText(t.sessionLabel(index + 1, date, session.eventCount), MARGIN, y - 20);
   });
 
-  const timeRange = getTimeRange(journey);
-  if (timeRange) {
-    const { min, max } = timeRange;
-    const hours = Math.ceil((max - min) / (1000 * 60 * 60));
-    for (let i = 0; i <= hours; i++) {
-      const time = min + i * 1000 * 60 * 60;
-      const x = MARGIN + ((time - min) / (max - min)) * (CANVAS_WIDTH - 2 * MARGIN);
-      ctx.beginPath();
-      ctx.moveTo(x, MARGIN);
-      ctx.lineTo(x, CANVAS_HEIGHT - MARGIN);
-      ctx.stroke();
-      ctx.fillStyle = COLORS.textMuted;
-      ctx.font = '10px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText(new Date(time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }), x, MARGIN - 10);
-    }
-  }
-};
-
-export const drawEvent = (
-  ctx: CanvasRenderingContext2D,
-  event: VisitorJourneyTimelineEvent,
-  y: number,
-  timeRange: { min: number; max: number },
-  timeWidth: number
-) => {
-  const eventTime = new Date(event.occurredAt).getTime();
-  const x = MARGIN + ((eventTime - timeRange.min) / (timeRange.max - timeRange.min)) * timeWidth;
-  const isAuth = event.userState === 'authenticated';
-  const color = isAuth ? COLORS.eventAuthenticated : COLORS.eventAnonymous;
-
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, y, EVENT_RADIUS, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = SCENE_COLOURS.inkWhite;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  const isKeyEvent = ['gate_passed', 'stage_completed', 'project_opened', 'auth_signin_success', 'project_shared'].includes(event.eventName);
-  if (isKeyEvent) {
-    ctx.fillStyle = COLORS.text;
-    ctx.font = '10px system-ui';
-    ctx.textAlign = 'center';
-    const label = getEventDisplayName(event.eventName).split(' ')[1];
-    ctx.fillText(label, x, y - EVENT_RADIUS - 8);
-  }
-};
-
-export const drawSessions = (ctx: CanvasRenderingContext2D, journey: VisitorJourneyPayload) => {
-  const timeRange = getTimeRange(journey);
-  if (!timeRange) return;
-  const { min, max } = timeRange;
-  const timeWidth = CANVAS_WIDTH - 2 * MARGIN;
-
-  journey.sessions.forEach((session, sessionIndex) => {
-    const y = MARGIN + sessionIndex * SESSION_ROW_HEIGHT + SESSION_ROW_HEIGHT / 2;
-    const sessionStart = new Date(session.startedAt).getTime();
-    const sessionEnd = new Date(session.lastSeenAt).getTime();
-    const x1 = MARGIN + ((sessionStart - min) / (max - min)) * timeWidth;
-    const x2 = MARGIN + ((sessionEnd - min) / (max - min)) * timeWidth;
-
-    ctx.strokeStyle = sessionIndex === 0 ? COLORS.sessionActive : COLORS.sessionLine;
-    ctx.lineWidth = 3;
-    ctx.setLineDash(sessionIndex === 0 ? [] : [5, 5]);
+  journey.timeline.forEach((event) => {
+    const point = eventPoint(event, journey, range);
+    if (!point) return;
+    ctx.fillStyle = p.accent;
+    ctx.strokeStyle = p.paper;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(x1, y);
-    ctx.lineTo(x2, y);
+    ctx.arc(point.x, point.y, EVENT_RADIUS, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = COLORS.textMuted;
-    ctx.font = '11px system-ui';
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      `Session ${sessionIndex + 1} • ${new Date(session.startedAt).toLocaleDateString()} • ${session.eventCount} events`,
-      MARGIN + 10,
-      y - 15
-    );
-
-    const sessionEvents = journey.timeline.filter(e => e.sessionId === session.id);
-    sessionEvents.forEach(event => {
-      drawEvent(ctx, event, y, timeRange, timeWidth);
-    });
+    if (KEY_EVENTS.includes(event.eventName)) {
+      ctx.fillStyle = p.ink;
+      ctx.textAlign = 'center';
+      ctx.fillText(getEventDisplayName(event.eventName), point.x, point.y + EVENT_RADIUS + 14);
+    }
   });
 };
 
 export const drawEventHighlight = (
   ctx: CanvasRenderingContext2D,
   event: VisitorJourneyTimelineEvent,
-  journey: VisitorJourneyPayload
+  journey: VisitorJourneyPayload,
+  p: Palette,
 ) => {
-  const timeRange = getTimeRange(journey);
-  if (!timeRange) return;
-  const { min, max } = timeRange;
-  const timeWidth = CANVAS_WIDTH - 2 * MARGIN;
-  const eventTime = new Date(event.occurredAt).getTime();
-  const x = MARGIN + ((eventTime - min) / (max - min)) * timeWidth;
-
-  const session = journey.sessions.find(s => s.id === event.sessionId);
-  if (!session) return;
-  const sessionIndex = journey.sessions.indexOf(session);
-  const y = MARGIN + sessionIndex * SESSION_ROW_HEIGHT + SESSION_ROW_HEIGHT / 2;
-
-  const pulseRadius = EVENT_RADIUS + 4 + Math.sin(Date.now() / 200) * 3;
-  ctx.strokeStyle = COLORS.hoverHighlight;
+  const range = getTimeRange(journey);
+  const point = range ? eventPoint(event, journey, range) : null;
+  if (!point) return;
+  ctx.strokeStyle = p.ink;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(x, y, pulseRadius, 0, Math.PI * 2);
+  ctx.arc(point.x, point.y, EVENT_RADIUS + 4, 0, Math.PI * 2);
   ctx.stroke();
 };

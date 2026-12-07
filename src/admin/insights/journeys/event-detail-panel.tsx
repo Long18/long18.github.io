@@ -1,85 +1,45 @@
-/** The live log's detail overlay for one event. */
 import type { LiveLogEvent } from '../enhanced-types';
-import { formatDateTime, formatRelativeTime, getEventDisplayName, getUserStateBadge } from '../enhanced-data';
+import { formatDateTime, getEventDisplayName, getUserStateBadge } from '../enhanced-data';
 
-export function EventDetailPanel({ event, onClose }: { event: LiveLogEvent; onClose: () => void }) {
-  const { label, className } = getUserStateBadge(event.userId ? 'authenticated' : 'anonymous');
+import { liveLogText as t } from './live-log-text';
+
+/** One event's fields as a label/value list, then its raw properties. */
+export function EventDetailPanel({ event }: { event: LiveLogEvent }) {
+  const state = getUserStateBadge(event.userId ? 'authenticated' : 'anonymous');
+  const fields: [string, string][] = [
+    [t.fieldEvent, getEventDisplayName(event.eventName)],
+    [t.fieldTime, formatDateTime(event.occurredAt)],
+    [t.fieldPage, event.pagePath],
+    [t.fieldVisitor, event.visitorId],
+    [t.fieldUser, event.userId ?? t.none],
+    [t.fieldSession, event.sessionId],
+    [t.fieldSessionStarted, formatDateTime(event.sessionStartedAt)],
+    [t.fieldLanding, event.sessionLandingPath],
+    [t.fieldDevice, event.sessionDeviceType ?? t.unknown],
+    [t.fieldLocale, event.sessionLocale ?? t.unknown],
+    [t.fieldSource, event.attributionSource ?? t.direct],
+    [t.fieldMedium, event.attributionMedium ?? t.none],
+    [t.fieldCampaign, event.attributionCampaign ?? t.none],
+  ];
 
   return (
-    <div className="event-detail-overlay" onClick={onClose}>
-      <div className="event-detail-panel" onClick={e => e.stopPropagation()}>
-        <div className="detail-header">
-          <h4>{getEventDisplayName(event.eventName)}</h4>
-          <button className="btn-close" onClick={onClose} aria-label="Close">×</button>
+    <>
+      <dl className="live-log__kv">
+        <div className="live-log__kv-row">
+          <dt>{t.fieldState}</dt>
+          <dd>
+            <span className={state.className}>{state.label}</span>
+          </dd>
         </div>
-        <div className="detail-content">
-          <div className="detail-grid">
-            <div className="detail-item">
-              <label>Time</label>
-              <span className="detail-value">{formatDateTime(event.occurredAt)}</span>
-            </div>
-            <div className="detail-item">
-              <label>Relative</label>
-              <span className="detail-value">{formatRelativeTime(event.occurredAt)}</span>
-            </div>
-            <div className="detail-item">
-              <label>Page</label>
-              <span className="detail-value" title={event.pagePath}>{event.pagePath}</span>
-            </div>
-            <div className="detail-item">
-              <label>Visitor ID</label>
-              <span className="detail-value">{event.visitorId}</span>
-            </div>
-            <div className="detail-item">
-              <label>User ID</label>
-              <span className="detail-value">{event.userId ?? '—'}</span>
-            </div>
-            <div className="detail-item">
-              <label>State</label>
-              <span className="detail-value"><span className={`state-badge ${className}`}>{label}</span></span>
-            </div>
-            <div className="detail-item">
-              <label>Session</label>
-              <span className="detail-value">{event.sessionId}</span>
-            </div>
-            <div className="detail-item">
-              <label>Session Started</label>
-              <span className="detail-value">{formatDateTime(event.sessionStartedAt)}</span>
-            </div>
-            <div className="detail-item">
-              <label>Landing Page</label>
-              <span className="detail-value">{event.sessionLandingPath}</span>
-            </div>
-            <div className="detail-item">
-              <label>Device</label>
-              <span className="detail-value">{event.sessionDeviceType ?? 'Unknown'}</span>
-            </div>
-            <div className="detail-item">
-              <label>Locale</label>
-              <span className="detail-value">{event.sessionLocale ?? 'Unknown'}</span>
-            </div>
-            <div className="detail-item">
-              <label>Source</label>
-              <span className="detail-value">{event.attributionSource ?? 'Direct'}</span>
-            </div>
-            <div className="detail-item">
-              <label>Medium</label>
-              <span className="detail-value">{event.attributionMedium ?? '—'}</span>
-            </div>
-            <div className="detail-item">
-              <label>Campaign</label>
-              <span className="detail-value">{event.attributionCampaign ?? '—'}</span>
-            </div>
+        {fields.map(([label, value]) => (
+          <div key={label} className="live-log__kv-row">
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
-
-          {event.properties && Object.keys(event.properties).length > 0 && (
-            <div className="detail-properties">
-              <h5>Properties</h5>
-              <pre>{JSON.stringify(event.properties, null, 2)}</pre>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+        ))}
+      </dl>
+      <h3 className="live-log__props">{t.properties}</h3>
+      <pre className="live-log__json">{JSON.stringify(event.properties ?? {}, null, 2)}</pre>
+    </>
   );
 }

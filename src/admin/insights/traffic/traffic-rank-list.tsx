@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import { rankBarWidth, type RankRow } from '../insights-helpers';
+import { formatMetricValue, rankBarWidth, type RankRow } from '../insights-helpers';
 import { insightsText } from '../insights-text';
 
 type TrafficRankListProps = {
@@ -11,17 +11,17 @@ export function TrafficRankList({ rows }: TrafficRankListProps) {
   if (rows.length === 0) {
     return <p className="muted">{insightsText.emptyRank}</p>;
   }
-  const max = rows[0]?.value ?? 0;
+  const max = Math.max(...rows.map((row) => row.value), 0);
   return (
     <ol className="rank">
       {rows.map((row) => (
         <li key={row.key}>
-          <span>{row.key}</span>
+          <span title={row.key}>{row.key}</span>
           <span
             className="rank__bar"
             style={{ '--w': rankBarWidth(row.value, max) } as CSSProperties}
           />
-          <b>{row.value}</b>
+          <b>{formatMetricValue(row.value)}</b>
         </li>
       ))}
     </ol>

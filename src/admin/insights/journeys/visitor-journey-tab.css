@@ -1,154 +1,17 @@
-/**
- * Visitor Journey Tab Styles
- */
-.visitor-journey-tab {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+/* Visitor timeline page: plain metrics (no icon column) and vertical rhythm between cards. */
+.admin-root .vj {
+  display: grid;
+  gap: var(--space-4);
 }
 
-.journey-select-prompt {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  text-align: center;
-  color: var(--color-text-muted, var(--scene-insights-text-muted));
+.admin-root .vj-metrics {
+  margin: 0;
 }
 
-.journey-select-prompt h3 {
-  margin: 0 0 12px;
-  font-size: 20px;
-  color: var(--color-text, var(--scene-insights-text));
+.admin-root .vj-metrics .metric {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.journey-loading,
-.journey-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  text-align: center;
-}
-
-.journey-error {
-  color: var(--scene-insights-red);
-  gap: 12px;
-}
-
-.journey-error button {
-  padding: 8px 16px;
-  background: var(--scene-insights-red);
-  border: none;
-  border-radius: 6px;
-  color: white;
-  cursor: pointer;
-}
-
-.journey-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 16px;
-  background: var(--color-surface, var(--scene-insights-surface));
-  border: 1px solid var(--color-border, var(--scene-insights-border));
-  border-radius: 8px;
-}
-
-.header-info h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--color-text, var(--scene-insights-text));
-}
-
-.visitor-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 12px;
-}
-
-.visitor-id {
-  font-family: var(--font-insights-mono);
-  color: var(--color-text-muted, var(--scene-insights-text-muted));
-}
-
-.user-badge {
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--scene-insights-green);
-  background: color-mix(in srgb, var(--scene-insights-green) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--scene-insights-green) 30%, transparent);
-  border-radius: 999px;
-}
-
-.merged-badge {
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--scene-insights-purple);
-  background: color-mix(in srgb, var(--scene-insights-purple) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--scene-insights-purple) 30%, transparent);
-  border-radius: 999px;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-refresh {
-  padding: 8px 16px;
-  font-size: 12px;
-  font-weight: 500;
-  background: var(--color-accent, var(--scene-insights-blue));
-  border: none;
-  border-radius: 6px;
-  color: var(--scene-insights-background);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.btn-refresh:hover {
-  background: var(--scene-insights-blue-light);
-}
-
-.journey-profile {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  background: var(--color-surface, var(--scene-insights-surface));
-  border: 1px solid var(--color-border, var(--scene-insights-border));
-  border-radius: 8px;
-}
-
-.profile-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--color-border, var(--scene-insights-border));
-}
-
-.profile-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.profile-info strong {
-  font-size: 16px;
-  color: var(--color-text, var(--scene-insights-text));
-}
-
-.profile-info span {
-  font-size: 13px;
-  color: var(--color-text-muted, var(--scene-insights-text-muted));
+.admin-root .vj .panel-toolbar {
+  margin: 0;
 }

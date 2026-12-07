@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { camelizeKeys } from '../../src/admin/insights/enhanced-format';
+import { camelizeKeys, getEventDisplayName, getUserStateBadge } from '../../src/admin/insights/enhanced-format';
 import type { EnhancedTrafficPayload, LiveLogPayload } from '../../src/admin/insights/enhanced-types';
 
 describe('camelizeKeys', () => {
@@ -25,5 +25,17 @@ describe('camelizeKeys', () => {
   it('passes null and scalars through', () => {
     expect(camelizeKeys(null)).toBeNull();
     expect(camelizeKeys(5)).toBe(5);
+  });
+});
+
+describe('display helpers', () => {
+  it('names events in plain sentence case', () => {
+    expect(getEventDisplayName('cta_click')).toBe('Cta click');
+    expect(getEventDisplayName('page_view')).toBe('Page view');
+  });
+
+  it('labels the user state in plain text', () => {
+    expect(getUserStateBadge('authenticated').label).toBe('Signed in');
+    expect(getUserStateBadge('anonymous').label).toBe('Anonymous');
   });
 });

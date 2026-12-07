@@ -1,77 +1,36 @@
-import { useState } from 'react';
-
-import type { BreakdownTab, RankRow } from '../insights-helpers';
+import type { RankRow } from '../insights-helpers';
 import { insightsText } from '../insights-text';
-import type { TrafficInsightsPayload } from './traffic-data';
+import type { EnhancedTrafficPayload } from '../enhanced-data';
 import { TrafficRankList } from './traffic-rank-list';
 
-const BREAKDOWN_ORDER: BreakdownTab[] = ['traffic', 'content', 'signups', 'conversion'];
-
 type TrafficBreakdownViewProps = {
-  data: TrafficInsightsPayload;
+  data: EnhancedTrafficPayload;
 };
 
-type CardSpec = { title: string; rows: RankRow[] };
-
-function cardsForTab(tab: BreakdownTab, data: TrafficInsightsPayload): CardSpec[] {
-  switch (tab) {
-    case 'traffic':
-      return [
-        { title: insightsText.cards.trafficBySource, rows: data.bySource },
-        { title: insightsText.cards.trafficByCampaign, rows: data.byCampaign },
-      ];
-    case 'content':
-      return [
-        { title: insightsText.cards.destinationPages, rows: data.byPage },
-        { title: insightsText.cards.sharesByEntry, rows: [] },
-      ];
-    case 'signups':
-      return [
-        { title: insightsText.cards.signupsBySource, rows: data.signupsBySource },
-        { title: insightsText.cards.signupsByCampaign, rows: [] },
-      ];
-    case 'conversion':
-      return [
-        { title: insightsText.cards.conversionFirst, rows: data.firstTouch },
-        { title: insightsText.cards.conversionLast, rows: data.lastTouch },
-      ];
-    default:
-      return [];
-  }
-}
+const ROW_LIMIT = 10;
 
 export function TrafficBreakdownView({ data }: TrafficBreakdownViewProps) {
-  const [tab, setTab] = useState<BreakdownTab>('traffic');
-  const cards = cardsForTab(tab, data);
+  const cards: Array<{ title: string; rows: RankRow[] }> = [
+    { title: insightsText.cards.bySource, rows: data.bySource },
+    { title: insightsText.cards.byCampaign, rows: data.byCampaign },
+    { title: insightsText.cards.byMedium, rows: data.byMedium },
+    { title: insightsText.cards.byDevice, rows: data.byDevice },
+    { title: insightsText.cards.byLocale, rows: data.byLocale },
+    { title: insightsText.cards.topPages, rows: data.byPage },
+  ];
 
   return (
-    <>
-      <div className="seg tabs" role="tablist" aria-label={insightsText.breakdownAria}>
-        {BREAKDOWN_ORDER.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            tabIndex={tab === id ? 0 : -1}
-            onClick={() => setTab(id)}
-          >
-            {insightsText.breakdownTabs[id]}
-          </button>
-        ))}
-      </div>
-      <div className="tables-2" role="tabpanel">
-        {cards.map((card) => (
-          <section key={card.title} className="card mini">
-            <div className="card__head">
-              <h2>{card.title}</h2>
-            </div>
-            <div className="card__body">
-              <TrafficRankList rows={card.rows} />
-            </div>
-          </section>
-        ))}
-      </div>
-    </>
+    <div className="tables-2" role="region" aria-label={insightsText.breakdownsAria}>
+      {cards.map((card) => (
+        <section key={card.title} className="card mini">
+          <div className="card__head">
+            <h2>{card.title}</h2>
+          </div>
+          <div className="card__body">
+            <TrafficRankList rows={(card.rows ?? []).slice(0, ROW_LIMIT)} />
+          </div>
+        </section>
+      ))}
+    </div>
   );
 }

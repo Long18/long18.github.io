@@ -1,179 +1,116 @@
-/**
- * Live Log View
- * Real-time tracking log for admin to see user interactions as they happen
- */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+
+import { ListDetailLayout } from '../../kit/list-detail-layout';
 import type { LiveLogEvent } from '../enhanced-types';
-import { formatRelativeTime } from '../enhanced-data';
-import { fetchLiveLog } from '../enhanced-data';
+import { fetchLiveLog, getEventDisplayName } from '../enhanced-data';
+
 import { EventDetailPanel } from './event-detail-panel';
 import { LiveLogTable } from './live-log-table';
+import { liveLogText as t } from './live-log-text';
+import { LiveLogToolbar } from './live-log-toolbar';
 import './live-log-view.css';
-import './live-log-table.css';
-import './live-log-detail.css';
 
-interface LiveLogViewProps {
+type LiveLogViewProps = {
   autoRefresh?: boolean;
   refreshIntervalMs?: number;
-  filters?: {
-    eventName?: string;
-    visitorId?: string;
-    userId?: string;
-  };
-}
+  filters?: { eventName?: string; visitorId?: string; userId?: string };
+};
 
-export function LiveLogView({
-  autoRefresh = false,
-  refreshIntervalMs = 5000,
-  filters = {},
-}: LiveLogViewProps) {
-  const [events, setEvents] = useState<LiveLogEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const SHORTCUT_IGNORED = 'input, select, textarea, button, a, [contenteditable="true"]';
+
+export function LiveLogView({ autoRefresh = false, refreshIntervalMs = 5000, filters }: LiveLogViewProps) {
+  const visitorId = filters?.visitorId;
+  const userId = filters?.userId;
+  const [eventName, setEventName] = useState(filters?.eventName ?? '');
+  const [events, setEvents] = useState<LiveLogEvent[] | null>(null);
+  const [error, setError] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<LiveLogEvent | null>(null);
-  const [totalCount, setTotalCount] = useState(0);
-  const refreshKeyRef = useRef(0);
-  const loadingRef = useRef(true);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
-  const loadEvents = useCallback(async (isRefresh = false) => {
-    if (!isRefresh) {
-      loadingRef.current = true;
-    }
-    try {
-      const data = await fetchLiveLog({
-        limit: 200,
-        offset: 0,
-        ...filters,
-      });
-      setEvents(data);
-      setTotalCount(data.length);
-      setError(null);
-    } catch (e) {
-      setError('Failed to load live log');
-      console.error('[LiveLogView] Error:', e);
-    } finally {
-      if (!isRefresh) {
-        loadingRef.current = false;
-        setLoading(false);
-      }
-    }
-  }, [filters]);
+  const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
 
-  // Initial load
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadEvents();
-  }, [loadEvents]);
+    let cancelled = false;
+    fetchLiveLog({ limit: 200, offset: 0, eventName: eventName || undefined, visitorId, userId }).then(
+      (data) => {
+        if (cancelled) return;
+        setEvents(data);
+        setError(false);
+        setUpdatedAt(Date.now());
+      },
+      () => {
+        if (!cancelled) setError(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [eventName, visitorId, userId, tick]);
 
-  // Auto-refresh
   useEffect(() => {
     if (!autoRefresh || paused) return;
-    const interval = setInterval(() => {
-      refreshKeyRef.current += 1;
-      loadEvents(true);
-    }, refreshIntervalMs);
+    const interval = setInterval(refresh, refreshIntervalMs);
     return () => clearInterval(interval);
-  }, [autoRefresh, paused, refreshIntervalMs, loadEvents]);
+  }, [autoRefresh, paused, refreshIntervalMs, refresh]);
 
-  // Keyboard shortcuts
+  // Ticks the "Updated N s ago" line.
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Space pauses, R refreshes, unless focus is in a control that owns those keys.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof Element && e.target.closest(SHORTCUT_IGNORED)) return;
       if (e.key === ' ') {
         e.preventDefault();
-        setPaused(prev => !prev);
-      }
-      if (e.key === 'r' || e.key === 'R') {
-        loadEvents(true);
+        setPaused((prev) => !prev);
+      } else if (e.key === 'r' || e.key === 'R') {
+        refresh();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [loadEvents]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [refresh]);
 
-  const handleRowClick = (event: LiveLogEvent) => {
-    setSelectedEvent(event);
-  };
-
-  const handleCloseDetail = () => {
-    setSelectedEvent(null);
-  };
+  const rows = events ?? [];
+  const selected = rows.find((event) => event.id === selectedId) ?? null;
 
   return (
-    <section className="live-log-view" role="region" aria-label="Live tracking log">
-      <div className="live-log-header">
-        <div className="header-left">
-          <h3>📡 Live Event Log</h3>
-          <span className={`status-badge ${paused ? 'paused' : 'live'}`}>
-            {paused ? '⏸️ Paused' : '🔴 Live'}
-          </span>
-          {autoRefresh && (
-            <span className="refresh-indicator">
-              Auto-refresh: {Math.round(refreshIntervalMs / 1000)}s
-            </span>
-          )}
-        </div>
-        <div className="header-right">
-          <div className="filter-group">
-            <label htmlFor="event-filter">Event:</label>
-            <select
-              id="event-filter"
-              value={filters.eventName ?? ''}
-              onChange={e => {
-                // This would need parent to update filters
-                console.log('Filter event:', e.target.value);
-              }}
-            >
-              <option value="">All Events</option>
-              <option value="session_started">Session Started</option>
-              <option value="page_view">Page View</option>
-              <option value="gate_passed">Gate Passed</option>
-              <option value="stage_entered">Stage Entered</option>
-              <option value="stage_completed">Stage Completed</option>
-              <option value="project_opened">Project Opened</option>
-              <option value="project_try">Project Try</option>
-              <option value="project_shared">Project Shared</option>
-              <option value="auth_signin_success">Sign In Success</option>
-              <option value="contact_submitted">Contact Submitted</option>
-            </select>
-          </div>
-          <button
-            className={`btn-toggle ${paused ? 'paused' : ''}`}
-            onClick={() => setPaused(prev => !prev)}
-            aria-label={paused ? 'Resume live log' : 'Pause live log'}
-          >
-            {paused ? '▶️ Resume' : '⏸️ Pause'}
-          </button>
-          <button className="btn-refresh" onClick={() => loadEvents(true)} aria-label="Refresh now">
-            🔄 Refresh
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div className="live-log-error" role="alert">
-          {error}
-          <button onClick={() => loadEvents(true)}>Retry</button>
-        </div>
-      )}
-
-      {loading && events.length === 0 ? (
-        <div className="live-log-loading">Loading events...</div>
+    <section role="tabpanel">
+      <LiveLogToolbar
+        eventName={eventName}
+        onEventName={setEventName}
+        live={autoRefresh && !paused}
+        paused={paused}
+        onTogglePause={() => setPaused((prev) => !prev)}
+        onRefresh={refresh}
+        count={rows.length}
+        updatedSecondsAgo={updatedAt === null ? null : Math.max(0, Math.floor((now - updatedAt) / 1000))}
+      />
+      {error ? (
+        <p className="muted" role="alert">
+          {t.error}
+        </p>
+      ) : null}
+      {events === null && !error ? (
+        <p className="muted">{t.loading}</p>
       ) : (
-        <>
-          <div className="live-log-stats">
-            <span>📊 {totalCount} events shown</span>
-            <span>🕐 Updated {formatRelativeTime(new Date().toISOString())}</span>
-            <kbd className="shortcut-hint">Space</kbd> to pause • <kbd className="shortcut-hint">R</kbd> to refresh
-          </div>
-
-          <LiveLogTable events={events} onRowClick={handleRowClick} />
-        </>
-      )}
-
-      {/* Event Detail Panel */}
-      {selectedEvent && (
-        <EventDetailPanel event={selectedEvent} onClose={handleCloseDetail} />
+        <ListDetailLayout
+          detailTitle={selected ? getEventDisplayName(selected.eventName) : t.detailTitle}
+          list={
+            <section className="card">
+              <LiveLogTable events={rows} selectedId={selectedId} onSelect={setSelectedId} />
+            </section>
+          }
+          detail={selected ? <EventDetailPanel event={selected} /> : null}
+          onCloseDetail={() => setSelectedId(null)}
+        />
       )}
     </section>
   );

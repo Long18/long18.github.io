@@ -1,10 +1,9 @@
-import { useNavigate } from 'react-router';
 import type { TableColumn } from '../../kit/resource-table';
 import { ResourceTable } from '../../kit/resource-table';
+import { formatDateTime } from '../enhanced-data';
 
-import { type JourneySessionRow, startedCell } from './journeys-logic';
+import { type JourneySessionRow, shortId, startedCell } from './journeys-logic';
 import { journeysText as t } from './journeys-text';
-import './journeys-list-view.css';
 
 type JourneysListViewProps = {
   rows: JourneySessionRow[];
@@ -13,64 +12,38 @@ type JourneysListViewProps = {
   narrowedByFilter?: boolean;
 };
 
+const columns: TableColumn<JourneySessionRow>[] = [
+  {
+    id: 'visitor',
+    label: t.visitor,
+    getValue: (row) => `${row.visitor_id} ${row.visitorName}`,
+    render: (row) => (
+      <>
+        <code title={row.visitor_id}>{shortId(row.visitor_id)}</code>{' '}
+        <span className="badge">{row.user_id ? t.signedIn : t.anonymous}</span>
+      </>
+    ),
+  },
+  { id: 'source', label: t.source, getValue: (row) => row.source },
+  { id: 'campaign', label: t.campaign, getValue: (row) => row.campaign },
+  { id: 'pages', label: t.pages, className: 'num', getValue: (row) => String(row.pages) },
+  { id: 'events', label: t.events, className: 'num', getValue: (row) => String(row.events) },
+  { id: 'device', label: t.device, getValue: (row) => row.device_type || t.unknown },
+  {
+    id: 'started',
+    label: t.started,
+    // ISO strings sort in time order.
+    getValue: (row) => row.started_at,
+    render: (row) => (
+      <time className="muted" dateTime={row.started_at} title={formatDateTime(row.started_at)}>
+        {startedCell(row.started_at)}
+      </time>
+    ),
+  },
+];
+
+/** Row click (or Enter) opens the session detail; the visitor timeline link lives there. */
 export function JourneysListView({ rows, selectedId, onSelect, narrowedByFilter }: JourneysListViewProps) {
-  const navigate = useNavigate();
-
-  const handleJourneyClick = (visitorId: string) => {
-    navigate(`/admin/insights?tab=journey&visitor=${visitorId}`);
-  };
-
-  const columns: TableColumn<JourneySessionRow>[] = [
-    {
-      id: 'visitor',
-      label: t.visitor,
-      getValue: (row) => row.visitorName,
-      render: (row) => (
-        <div className="visitor-cell">
-          <b onClick={() => handleJourneyClick(row.visitor_id)} style={{ cursor: 'pointer' }}>{row.visitorName}</b>
-          {row.visitor_id && (
-            <button
-              className="btn-journey"
-              onClick={e => { e.stopPropagation(); handleJourneyClick(row.visitor_id!); }}
-              aria-label={`View journey for ${row.visitorName}`}
-              title="View visual journey"
-            >
-              🛤️
-            </button>
-          )}
-        </div>
-      ),
-    },
-    { id: 'source', label: t.source, getValue: (row) => row.source },
-    { id: 'campaign', label: t.campaign, getValue: (row) => row.campaign },
-    {
-      id: 'pages',
-      label: t.pages,
-      className: 'num',
-      getValue: (row) => String(row.pages),
-    },
-    {
-      id: 'events',
-      label: t.events,
-      className: 'num',
-      getValue: (row) => String(row.events),
-    },
-    {
-      id: 'device',
-      label: t.device,
-      sortable: false,
-      getValue: (row) => row.device_type,
-      render: (row) => <span className="badge">{row.device_type}</span>,
-    },
-    {
-      id: 'started',
-      label: t.started,
-      sortable: false,
-      getValue: (row) => row.started_at,
-      render: (row) => <span className="muted">{startedCell(row.started_at)}</span>,
-    },
-  ];
-
   return (
     <ResourceTable
       rows={rows}

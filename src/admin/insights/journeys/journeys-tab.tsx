@@ -20,7 +20,7 @@ export function JourneysTab() {
   const [searchParams] = useSearchParams();
   const visitorFilter = searchParams.get('visitor');
 
-  const [rows, setRows] = useState<JourneySessionRow[]>([]);
+  const [rows, setRows] = useState<JourneySessionRow[] | null>(null);
   const [error, setError] = useState(!client);
   const [tick, setTick] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -75,10 +75,10 @@ export function JourneysTab() {
     };
   }, [client, tick, visitorFilter]);
 
-  const displayRows = useMemo(() => filterByVisitor(rows, visitorFilter), [rows, visitorFilter]);
+  const displayRows = useMemo(() => filterByVisitor(rows ?? [], visitorFilter), [rows, visitorFilter]);
 
   const selected = displayRows.find((row) => row.id === selectedId) ?? null;
-  const loading = rows.length === 0 && !error;
+  const loading = rows === null && !error;
 
   const onDeleted = () => {
     setSelectedId(null);
@@ -117,7 +117,7 @@ export function JourneysTab() {
                 key={selected.id}
                 session={selected}
                 onIgnoredChange={(ignored) => {
-                  setRows((prev) => prev.map((row) => (row.id === selected.id ? { ...row, ignored } : row)));
+                  setRows((prev) => (prev ?? []).map((row) => (row.id === selected.id ? { ...row, ignored } : row)));
                 }}
                 onDeleted={onDeleted}
               />

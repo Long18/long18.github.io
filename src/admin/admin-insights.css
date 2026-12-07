@@ -33,7 +33,7 @@
 
 .admin-root .tables-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-3);
 }
 
@@ -43,25 +43,11 @@
 }
 
 .admin-root .card.mini .rank li {
-  grid-template-columns: minmax(6rem, 14rem) 1fr 3.5rem;
+  grid-template-columns: minmax(8rem, 2fr) minmax(4rem, 1fr) minmax(3rem, auto);
 }
 
-.admin-root .inline-field {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-label);
-  font-weight: 700;
-  color: var(--color-ink-muted);
-  white-space: nowrap;
-}
-
-.admin-root .inline-field .input {
-  width: auto;
-}
-
-.admin-root .panel-toolbar .inline-field .input {
-  min-height: 2.25rem;
+.admin-root .metrics--plain .metric {
+  grid-template-columns: 1fr;
 }
 
 @media (max-width: 40rem) {
@@ -75,21 +61,14 @@
   }
 }
 
-.admin-root .journey__meta {
-  margin: 0 0 var(--space-3);
+.admin-root .inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-label);
+  font-weight: 700;
   color: var(--color-ink-muted);
-  font-size: var(--text-label);
-}
-
-.admin-root .journey__steps {
-  display: block;
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-paper-sunk);
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  line-height: 1.9;
-  white-space: pre-line;
+  white-space: nowrap;
 }
 
 .admin-root .trend {
@@ -132,4 +111,12 @@
 
 .admin-root .chart__bar {
   fill: var(--color-accent);
+}
+.admin-root .chart__axis {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  margin-top: var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
 }

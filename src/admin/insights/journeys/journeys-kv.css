@@ -1,0 +1,34 @@
+/* Label/value list and small section heading shared by the session detail and the visitor timeline. */
+.admin-root .kv {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--text-body-sm);
+}
+
+.admin-root .kv dt {
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.admin-root .kv dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .kv-heading {
+  margin: var(--space-6) 0 var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.admin-root .kv-table td {
+  padding: var(--space-2);
+}

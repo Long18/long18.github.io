@@ -5,7 +5,7 @@ import {
   formatDurationMs,
   type StepEvent,
 } from '../../src/admin/insights/journeys/journeys-logic';
-import { hourBarGeometry, parseHealthPayload } from '../../src/admin/insights/health/health-logic';
+import { hourBarGeometry, hourOfStart, parseHealthPayload } from '../../src/admin/insights/health/health-logic';
 
 describe('buildJourneyStepLines', () => {
   it('measures dwell until the next page', () => {
@@ -39,5 +39,15 @@ describe('parseHealthPayload hour bucketing', () => {
     const bars = hourBarGeometry(payload!.hours.map((hour) => hour.current));
     expect(bars).toHaveLength(24);
     expect(bars[23].h).toBeGreaterThan(bars[0].h);
+  });
+});
+describe('hourOfStart', () => {
+  it('reads the local hour of a bucket start', () => {
+    const start = new Date(2026, 0, 1, 6).toISOString();
+    expect(hourOfStart(start)).toBe(6);
+  });
+
+  it('returns null for a start that is not a date', () => {
+    expect(hourOfStart('')).toBeNull();
   });
 });

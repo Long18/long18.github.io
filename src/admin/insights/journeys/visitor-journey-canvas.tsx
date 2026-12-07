@@ -1,155 +1,109 @@
-/**
- * Visitor Journey Canvas
- * Visual timeline of a visitor's interactions across sessions
- */
+/** Visitor journey canvas: one row per session, one accent dot per event, colours from the admin tokens. */
 import { useEffect, useRef, useState } from 'react';
-import type { VisitorJourneyPayload, VisitorJourneyTimelineEvent, VisitorJourneySession } from '../enhanced-types';
-import { CANVAS_HEIGHT, CANVAS_WIDTH, COLORS, drawEventHighlight, drawGrid, drawSessions, EVENT_RADIUS, getTimeRange, MARGIN, SESSION_ROW_HEIGHT } from './visitor-journey-draw';
-import { EventTooltip, SessionTooltip, CanvasLegend } from './visitor-journey-helpers';
+import type { VisitorJourneyPayload, VisitorJourneyTimelineEvent } from '../enhanced-types';
+import {
+  CANVAS_WIDTH,
+  canvasHeight,
+  drawEventHighlight,
+  drawGrid,
+  drawSessions,
+  EVENT_RADIUS,
+  eventPoint,
+  getTimeRange,
+  readPalette,
+} from './visitor-journey-draw';
+import { JourneyHoverDetail } from './visitor-journey-helpers';
+import { visitorJourneyText as t } from './visitor-journey-text';
+import './visitor-journey-canvas.css';
 
-interface VisitorJourneyCanvasProps {
-  journey: VisitorJourneyPayload | null;
-  loading?: boolean;
-}
+type VisitorJourneyCanvasProps = {
+  journey: VisitorJourneyPayload;
+};
 
-export const VisitorJourneyCanvas = ({ journey, loading = false }: VisitorJourneyCanvasProps) => {
+export function VisitorJourneyCanvas({ journey }: VisitorJourneyCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [hoveredEvent, setHoveredEvent] = useState<VisitorJourneyTimelineEvent | null>(null);
-  const [hoveredSession, setHoveredSession] = useState<VisitorJourneySession | null>(null);
   const [scale, setScale] = useState(1);
   const [panX, setPanX] = useState(0);
   const [panY, setPanY] = useState(0);
+  const height = canvasHeight(journey);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const drawCanvas = () => {
+  useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !journey) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = CANVAS_WIDTH * window.devicePixelRatio;
-    canvas.height = CANVAS_HEIGHT * window.devicePixelRatio;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const palette = readPalette(canvas);
+    const dpr = window.devicePixelRatio;
+    canvas.width = CANVAS_WIDTH * dpr;
+    canvas.height = height * dpr;
     canvas.style.width = `${CANVAS_WIDTH}px`;
-    canvas.style.height = `${CANVAS_HEIGHT}px`;
-    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-
+    canvas.style.height = `${height}px`;
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = palette.paper;
+    ctx.fillRect(0, 0, CANVAS_WIDTH, height);
     ctx.save();
     ctx.translate(panX, panY);
     ctx.scale(scale, scale);
-
-    ctx.fillStyle = COLORS.background;
-    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-    drawGrid(ctx, journey);
-    drawSessions(ctx, journey);
-
-    if (hoveredEvent) {
-      drawEventHighlight(ctx, hoveredEvent, journey);
-    }
-
+    drawGrid(ctx, journey, palette);
+    drawSessions(ctx, journey, palette);
+    if (hoveredEvent) drawEventHighlight(ctx, hoveredEvent, journey, palette);
     ctx.restore();
-  };
-
-  useEffect(() => {
-    if (!canvasRef.current || !journey) return;
-    drawCanvas();
-  }, [journey, scale, panX, panY, hoveredEvent, hoveredSession, drawCanvas]);
+  }, [journey, height, scale, panX, panY, hoveredEvent]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!journey || !canvasRef.current) return;
-
+    const range = getTimeRange(journey);
+    if (!range || !canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
     const mouseX = (e.clientX - rect.left - panX) / scale;
     const mouseY = (e.clientY - rect.top - panY) / scale;
-
-    const timeRange = getTimeRange(journey);
-    if (!timeRange) return;
-
-    const { min, max } = timeRange;
-    const timeWidth = CANVAS_WIDTH - 2 * MARGIN;
-
-    let foundEvent: VisitorJourneyTimelineEvent | null = null;
-    journey.timeline.forEach(event => {
-      const eventTime = new Date(event.occurredAt).getTime();
-      const x = MARGIN + ((eventTime - min) / (max - min)) * timeWidth;
-      const session = journey.sessions.find(s => s.id === event.sessionId);
-      if (!session) return;
-      const sessionIndex = journey.sessions.indexOf(session);
-      const y = MARGIN + sessionIndex * SESSION_ROW_HEIGHT + SESSION_ROW_HEIGHT / 2;
-
-      const dist = Math.hypot(mouseX - x, mouseY - y);
-      if (dist <= EVENT_RADIUS + 6) {
-        foundEvent = event;
-      }
+    const found = journey.timeline.find((event) => {
+      const point = eventPoint(event, journey, range);
+      return point !== null && Math.hypot(mouseX - point.x, mouseY - point.y) <= EVENT_RADIUS + 6;
     });
-
-    setHoveredEvent(foundEvent);
-
-    let foundSession: VisitorJourneySession | null = null;
-    journey.sessions.forEach((session, index) => {
-      const y = MARGIN + index * SESSION_ROW_HEIGHT + SESSION_ROW_HEIGHT / 2;
-      if (Math.abs(mouseY - y) < SESSION_ROW_HEIGHT / 2) {
-        foundSession = session;
-      }
-    });
-    setHoveredSession(foundSession);
-  };
-
-  const handleMouseLeave = () => {
-    setHoveredEvent(null);
-    setHoveredSession(null);
+    // The last hovered event stays shown so its properties can be opened below the canvas.
+    if (found) setHoveredEvent(found);
   };
 
   const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
     if (e.ctrlKey || e.metaKey) {
-      setScale(prev => Math.max(0.5, Math.min(3, prev - e.deltaY * 0.001)));
+      setScale((prev) => Math.max(0.5, Math.min(3, prev - e.deltaY * 0.001)));
     } else {
-      setPanX(prev => prev - e.deltaX);
-      setPanY(prev => prev - e.deltaY);
+      setPanX((prev) => prev - e.deltaX);
+      setPanY((prev) => prev - e.deltaY);
     }
   };
 
-  if (loading || !journey) {
-    return (
-      <div className="journey-canvas-container" style={{ height: CANVAS_HEIGHT }}>
-        <div className="canvas-loading">Loading visitor journey...</div>
-      </div>
-    );
-  }
-
   return (
-    <div className="journey-canvas-container" ref={containerRef}>
-      <canvas
-        ref={canvasRef}
-        width={CANVAS_WIDTH}
-        height={CANVAS_HEIGHT}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        onWheel={handleWheel}
-        style={{
-          cursor: 'crosshair',
-          border: '1px solid var(--scene-insights-border)',
-          borderRadius: '6px',
-          background: COLORS.background,
-        }}
-      />
-      <div className="canvas-controls">
-        <span>🖱️ Drag to pan • ⌘+Scroll to zoom • Hover events for details</span>
-        <button onClick={() => { setScale(1); setPanX(0); setPanY(0); }} className="btn-reset">Reset View</button>
+    <section className="card">
+      <div className="card__head">
+        <h2>{t.timeline}</h2>
+        <button
+          className="btn btn--sm"
+          type="button"
+          onClick={() => {
+            setScale(1);
+            setPanX(0);
+            setPanY(0);
+          }}
+        >
+          {t.resetView}
+        </button>
       </div>
-
-      {hoveredEvent && (
-        <EventTooltip event={hoveredEvent} journey={journey} />
-      )}
-
-      {hoveredSession && !hoveredEvent && (
-        <SessionTooltip session={hoveredSession} />
-      )}
-
-      <CanvasLegend journey={journey} />
-    </div>
+      <div className="card__body">
+        <p className="card__sub muted">{t.canvasHint}</p>
+        <div className="vj-canvas">
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label={t.canvasAria}
+            width={CANVAS_WIDTH}
+            height={height}
+            onMouseMove={handleMouseMove}
+            onWheel={handleWheel}
+          />
+        </div>
+        <JourneyHoverDetail event={hoveredEvent} journey={journey} />
+      </div>
+    </section>
   );
-};
+}
