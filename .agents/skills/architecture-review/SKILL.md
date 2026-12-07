@@ -24,7 +24,7 @@ CHECKLIST:
 ☐ Import boundaries documented (may import / must not import)
 ☐ Data flow follows intents-in / snapshot-out pattern
 ☐ Segment strategy: each stage = length + enter/scrub/update/teardown
-☐ Core purity: src/engine/core/** imports ONLY TypeScript + own modules
+☐ Core purity: the core (src/engine/core) imports ONLY TypeScript + own modules
 ☐ No frame-loop allocation (all in enter, dispose in teardown)
 ☐ Content from src/content/ — no hardcoded user-facing strings
 ☐ Two modes supported: Experience (WebGL) + Plain (accessible)
@@ -36,17 +36,17 @@ Input: Changed files list
 
 AUTOMATED CHECKS:
 - pnpm lint (includes no-restricted-imports for core)
-- Architecture test: tests/architecture/import-boundaries.test.ts
-- check-file-length.mjs (≤200 lines)
+- Architecture test: tests/architecture.test.ts
+- node scripts/check-file-length.mjs (≤200 lines)
 
 MANUAL CHECKS:
-☐ No three/React/Howler/DOM imports in src/engine/core/**
+☐ No three/React/Howler/DOM imports in the core (src/engine/core)
 ☐ Interface (hud/panels/plain) reads store, sends intents, NEVER calls renderer
-☐ Render/Stages read core state, NEVER decide active stage/gate/progress
+☐ World (packages/engine-world/src) and stages (src/engine/stages) read core state, NEVER decide active stage/gate/progress
 ☐ Stage teardown releases: geometries, materials, textures, renderTargets, listeners, timers, async
 ☐ No resource creation in requestAnimationFrame loop
-☐ Intents have payload types defined in src/engine/core/intents.ts
-☐ Snapshot type defined in src/store/snapshot.ts
+☐ Intents have payload types (EngineIntent in src/engine/core/engine/snapshot.ts)
+☐ Snapshot type is ExperienceSnapshot (src/engine/core/snapshot.ts); the store is src/store/experience-store.ts
 ```
 
 ### 3. Decision Recording
@@ -63,7 +63,7 @@ Record in docs/decisions.md:
 HIGH RISK (escalate to owner):
 - New layer or cross-cutting concern
 - Core API changes
-- Pattern not in scope (see architecture.md §Patterns out of scope)
+- Pattern out of scope (see CLAUDE.md "Required architecture")
 
 MEDIUM RISK (document, proceed with caution):
 - New stage with unique lifecycle
@@ -77,7 +77,7 @@ LOW RISK (standard review):
 ```
 
 ## Output
-Create `docs/orchestration/reports/architecture-review-<feature>.md`:
+Put the review in your reply (not a file; `docs/orchestration/reports/` holds only worker METRICS reports):
 ```markdown
 ## Architecture Review: <feature>
 
@@ -104,4 +104,4 @@ Create `docs/orchestration/reports/architecture-review-<feature>.md`:
 - Binding: `docs/foundation/architecture.md` §2 Rules
 - Reference: `docs/foundation/project-structure.md` for folder tree
 - Decisions: D9-D15, D33-D38, D41-D49
-- Enforced by: `pnpm lint`, `tests/architecture/`, `check-file-length.mjs`
+- Enforced by: `pnpm lint`, `tests/architecture.test.ts`, `scripts/check-file-length.mjs`

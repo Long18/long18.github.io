@@ -5,69 +5,54 @@ description: UI/UX specification, design system compliance, accessibility audit,
 
 # UI/UX Design Skill
 
-Structured workflow for creating UI specifications and auditing implementations. Based on Anthropic frontend-design skill and Portfolio v4 design system.
+Rules and workflow for UI specifications and audits in Portfolio v4. Used by the `ui-ux-designer` agent. Based on Anthropic's frontend-design skill. `DESIGN.md` and `docs/design/design-system/tokens.md` are binding.
 
 ## When to Use
-- Creating design specs for new components/pages
-- Auditing implemented UI for compliance
+- Design specs for new components or pages
+- Design reviews of implemented UI
 - Accessibility review
-- Responsive design verification (1440px, 500px)
+- Responsive verification (1440px and 500px)
 - Design system token compliance
+
+## Read First
+- `DESIGN.md` (design contract)
+- `docs/design/design-system/tokens.md` (CSS `@theme` in `src/styles/tokens.css`) and `docs/design/design-system/rules.md`
+- `docs/design/motion/motion-inventory.md`
+- `docs/features/hud/README.md` for HUD specifications
+- `docs/operations/fidelity.md` and `docs/operations/port-parity-gap.md`: the visual reference is the Port repository's prototypes (screens and the HUD layer), which are not in this repository
+
+## Design Rules (Binding)
+- Tokens only: no raw colour, size or duration values
+- WCAG AA contrast on both scene tones (ink and paper)
+- Touch targets ≥44px
+- Keyboard accessible; focus always visible
+- Spacing on the 4px scale
+- One breakpoint: 768px
+- Layering via `--z-*` tokens only
+- Start from shadcn/ui primitives (`src/components/ui`)
+- Empty content reads "Coming soon" / "Sắp có", disabled where it is a link
+- Reduced motion: all durations go to 0
 
 ## Workflow
 
 ### 1. Design Specification (New UI)
-```
-INPUT: Task brief, user requirements
-
-OUTPUT: docs/orchestration/briefs/<feature>-design.md
-
-SPEC SECTIONS:
-1. Visual Reference
-   - Port prototype: prototypes/screens/<file>.html
-   - Port layer: prototypes/layers/<layer>/
-
-2. Tokens Used (binding: DESIGN.md, tokens.md)
-   - Colors: --color-ink, --color-paper, --color-accent, --color-signal, --color-focus
-   - Type: --font-display, --font-ui, --font-label, --font-stage-serif, --font-stage-script
-   - Motion: --duration-150, --duration-200, --duration-300, --duration-600, --ease-out, --ease-in-out, --ease-expo
+Write the spec in your reply, in the design spec format in `.claude/agents/ui-ux-designer.md`. It covers:
+1. Visual reference: the Port prototype screen or layer it follows
+2. Tokens used:
+   - Colours: `--color-ink`, `--color-paper`, `--color-accent`, `--color-signal`, `--color-focus`
+   - Type: `--font-display`, `--font-ui`, `--font-label`, `--font-stage-serif`, `--font-stage-script`
+   - Motion: `--duration-150`, `--duration-200`, `--duration-300`, `--duration-600`, `--ease-out`, `--ease-in-out`, `--ease-expo`
    - Spacing: 4px scale (4, 8, 12, 16, 20, 24, 32, 40, 48, 64)
-   - Radius: --radius-card (16px), --radius-pill (9999px)
-   - Shadow: --shadow-hard, --shadow-hard-pressed
-   - Z-index: --z-* only
-
-3. Responsive Behavior
-   - ≥768px: <layout description>
-   - <768px: <layout description>
-   - Breakpoint: 768px ONLY
-
-4. Accessibility
-   - Focus order: <element sequence>
-   - ARIA roles: <list>
-   - Reduced motion: <behavior (durations → 0)>
-   - Contrast: WCAG AA on ink + paper tones
-
-5. States (all required)
-   - Default
-   - Hover/Focus
-   - Active
-   - Disabled
-   - Loading
-   - Empty: "Coming soon" / "Sắp có" (disabled if link)
-
-6. Motion (per motion-inventory.md)
-   - Entrance: <animation>
-   - Exit: <animation>
-   - Interaction: <animation>
-   - Page transition: View Transitions API (D37)
-```
+   - Radius: `--radius-card` (16px), `--radius-pill` (9999px); shadow: `--shadow-hard`, `--shadow-hard-pressed`
+   - Z-index: `--z-*` only
+3. Responsive behaviour at ≥768px and <768px
+4. Accessibility: focus order, ARIA roles, reduced motion, contrast on ink and paper
+5. States (all required): default, hover/focus, active, disabled, loading, empty
+6. Motion (per `docs/design/motion/motion-inventory.md`): entrance, exit, interaction; page changes use the View Transitions API (D37)
 
 ### 2. Compliance Audit (Existing UI)
 ```
-INPUT: Component/page to audit
-
-CHECKLIST:
-☐ Tokens only — no raw color/size/duration values
+☐ Tokens only — no raw colour/size/duration values
 ☐ WCAG AA contrast on ink AND paper tones
 ☐ Touch targets ≥44px
 ☐ Keyboard accessible — focus always visible
@@ -77,91 +62,27 @@ CHECKLIST:
 ☐ shadcn/ui primitives used (src/components/ui/)
 ☐ Empty states handled
 ☐ Reduced motion: all durations → 0
-
-DEVIATION REPORT:
-- file:line: <issue> → <fix>
 ```
+Report each deviation as `file:line: issue → fix`, in the audit report format in `.claude/agents/ui-ux-designer.md`.
 
 ### 3. Fidelity Verification (vs Port)
+Compare the implementation (dev server or preview) with the Port prototype:
 ```
-COMPARE:
-- Port: prototypes/screens/<file>.html
-- Implementation: dev server or preview
-
-CHECK:
-☐ Visual match at 1440px
-☐ Visual match at 500px
-☐ Animation timing match
-☐ Interaction behavior match
-☐ Token values match (colors, type, spacing)
-
-DEVIATIONS:
-- <element>: <port behavior> vs <impl behavior> → <reason or fix needed>
+☐ Visual match at 1440px and at 500px
+☐ Animation timing and interaction behaviour match
+☐ Token values match (colours, type, spacing)
 ```
+Record each deviation as `<element>: <port behaviour> vs <impl behaviour> → <reason or fix>`.
 
-## Output Formats
+## Constraints
+- Never implement React components: specify and audit only.
+- Always check both 1440px and 500px viewports and reduced-motion behaviour.
+- Escalate to the owner any design decision the design system does not cover.
 
-### Design Spec
-```markdown
-## Design Spec: <component/page>
+## Owner Approval Required
+- Design token changes (`src/styles/tokens.css`)
+- New component patterns not in shadcn/ui
+- Changes to the motion inventory
 
-### Visual Reference
-Port: prototypes/screens/<file>.html
-
-### Tokens
-- Colors: ...
-- Type: ...
-- Motion: ...
-- Spacing: ...
-- Z-index: ...
-
-### Responsive
-- ≥768px: ...
-- <768px: ...
-
-### Accessibility
-- Focus order: ...
-- ARIA: ...
-- Reduced motion: ...
-
-### States
-- Default: ...
-- Hover/Focus: ...
-- Active: ...
-- Disabled: ...
-- Loading: ...
-- Empty: ...
-```
-
-### Audit Report
-```markdown
-## UI Audit: <component/page>
-
-### Compliance
-- [ ] Tokens only
-- [ ] WCAG AA (ink + paper)
-- [ ] Touch targets ≥44px
-- [ ] Keyboard accessible
-- [ ] Focus visible
-- [ ] 4px spacing
-- [ ] 768px breakpoint
-- [ ] --z-* layering
-- [ ] shadcn/ui primitives
-- [ ] Empty states
-
-### Deviations
-- file:line: issue → fix
-
-### Fidelity vs Port
-- Matches: ...
-- Deviates: ... → reason/fix
-```
-
-## Integration with Portfolio v4
-- Design contract: DESIGN.md
-- Tokens: docs/design/design-system/tokens.md (CSS @theme in src/styles/tokens.css)
-- Rules: docs/design/design-system/rules.md
-- Motion: docs/design/motion/motion-inventory.md
-- Visual SSOT: Port prototypes/screens/, prototypes/layers/20-hud
-- HUD spec: docs/features/hud/README.md
-- Enforced by: tests/styles/ts-colour-literals.test.ts, tests/styles/style-literals.test.ts
+## Enforced By
+- `tests/styles/ts-colour-literals.test.ts`, `tests/styles/style-literals.test.ts` and the other tests in `tests/styles`

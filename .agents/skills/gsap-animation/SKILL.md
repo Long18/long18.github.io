@@ -14,18 +14,19 @@ GSAP workflow for Portfolio v4. Binding: D38 — GSAP 3.15 (free license include
 - Text reveals (revealLines, scrambleTo)
 - Image reveals (revealImage)
 - FLIP animations (flipTransform)
-- Scroll-driven animations (useReveal hook)
+- Mount-time reveals in React (useReveal hook)
 
 ## Architecture Constraints (Binding)
 
 ### Import Boundary (D38, architecture.md)
 ```
 GSAP IMPORTED ONLY UNDER: src/motion/**
-- NEVER in src/engine/core/**
-- NEVER in src/engine/render/**
+- NEVER in the core (src/engine/core)
+- NEVER in the world (packages/engine-world/src)
 - NEVER in src/engine/stages/** (stages use core scrub progress)
 - NEVER in src/hud/**, src/panels/**, src/plain/** directly
   → Use motion helpers from src/motion/
+- Enforced by tests/architecture.test.ts (gsap only under src/motion)
 ```
 
 ### Motion Helpers (src/motion/)
@@ -70,43 +71,31 @@ GSAP USED FOR:
 - HUD transitions
 - One-shot effects (particle bursts, text scrambles)
 
-PATTERN:
-enter() {
-  // Create GSAP timeline for entrance
-  this.entranceTimeline = gsap.timeline()
-    .to(this.object.position, { y: 0, duration: 1.5, ease: 'expo.out' })
-    .to(this.object.material, { opacity: 1, duration: 1 }, '-=1')
-}
-
-scrub(progress) {
-  // NO GSAP — use progress directly for scrubbable animations
-  this.object.rotation.y = progress * Math.PI * 2
-}
-
-teardown() {
-  this.entranceTimeline?.kill()
-  this.entranceTimeline = null
-}
+PATTERN (stage code calls helpers from src/motion, never gsap itself):
+enter()          → start a helper (revealLines, scrambleTo, revealImage, flipTransform)
+                   and keep the cleanup it returns
+scrub(progress)  → no helper calls; set values from progress directly
+teardown()       → call every stored cleanup, then drop the references
 ```
 
 ### 2. HUD Transitions
 ```
-RULER (hud/ruler):
+RULER (src/hud/hud-ruler.tsx):
 - Beat lines: revealLines on stage enter
 - Progress indicator: flipTransform on stage change
 - Counter: scrambleTo on number change
 
-DOCK (hud/dock):
+DOCK (src/hud/hud-dock.tsx):
 - Menu open/close: revealLines + flipTransform
 - Language switch: scrambleTo
 - Sound toggle: flipTransform
 
-GATE (hud/gate):
+GATE (src/hud/hud-gate.tsx):
 - Circle draw: custom GSAP (drawSVG-like)
 - Hold hint: revealLines pulse
 - Success: particle burst + scrambleTo
 
-HINT (hud/hint):
+HINT (src/hud/hud-hint.tsx):
 - Keyboard shortcuts: revealLines stagger
 - Reduced motion: instant
 ```
@@ -145,9 +134,9 @@ CARD FLOOR (Explore, D40, D49):
 ### 5. Lifecycle Management
 ```
 ENTER:
-- Create timelines
-- Set up ScrollTrigger if scroll-driven (useReveal hook)
-- Register with motion registry for cleanup
+- Create timelines (inside src/motion helpers only)
+- In React, useReveal(ref, start) runs start on mount and calls its cleanup on unmount
+- Keep every cleanup a helper returns
 
 SCRUB/UPDATE:
 - NO timeline creation
@@ -156,7 +145,8 @@ SCRUB/UPDATE:
 
 TEARDOWN:
 - Kill ALL timelines: timeline.kill()
-- Kill ScrollTriggers: ScrollTrigger.getAll().forEach(t => t.kill())
+- Call every stored helper cleanup
+- ScrollTrigger is not used; if it is ever added, kill each trigger here
 - Clear ALL references
 - Verify no memory leaks (heap snapshot)
 ```

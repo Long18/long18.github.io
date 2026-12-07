@@ -157,7 +157,7 @@ MUST PASS:
 - RLS enabled on ALL tables
 - All policies have tests
 - No Seq Scan on production queries (EXPLAIN ANALYZE)
-- Type generation: pnpm supabase gen types
+- Type generation: supabase gen types typescript --local (Supabase CLI) or mcp__supabase__generate_typescript_types
 ```
 
 ## Anti-Patterns (Never)

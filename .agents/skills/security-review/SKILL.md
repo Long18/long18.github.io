@@ -5,7 +5,7 @@ description: Security audit — authentication, authorization, RLS, secrets, sup
 
 # Security Review Skill
 
-Security audit workflow for Portfolio v4. Binding: Supabase Agent Skills, CLAUDE.md §Do not touch, security-reviewer agent.
+Security audit rules and workflow for Portfolio v4. Used by the `security-reviewer` agent. Binding: `CLAUDE.md` ("Do not touch without the owner's approval") and the Supabase agent skills.
 
 ## When to Use
 - Pre-deployment security review of any change
@@ -15,7 +15,7 @@ Security audit workflow for Portfolio v4. Binding: Supabase Agent Skills, CLAUDE
 - Secret handling verification
 - Dependency vulnerability assessment
 
-## Review Scope (Binding: CLAUDE.md §Do not touch)
+## Review Scope (Binding: CLAUDE.md "Do not touch without the owner's approval")
 
 ### Protected Operations (Require Owner Approval)
 ```
@@ -26,6 +26,16 @@ Security audit workflow for Portfolio v4. Binding: Supabase Agent Skills, CLAUDE
 ❌ Production Supabase project — any direct changes
 ❌ Secret rotation — Edge Function secrets, GitHub tokens
 ```
+
+## Workflow
+1. Read the changes to review (diff or file list).
+2. Read `docs/foundation/architecture.md` for data-flow boundaries and `docs/foundation/governance.md` for approval boundaries.
+3. Check decisions D10 to D13 (Supabase, host, publish), D28 (local-only migrations), D31 (ad-blocker-safe URLs).
+4. Run `mcp__supabase__get_advisors` with type `security`.
+5. Audit RLS on all tables and every Edge Function (JWT verify, rate limit, input validation, no server-side file or OS access).
+6. Check for secrets in code, `.env*` files, build output and GitHub Actions logs.
+7. Run `pnpm audit` for known vulnerabilities.
+8. Report in the format in `.claude/agents/security-reviewer.md`.
 
 ## Audit Checklist
 
@@ -45,9 +55,7 @@ JWT HANDLING:
 ☐ No JWT in localStorage (HttpOnly cookies)
 
 SESSION MANAGEMENT:
-☐ HttpOnly, Secure, SameSite=Lax cookies
-☐ Session invalidated on password change
-☐ Concurrent session limit (owner account)
+☐ HttpOnly, Secure, SameSite=Lax cookies; invalidated on password change; concurrent session limit (owner account)
 ```
 
 ### 2. Row Level Security (RLS)
@@ -70,9 +78,7 @@ OWNER WRITE POLICIES:
 ☐ No cross-owner access
 
 ADMIN POLICIES:
-☐ USING (auth.role() = 'service_role')
-☐ ONLY in Edge Functions
-☐ Never in browser code
+☐ USING (auth.role() = 'service_role'), only in Edge Functions, never in browser code
 ```
 
 ### 3. Edge Function Security
@@ -100,34 +106,17 @@ SECRETS:
 
 ### 4. Secrets Management
 ```
-CODE:
-❌ No API keys, tokens, passwords in source
-❌ No secrets in comments
-❌ No secrets in test fixtures (use fake values)
-
-ENV FILES:
-❌ .env.local, .env.production NOT committed
-✅ .env.example committed (template only)
-
-BUILD OUTPUT:
-❌ dist/ contains NO secrets
-✅ Verify: grep -r "secret\|key\|token" dist/ → no matches
-
-GITHUB ACTIONS:
-✅ Secrets in GitHub Actions secrets (not vars)
-✅ No secrets in workflow YAML
-✅ Minimal permissions (contents: read, etc.)
-
-SUPABASE:
-✅ Edge Function secrets via dashboard only
-✅ Service role key only in CI/CD secrets
-✅ Anon key only for public read (build-time snapshot)
+❌ No API keys, tokens or passwords in source, comments or test fixtures (use fake values)
+❌ .env.local, .env.production not committed; ✅ .env.example committed (template only)
+❌ dist/ holds no secrets: grep -r "secret\|key\|token" dist/ finds nothing
+✅ GitHub Actions: secrets in Actions secrets (not vars), none in workflow YAML, minimal permissions (contents: read)
+✅ Supabase: Edge Function secrets via dashboard only; service role key only in CI/CD secrets; anon key only for public read (build-time snapshot)
 ```
 
 ### 5. Supply Chain Security
 ```
 DEPENDENCIES:
-☐ npm audit: no critical/high vulnerabilities
+☐ pnpm audit: no critical/high vulnerabilities
 ☐ pnpm-lock.yaml committed
 ☐ No unpinned dependencies (no ^, ~ in package.json)
 ☐ Transitive dependency review for new packages
@@ -150,13 +139,13 @@ AD-BLOCKER SAFE (D31):
 ❌ No 'analytics', 'consent', 'events' in Vite paths
 ✅ visit-track/, preference-banner/, preference-store, event-allowlist
 
-CSP HEADERS (public/_headers):
-☐ script-src 'self' (no inline, no eval)
-☐ style-src 'self' 'unsafe-inline' (Tailwind)
-☐ img-src 'self' data: https:
-☐ font-src 'self' data:
-☐ connect-src 'self' (Supabase only in admin)
-☐ frame-ancestors 'none'
+CSP:
+☐ GitHub Pages cannot set response headers; a CSP can only be a
+  <meta http-equiv="Content-Security-Policy"> in index.html (none today)
+☐ If one is added: script-src 'self' (no inline, no eval);
+  style-src 'self' 'unsafe-inline' (Tailwind); img-src 'self' data: https:;
+  font-src 'self' data:; connect-src 'self' (Supabase only in admin)
+☐ frame-ancestors is ignored in a meta CSP; framing cannot be blocked on Pages
 
 XSS PREVENTION:
 ❌ No dangerouslySetInnerHTML with user content
@@ -177,66 +166,25 @@ FORMS:
 ☐ No direct SQL in admin (use Refine/Supabase client)
 ```
 
-## Output Format
-```markdown
-## Security Review: <change-description>
-
-### Scope
-Files reviewed: <list>
-
-### Findings
-| Severity | Category | File:Line | Issue | Recommendation |
-|---|---|---|---|---|
-| Critical | Auth | ... | ... | ... |
-| High | RLS | ... | ... | ... |
-| Medium | Secrets | ... | ... | ... |
-| Low | Supply Chain | ... | ... | ... |
-
-### Protected Operations Check
-- [ ] No RLS changes without owner approval
-- [ ] No auth config changes without owner approval
-- [ ] No migration push without owner approval
-- [ ] No deployment config changes without owner approval
-- [ ] No production Supabase changes
-- [ ] No secret rotation without owner approval
-
-### Verdict
-- [ ] Approve — no blocking issues
-- [ ] Approve with conditions — <list>
-- [ ] Reject — blocking issues must be fixed
-
-### Notes
-- <additional context>
-```
+## Constraints
+- Never implement code: review and report only.
+- Never modify Supabase Auth settings, RLS or applied migrations.
+- Always escalate RLS changes, auth config and secret rotation to the owner.
 
 ## Quality Gates
 ```
 MUST PASS:
 - Security review completed for all changes
 - Protected operations not touched (or owner approved)
-- npm audit: no critical/high
+- pnpm audit: no critical/high
 - RLS enabled on all tables (verified)
 - Edge Functions: JWT verify, rate limit, validation
 - Secrets: none in code, build, logs
-- CSP headers configured
-```
-
-## Anti-Patterns (Never)
-```
-❌ Skipping security review
-❌ RLS changes without owner approval
-❌ Auth config changes without owner approval
-❌ Migration push without owner approval
-❌ Secrets in code/env/build/logs
-❌ Edge Function without JWT verify
-❌ Edge Function without rate limiting
-❌ Edge Function without input validation
-❌ dangerouslySetInnerHTML with user content
-❌ Service role key in browser
+- CSP decision recorded (meta tag or none)
 ```
 
 ## Integration with Portfolio v4
-- CLAUDE.md §Do not touch: RLS, auth, migrations, deployment, archive, DNS
+- CLAUDE.md "Do not touch without the owner's approval": RLS, auth, migrations, deployment, archive, DNS
 - D10-D13: Supabase data only, build-time snapshot, GitHub Actions deploy
 - D28: Local-only migrations until owner approval
 - D31: Ad-blocker safe URLs

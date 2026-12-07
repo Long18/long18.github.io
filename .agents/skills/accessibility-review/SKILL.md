@@ -80,14 +80,10 @@ SCOPE:
   - /vi/ equivalents
 - Prerendered HTML in dist/ (no JS)
 
-TOOL: @axe-core/playwright
-- javaScriptEnabled: false (script-aborted contexts)
-- WCAG 2.1 AA ruleset
-- Best practices ruleset
+TOOL: @axe-core/playwright, script-aborted contexts (not javaScriptEnabled: false, which hangs);
+WCAG 2.1 AA and best-practice rulesets
 
-OUTPUT:
-- Violation list with element, rule, impact
-- Screenshot of violation context
+OUTPUT: violation list (element, rule, impact) and a screenshot of each violation's context
 ```
 
 ### 2. Manual Audit Checklist
@@ -116,6 +112,7 @@ ARIA:
 ☐ Live regions for dynamic content (aria-live)
 ☐ aria-expanded, aria-controls for disclosures
 ☐ aria-hidden for decorative elements
+☐ ARIA verified with a screen reader, never added untested
 
 COLOR & CONTRAST:
 ☐ Text 4.5:1 (3:1 large) on both tones
@@ -136,10 +133,7 @@ LANGUAGE:
 
 ### 3. Viewport Testing
 ```
-REQUIRED VIEWPORTS:
-- 1440px (desktop)
-- 500px (mobile)
-- 768px breakpoint transition
+REQUIRED VIEWPORTS: 1440px (desktop), 500px (mobile), 768px breakpoint transition
 
 RESPONSIVE A11Y:
 ☐ Touch targets ≥44px at 500px
@@ -151,13 +145,8 @@ RESPONSIVE A11Y:
 
 ### 4. Screen Reader Testing
 ```
-TOOLS:
-- NVDA (Windows) / VoiceOver (Mac)
-- Test critical paths:
-  - Home → gate → stages
-  - Plain pages navigation
-  - Project page media viewer
-  - Admin forms
+TOOLS: NVDA (Windows) / VoiceOver (Mac)
+CRITICAL PATHS: home → gate → stages; plain page navigation; project page media viewer; admin forms
 
 CHECK:
 ☐ All content announced
@@ -176,26 +165,16 @@ CHECK:
 - Locales: en, vi
 
 ### Manual
-| Check | Status | Notes |
-|---|---|---|
-| Focus order | ✅/❌ | |
-| Focus visible | ✅/❌ | |
-| Keyboard nav | ✅/❌ | |
-| Semantic HTML | ✅/❌ | |
-| ARIA | ✅/❌ | |
-| Contrast (ink) | ✅/❌ | |
-| Contrast (paper) | ✅/❌ | |
-| Reduced motion | ✅/❌ | |
-| Language | ✅/❌ | |
+- Focus order / focus visible / keyboard nav: pass/fail — <notes>
+- Semantic HTML / ARIA: pass/fail — <notes>
+- Contrast (ink) / contrast (paper): pass/fail — <notes>
+- Reduced motion / language: pass/fail — <notes>
 
 ### Viewport
-- 1440px: ✅/❌
-- 500px: ✅/❌
-- 768px transition: ✅/❌
+- 1440px / 500px / 768px transition: pass/fail
 
 ### Screen Reader
-- NVDA/VoiceOver: ✅/❌
-- Critical paths: ✅/❌
+- NVDA or VoiceOver, critical paths: pass/fail
 
 ### Verdict
 - [ ] Pass — WCAG AA compliant
@@ -207,30 +186,13 @@ CHECK:
 ```
 MUST PASS:
 - pnpm test:a11y (0 violations)
-- Manual checklist all ✅
+- Manual checklist all pass
 - Both viewports (1440px, 500px)
 - Both locales (en, vi)
 - Reduced motion verified
 - Plain mode: no JS required
 ```
 
-## Anti-Patterns (Never)
-```
-❌ Skipping axe audit
-❌ Testing only one viewport
-❌ Testing only one locale
-❌ Ignoring reduced motion
-❌ Color-only information
-❌ Focus indicator missing on one tone
-❌ Keyboard trap
-❌ Plain mode requiring JS
-❌ ARIA without testing
-```
-
-## Integration with Portfolio v4
-- DESIGN.md: contrast, touch targets, keyboard, reduced motion
-- tokens.md: --color-focus, --control-size, motion tokens
-- testing.md: pnpm test:a11y gate
-- D50: Experience smoke @webgl local only; a11y tests plain pages
-- D31: Ad-blocker safe URLs (a11y test paths don't trigger blockers)
-- Plain mode: prerendered HTML in dist/ tested with axe
+## References
+- `DESIGN.md` (contrast, touch targets, keyboard, reduced motion); `docs/design/design-system/tokens.md` (`--color-focus`, `--control-size`, motion tokens); `docs/foundation/testing.md` (`pnpm test:a11y` gate)
+- D50: experience smoke (`@webgl`) runs locally only; a11y tests cover the plain pages. D31: a11y test paths must not trigger ad blockers.

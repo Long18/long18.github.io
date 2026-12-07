@@ -5,12 +5,12 @@ description: Subagent orchestration — task splitting, parallel execution, inte
 
 # Subagent-Driven Development Skill
 
-Orchestration workflow for delegating work to specialized Claude Code subagents. Binding: CLAUDE.md agent roles and orchestration protocol.
+Orchestration workflow for delegating work to specialized Claude Code subagents. Binding: `CLAUDE.md` "Agent roles (cost)" and "Workflow for every task"; the orchestrator contract is `docs/orchestration/orchestrator-brief.md`.
 
 ## When to Use
 - Complex features requiring multiple specializations
 - Parallel execution of independent tasks
-- Cross-layer implementation (core → render → interface)
+- Cross-layer implementation (core → world/stages → interface)
 - When orchestrator tokens must stay low
 
 ## Subagent Types (Portfolio v4)
@@ -18,10 +18,10 @@ Orchestration workflow for delegating work to specialized Claude Code subagents.
 | Agent | Domain | When to Invoke |
 |---|---|---|
 | product-analyst | Requirements, acceptance criteria | Ambiguous specs, new features |
-| software-architect | Architecture, boundaries, design | New modules, cross-cutting, refactors |
+| software-architect | Architecture, boundaries, design | New modules, cross-cutting, refactors, core (src/engine/core) |
 | ui-ux-designer | Specs, a11y, responsive, design system | New UI, design reviews, a11y audits |
 | frontend-engineer | React, TS, Tailwind, Refine, shadcn | hud/, panels/, plain/, admin/ |
-| threejs-engineer | Three.js, render, stages, camera, resources | engine/render/, engine/world/, engine/stages/ |
+| threejs-engineer | Three.js, world, stages, camera, resources | packages/engine-world/src, src/engine/stages |
 | backend-engineer | Supabase, Postgres, Edge Functions, migrations | supabase/, src/content/, scripts/ |
 | qa-engineer | Vitest, Playwright, regression, test arch | Test creation, CI, e2e |
 | security-reviewer | Auth, RLS, secrets, supply chain | Pre-deploy, auth/RLS changes |
@@ -37,7 +37,7 @@ INPUT: Owner request + feature README
 PROCESS:
 1. Read feature README, decisions.md, architecture.md
 2. Identify independent work streams (no shared files)
-3. Create task briefs with:
+3. Create task briefs (one file per task in docs/orchestration/briefs/) with:
    - Clear acceptance criteria
    - File scope (explicit paths)
    - Dependencies on other tasks
@@ -49,7 +49,7 @@ PROCESS:
 ### 2. Parallel Execution Rules
 ```
 ALLOWED PARALLEL:
-- Different layer: core vs render vs interface
+- Different layer: core vs world/stages vs interface
 - Different modules: hud/ vs panels/ vs plain/
 - Different domains: frontend vs threejs vs backend
 - Test vs implementation (after design complete)
@@ -71,7 +71,7 @@ Agent({
   effort: "low"
 })
 
-WORKER CONTRACT (per orchestrator-brief.md):
+WORKER CONTRACT (docs/orchestration/orchestrator-brief.md):
 - Do only the task named
 - Do not rethink architecture
 - No thinking/reasoning mode
@@ -82,7 +82,7 @@ WORKER CONTRACT (per orchestrator-brief.md):
 
 ### 4. Report Collection & Verification
 ```
-COLLECT from each agent:
+COLLECT from each agent (worker report shape, CLAUDE.md "Agent roles (cost)"):
 STATUS: pass|fail
 TASK: <name>
 FILES: <paths>
@@ -105,7 +105,7 @@ ORCHESTRATOR VERIFIES:
 
 ### 5. Integration & Completion
 ```
-1. Merge subagent changes (git add specific paths)
+1. Integrate subagent changes (stage named paths; rebase, never merge)
 2. Run pnpm verify (full suite)
 3. Update docs/decisions.md for any new decisions
 4. Update docs/README.md status table
@@ -125,7 +125,7 @@ PROCESS:
 1. EnterWorktree({ name: "<task-name>" })
 2. Dispatch subagent in worktree
 3. On completion: ExitWorktree({ action: "keep" }) to preserve branch
-4. Orchestrator reviews branch, merges if approved
+4. Orchestrator reviews the branch and rebases it onto main if approved
 ```
 
 ## Cost Control
@@ -142,7 +142,7 @@ RULES:
 ```
 
 ## Output
-Orchestrator report to owner:
+Orchestrator report to owner, in the reply (worker METRICS reports are filed in docs/orchestration/reports/):
 ```
 EPIC: <name>
 PROGRESS: <X/Y tasks complete>

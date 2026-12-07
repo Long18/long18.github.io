@@ -5,13 +5,14 @@ description: Independent code review — correctness, quality, architecture, tes
 
 # Code Review Skill
 
-Independent implementation review for Portfolio v4. Based on Superpowers code-review methodology and CLAUDE.md Definition of Done.
+Independent implementation review for Portfolio v4. Used by the `code-reviewer` agent. Based on the Superpowers code-review method and `CLAUDE.md` "Definition of done".
 
 ## When to Use
 - Final review before any change is complete
 - Post-implementation review of subagent work
 - Pre-merge review
 - Refactoring verification
+- Architecture compliance verification
 
 ## Review Process
 
@@ -65,11 +66,11 @@ PROJECT STANDARDS:
 
 ### 4. Test Quality Review
 ```
-☐ TDD FOLLOWED: Tests written FIRST (CLAUDE.md §2)
+☐ TDD FOLLOWED: Tests written FIRST (CLAUDE.md "Workflow for every task", step 2)
 ☐ REGRESSION TEST: Bug fix test seen failing before fix
 ☐ REAL CONTENT: Tests against real content, not empty mocks
 ☐ FAILED READ = ERROR: Never empty success
-☐ ARCHITECTURE TEST: tests/architecture/ passes
+☐ ARCHITECTURE TEST: tests/architecture.test.ts passes
 ☐ UNIT COVERAGE: Core logic covered
 ☐ E2E COVERAGE: User-facing flows covered
 ```
@@ -94,57 +95,19 @@ PROJECT STANDARDS:
 ☐ CHECK-COMMITS: node scripts/check-commits.mjs passes
 ```
 
-## Output Format
-```markdown
-## Code Review: <task-name>
+## Report
+Use the code review report format in `.claude/agents/code-reviewer.md`.
 
-### Files Reviewed
-- path/to/file.ts: ✅/❌ <notes>
+## Constraints
+- Never implement code: review and report only.
+- Always run `pnpm verify` before reviewing.
+- `CLAUDE.md` "Definition of done" is binding.
+- Escalate architectural disagreements to the owner.
 
-### Architecture Compliance
-- [ ] Pure core
-- [ ] Intent/snapshot
-- [ ] Segment strategy
-- [ ] Stage lifecycle
-- [ ] Resource disposal
-- [ ] No frame-loop allocation
-
-### Code Quality
-- [ ] SOLID
-- [ ] DRY/YAGNI
-- [ ] Naming conventions
-- [ ] File size ≤200 lines
-- [ ] TypeScript strict
-
-### Testing
-- [ ] TDD followed
-- [ ] Regression tests exist
-- [ ] Real content tested
-- [ ] Architecture test passes
-
-### Documentation
-- [ ] Feature README updated
-- [ ] Decisions recorded
-- [ ] Status table current
-- [ ] check-docs passes
-
-### Git
-- [ ] Conventional commits
-- [ ] No "add"
-- [ ] check-commits passes
-
-### Findings
-| Severity | File:Line | Issue | Recommendation |
-|---|---|---|---|
-| Error | ... | ... | ... |
-| Warning | ... | ... | ... |
-| Nit | ... | ... | ... |
-
-### Verdict
-- [ ] Approve — ready to merge
-- [ ] Request changes — see findings
-- [ ] Block — architectural violation
-```
+## Owner Approval Required
+- Approving a change that violates the architecture (escalate instead)
+- Weakening test requirements
+- Bypassing `pnpm verify` gates
 
 ## Integration with Portfolio v4
 - Binding: CLAUDE.md §Definition of Done

@@ -70,14 +70,14 @@ RISKS:
 ```
 
 ## Output
-Create `docs/orchestration/briefs/<feature-name>-discovery.md` with all above sections.
+Put the discovery brief, with all the sections above, in your reply (not a file; `docs/orchestration/briefs/` holds only per-task worker briefs written by the orchestrator).
 
 ## Integration with Portfolio v4
 - Read `docs/features/<feature>/README.md` first
 - Check `docs/decisions.md` for prior decisions
 - Reference `DESIGN.md` for design constraints
 - Follow CLAUDE.md workflow: tests first, then implement
-- Stop and ask owner when ambiguous (CLAUDE.md §4)
+- Stop and ask owner when ambiguous (CLAUDE.md "Workflow for every task", step 4)
 
 ## Example Invocation
 ```

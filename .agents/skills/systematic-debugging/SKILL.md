@@ -37,7 +37,7 @@ OUTPUT:
 TECHNIQUES:
 - Git bisect: find commit that introduced regression
 - Comment out halves: narrow to file/function
-- Disable features: isolate subsystem (core/render/stages/hud/plain)
+- Disable features: isolate subsystem (core/world/stages/hud/plain)
 - Minimal test: strip to smallest failing case
 
 CHECKLIST:
@@ -167,10 +167,7 @@ Debug report:
 ## Debug Report: <issue>
 
 ### Reproduction
-Steps: 1. ... 2. ... 3. ...
-Expected: ...
-Actual: ...
-Environment: ...
+Steps: 1. ... 2. ... 3. ... | Expected: ... | Actual: ... | Environment: ...
 
 ### Isolation
 Method: <git bisect / comment out / minimal test>
@@ -186,10 +183,7 @@ Change: <minimal fix>
 Files: <list>
 
 ### Verification
-- Repro fixed: ✅
-- Regression test added: ✅
-- Full suite passes: ✅
-- pnpm verify: ✅
+- Repro fixed / regression test added / full suite / pnpm verify: pass/fail
 
 ### Prevention
 - <type/test/lint/pattern added>

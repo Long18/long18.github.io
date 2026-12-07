@@ -5,183 +5,109 @@ description: Three.js architecture, rendering optimization, scene management, ge
 
 # Three.js Engineering Skill
 
-Specialized workflow for Three.js implementation in Portfolio v4. Based on Three.js best practices and Portfolio v4 architecture decisions.
+Rules and workflow for Three.js work in Portfolio v4. Used by the `threejs-engineer` agent. `CLAUDE.md` and `docs/foundation/architecture.md` win over this file.
 
 ## When to Use
-- Implementing `src/engine/render/**` (renderer, composer, passes, materials, shaders)
-- Implementing `src/engine/world/**` (persistent world, sets, actors, camera rig)
-- Implementing `src/engine/stages/**` (stage enter/scrub/update/teardown)
-- Implementing `src/engine/camera/**` (rig, paths)
-- Implementing `src/engine/assets/**` (loader, manifest, loading groups)
-- WebGL performance optimization
-- Resource lifecycle management
+- The persistent world: camera rig and paths, sets, actors, props, effects, the Zero port, the loader game (`packages/engine-world/src`)
+- Stage segments: length plus `enter`, `scrub`, `update`, `teardown` (`src/engine/stages`)
+- WebGL performance and resource lifecycle (geometries, materials, textures, render targets)
+
+## Engine Layout
+| Folder | Alias | Holds |
+|---|---|---|
+| `src/engine/core` | (relative imports) | Pure core: virtual scroll, timeline, gates, quality, loading state, snapshot |
+| `packages/engine-world/src` | `@long18/engine-world` | Everything that imports `three`: camera, sets, actors, props, effects, the Zero port |
+| `src/engine/audio` | (relative imports) | Sound table and playback |
+| `src/engine/stages` | `@long18/stages` | Stage segments and their DOM views; no `three` import |
+| `src/engine/input`, `src/engine/frame-loop.ts` | none | Wheel, touch, pointer, keys to intents; the frame loop |
+
+- Aliases are declared in `vite.config.ts`, `vitest.config.ts` and `tsconfig.json`; app code imports the aliases. Core and audio have no alias (D59).
+- World code lives only in `packages/engine-world/src`. `tests/architecture.test.ts` fails on a `three` import anywhere else and on any file in a second world tree under src/engine; it also keeps `src/engine/core` importing nothing outside itself and `gsap` only under `src/motion`.
+- There is no render, camera or assets folder under `src/engine`.
 
 ## Architecture Constraints (Binding)
+- **Core** is pure TypeScript: no `three`, React, Howler or DOM. It owns virtual scroll, timeline, gates, quality and loading state.
+- **World and stages read core state and draw.** They never decide the active stage, a gate, or progress.
+- **Stages** are one folder each under `src/engine/stages`, self-contained, and reach their end state from `enter` plus a full `scrub`.
+- **Nothing is created in the frame loop.** Allocate in `enter`, release in `teardown`.
+- **GSAP** is imported only under `src/motion` (D38); stages and world code call its helpers (see `.agents/skills/gsap-animation/SKILL.md`).
+- **Colours**: a colour `three` or a canvas needs is a `--scene-*` token mirrored in `SCENE_COLOURS` (`src/styles/scene-palette.ts`, D48). No colour literal in code.
 
-### Layer Boundaries (architecture.md)
-```
-RENDER LAYER (src/engine/render/**):
-- Reads core state (read-only)
-- Imports three
-- NEVER imports React or interface code
-
-STAGES (src/engine/stages/**):
-- One folder per stage
-- Self-contained: length + enter/scrub/update/teardown
-- teardown MUST release: geometries, materials, textures, renderTargets, listeners, timers, async
-
-WORLD (src/engine/world/**):
-- Persistent Three.js world
-- Perspective camera per stage path
-- Actors in world/actors/
-- three imports ONLY under engine/world/** and engine/render/**
-
-CORE (src/engine/core/**):
-- PURE TypeScript — no three, React, Howler, DOM
-- Owns virtual scroll, timeline, gates, quality, loading state
-```
-
-### Key Decisions
-- D35: Persistent world with per-stage camera paths
-- D36: Full-screen 3D world, DOM = title corner + beat lines only
+## Key Decisions
+Read `docs/decisions.md` for D33 to D38 and D41 to D51 before changing world or stage code. In short:
+- D35: one persistent world, perspective camera per stage path
+- D36: full-screen 3D world; DOM is a title corner plus beat lines only
 - D37: View Transitions API for page changes
-- D38: GSAP for segment tweens (imported only under src/motion/**)
-- D41-D43: Zero University port for stages 1-4, personalize later
-- D47: Lineage tokens (--lineage-*), scene tokens (--scene-*)
-- D48: Scene colors via SCENE_COLOURS in src/styles/scene-palette.ts
-- D49: Explore card floor reel on arrival
-- D51: Zero's type composition (Playfair Display + Imperial Script)
+- D38: GSAP for segment tweens, only under `src/motion`
+- D41, D43, D47: Zero University port for stages 1 to 4, personalised with lineage (`--lineage-*`) and scene (`--scene-*`) tokens
+- D49: Explore card floor reels on arrival
+- D51: Zero's type composition for stage lines (Playfair Display + Imperial Script)
 
 ## Workflow
+1. Read the task brief and any design from `software-architect`.
+2. Read `docs/foundation/architecture.md`, `docs/features/engine/README.md`, `docs/features/stages/README.md`, `docs/features/world/README.md`, and `docs/features/camera/README.md` or `docs/features/rendering/README.md` when the task touches them.
+3. Check visual fidelity against `docs/operations/fidelity.md` (the Port prototypes live in the Port repository, not here).
+4. Write tests first (Vitest under `tests/engine/`), then implement.
+5. Run the named checks, then report.
 
-### 1. Stage Implementation Pattern
+## Stage Lifecycle
 ```
-FOR EACH STAGE (src/engine/stages/<stage>/):
+ENTER (once, on activation):
+- Create all geometries, materials, textures, render targets
+- Set up listeners, timers, motion-helper timelines
+- Start asset loads with an AbortController
 
-1. CREATE FILES:
-   - index.ts: exports Stage class with length, enter, scrub, update, teardown
-   - <stage>-scene.ts: Three.js scene setup (if complex)
-   - <stage>-materials.ts: Material definitions
-   - <stage>-objects.ts: Geometry/object creation
-   - shaders/*.vert.glsl, *.frag.glsl: Co-located with material
+SCRUB (progress 0-1) and UPDATE (delta time):
+- Drive animation from progress; read core state only
+- No resource creation
 
-2. ENTER (called once on stage activation):
-   - Create ALL geometries, materials, textures, renderTargets
-   - Set up event listeners, timers, GSAP timelines
-   - Load assets via asset loader (loading groups)
-   - Initialize stage-specific state
-
-3. SCRUB (called every frame with progress 0-1):
-   - Update animations based on progress
-   - NO resource creation
-   - Read-only core state access
-
-4. UPDATE (called every frame, delta time):
-   - Physics, particle systems, continuous animations
-   - Camera rig updates
-   - NO resource creation
-
-5. TEARDOWN (called on stage exit):
-   - Dispose geometries: geometry.dispose()
-   - Dispose materials: material.dispose()
-   - Dispose textures: texture.dispose()
-   - Dispose renderTargets: renderTarget.dispose()
-   - Remove event listeners
-   - Clear timers/intervals
-   - Kill GSAP timelines: timeline.kill()
-   - Abort async: controller.abort()
-   - Clear ALL references
+TEARDOWN (on exit):
+- dispose() geometries, materials, textures (including KTX2), render targets
+- Remove listeners; clear timers and intervals
+- Kill timelines; abort async work; drop references
 ```
 
-### 2. Resource Management
-```
-LOADING GROUPS (D41, D49):
-- Critical: fonts, stage 0 assets, HUD assets
-- Per-stage: loaded on stage enter
-- Heavy late: models, KTX2 atlases, audio (loaded in background)
+Disposal checklist for every stage:
+- [ ] Geometries, materials, textures (including KTX2), render targets disposed
+- [ ] Event listeners removed; timers and intervals cleared
+- [ ] Async work aborted (AbortController); GSAP timelines killed
+- [ ] No leak on teardown then re-enter (heap stable)
 
-KTX2/DRACO:
-- All textures: KTX2 with Basis Universal
-- All geometries: Draco compression
-- Loaders in engine/assets/loader.ts
-- Decoders in public/vendor/
+## Resources
+- Textures are KTX2 (Basis Universal); compressed geometry is Draco. Decoders live in `public/vendor/basis` and `public/vendor/draco`; the KTX2 loader is `packages/engine-world/src/zero/zero-ktx2.ts`.
+- Load per stage in the background; never load synchronously in `enter`.
 
-DISPOSAL CHECKLIST (every teardown):
-☐ Geometries disposed
-☐ Materials disposed
-☐ Textures disposed (including KTX2)
-☐ Render targets disposed
-☐ Event listeners removed
-☐ Timers/intervals cleared
-☐ Async work aborted (AbortController)
-☐ GSAP timelines killed
-☐ No memory leaks on re-enter
-```
+## Rendering and Quality
+- No post-processing composer exists yet. If one is built, its passes scale with the quality tier.
+- The core quality manager owns the tier; the world reads it from the snapshot. Tier switching is instant, with no visual pop, and loads and disposes resources correctly.
+- Camera framing is tested at 1440px and 500px (`tests/engine/world/explore-framing.test.ts`, `tests/engine/world/framing-helpers.ts`).
 
-### 3. Rendering Pipeline
-```
-COMPOSER CHAIN (quality tiers):
-Low:   RenderPass → OutputPass
-Medium: RenderPass → FXAA → OutputPass
-High:  RenderPass → DoF → Frost → Bloom → Grade → OutputPass
-
-QUALITY TIER SWITCHING:
-- Instant (no visual pop)
-- Resources loaded/disposed correctly
-- Core quality manager owns tier state
-- Renderer reads tier from core snapshot
-```
-
-### 4. Camera System
-```
-RIG (engine/camera/rig.ts):
-- PerspectiveCamera per stage path
-- Smooth transitions between paths
-- Pointer rig (mouse/touch parallax) with fade
-- Framing: subject in frame at 1440px and 500px
-
-PATHS (engine/camera/paths/):
-- One path per stage
-- Parametric: position, target, FOV as function of progress
-- Tested: tests/engine/camera/*-framing.test.ts at 1440px, 500px
-```
+## Performance Budgets
+See `.agents/skills/performance-audit/SKILL.md` for frame time, GPU memory, draw call and texture budgets per tier.
 
 ## Quality Gates
-```
-MUST PASS:
-- pnpm typecheck
-- pnpm lint (includes no-restricted-imports for core)
-- pnpm test:unit
-- pnpm build
-- Architecture test: core imports nothing outside itself
-- check-file-length.mjs (≤200 lines)
+- `pnpm typecheck`, `pnpm lint` (zero warnings, `no-restricted-imports` for core), `pnpm test:unit`, `pnpm build`
+- `tests/architecture.test.ts` passes
+- `node scripts/check-file-length.mjs` (no file over 200 lines)
 - Framing tests at 1440px and 500px
-- Memory leak test: stage enter → teardown → re-enter (heap stable)
-```
-
-## Performance Budgets (per performance-reviewer skill)
-| Metric | High | Medium | Low |
-|---|---|---|---|
-| Frame time | 16.67ms | 16.67ms | 33.33ms |
-| GPU memory | ≤512MB | ≤384MB | ≤256MB |
-| Draw calls | ≤100 | ≤75 | ≤50 |
-| Texture memory | ≤256MB | ≤192MB | ≤128MB |
+- `pnpm verify` when the task is complete
 
 ## Anti-Patterns (Never)
-```
-❌ Creating resources in scrub/update/frame loop
-❌ Forgetting teardown disposal
-❌ Importing three in core/
-❌ Stage deciding active stage/gate/progress
-❌ Hardcoded colors (use --scene-* tokens via SCENE_COLOURS)
-❌ Direct DOM access in engine/
-❌ Synchronous asset loading in enter (use loading groups)
-```
+- Creating resources in `scrub`, `update` or the frame loop
+- Forgetting teardown disposal
+- Importing `three` in core or in `src/engine/stages`
+- A stage deciding the active stage, a gate or progress
+- Hardcoded colours (use `--scene-*` via `SCENE_COLOURS`)
+- Direct DOM access in core
 
-## Integration with Portfolio v4
-- Asset pipeline: KTX2, Draco, loading groups (D41, D49)
-- Scene colors: tokens.css --scene-* → scene-palette.ts SCENE_COLOURS
-- Stage lines: Zero's type (Playfair Display + Imperial Script, D51)
-- Motion: GSAP only in src/motion/ (D38)
-- Quality tiers: core owns, renderer reads
-- Two modes: Experience (WebGL) + Plain (accessible)
+## Ownership
+- Do not modify the core (`src/engine/core`): that is `software-architect`'s design call.
+- Do not modify `src/hud`, `src/panels`, `src/plain`, `src/admin`: that is `frontend-engineer`.
+- Do not modify Supabase: that is `backend-engineer`.
+- Write tests first; never weaken or fake a test; stop and ask the owner when the specification is ambiguous.
+
+## Owner Approval Required
+- New Three.js-related packages
+- Changes to the rendering pipeline architecture
+- Shader changes that affect visual fidelity
+- Asset pipeline changes (KTX2, Draco, loading groups)
