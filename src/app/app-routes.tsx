@@ -18,7 +18,7 @@ export function AppRoutes() {
       <WobbleFilter />
       <Routes>
         <Route
-          path="/admin"
+          path="/admin/*"
           element={
             <Suspense fallback={null}>
               <AdminApp />
