@@ -47,6 +47,10 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 - Do not divide wheel or touch deltas by viewport height before `scrollBy`: Port moves target in viewport-height units with fixed multipliers; dividing by `innerHeight` makes scrolling feel stuck on tall viewports.
 - Do not clamp a `hold` or `auto` stage's scroll to its end without opening the clamp when its gate completes: the running `Experience` stayed stuck at the end of Shipped, Stack and Timeline. `Scroll.release` lets the target reach the next stage start once the stage hold completes, or an auto stage passes `AUTO_ADVANCE_AT`.
 
+## Rules
+
+- Do not create objects (`new X(`, `.clone()`) inside `update`, `scrub`, `tick` or `useFrame`: each frame allocates and the garbage collector stutters the scroll. Keep a scratch object made once outside the loop. The edit hook (`.claude/hooks/post-edit.mjs`) warns on this.
+
 ## Known gaps
 
 - Hold look visuals in render are not built; core only forwards hooks.
