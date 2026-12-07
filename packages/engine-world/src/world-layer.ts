@@ -1,19 +1,19 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
-import { createPropKit, type PropSlot } from '@long18/engine-world/actors';
-import type { ActorPose } from '@long18/engine-world/actors';
-import { buildJellyPerson, type JellyPerson } from './actors/build-jelly-person';
-import { cameraRay, type WorldRay } from '@long18/engine-world/loader-game';
-import { createJellyKit, JELLY } from './actors/jelly-kit';
-import { applyJointPose, HAND_REACH, TURN } from './actors/jelly-person';
-import { jointPose } from './actors/joint-pose';
+import { createPropKit, type PropSlot } from '@long18/engine-world/actors/actor-props';
+import type { ActorPose } from '@long18/engine-world/actors/actor-types';
+import { buildJellyPerson, type JellyPerson } from '@long18/engine-world/actors/build-jelly-person';
+import { cameraRay, type WorldRay } from '@long18/engine-world/loader-game/camera-ray';
+import { createJellyKit, JELLY } from '@long18/engine-world/actors/jelly-kit';
+import { applyJointPose, HAND_REACH, TURN } from '@long18/engine-world/actors/jelly-person';
+import { jointPose } from '@long18/engine-world/actors/joint-pose';
 import { effectiveFov, type CameraShot } from '@long18/engine-world/camera-shot';
-import { createGroundPlane, createGroundTexture, disposeGroundPlane } from '@long18/engine-world';
-import { createLateTextureWarmer, warmGpu } from '@long18/engine-world';
-import { screenToGround } from '@long18/engine-world';
-import { lightWorld, PAPER } from '@long18/engine-world';
-import { createSetHost } from '@long18/engine-world/sets';
-import type { WorldSetContext } from '@long18/engine-world/sets';
+import { createGroundPlane, createGroundTexture, disposeGroundPlane } from '@long18/engine-world/ground-texture';
+import { createLateTextureWarmer, warmGpu } from '@long18/engine-world/warm-gpu';
+import { screenToGround } from '@long18/engine-world/screen-to-ground';
+import { lightWorld, PAPER } from '@long18/engine-world/world-lights';
+import { createSetHost } from '@long18/engine-world/sets/set-host';
+import type { WorldSetContext } from '@long18/engine-world/sets/world-set';
 
 const ACTOR_WORLD_HEIGHT = 2;
 export type WorldRenderer = {

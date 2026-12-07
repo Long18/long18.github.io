@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { jointPose, type JointPose } from '../../../src/engine/world/actors/joint-pose';
-import { walkPhase } from '../../../src/engine/world/actors/walk-phase';
-import type { ActorAction } from '../../../src/engine/world/actors/actor-types';
+import { jointPose, type JointPose } from '@long18/engine-world/actors/joint-pose';
+import { walkPhase } from '@long18/engine-world/actors/walk-phase';
+import type { ActorAction } from '@long18/engine-world/actors/actor-types';
 
 const ACTIONS: ActorAction[] = [
   'idle', 'walk', 'run', 'jump', 'carry', 'drop', 'cheer', 'wave', 'lean', 'point', 'talk',

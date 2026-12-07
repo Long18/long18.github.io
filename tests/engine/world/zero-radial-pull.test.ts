@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { radialPullAlpha, STAGE2_RADIAL_PULL } from '../../../src/engine/world/zero/zero-radial-pull';
+import { radialPullAlpha, STAGE2_RADIAL_PULL } from '@long18/engine-world/zero/zero-radial-pull';
 
 describe("Zero's stage 2 radial pull", () => {
   const a = (u: number, v: number) => radialPullAlpha(STAGE2_RADIAL_PULL, u, v);

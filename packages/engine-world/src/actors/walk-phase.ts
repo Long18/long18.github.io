@@ -1,4 +1,4 @@
-import { ACTOR_HEIGHT_PX } from './actor-types';
+import { ACTOR_HEIGHT_PX } from '@long18/engine-world/actors/actor-types';
 
 /** Walk phase from distance travelled (scale-adjusted CSS px) so feet do not skate. */
 export function walkPhase(distancePx: number, strideRatio = 0.9): number {

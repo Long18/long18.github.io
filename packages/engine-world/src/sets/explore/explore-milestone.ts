@@ -1,13 +1,9 @@
 import { BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 
-import type { ExploreMaterials } from './explore-map-materials';
-import { INK, PAPER } from './explore-palette';
-import { hexToCss } from '@long18/styles/scene-palette';
-import type { YearPost } from './explore-time-road-layout';
-import { DISPLAY_FAMILY } from '@long18/engine-world';
-
-const CSS_PAPER = hexToCss(PAPER);
-const CSS_INK = hexToCss(INK);
+import type { ExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { INK, PAPER } from '@long18/engine-world/sets/explore/explore-palette';
+import type { YearPost } from '@long18/engine-world/sets/explore/explore-time-road-layout';
+import { DISPLAY_FAMILY } from '@long18/engine-world/display-font';
 
 export type ExploreMilestone = { root: Group; plate: Group; world: { x: number; z: number }; dispose(): void };
 
@@ -31,9 +27,9 @@ function yearTexture(year: string): CanvasTexture {
   canvas.height = 128;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = CSS_PAPER;
+    ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, 256, 128);
-    ctx.fillStyle = CSS_INK;
+    ctx.fillStyle = INK;
     ctx.font = `900 88px ${DISPLAY_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

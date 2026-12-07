@@ -1,18 +1,18 @@
 import { BackSide, Color, CustomBlending, Group, Mesh, MeshBasicMaterial, NormalBlending, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, type Object3D, type PerspectiveCamera } from 'three';
 
-import { zeroUrl } from '@long18/engine-world/zero';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
 
 import { shippedProgress } from '@long18/stages/shipped/shipped-camera';
-import { buildVideoPlane } from '@long18/engine-world/props';
-import { buildSkinnedHand } from '@long18/engine-world/zero';
-import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets';
-import { buildShippedGate } from './shipped-gate';
-import { buildShards } from './shipped-shards';
-import { buildZeroTexts } from '@long18/engine-world/zero';
-import { STAGE2_TEXTS } from '@long18/engine-world/zero';
-import { stageLines } from '@long18/engine-world/zero';
+import { buildVideoPlane } from '@long18/engine-world/props/zero-video-plane';
+import { buildSkinnedHand } from '@long18/engine-world/zero/zero-skin';
+import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets/world-set';
+import { buildShippedGate } from '@long18/engine-world/sets/shipped/shipped-gate';
+import { buildShards } from '@long18/engine-world/sets/shipped/shipped-shards';
+import { buildZeroTexts } from '@long18/engine-world/zero/zero-texts';
+import { STAGE2_TEXTS } from '@long18/engine-world/zero/zero-text-specs';
+import { stageLines } from '@long18/engine-world/zero/zero-text-lines';
 import { SCENE_COLOURS } from '@long18/styles/scene-palette';
-import { buildRadialPull, STAGE2_RADIAL_PULL } from '@long18/engine-world/zero';
+import { buildRadialPull, STAGE2_RADIAL_PULL } from '@long18/engine-world/zero/zero-radial-pull';
 
 /* Stage 2 skin states of `human_hand_2.glb`: clip progress keys and the atlas cells they show, from the original page. */
 const SKIN_KEYS = [0, 0.0408, 0.0714, 0.2245, 0.3061, 0.3673, 0.4796, 0.6327, 0.7755, 0.8061, 0.8265];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { stageTiers } from '../../../src/engine/world/zero/zero-text-tiers';
+import { stageTiers } from '@long18/engine-world/zero/zero-text-tiers';
 
 describe('stageTiers', () => {
   it('takes the words wrapped in stars as the key word and drops the stars', () => {

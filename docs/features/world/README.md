@@ -6,7 +6,7 @@ One persistent perspective `three` scene under the DOM stages (decision **D35**,
 
 ## 1. Contract
 
-`WorldSet` and `WorldSetFactory` in `src/engine/world/sets/world-set.ts`:
+`WorldSet` and `WorldSetFactory` in `packages/engine-world/src/sets/world-set.ts`:
 
 | Piece | Role |
 |---|---|
@@ -14,21 +14,21 @@ One persistent perspective `three` scene under the DOM stages (decision **D35**,
 | `WorldSet` | `root` (`Object3D`), `update(t, time, hold)`, `dispose()` |
 | `WorldSetFactory` | `{ stageId, build(ctx) }` — one default export per stage |
 
-`createSetHost` (`src/engine/world/sets/set-host.ts`) discovers every `src/engine/world/sets/<dir>/<name>-set.ts` via `import.meta.glob` and registers factories by `stageId`. No shared registry file: parallel work only adds a folder. On first `show(stageId)` the host builds the set, parents `root` under the world scene, and reuses it on later visits. Only one set is visible at a time; `dispose()` tears down every built set when the layer stops.
+`createSetHost` (`packages/engine-world/src/sets/set-host.ts`) discovers every `packages/engine-world/src/sets/<dir>/<name>-set.ts` via `import.meta.glob` and registers factories by `stageId`. No shared registry file: parallel work only adds a folder. On first `show(stageId)` the host builds the set, parents `root` under the world scene, and reuses it on later visits. Only one set is visible at a time; `dispose()` tears down every built set when the layer stops.
 
 Rule: geometry, materials and textures are created in `build`; `update` only mutates transforms, visibility and uniforms; nothing allocates per frame.
 
 ## 2. Layer and canvas
 
-`createWorldLayer` in `src/engine/world/world-layer.ts` owns the renderer, the persistent scene (unlit paper ground with an ink-line `DataTexture` from `ground-texture.ts` plus a `ShadowMaterial` overlay, fog to paper, hemisphere + sun light from `world-lights.ts`, shadows on `medium`/`high`), jelly actor pool under `src/engine/world/actors/**`, and the set host.
+`createWorldLayer` in `packages/engine-world/src/world-layer.ts` owns the renderer, the persistent scene (unlit paper ground with an ink-line `DataTexture` from `ground-texture.ts` plus a `ShadowMaterial` overlay, fog to paper, hemisphere + sun light from `world-lights.ts`, shadows on `medium`/`high`), jelly actor pool under `packages/engine-world/src/actors/**`, and the set host.
 
 `src/app/world-canvas.tsx` lazy-loads the layer after first paint and marks critical boot unit `boot:world` done when mounted (`src/engine/core/loading/boot-unit-ids.ts`). `src/app/stage-host.tsx` sits the canvas under `.stage-host` (see `src/styles/scene.css`: fixed, below the DOM host, `aria-hidden`, `pointer-events: none`), passes each frame's `cast` poses and optional `cameraPath(t)` shot, and calls `setHost.update(t, time, hold)`.
 
-Architecture: `three` may import only under `src/engine/world/**` (`tests/architecture.test.ts`). `src/engine/core/**` stays free of `three`.
+Architecture: the world lives only in `packages/engine-world/src` (D57; the old `src/engine/world` copy is removed). It reads colours, content and copy through `@long18/styles/*`, `@long18/content/*` and `@long18/i18n/*`, which resolve to `src/styles`, `src/content` and `src/i18n` (D58); there are no root `styles/`, `content/` or `i18n/` folders. `three` may import only under `packages/engine-world/src/**` (`tests/architecture.test.ts`). `src/engine/core/**` stays free of `three`.
 
 ## 3. Camera
 
-Pure helpers: `cameraAt` in `src/engine/world/camera-path.ts`, `CameraShot` in `camera-shot.ts`, default dollies in `default-shots.ts`. Each `StageView` may export `cameraPath(t)` returning position, target and fov; the host falls back to defaults when omitted. Press-start is a looping film on clock time (the gate holds `t = 0`): the set writes the shot with `syncPressStartFilm(time, hold, reduced, aspect)` and `pressStartCameraPath` returns it, see the press-start gate section below.
+Pure helpers: `cameraAt` in `packages/engine-world/src/camera-path.ts`, `CameraShot` in `camera-shot.ts`, default dollies in `default-shots.ts`. Each `StageView` may export `cameraPath(t)` returning position, target and fov; the host falls back to defaults when omitted. Press-start is a looping film on clock time (the gate holds `t = 0`): the set writes the shot with `syncPressStartFilm(time, hold, reduced, aspect)` and `pressStartCameraPath` returns it, see the press-start gate section below.
 
 Explore is special: pan/zoom from `explore-pan.ts` drives `exploreCameraShot` and shares state through `explorePanBridgeRef` so the set, camera and input layer stay aligned.
 
@@ -43,7 +43,7 @@ Explore is special: pan/zoom from `explore-pan.ts` drives `exploreCameraShot` an
 
 ## 4. Actors and props
 
-Jelly people: `src/engine/world/actors/**` (types, `jointPose`, `walkPhase`, `buildJellyPerson`, `jelly-kit`). Casts return `world: { x, z }` on the ground plane; depth sorting is in camera space. Legacy CSS-pixel poses still raycast through `screen-to-ground.ts` when `world` is absent.
+Jelly people: `packages/engine-world/src/actors/**` (types, `jointPose`, `walkPhase`, `buildJellyPerson`, `jelly-kit`). Casts return `world: { x, z }` on the ground plane; depth sorting is in camera space. Legacy CSS-pixel poses still raycast through `screen-to-ground.ts` when `world` is absent.
 
 Coins: `InkCoin` (`src/components/ink/ink-coin.tsx`) in the DOM; `COIN_MESH` / `build-coin-mesh.ts` and skill marks as `CanvasTexture` in world sets. Dontlookup `coin.png` is no longer used.
 
@@ -72,7 +72,7 @@ Known gap: the class line shows `profile.role` ("Game Developer" in the seed), n
 
 ### Press-start gate (Zero's hand under the ice)
 
-`press-start-set.ts` (D41) draws the green hand (`loader_hand.glb`, static, matcap) on the loading field and covers the world's ground with the field's own green; the frost, the label and the circle gate are DOM (`src/hud/zero-gate.tsx`). The earlier gate theatre (pedestal, coin fountain, talking pairs with bubbles, the film camera, dropped people and the dust and confetti effects) is removed. `camera-ray.ts` stays in `src/engine/world/loader-game/` because the world layer still uses it.
+`press-start-set.ts` (D41) draws the green hand (`loader_hand.glb`, static, matcap) on the loading field and covers the world's ground with the field's own green; the frost, the label and the circle gate are DOM (`src/hud/zero-gate.tsx`). `press-start-particles.ts` (`PressStartParticles`) adds instanced gate particles (50 / 200 / 500 by quality tier, colour `gateParticle`) that follow the gate hold and are disposed with the set. The earlier gate theatre (pedestal, coin fountain, talking pairs with bubbles, the film camera, dropped people and the dust and confetti effects) is removed. `camera-ray.ts` stays in `packages/engine-world/src/loader-game/` because the world layer still uses it.
 
 ### Explore island (code-built, no asset files)
 
@@ -128,3 +128,4 @@ Known gap: the class line shows `profile.role` ("Game Developer" in the seed), n
 - No measured frame cost on a mid-range phone; no owner screenshots at 1440 px / 500 px for world sets. Explore island: about 300 draw calls on `high` (the map plus about 6 per building for 31 buildings and one per year post), 29 k triangles in the map; measured by build counts in `tests/engine/world/sets/explore-map-cost.test.ts`, not by GPU time.
 - Explore island: at 500 px far signs shrink to chips or hide (see Narrow declutter) and pop back as you zoom or pan; the hills slab is only 0.12 high so the road, which draws at a fixed height, never sinks into it. Buildings are checked to stay on land only for the default map (the curve bends round ponds). The narrow card hides the thumbnail and summary to stay compact.
 - Optional explore GLB and map migration are local-only until the owner approves remote apply (D28).
+- No post pass: shaders are inline GLSL beside their meshes (for example `zero/zero-text-shader.ts`), and Zero's grade (`zero/zero-grade.ts`) is two multiplied screen quads, so it has no contrast term. `src/engine/stages/press-start/shaders/*.glsl` is not imported by anything.

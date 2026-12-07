@@ -17,4 +17,4 @@ Status: Planned
 ## Known gaps
 
 - Component catalogue is not written yet.
-- The colour guard's allowlist still holds the stage 1 to 4 sets (`src/engine/world/sets/{press-start,player,shipped,stack,timeline}/`) and `src/hud/zero-*.ts`; sizes and durations in code are moved by hand, with no test yet.
+- The colour guard's allowlist still holds the stage 1 to 4 sets (`packages/engine-world/src/sets/{press-start,player,shipped,stack,timeline}/`) and `src/hud/zero-*.ts`; sizes and durations in code are moved by hand, with no test yet.

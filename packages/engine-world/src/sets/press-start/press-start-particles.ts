@@ -7,7 +7,7 @@ import {
   RawShaderMaterial,
 } from 'three';
 
-import { sceneRgb } from '@long18/styles/scene-palette';
+import { sceneRgb } from '@long18/styles/scene-rgb';
 
 /** Quality tier particle counts: Low 50, Medium 200, High 500. */
 export const PARTICLE_COUNTS = {
@@ -25,6 +25,8 @@ type ParticleData = {
 
 /** Vertex shader for instanced gate particles. */
 const VERTEX_SHADER = /* glsl */ `
+precision mediump float;
+attribute vec3 position;
 attribute vec3 offset;
 attribute float scale;
 attribute float phase;
@@ -32,15 +34,15 @@ attribute vec3 color;
 
 uniform float time;
 uniform float uProgress;
+uniform mat4 modelViewMatrix;
+uniform mat4 projectionMatrix;
 
 varying float vAlpha;
 varying vec3 vColor;
 
 void main() {
-  // Base position + offset animated by phase
   vec3 pos = position + offset;
 
-  // Gentle upward drift and rotation
   float t = time + phase;
   pos.y += sin(t * 0.5) * 0.1;
   pos.x += sin(t * 0.3) * 0.05;
@@ -66,6 +68,7 @@ void main() {
 
 /** Fragment shader for instanced gate particles. */
 const FRAGMENT_SHADER = /* glsl */ `
+precision mediump float;
 varying float vAlpha;
 varying vec3 vColor;
 

@@ -1,6 +1,6 @@
 import { CircleGeometry, DataTexture, DoubleSide, Mesh, RGBAFormat, ShaderMaterial, Vector2, Vector3 } from 'three';
 
-import { BURN_FRAG, BURN_VERT } from '../stack/stack-burn-shader';
+import { BURN_FRAG, BURN_VERT } from '@long18/engine-world/sets/stack/stack-burn-shader';
 import { sceneRgb } from '@long18/styles/scene-rgb';
 
 /**

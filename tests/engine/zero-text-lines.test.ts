@@ -2,8 +2,8 @@ import { readdirSync, readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 
 import { loadSnapshot } from '../../src/content/snapshot/load-snapshot';
-import { stageLines, wrapWords } from '../../src/engine/world/zero/zero-text-lines';
-import { STAGE1_TEXTS, STAGE2_TEXTS, STAGE3_TEXTS, STAGE4_TEXTS } from '../../src/engine/world/zero/zero-text-specs';
+import { stageLines, wrapWords } from '@long18/engine-world/zero/zero-text-lines';
+import { STAGE1_TEXTS, STAGE2_TEXTS, STAGE3_TEXTS, STAGE4_TEXTS } from '@long18/engine-world/zero/zero-text-specs';
 
 describe("stage lines in Zero's layout", () => {
   it("draw the owner's stage copy in both locales", () => {

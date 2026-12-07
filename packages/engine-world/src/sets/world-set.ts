@@ -1,6 +1,6 @@
 import type { Object3D } from 'three';
 
-import type { ContentSnapshot } from '@long18/content/snapshot/snapshot-types';
+import type { ContentSnapshot } from '@long18/content/snapshot/build-snapshot';
 
 export type WorldSetContext = {
   snapshot: ContentSnapshot;

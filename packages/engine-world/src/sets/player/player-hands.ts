@@ -1,10 +1,10 @@
 import { Group, MeshMatcapMaterial, SRGBColorSpace, TextureLoader, type Texture } from 'three';
 
-import { zeroUrl } from '@long18/engine-world/zero';
-import { loadZeroAtlas } from '@long18/engine-world/zero';
-import { buildZeroRig } from '@long18/engine-world/zero';
-import { handRippleUniforms, patchHandRipple } from '@long18/engine-world/zero';
-import { atlasCell, buildSkinnedHand } from '@long18/engine-world/zero';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
+import { loadZeroAtlas } from '@long18/engine-world/zero/zero-ktx2';
+import { buildZeroRig } from '@long18/engine-world/zero/zero-rig';
+import { handRippleUniforms, patchHandRipple } from '@long18/engine-world/zero/zero-hand-ripple';
+import { atlasCell, buildSkinnedHand } from '@long18/engine-world/zero/zero-skin';
 
 /* Stage 1 skin states: the human hand moves through cells (0..3, 0) at these clip progresses (frames 216, 340, 405, 435 of 557). */
 const SKIN_KEYS = [0.3878, 0.6104, 0.7271, 0.781] as const;

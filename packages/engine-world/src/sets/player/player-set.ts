@@ -4,17 +4,17 @@ import { Vector3 } from 'three';
 
 import { playerFrame } from '@long18/stages/player/player-camera';
 import { beatWindow } from '@long18/stages/beat-window';
-import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets';
-import { buildPlayerCoins } from './player-coins';
-import { buildPlayerGarden } from './player-garden';
-import { buildPlayerHands } from './player-hands';
-import { buildPetals } from './player-petals';
-import { buildPortal } from './player-portal';
-import { buildZeroGrade } from '@long18/engine-world/zero';
-import { buildZeroTexts } from '@long18/engine-world/zero';
-import { STAGE1_TEXTS } from '@long18/engine-world/zero';
-import { stageLines } from '@long18/engine-world/zero';
-import { SCENE_COLOURS, hexToCss } from '@long18/styles/scene-palette';
+import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets/world-set';
+import { buildPlayerCoins } from '@long18/engine-world/sets/player/player-coins';
+import { buildPlayerGarden } from '@long18/engine-world/sets/player/player-garden';
+import { buildPlayerHands } from '@long18/engine-world/sets/player/player-hands';
+import { buildPetals } from '@long18/engine-world/sets/player/player-petals';
+import { buildPortal } from '@long18/engine-world/sets/player/player-portal';
+import { buildZeroGrade } from '@long18/engine-world/zero/zero-grade';
+import { buildZeroTexts } from '@long18/engine-world/zero/zero-texts';
+import { STAGE1_TEXTS } from '@long18/engine-world/zero/zero-text-specs';
+import { stageLines } from '@long18/engine-world/zero/zero-text-lines';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 /** A vertical gold to paper gradient for the sky sphere (the equator, where the horizon sits, is the pale end). */
 function skyGradient(): CanvasTexture {
@@ -24,10 +24,10 @@ function skyGradient(): CanvasTexture {
   const g = c.getContext('2d');
   if (g) {
     const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, hexToCss(SCENE_COLOURS.playerSkyTop));
-    grad.addColorStop(0.35, hexToCss(SCENE_COLOURS.playerGlow));
-    grad.addColorStop(0.5, hexToCss(SCENE_COLOURS.playerSkyHorizon));
-    grad.addColorStop(1, hexToCss(SCENE_COLOURS.playerSkyHorizon));
+    grad.addColorStop(0, SCENE_COLOURS.playerSkyTop);
+    grad.addColorStop(0.35, SCENE_COLOURS.playerGlow);
+    grad.addColorStop(0.5, SCENE_COLOURS.playerSkyHorizon);
+    grad.addColorStop(1, SCENE_COLOURS.playerSkyHorizon);
     g.fillStyle = grad;
     g.fillRect(0, 0, 4, 256);
   }

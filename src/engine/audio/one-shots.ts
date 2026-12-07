@@ -8,7 +8,7 @@
 import { createAudioGraph, type AudioGraph } from './audio-graph';
 import type { DuckingController } from './ducking';
 import { UI_SOUNDS, UI_SOUND_VOLUMES, UI_SOUND_RATES, type UISoundKey } from './sounds';
-import { zeroUrl } from '../world/zero/zero-assets';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
 
 /** Pre-decoded audio buffer for a single UI sound. */
 interface OneShotBuffer {

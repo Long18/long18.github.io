@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 
-import { effectiveFov, type CameraShot } from '../../../src/engine/world/camera-shot';
+import { effectiveFov, type CameraShot } from '@long18/engine-world/camera-shot';
 import { visibleBeats } from '../../../src/panels/beat-schedule';
 import { maxVisibleBeats, slotRect, titleRect } from '../../../src/panels/beat-slots';
 import { STAGE_BEATS } from '../../../src/panels/stage-text-beats';

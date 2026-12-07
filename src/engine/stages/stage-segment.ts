@@ -1,8 +1,8 @@
 import type { StageContent } from '../../content/stages';
 import { STAGES } from '../../content/stages';
-import { defaultCover } from '@long18/engine-core/covers';
-import { autoGate, holdGate } from '@long18/engine-core/gates';
-import type { Segment, SegmentGate } from '@long18/engine-core/timeline';
+import { defaultCover } from '../core/covers/cover-kind';
+import { autoGate, holdGate } from '../core/gates';
+import type { Segment, SegmentGate } from '../core/timeline/timeline';
 
 function resolveGate(stage: StageContent): SegmentGate | undefined {
   if (stage.end === 'none') return undefined;

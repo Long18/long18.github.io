@@ -8,8 +8,8 @@ import { depthOffset, DEPTH_K } from './depth-offset';
 import { titleRect, titleTextWidth } from './beat-slots';
 import { useViewport } from './use-viewport';
 import type { StageView } from './stage-view-model';
-import { SEGMENTS } from '@long18/engine-core/segments';
-import { coverLeaving } from '@long18/engine-core/covers';
+import { SEGMENTS } from '../engine/core/segments';
+import { coverLeaving } from '../engine/core/covers/cover-kind';
 
 const NEAR_END = 0.08;
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));

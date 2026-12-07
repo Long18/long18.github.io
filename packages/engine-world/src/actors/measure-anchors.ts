@@ -1,5 +1,5 @@
-import type { ActorLayout } from './actor-types';
-import { readLayout, type AnchorRect } from './read-layout';
+import type { ActorLayout } from '@long18/engine-world/actors/actor-types';
+import { readLayout, type AnchorRect } from '@long18/engine-world/actors/read-layout';
 
 /** Reads `data-actor-anchor` rects inside `section`. Call on show and resize only, never per frame. */
 export function measureAnchors(section: Element): ActorLayout {

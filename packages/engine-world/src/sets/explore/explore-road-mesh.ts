@@ -1,9 +1,9 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, Group, Mesh } from 'three';
 
-import { type Pt, bridgeSpans, smoothLine } from './explore-geometry';
-import type { ExploreMaterials } from './explore-map-materials';
-import { part } from './explore-part';
-import { WOOD, WOOD_DARK } from './explore-palette';
+import { type Pt, bridgeSpans, smoothLine } from '@long18/engine-world/sets/explore/explore-geometry';
+import type { ExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { part } from '@long18/engine-world/sets/explore/explore-part';
+import { WOOD, WOOD_DARK } from '@long18/engine-world/sets/explore/explore-palette';
 
 const EDGE = 0.85;
 const HALF = 0.68;

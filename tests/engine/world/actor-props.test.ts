@@ -1,7 +1,7 @@
 import { CanvasTexture, Group, type MeshBasicMaterial, Texture } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createPropKit } from '../../../src/engine/world/actors/actor-props';
+import { createPropKit } from '@long18/engine-world/actors/actor-props';
 
 afterEach(() => vi.unstubAllGlobals());
 

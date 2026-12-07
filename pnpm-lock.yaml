@@ -133,36 +133,8 @@ importers:
         specifier: ^4.1.13
         version: 4.6.7
 
-  packages/engine-audio:
-    dependencies:
-      '@long18/engine-core':
-        specifier: workspace:*
-        version: link:../engine-core
-      web-audio-api:
-        specifier: ^1.6.0
-        version: 1.6.0
-    devDependencies:
-      '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vitest:
-        specifier: ^4.0.13
-        version: 4.1.12(@types/node@26.6.11)(jsdom@31.0.1)(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
-
-  packages/engine-core:
-    devDependencies:
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-
   packages/engine-world:
     devDependencies:
-      '@long18/engine-core':
-        specifier: workspace:*
-        version: link:../engine-core
       three:
         specifier: 0.187.0
         version: 0.187.0

@@ -1,7 +1,7 @@
 import { DoubleSide, Group, MeshBasicMaterial, type Object3D, type PerspectiveCamera } from 'three';
 
-import { buildZeroGrade } from '@long18/engine-world/zero';
-import { buildZeroRig } from '@long18/engine-world/zero';
+import { buildZeroGrade } from '@long18/engine-world/zero/zero-grade';
+import { buildZeroRig } from '@long18/engine-world/zero/zero-rig';
 import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 const GATE_S = 3; // Zero's `Jb`

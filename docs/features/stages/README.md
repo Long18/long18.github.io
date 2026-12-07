@@ -2,7 +2,7 @@
 
 Status: Built (DOM host + six world sets; screenshots and unit tests await owner confirmation)
 
-`StageHost` (`src/app/stage-host.tsx`) mounts the DOM stage host and the lazy world canvas, and drives both from the experience store every animation frame. Decision **D35** (design `docs/design/stages-redesign.md` §14): drawn subjects and jelly people live in `src/engine/world/**` sets; DOM components keep text, counters and info cards. Stage bodies are still CSS-variable driven (**D33**). See `docs/features/world/README.md`.
+`StageHost` (`src/app/stage-host.tsx`) mounts the DOM stage host and the lazy world canvas, and drives both from the experience store every animation frame. Decision **D35** (design `docs/design/stages-redesign.md` §14): drawn subjects and jelly people live in `packages/engine-world/src/**` sets; DOM components keep text, counters and info cards. Stage bodies are still CSS-variable driven (**D33**). See `docs/features/world/README.md`.
 
 ## 1. Stage view contract
 

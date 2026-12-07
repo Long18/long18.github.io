@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { createAudioGraph, createLoaderChime, type LoaderChime, createGateAudio } from '@long18/engine-audio';
+import { createAudioGraph, createLoaderChime, type LoaderChime, createGateAudio } from '../../../src/engine/audio';
 
 describe('LoaderChime', () => {
   let graph: ReturnType<typeof createAudioGraph>;

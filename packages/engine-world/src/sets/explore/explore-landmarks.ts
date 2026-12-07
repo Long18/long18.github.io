@@ -8,10 +8,10 @@ import {
   type Object3D,
 } from 'three';
 
-import type { ExploreMaterials } from './explore-map-materials';
-import { part } from './explore-part';
-import { BLADE, CREAM, INK, JELLY_BLUE, JELLY_RED, JELLY_YELLOW, MOUNTAIN, PAPER, WOOD, WOOD_DARK } from './explore-palette';
-import type { ZoneKind } from './explore-district-plan';
+import type { ExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { part } from '@long18/engine-world/sets/explore/explore-part';
+import { BLADE, CREAM, INK, JELLY_BLUE, JELLY_RED, JELLY_YELLOW, MOUNTAIN, PAPER, WOOD, WOOD_DARK } from '@long18/engine-world/sets/explore/explore-palette';
+import type { ZoneKind } from '@long18/engine-world/sets/explore/explore-district-plan';
 
 export type Landmark = { group: Group; spin: Object3D | null };
 

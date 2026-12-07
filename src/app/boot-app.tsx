@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 
-import { createZeroSound } from '@long18/engine-audio/zero-sound';
-import { createAudioDirector } from '@long18/engine-audio/audio-director';
-import { createGateAudio } from '@long18/engine-audio/gate-audio';
-import { BOOT_FONTS } from '@long18/engine-core/loading';
+import { createZeroSound } from '../engine/audio/zero-sound';
+import { createAudioDirector } from '../engine/audio/audio-director';
+import { createGateAudio } from '../engine/audio/gate-audio';
+import { BOOT_FONTS } from '../engine/core/loading/boot-unit-ids';
 import { attachInput } from '../engine/input/attach-input';
 import { HudRoot } from '../hud/hud-root';
 import { StageLayer } from '../panels/stage-layer';

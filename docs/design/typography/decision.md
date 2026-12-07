@@ -43,7 +43,7 @@ The owner noted: if Hobeaux can be obtained legally (e.g., a free/commercial lic
 2. Generate WOFF2 subsets for latin, latin-ext, vietnamese.
 3. Add `@font-face` rules in `src/styles/fonts.css` (three subsets, same pattern as Fraunces).
 4. Update `--font-display` in `src/styles/tokens.css` to `'Hobeaux Variable'` (or the licensed family name).
-5. Update `src/engine/world/display-font.ts` canvas stack.
+5. Update `packages/engine-world/src/display-font.ts` canvas stack.
 6. Update `tests/styles/style-literals.test.ts` assertions.
 7. Add Hobeaux licence file to `public/fonts/LICENSE-hobeaux.txt`.
 8. Update this decision document and `docs/assets/manifest.md`.

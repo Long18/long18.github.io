@@ -1,8 +1,8 @@
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, type Texture } from 'three';
 
-import { zeroUrl } from '@long18/engine-world/zero';
-import { loadZeroAtlas } from '@long18/engine-world/zero';
-import { SHRED_FRAG, SHRED_VERT } from './stack-shred-shader';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
+import { loadZeroAtlas } from '@long18/engine-world/zero/zero-ktx2';
+import { SHRED_FRAG, SHRED_VERT } from '@long18/engine-world/sets/stack/stack-shred-shader';
 
 /* Zero's sixteen certificates (table `Zx` of the original page): position, rotation, scale, in Zero's stage-3 scene. */
 const CERTS = [

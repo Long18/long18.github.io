@@ -1,10 +1,10 @@
 import { BoxGeometry, ConeGeometry, CylinderGeometry, Group } from 'three';
 
-import type { ExploreMaterials } from './explore-map-materials';
-import { part } from './explore-part';
-import { HILLS, JELLY_BLUE, JELLY_RED, PAPER, WOOD, WOOD_DARK } from './explore-palette';
-import { HARBOUR, HILLTOP } from './explore-road-curve';
-import { ROAD_Y } from './explore-terrain';
+import type { ExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { part } from '@long18/engine-world/sets/explore/explore-part';
+import { HILLS, JELLY_BLUE, JELLY_RED, PAPER, WOOD, WOOD_DARK } from '@long18/engine-world/sets/explore/explore-palette';
+import { HARBOUR, HILLTOP } from '@long18/engine-world/sets/explore/explore-road-curve';
+import { ROAD_Y } from '@long18/engine-world/sets/explore/explore-terrain';
 
 /**
  * The two ends of the time road: a wooden pier with a bollard and a small boat at the harbour (oldest), and a stepped

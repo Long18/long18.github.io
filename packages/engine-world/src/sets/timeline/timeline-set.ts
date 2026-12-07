@@ -1,11 +1,11 @@
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 
-import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets';
-import { buildClouds } from './timeline-clouds';
-import { sheetOpacity } from './timeline-sheet';
-import { buildZeroTexts } from '@long18/engine-world/zero';
-import { STAGE4_TEXTS } from '@long18/engine-world/zero';
-import { stageLines } from '@long18/engine-world/zero';
+import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets/world-set';
+import { buildClouds } from '@long18/engine-world/sets/timeline/timeline-clouds';
+import { sheetOpacity } from '@long18/engine-world/sets/timeline/timeline-sheet';
+import { buildZeroTexts } from '@long18/engine-world/zero/zero-texts';
+import { STAGE4_TEXTS } from '@long18/engine-world/zero/zero-text-specs';
+import { stageLines } from '@long18/engine-world/zero/zero-text-lines';
 import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 const FOV = 30;

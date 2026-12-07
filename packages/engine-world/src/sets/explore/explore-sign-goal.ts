@@ -1,8 +1,8 @@
-import type { CameraShot } from '@long18/engine-world/camera';
-import { PLATE_PX_NARROW, PLATE_UP, PLATE_W } from './explore-milestone';
-import { explorePinScreenPx } from './explore-pin-project';
-import { BOARD_D, SIGN_H, SIGN_Z, boardTargetPx, pinBoardY, pinScaleAt, screenScaleAt } from './explore-pin-scale';
-import { declutterSigns } from './explore-sign-lod';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
+import { PLATE_PX_NARROW, PLATE_UP, PLATE_W } from '@long18/engine-world/sets/explore/explore-milestone';
+import { explorePinScreenPx } from '@long18/engine-world/sets/explore/explore-pin-project';
+import { BOARD_D, SIGN_H, SIGN_Z, boardTargetPx, pinBoardY, pinScaleAt, screenScaleAt } from '@long18/engine-world/sets/explore/explore-pin-scale';
+import { declutterSigns } from '@long18/engine-world/sets/explore/explore-sign-lod';
 
 type Foot = { x: number; z: number; y: number };
 

@@ -1,9 +1,9 @@
 import { BufferGeometry, Material, type Object3D, type Scene, Texture } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { ActorPose } from '../../../src/engine/world/actors/actor-types';
-import type { CameraShot } from '../../../src/engine/world/camera-shot';
-import { createWorldLayer } from '../../../src/engine/world/world-layer';
+import type { ActorPose } from '@long18/engine-world/actors/actor-types';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
+import { createWorldLayer } from '@long18/engine-world/world-layer';
 
 const SHOT: CameraShot = { position: [0, 9, 16], target: [0, 1, 0], fov: 35 };
 

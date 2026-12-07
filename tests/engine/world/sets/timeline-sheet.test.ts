@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { sheetOpacity } from '../../../../src/engine/world/sets/timeline/timeline-sheet';
+import { sheetOpacity } from '@long18/engine-world/sets/timeline/timeline-sheet';
 
 describe('timeline white sheet: cloud cover while the card floor is behind', () => {
   it('stays fully opaque through the first part of the stage, however long the visitor waits', () => {

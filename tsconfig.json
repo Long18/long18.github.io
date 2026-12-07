@@ -17,23 +17,17 @@
     "baseUrl": ".",
     "types": ["vitest/globals", "@testing-library/jest-dom", "node"],
     "paths": {
-      "@long18/engine-core": ["packages/engine-core/src/index.ts"],
-      "@long18/engine-core/*": ["packages/engine-core/src/*"],
       "@long18/engine-world": ["packages/engine-world/src/index.ts"],
       "@long18/engine-world/*": ["packages/engine-world/src/*"],
-      "@long18/engine-audio": ["packages/engine-audio/src/index.ts"],
-      "@long18/engine-audio/*": ["packages/engine-audio/src/*"],
-      "@long18/styles": ["styles/index.ts"],
-      "@long18/styles/*": ["styles/*"],
-      "@long18/content": ["content/index.ts"],
-      "@long18/content/*": ["content/*"],
-      "@long18/i18n": ["i18n/index.ts"],
-      "@long18/i18n/*": ["i18n/*"],
+      "@long18/styles/*": ["src/styles/*"],
+      "@long18/content/*": ["src/content/*"],
+      "@long18/i18n": ["src/i18n/index.ts"],
+      "@long18/i18n/*": ["src/i18n/*"],
       "@long18/stages": ["src/engine/stages/index.ts"],
       "@long18/stages/*": ["src/engine/stages/*"],
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "tests", "packages/*/src", "styles", "content", "i18n", "src/engine/stages"],
+  "include": ["src", "tests", "packages/*/src"],
   "exclude": ["node_modules", "tests/e2e"]
 }

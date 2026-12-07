@@ -1,6 +1,6 @@
 import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry, type CompressedTexture, type Object3D, type PerspectiveCamera } from 'three';
 
-import { loadZeroAtlas } from '@long18/engine-world/zero';
+import { loadZeroAtlas } from '@long18/engine-world/zero/zero-ktx2';
 
 /*
  * Zero's garden (table `fx` of the original page): six layers of `garden-godrays.ktx2` (4096 x 2661) drawn over the screen,

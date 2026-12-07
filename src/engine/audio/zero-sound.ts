@@ -1,6 +1,6 @@
-import type { ExperienceSnapshot } from '@long18/engine-core/snapshot';
-import { SEGMENTS } from '@long18/engine-core/segments';
-import { zeroUrl } from '../world/zero/zero-assets';
+import type { ExperienceSnapshot } from '../core/snapshot';
+import { SEGMENTS } from '../core/segments';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
 import { BEDS, dragLevel, holdRate, moneyBurnVolume } from './zero-sound-levels';
 
 const XP_DELAY_MS = 5500;

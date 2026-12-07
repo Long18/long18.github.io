@@ -1,7 +1,7 @@
 import { DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, type Texture } from 'three';
 
-import { zeroUrl } from '@long18/engine-world/zero';
-import { CLIP_FRAG, CLIP_VERT } from './stack-clip-shader';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
+import { CLIP_FRAG, CLIP_VERT } from '@long18/engine-world/sets/stack/stack-clip-shader';
 
 /* Zero's six money clippings (tables `tS` and `nS` of the original page): rect in `leather-money-shreds.ktx2`, then pose. */
 const CLIPS = [

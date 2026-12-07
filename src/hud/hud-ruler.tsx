@@ -1,4 +1,4 @@
-import { RULER_MARKS } from '@long18/engine-core/segments';
+import { RULER_MARKS } from '../engine/core/segments';
 import type { Locale } from '../i18n/messages';
 import { stageLabel, translate } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';

@@ -1,7 +1,7 @@
 import { PerspectiveCamera } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { screenToGround } from '../../../src/engine/world/screen-to-ground';
+import { screenToGround } from '@long18/engine-world/screen-to-ground';
 
 describe('screenToGround', () => {
   it('hits the y=0 plane under the camera center', () => {

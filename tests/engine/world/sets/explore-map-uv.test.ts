@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { EXPLORE_MAP_SIZE, uvToWorld } from '../../../../src/engine/world/sets/explore/explore-map-uv';
+import { EXPLORE_MAP_SIZE, uvToWorld } from '@long18/engine-world/sets/explore/explore-map-uv';
 
 describe('uvToWorld', () => {
   it('maps 0.5,0.5 to the origin', () => {

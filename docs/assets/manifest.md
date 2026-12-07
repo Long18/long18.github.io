@@ -32,26 +32,26 @@ Zero University's files still loaded by stages 1 to 4, the gate and the HUD (D41
 
 | Asset | Loaded by | Notes |
 |---|---|---|
-| `models/loader_hand.glb` | `src/engine/world/sets/press-start/press-start-set.ts` | The green hand under the frost |
-| `models/fancy_hand_2.glb` | `src/engine/world/sets/player/player-hands.ts` | Stage 1's green hand (rig read by `zero/zero-rig.ts`) |
-| `models/human_hand_1.glb` | `src/engine/world/sets/player/player-hands.ts` (through `zero/zero-skin.ts`), `src/engine/world/props/zero-human-hand.ts` | Stage 1's human hand |
-| `models/human_hand_2.glb` | `src/engine/world/sets/shipped/shipped-set.ts` (through `zero/zero-skin.ts`) | Stage 2's raised hand |
-| `models/stage2_glass-shatter.glb` | `src/engine/world/sets/shipped/shipped-gate.ts` | The glass that breaks into stage 2 |
-| `models/glass_shards.glb` | `src/engine/world/sets/shipped/shipped-shards.ts` | Shards carrying the stat cards |
-| `models/tunnel_new_new.glb` | `src/engine/world/sets/stack/stack-tunnel.ts` | Stage 3's tunnel |
-| `atlases/shards-petals-coins.ktx2` | `src/engine/world/sets/player/player-coins.ts`, `player-petals.ts`, `src/engine/world/sets/shipped/shipped-shards.ts` | The coin faces are third-party company logos (Amazon, Nike, Windows, Meta, Google, Tesla, IBM, Apple): replace first |
-| `atlases/garden-godrays.ktx2` | `src/engine/world/sets/player/player-garden.ts` | The garden, columns and god rays |
-| `atlases/human_hands.ktx2` | `src/engine/world/sets/player/player-hands.ts`, `src/engine/world/zero/zero-skin.ts` | Skin of both human hands |
-| `atlases/board-certificates.ktx2` | `src/engine/world/sets/stack/stack-certificates.ts` | Diplomas and chalkboard |
-| `atlases/leather-money-shreds.ktx2` | `src/engine/world/sets/stack/stack-money.ts` | Bills, leather, shreds |
-| `atlases/clouds.ktx2` | `src/engine/world/sets/timeline/timeline-clouds.ts` | Stage 4's clouds |
+| `models/loader_hand.glb` | `packages/engine-world/src/sets/press-start/press-start-set.ts` | The green hand under the frost |
+| `models/fancy_hand_2.glb` | `packages/engine-world/src/sets/player/player-hands.ts` | Stage 1's green hand (rig read by `zero/zero-rig.ts`) |
+| `models/human_hand_1.glb` | `packages/engine-world/src/sets/player/player-hands.ts` (through `zero/zero-skin.ts`), `packages/engine-world/src/props/zero-human-hand.ts` | Stage 1's human hand |
+| `models/human_hand_2.glb` | `packages/engine-world/src/sets/shipped/shipped-set.ts` (through `zero/zero-skin.ts`) | Stage 2's raised hand |
+| `models/stage2_glass-shatter.glb` | `packages/engine-world/src/sets/shipped/shipped-gate.ts` | The glass that breaks into stage 2 |
+| `models/glass_shards.glb` | `packages/engine-world/src/sets/shipped/shipped-shards.ts` | Shards carrying the stat cards |
+| `models/tunnel_new_new.glb` | `packages/engine-world/src/sets/stack/stack-tunnel.ts` | Stage 3's tunnel |
+| `atlases/shards-petals-coins.ktx2` | `packages/engine-world/src/sets/player/player-coins.ts`, `player-petals.ts`, `packages/engine-world/src/sets/shipped/shipped-shards.ts` | The coin faces are third-party company logos (Amazon, Nike, Windows, Meta, Google, Tesla, IBM, Apple): replace first |
+| `atlases/garden-godrays.ktx2` | `packages/engine-world/src/sets/player/player-garden.ts` | The garden, columns and god rays |
+| `atlases/human_hands.ktx2` | `packages/engine-world/src/sets/player/player-hands.ts`, `packages/engine-world/src/zero/zero-skin.ts` | Skin of both human hands |
+| `atlases/board-certificates.ktx2` | `packages/engine-world/src/sets/stack/stack-certificates.ts` | Diplomas and chalkboard |
+| `atlases/leather-money-shreds.ktx2` | `packages/engine-world/src/sets/stack/stack-money.ts` | Bills, leather, shreds |
+| `atlases/clouds.ktx2` | `packages/engine-world/src/sets/timeline/timeline-clouds.ts` | Stage 4's clouds |
 | `textures/frost.webp` | `src/hud/zero-frost.ts` | The gate's ice |
-| `textures/frost_normal.webp` | `src/engine/world/sets/shipped/shipped-shards.ts` | Shard normal map |
-| `textures/matcap-hand.webp` | `src/engine/world/sets/press-start/press-start-set.ts`, `src/engine/world/sets/player/player-hands.ts` | Hand shading |
-| `textures/matcap-certificate.webp` | `src/engine/world/sets/stack/stack-certificates.ts`, `stack-clippings.ts` | Paper shading |
-| `textures/stage2_background2.webp` | `src/engine/world/sets/shipped/shipped-set.ts` | The green leather at the end of stage 2 |
-| `textures/stage3_money-hand.webp` | `src/engine/world/sets/stack/stack-money.ts` | The hand on the bill |
-| `videos/stage2_background_video-desktop.mp4` | `src/engine/world/sets/shipped/shipped-set.ts` (through `src/engine/world/props/zero-video-plane.ts`) | The red curtain behind stage 2 |
+| `textures/frost_normal.webp` | `packages/engine-world/src/sets/shipped/shipped-shards.ts` | Shard normal map |
+| `textures/matcap-hand.webp` | `packages/engine-world/src/sets/press-start/press-start-set.ts`, `packages/engine-world/src/sets/player/player-hands.ts` | Hand shading |
+| `textures/matcap-certificate.webp` | `packages/engine-world/src/sets/stack/stack-certificates.ts`, `stack-clippings.ts` | Paper shading |
+| `textures/stage2_background2.webp` | `packages/engine-world/src/sets/shipped/shipped-set.ts` | The green leather at the end of stage 2 |
+| `textures/stage3_money-hand.webp` | `packages/engine-world/src/sets/stack/stack-money.ts` | The hand on the bill |
+| `videos/stage2_background_video-desktop.mp4` | `packages/engine-world/src/sets/shipped/shipped-set.ts` (through `packages/engine-world/src/props/zero-video-plane.ts`) | The red curtain behind stage 2 |
 | `videos/star_animation_720.mp4` | `src/hud/zero-gate.tsx` | The star burst when the gate opens |
 | `audio/amb_stage1.mp3`, `amb_stage2-3.mp3`, `amb_stage4-5.mp3`, `amb_stage5.mp3` | `src/engine/audio/zero-sound.ts` (levels in `zero-sound-levels.ts`) | Stage beds |
 | `audio/fx_loader.mp3`, `fx_loader-drag.mp3`, `fx_xp-topup.mp3`, `fx_hand-entry.mp3`, `fx_hold-button.mp3`, `fx_glass-shatter.mp3`, `fx_tunnel.mp3`, `fx_money-burn.mp3` | `src/engine/audio/zero-sound.ts` | Effects |

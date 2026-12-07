@@ -1,7 +1,7 @@
-import { ACTOR_HEIGHT_PX, type ActorPose } from './actor-types';
-import type { JellyPerson } from './build-jelly-person';
-import { JELLY } from './jelly-kit';
-import type { JointPose } from './joint-pose';
+import { ACTOR_HEIGHT_PX, type ActorPose } from '@long18/engine-world/actors/actor-types';
+import type { JellyPerson } from '@long18/engine-world/actors/build-jelly-person';
+import { JELLY } from '@long18/engine-world/actors/jelly-kit';
+import type { JointPose } from '@long18/engine-world/actors/joint-pose';
 
 /** Arm reach from shoulder to hand, in actor heights. */
 export const HAND_REACH = 2 * JELLY.arm.r + JELLY.arm.len;

@@ -1,6 +1,6 @@
 import { ExtrudeGeometry, Path, Shape, ShapeGeometry, type BufferGeometry } from 'three';
 
-import type { Pt } from './explore-geometry';
+import type { Pt } from '@long18/engine-world/sets/explore/explore-geometry';
 
 const signed = (pts: Pt[]) =>
   pts.reduce((s, p, i) => s + p[0] * pts[(i + 1) % pts.length]![1] - pts[(i + 1) % pts.length]![0] * p[1], 0);

@@ -33,6 +33,15 @@ const allSourcePaths = import.meta.glob('../src/**/*.{ts,tsx}', {
   eager: true,
 }) as Record<string, string>;
 
+const packageSourcePaths = import.meta.glob('../packages/*/src/**/*.{ts,tsx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
+const importsThree = (source: string) =>
+  collectImportSpecifiers(source).some((spec) => spec === 'three' || spec.startsWith('three/'));
+
 const importPattern =
   /(?:import\s+(?:type\s+)?(?:[^'"]+\s+from\s+)?|export\s+(?:type\s+)?[^'"]+\s+from\s+)['"]([^'"]+)['"]/g;
 
@@ -104,14 +113,19 @@ describe('architecture', () => {
     expect(violations).toEqual([]);
   });
 
-  it('imports three only under src/engine/world', () => {
-    const offenders = Object.entries(allSourcePaths)
-      .filter(([path]) => !path.startsWith('../src/engine/world/'))
-      .filter(([, source]) =>
-        collectImportSpecifiers(source).some((spec) => spec === 'three' || spec.startsWith('three/')),
-      )
+  it('imports three only under packages/engine-world/src', () => {
+    const sources = Object.entries({ ...allSourcePaths, ...packageSourcePaths });
+    const offenders = sources
+      .filter(([path]) => !path.startsWith('../packages/engine-world/src/'))
+      .filter(([, source]) => importsThree(source))
       .map(([path]) => path);
     expect(offenders).toEqual([]);
+    // the world package is seen by the glob, so the rule is not vacuous
+    expect(sources.some(([path, source]) => path.startsWith('../packages/engine-world/src/') && importsThree(source))).toBe(true);
+  });
+
+  it('keeps no second world tree under src/engine/world', () => {
+    expect(Object.keys(allSourcePaths).filter((path) => path.startsWith('../src/engine/world/'))).toEqual([]);
   });
 
   it('imports gsap only under src/motion', () => {

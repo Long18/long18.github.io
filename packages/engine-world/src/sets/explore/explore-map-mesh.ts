@@ -1,16 +1,16 @@
 import { Group, type Object3D } from 'three';
 
-import type { ExploreMapProp, ExploreMapZone } from '@long18/content/explore-map-defaults';
-import { addDistrictProps, collectSpots, type PropSpots } from './explore-districts-mesh';
-import { planCoast, pondPolygon, planDistrict, zoneKind, type DistrictPlan } from './explore-district-plan';
-import { type Pt, pointInPolygon, roundPolygon } from './explore-geometry';
-import { buildLandmark } from './explore-landmarks';
-import type { ExploreMaterials } from './explore-map-materials';
-import { uvToWorld } from './explore-map-uv';
-import { buildRoads } from './explore-road-mesh';
-import type { Avoid, Spot } from './explore-scatter';
-import { buildRoadEnds } from './explore-road-ends';
-import { ROAD_Y, buildTerrain, type TerrainZone } from './explore-terrain';
+import type { ExploreMapProp, ExploreMapZone } from '@long18/content/schema/explore-map';
+import { addDistrictProps, collectSpots, type PropSpots } from '@long18/engine-world/sets/explore/explore-districts-mesh';
+import { planCoast, pondPolygon, planDistrict, zoneKind, type DistrictPlan } from '@long18/engine-world/sets/explore/explore-district-plan';
+import { type Pt, pointInPolygon, roundPolygon } from '@long18/engine-world/sets/explore/explore-geometry';
+import { buildLandmark } from '@long18/engine-world/sets/explore/explore-landmarks';
+import type { ExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { uvToWorld } from '@long18/engine-world/sets/explore/explore-map-uv';
+import { buildRoads } from '@long18/engine-world/sets/explore/explore-road-mesh';
+import type { Avoid, Spot } from '@long18/engine-world/sets/explore/explore-scatter';
+import { buildRoadEnds } from '@long18/engine-world/sets/explore/explore-road-ends';
+import { ROAD_Y, buildTerrain, type TerrainZone } from '@long18/engine-world/sets/explore/explore-terrain';
 
 type MapZone = Pick<ExploreMapZone, 'id' | 'color' | 'polygon'>;
 

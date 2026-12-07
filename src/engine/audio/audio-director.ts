@@ -1,6 +1,6 @@
 /** Snapshot-driven audio routing. Reads ExperienceSnapshot, drives the AudioGraph. */
 
-import type { ExperienceSnapshot } from '@long18/engine-core/snapshot';
+import type { ExperienceSnapshot } from '../core/snapshot';
 import { createAudioGraph, type AudioGraph } from './audio-graph';
 import { createDucking, type DuckingController, type DuckingConfig } from './ducking';
 

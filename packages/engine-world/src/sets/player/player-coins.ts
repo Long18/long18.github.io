@@ -1,12 +1,12 @@
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, Vector3, type Texture } from 'three';
 
-import { loadZeroAtlas } from '@long18/engine-world/zero';
+import { loadZeroAtlas } from '@long18/engine-world/zero/zero-ktx2';
 import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 /* Zero's coin ring (8 coins round the green hand), from the original page: radius 0.12, coins r 0.03 x 0.005. */
 const COUNT = 8;
 const RING = 0.12;
-const SIDES = Array<number>(COUNT).fill(SCENE_COLOURS.playerCoinSide);
+const SIDES = Array<string>(COUNT).fill(SCENE_COLOURS.playerCoinSide);
 /** Logo cells of `shards-petals-coins.ktx2` (171 px squares at y 1877 of 2048): amazon, nike, windows, meta, google, tesla, IBM, apple. */
 const LOGO_X = [0, 171, 986, 1157, 1327, 1498, 1669, 1840];
 const ANIM_S = 0.45;
@@ -51,6 +51,7 @@ export function buildPlayerCoins() {
     .catch(() => {});
   const offA = new Vector3(-0.5, 0.1, -0.02);
   const offB = new Vector3(-0.25, 0.1, 0);
+  const off = new Vector3();
   let last = 0;
   return {
     ring,
@@ -58,7 +59,7 @@ export function buildPlayerCoins() {
     update(t: number, time: number, anchor: Vector3, speed: number) {
       const dt = Math.min(0.1, Math.max(0, time - last));
       last = time;
-      ring.position.copy(anchor).add(offA.clone().lerp(offB, hv(t, 0.1, 0.45)));
+      ring.position.copy(anchor).add(off.copy(offA).lerp(offB, hv(t, 0.1, 0.45)));
       ring.rotation.x += ((10 * Math.PI) / 60) * Math.max(0.3, 1 + Math.abs(speed) * 3) * dt;
       let any = false;
       coins.forEach((c, i) => {

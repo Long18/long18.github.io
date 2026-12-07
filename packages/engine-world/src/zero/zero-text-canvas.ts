@@ -1,8 +1,8 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
-import { STAGE_SCRIPT_FAMILY, STAGE_SERIF_FAMILY } from '@long18/engine-world';
-import { wrapWords } from './zero-text-lines';
-import { stageTiers } from './zero-text-tiers';
+import { STAGE_SCRIPT_FAMILY, STAGE_SERIF_FAMILY } from '@long18/engine-world/display-font';
+import { wrapWords } from '@long18/engine-world/zero/zero-text-lines';
+import { stageTiers } from '@long18/engine-world/zero/zero-text-tiers';
 
 const SIZE = 150; // the key word's serif size in canvas pixels
 const SMALL = 0.3; // the small tiers over the key size, as in Zero's "That's" over "Bullsh*t"
@@ -61,7 +61,7 @@ function compose(g: CanvasRenderingContext2D, text: string): Run[] {
  * One stage line drawn once to a canvas in Zero's type (D51), after both faces load so the canvas never changes size once
  * uploaded. Resolves to the texture and its width over height.
  */
-export async function drawStageLine(text: string, colour: number | string): Promise<{ texture: CanvasTexture; aspect: number }> {
+export async function drawStageLine(text: string, colour: string): Promise<{ texture: CanvasTexture; aspect: number }> {
   const plain = text.replace(/\*/g, '');
   await Promise.all([document.fonts?.load(serif(SIZE), plain), document.fonts?.load(script(SIZE), plain)]).catch(() => undefined);
   const canvas = document.createElement('canvas');
@@ -79,10 +79,9 @@ export async function drawStageLine(text: string, colour: number | string): Prom
   const pad = SIZE * PAD;
   canvas.width = Math.max(1, Math.ceil(x1 - x0 + pad * 2));
   canvas.height = Math.max(1, Math.ceil(y1 - y0 + pad * 2));
-  const cssColour = typeof colour === 'number' ? '#' + colour.toString(16).padStart(6, '0') : colour;
   for (const run of runs) {
     measure(g, run); // resizing reset the context: font and tracking again
-    g.fillStyle = cssColour;
+    g.fillStyle = colour;
     g.textBaseline = 'alphabetic';
     g.fillText(run.text, run.x - x0 + pad, run.y - y0 + pad);
   }

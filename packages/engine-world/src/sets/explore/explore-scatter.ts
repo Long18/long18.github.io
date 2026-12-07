@@ -1,4 +1,4 @@
-import { distToPolyline, pointInPolygon, type Pt } from './explore-geometry';
+import { distToPolyline, pointInPolygon, type Pt } from '@long18/engine-world/sets/explore/explore-geometry';
 
 /** What placed props must keep clear of: road centre lines and pin foot points. */
 export type Avoid = { roads: Pt[][]; pins: Pt[]; roadClear: number; pinClear: number };

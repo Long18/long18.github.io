@@ -1,7 +1,7 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry, Scene, Texture } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createLateTextureWarmer } from '../../../src/engine/world/warm-gpu';
+import { createLateTextureWarmer } from '@long18/engine-world/warm-gpu';
 
 describe('late texture warmer', () => {
   it('uploads textures that arrive after warm-up one per frame', () => {

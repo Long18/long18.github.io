@@ -1,12 +1,11 @@
-import type { ContentSnapshot } from '@long18/content/snapshot/snapshot-types';
-import { pondPolygon, zoneKind } from './explore-district-plan';
-import { type Pt, roundPolygon } from './explore-geometry';
-import { exploreMapData } from './explore-map-data';
-import { uvToWorld } from './explore-map-uv';
-import { adminPinOverride } from './explore-pin-override';
-import { timeRoadCurve } from './explore-road-curve';
-import { oldestFirst, timeRoadLayout, asTimedProjects, type RoadSpot, type YearPost } from './explore-time-road-layout';
-import type { ResolvedProject } from '@long18/content/snapshot/snapshot-types';
+import type { ContentSnapshot } from '@long18/content/snapshot/build-snapshot';
+import { pondPolygon, zoneKind } from '@long18/engine-world/sets/explore/explore-district-plan';
+import { type Pt, roundPolygon } from '@long18/engine-world/sets/explore/explore-geometry';
+import { exploreMapData } from '@long18/engine-world/sets/explore/explore-map-data';
+import { uvToWorld } from '@long18/engine-world/sets/explore/explore-map-uv';
+import { adminPinOverride } from '@long18/engine-world/sets/explore/explore-pin-override';
+import { timeRoadCurve } from '@long18/engine-world/sets/explore/explore-road-curve';
+import { oldestFirst, timeRoadLayout, type RoadSpot, type YearPost } from '@long18/engine-world/sets/explore/explore-time-road-layout';
 
 export type ExploreTown = {
   curve: Pt[];
@@ -27,7 +26,7 @@ const world = (p: [number, number]): Pt => {
 };
 
 /** Ponds the map's lake zones hold, in world units (shared by terrain, road and layout). */
-export function pondsOf(zones: { id: string; polygon: [number, number][]; pond: [number, number][] | null }[]): Pt[][] {
+export function pondsOf(zones: { id: string; polygon: [number, number][] }[]): Pt[][] {
   return zones.filter((z) => zoneKind(z.id) === 'lake').map((z) => roundPolygon(pondPolygon(z.polygon.map(world)), 3.2, 6));
 }
 
@@ -35,19 +34,15 @@ export function pondsOf(zones: { id: string; polygon: [number, number][]; pond: 
 export function exploreTown(snapshot: ContentSnapshot): ExploreTown {
   const hit = cache.get(snapshot);
   if (hit) return (exploreTownRef.current = hit);
-  const mapData = exploreMapData(snapshot);
-  const ponds = pondsOf(mapData.zones);
+  const ponds = pondsOf(exploreMapData(snapshot).zones);
   const curve = timeRoadCurve(ponds);
-  const projectsArray = snapshot.projects;
-  const published = projectsArray.filter((p): p is ResolvedProject => Boolean(p.published && p.started_on && typeof p.sort === 'number'));
-  const timedProjects = asTimedProjects(published);
-  const { spots, posts } = timeRoadLayout(timedProjects, curve);
-  const bySort = [...published].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+  const published = snapshot.projects.filter((p) => p.published);
+  const { spots, posts } = timeRoadLayout(published, curve);
+  const bySort = [...published].sort((a, b) => a.sort - b.sort);
   const byId = new Map<string, RoadSpot>();
   for (const spot of spots) {
     const index = bySort.findIndex((p) => p.id === spot.id);
-    const pins = mapData.pins ?? [];
-    const moved = adminPinOverride(pins.find((p) => p.project_id === spot.id), index);
+    const moved = adminPinOverride(snapshot.explorePins.find((p) => p.project_id === spot.id), index);
     if (moved) {
       const { x, z } = uvToWorld(moved.u, moved.v);
       const near = nearest(curve, x, z);

@@ -1,5 +1,5 @@
-import { velocityVar } from '@long18/engine-core/scroll-velocity';
-import type { ExperienceSnapshot } from '@long18/engine-core/snapshot';
+import { velocityVar } from '../engine/core/scroll-velocity';
+import type { ExperienceSnapshot } from '../engine/core/snapshot';
 import { applyVars } from '@long18/stages/dom-stage-host';
 import { createMotion, MOTION_REST, motionVars, stepMotion } from '@long18/stages/covers/handover-motion';
 import type { CameraShot } from '@long18/engine-world/camera-shot';

@@ -25,7 +25,7 @@ SERIALIZED (shared files or dependencies):
 
 ### Feature Implementation (Standard Pattern)
 ```
-                    ┌─ threejs-engineer (engine/render/, engine/world/, engine/stages/)
+                    ┌─ threejs-engineer (engine/render/, packages/engine-world/, engine/stages/)
 DISCOVERY ─── ARCH ───┤
                     ├─ frontend-engineer (hud/, panels/, plain/, admin/, components/ui/)
                     └─ backend-engineer (supabase/, src/content/, scripts/)

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { createExploreCast } from '../../../src/engine/stages/explore/explore-cast';
-import { curveAt } from '../../../src/engine/world/sets/explore/explore-road-curve';
-import { exploreTown } from '../../../src/engine/world/sets/explore/explore-town';
+import { curveAt } from '@long18/engine-world/sets/explore/explore-road-curve';
+import { exploreTown } from '@long18/engine-world/sets/explore/explore-town';
 import { exploreTownSnapshot } from '../world/sets/explore-town-snapshot';
 
 describe('explore cast', () => {

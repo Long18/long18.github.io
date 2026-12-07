@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { BufferGeometry, Points, RawShaderMaterial } from 'three';
 
-import { PressStartParticles, PARTICLE_COUNTS } from '@/engine/world/sets/press-start/PressStartParticles';
-import { sceneRgb } from '@long18/styles/scene-palette';
+import { PressStartParticles, PARTICLE_COUNTS } from '@long18/engine-world/sets/press-start/press-start-particles';
+import { sceneRgb } from '@long18/styles/scene-rgb';
 
 describe('PressStartParticles', () => {
   let particles: PressStartParticles;
@@ -78,6 +78,16 @@ describe('PressStartParticles', () => {
       expect(material.blending).toBeDefined();
       expect(material.depthWrite).toBe(false);
       expect(material.transparent).toBe(true);
+    });
+
+    it('declares what a raw shader gets no prefix for', () => {
+      particles = new PressStartParticles('medium');
+      const material = particles.getObject().material as RawShaderMaterial;
+      expect(material.vertexShader).toMatch(/precision \w+ float;/);
+      expect(material.vertexShader).toContain('attribute vec3 position;');
+      expect(material.vertexShader).toContain('uniform mat4 modelViewMatrix;');
+      expect(material.vertexShader).toContain('uniform mat4 projectionMatrix;');
+      expect(material.fragmentShader).toMatch(/precision \w+ float;/);
     });
   });
 

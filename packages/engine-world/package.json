@@ -88,8 +88,6 @@
     "./sets/timeline/clouds": "./src/sets/timeline/timeline-clouds.ts",
     "./sets/timeline/set": "./src/sets/timeline/timeline-set.ts",
     "./sets/timeline/sheet": "./src/sets/timeline/timeline-sheet.ts",
-    "./sets/press-start": "./src/sets/press-start.ts",
-    "./sets/press-start/set": "./src/sets/press-start/press-start-set.ts",
     "./props": "./src/props.ts",
     "./effects": "./src/effects.ts",
     "./loader-game": "./src/loader-game.ts",
@@ -109,7 +107,6 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@long18/engine-core": "workspace:*",
     "three": "0.187.0",
     "typescript": "^5.9.3"
   }

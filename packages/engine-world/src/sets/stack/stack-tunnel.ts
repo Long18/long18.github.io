@@ -1,8 +1,8 @@
 import { Box3, DoubleSide, Group, MeshStandardMaterial, PointLight, Vector3, type Mesh } from 'three';
 
-import { disposeTree } from '@long18/engine-world/props';
-import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero';
-import { patchTunnel, tunnelUniforms } from './stack-tunnel-shader';
+import { disposeTree } from '@long18/engine-world/props/dispose-tree';
+import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero/zero-assets';
+import { patchTunnel, tunnelUniforms } from '@long18/engine-world/sets/stack/stack-tunnel-shader';
 import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
 /* Zero's stage-3 tunnel (config `Z` of the original page): eight chained copies of `tunnel_new_new.glb` at scale 0.05. */

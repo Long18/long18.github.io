@@ -7,17 +7,17 @@ import {
   planDistrict,
   pondPolygon,
   zoneKind,
-} from '../../../../src/engine/world/sets/explore/explore-district-plan';
+} from '@long18/engine-world/sets/explore/explore-district-plan';
 import {
   bridgeSpans,
   distToPolyline,
   polygonArea,
   pointInPolygon,
   type Pt,
-} from '../../../../src/engine/world/sets/explore/explore-geometry';
-import { uvToWorld } from '../../../../src/engine/world/sets/explore/explore-map-uv';
-import { buildTerrain, islandOutline, TOP, WATER_Y } from '../../../../src/engine/world/sets/explore/explore-terrain';
-import { createExploreMaterials } from '../../../../src/engine/world/sets/explore/explore-map-materials';
+} from '@long18/engine-world/sets/explore/explore-geometry';
+import { uvToWorld } from '@long18/engine-world/sets/explore/explore-map-uv';
+import { buildTerrain, islandOutline, TOP, WATER_Y } from '@long18/engine-world/sets/explore/explore-terrain';
+import { createExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
 import { explorePinUvFromIndex } from '../../../../src/content/explore-map-pin-layout';
 
 const world = (p: [number, number]): Pt => {

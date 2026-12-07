@@ -1,9 +1,9 @@
 import { Euler, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, RepeatWrapping, TextureLoader, type Object3D, type Texture } from 'three';
 
-import { disposeTree } from '@long18/engine-world/props';
-import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero';
-import { loadZeroAtlas } from '@long18/engine-world/zero';
-import { buildShardGlass } from './shipped-glass';
+import { disposeTree } from '@long18/engine-world/props/dispose-tree';
+import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero/zero-assets';
+import { loadZeroAtlas } from '@long18/engine-world/zero/zero-ktx2';
+import { buildShardGlass } from '@long18/engine-world/sets/shipped/shipped-glass';
 
 /* Zero's floating shards (stage 2), camera-local, from the original page: start/end positions and rotations, lerped by t. */
 const U = [0.02, -0.06, 0.08, -0.04, 0.05, -0.08, 0.05];

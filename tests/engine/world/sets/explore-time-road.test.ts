@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { explorePinUvFromIndex } from '../../../../src/content/explore-map-pin-layout';
-import { offsetPolygon, pointInPolygon } from '../../../../src/engine/world/sets/explore/explore-geometry';
-import { uvToWorld } from '../../../../src/engine/world/sets/explore/explore-map-uv';
-import { exploreTown, pondsOf } from '../../../../src/engine/world/sets/explore/explore-town';
-import { adminPinOverride } from '../../../../src/engine/world/sets/explore/explore-pin-override';
-import { curveAt, curveLength, timeRoadCurve, HARBOUR } from '../../../../src/engine/world/sets/explore/explore-road-curve';
-import { MIN_GAP, oldestFirst, timeRoadLayout } from '../../../../src/engine/world/sets/explore/explore-time-road-layout';
+import { offsetPolygon, pointInPolygon } from '@long18/engine-world/sets/explore/explore-geometry';
+import { uvToWorld } from '@long18/engine-world/sets/explore/explore-map-uv';
+import { exploreTown, pondsOf } from '@long18/engine-world/sets/explore/explore-town';
+import { adminPinOverride } from '@long18/engine-world/sets/explore/explore-pin-override';
+import { curveAt, curveLength, timeRoadCurve, HARBOUR } from '@long18/engine-world/sets/explore/explore-road-curve';
+import { MIN_GAP, oldestFirst, timeRoadLayout } from '@long18/engine-world/sets/explore/explore-time-road-layout';
 import { defaultExploreMapRow } from '../../../../src/content/explore-map-defaults';
-import { islandOutline } from '../../../../src/engine/world/sets/explore/explore-terrain';
-import type { Pt } from '../../../../src/engine/world/sets/explore/explore-geometry';
+import { islandOutline } from '@long18/engine-world/sets/explore/explore-terrain';
+import type { Pt } from '@long18/engine-world/sets/explore/explore-geometry';
 import { exploreTownSnapshot } from './explore-town-snapshot';
 
 const snapshot = exploreTownSnapshot();

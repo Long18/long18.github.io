@@ -1,8 +1,8 @@
 /** Reduced motion audio path: automatically disables audio when prefers-reduced-motion is set. */
 
-import type { ExperienceSnapshot } from '@long18/engine-core/snapshot';
+import type { ExperienceSnapshot } from '../core/snapshot';
 import { createAudioDirector, type AudioDirector } from './audio-director';
-import { prefersReducedMotion } from '@long18/engine-core/motion';
+import { prefersReducedMotion } from '../../motion/reduced';
 
 export type ReducedMotionAudio = {
   /** The underlying audio director. */

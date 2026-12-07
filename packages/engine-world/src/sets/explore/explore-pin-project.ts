@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 
-import { effectiveFov, type CameraShot } from '@long18/engine-world/camera';
+import { effectiveFov, type CameraShot } from '@long18/engine-world/camera-shot';
 
 const cam = new PerspectiveCamera();
 const point = new Vector3();

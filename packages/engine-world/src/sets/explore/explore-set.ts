@@ -10,27 +10,27 @@ import {
 } from 'three';
 
 import { projectCoverSrc } from '@long18/stages/project-cover-src';
-import { effectiveFov } from '@long18/engine-world/camera';
-import type { WorldSet, WorldSetContext } from '@long18/engine-world/sets';
-import { buildCodeMap } from './explore-map-mesh';
-import { createExploreMaterials } from './explore-map-materials';
-import { exploreModelPublicUrl } from './explore-media-url';
-import { explorePanBridgeRef } from './explore-pan-bridge';
+import { effectiveFov } from '@long18/engine-world/camera-shot';
+import type { WorldSet, WorldSetContext } from '@long18/engine-world/sets/world-set';
+import { buildCodeMap } from '@long18/engine-world/sets/explore/explore-map-mesh';
+import { createExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { exploreModelPublicUrl } from '@long18/engine-world/sets/explore/explore-media-url';
+import { explorePanBridgeRef } from '@long18/engine-world/sets/explore/explore-pan-bridge';
 import { exploreMode } from '@long18/stages/explore/explore-mode';
 import { exploreOpenPinRef } from '@long18/stages/explore/explore-open-pin';
-import { buildExploreBuilding, disposeBuildingGeometry, type ExploreBuilding } from './explore-building';
-import { buildingKindFor } from './explore-building-geometry';
-import { exploreMapData } from './explore-map-data';
-import { buildMilestone, disposeMilestoneGeometry, PLATE_PX_NARROW, PLATE_PX_WIDE, PLATE_UP, PLATE_W, type ExploreMilestone } from './explore-milestone';
-import { pinScaleAt, screenScaleAt } from './explore-pin-scale';
-import { narrowSignGoal } from './explore-sign-goal';
-import { SIGN_FULL } from './explore-sign-lod';
-import { exploreTilt } from './explore-map-uv';
-import { ACCENT_FALLBACK, CATEGORY_ACCENT } from './explore-palette';
-import { exploreTown } from './explore-town';
-import { HARBOUR, HILLTOP } from './explore-road-curve';
-import { setExplorePicker } from './explore-pick';
-import { disposeTextureCache } from './explore-texture-cache';
+import { buildExploreBuilding, disposeBuildingGeometry, type ExploreBuilding } from '@long18/engine-world/sets/explore/explore-building';
+import { buildingKindFor } from '@long18/engine-world/sets/explore/explore-building-geometry';
+import { exploreMapData } from '@long18/engine-world/sets/explore/explore-map-data';
+import { buildMilestone, disposeMilestoneGeometry, PLATE_PX_NARROW, PLATE_PX_WIDE, PLATE_UP, PLATE_W, type ExploreMilestone } from '@long18/engine-world/sets/explore/explore-milestone';
+import { pinScaleAt, screenScaleAt } from '@long18/engine-world/sets/explore/explore-pin-scale';
+import { narrowSignGoal } from '@long18/engine-world/sets/explore/explore-sign-goal';
+import { SIGN_FULL } from '@long18/engine-world/sets/explore/explore-sign-lod';
+import { exploreTilt } from '@long18/engine-world/sets/explore/explore-map-uv';
+import { ACCENT_FALLBACK, CATEGORY_ACCENT } from '@long18/engine-world/sets/explore/explore-palette';
+import { exploreTown } from '@long18/engine-world/sets/explore/explore-town';
+import { HARBOUR, HILLTOP } from '@long18/engine-world/sets/explore/explore-road-curve';
+import { setExplorePicker } from '@long18/engine-world/sets/explore/explore-pick';
+import { disposeTextureCache } from '@long18/engine-world/sets/explore/explore-texture-cache';
 
 const loader = new GLTFLoader();
 const ndc = new Vector2();
@@ -60,11 +60,7 @@ function build(ctx: WorldSetContext): WorldSet {
   const data = exploreMapData(ctx.snapshot);
   const town = exploreTown(ctx.snapshot);
   const projects = new Map(ctx.snapshot.projects.map((p) => [p.id, p]));
-  // Build project_id -> category_id (slug) from project's category_id
-  const projectSlugs = new Map<string, string>();
-  for (const project of ctx.snapshot.projects) {
-    if (project.category_id) projectSlugs.set(project.id, project.category_id);
-  }
+  const slugs = new Map(ctx.snapshot.categories.map((c) => [c.id, c.slug]));
   // Props keep clear of buildings, year posts, the pier and the hilltop.
   const feet: [number, number][] = [
     ...town.spots.map((s) => [s.x, s.z] as [number, number]),
@@ -79,7 +75,7 @@ function build(ctx: WorldSetContext): WorldSet {
   const footY: number[] = [];
   for (const spot of town.spots) {
     const project = projects.get(spot.id)!;
-    const slug = projectSlugs.get(project.id) ?? '';
+    const slug = slugs.get(project.category_id) ?? '';
     const accent = CATEGORY_ACCENT[slug] ?? ACCENT_FALLBACK;
     const one = buildExploreBuilding(spot, buildingKindFor(slug), projectCoverSrc(project), accent, mats);
     footY.push(map.groundAt(spot.x, spot.z));

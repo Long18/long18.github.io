@@ -1,4 +1,4 @@
-import type { QualityTier } from '@long18/engine-core/quality';
+import type { QualityTier } from '../core/quality/quality-manager';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

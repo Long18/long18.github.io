@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { distToPolyline, pointInPolygon, type Pt } from '../../../../src/engine/world/sets/explore/explore-geometry';
-import { seededRandom } from '../../../../src/engine/world/sets/explore/explore-rng';
-import { scatterInPolygon, type Avoid } from '../../../../src/engine/world/sets/explore/explore-scatter';
+import { distToPolyline, pointInPolygon, type Pt } from '@long18/engine-world/sets/explore/explore-geometry';
+import { seededRandom } from '@long18/engine-world/sets/explore/explore-rng';
+import { scatterInPolygon, type Avoid } from '@long18/engine-world/sets/explore/explore-scatter';
 
 const poly: Pt[] = [[0, 0], [20, 0], [20, 16], [0, 16]];
 const avoid: Avoid = { roads: [[[0, 8], [20, 8]]], pins: [[5, 4], [15, 12]], roadClear: 1.25, pinClear: 1.5 };

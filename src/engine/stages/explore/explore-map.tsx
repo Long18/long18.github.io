@@ -13,7 +13,7 @@ import { ExploreMarkerCard } from './explore-marker-card';
 import { clampPan, type Pan } from './explore-pan';
 import { START_ZOOM } from './explore-marker-spot';
 
-type Shot = import('../../world/camera-shot').CameraShot;
+type Shot = import('@long18/engine-world/camera-shot').CameraShot;
 
 /** Screen px of a building's sign (it stands `SIGN_Z` in front), where its card and the fidelity click aim. */
 function boardPx(x: number, z: number, shot: Shot, bounds: { w: number; h: number }) {
@@ -21,7 +21,7 @@ function boardPx(x: number, z: number, shot: Shot, bounds: { w: number; h: numbe
   return explorePinScreenPx(x, z + SIGN_Z * k, shot, bounds, pinBoardY(PIN_FOOT_GUESS, k));
 }
 
-type Props = { ctx: StageContext; pan: Pan; bounds: { w: number; h: number }; shot: import('../../world/camera-shot').CameraShot };
+type Props = { ctx: StageContext; pan: Pan; bounds: { w: number; h: number }; shot: import('@long18/engine-world/camera-shot').CameraShot };
 
 /** Full-viewport pan/zoom input over the 3D map; DOM card for the picked pin. */
 export function ExploreMap({ ctx, pan, bounds, shot }: Props) {

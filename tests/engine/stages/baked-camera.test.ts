@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { bakedShot } from '../../../src/engine/stages/baked-camera';
-import type { CameraShot } from '../../../src/engine/world/camera-shot';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 
 const shot = (): CameraShot => ({ position: [0, 0, 0], target: [0, 0, 0], fov: 30 });
 const half = (a: number) => [Math.sin(a / 2), Math.cos(a / 2)] as const;

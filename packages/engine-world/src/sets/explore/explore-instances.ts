@@ -1,8 +1,8 @@
 import { Color, InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry, type Group } from 'three';
 
-import { inkShell } from "@long18/engine-world/actors/ink-shell";
-import type { ExploreMaterials } from './explore-map-materials';
-import type { Spot } from './explore-scatter';
+import { inkShell } from '@long18/engine-world/actors/ink-shell';
+import type { ExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import type { Spot } from '@long18/engine-world/sets/explore/explore-scatter';
 
 const m4 = new Matrix4();
 const q = new Quaternion();
@@ -15,7 +15,7 @@ export type InstanceOpts = {
   /** Ground height under a spot. */
   ground: (x: number, z: number) => number;
   /** One colour per palette index; omit for the geometry's own white. */
-  palette?: (string | number)[];
+  palette?: string[];
   /** Ink shell thickness in unit-geometry space; 0 or tier `low` draws no outline. */
   ink?: number;
   /** Non-uniform scale on top of the spot's own. */

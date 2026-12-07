@@ -1,12 +1,12 @@
 import { BoxGeometry, type BufferGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, type Texture } from 'three';
 
-import { inkShell } from "@long18/engine-world/actors/ink-shell";
-import { BUILDING_D, BUILDING_W, buildBuildingBody, type BuildingKind } from './explore-building-geometry';
-import type { ExploreMaterials } from './explore-map-materials';
-import { ACCENT_FALLBACK, FOAM, WHITE, YELLOW } from './explore-palette';
-import { BOARD_D, LEG_H, SIGN_H, SIGN_UP, SIGN_Z } from './explore-pin-scale';
-import { textureForUrl } from './explore-texture-cache';
-import type { RoadSpot } from './explore-time-road-layout';
+import { inkShell } from '@long18/engine-world/actors/ink-shell';
+import { BUILDING_D, BUILDING_W, buildBuildingBody, type BuildingKind } from '@long18/engine-world/sets/explore/explore-building-geometry';
+import type { ExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { ACCENT_FALLBACK, FOAM, WHITE, YELLOW } from '@long18/engine-world/sets/explore/explore-palette';
+import { BOARD_D, LEG_H, SIGN_H, SIGN_UP, SIGN_Z } from '@long18/engine-world/sets/explore/explore-pin-scale';
+import { textureForUrl } from '@long18/engine-world/sets/explore/explore-texture-cache';
+import type { RoadSpot } from '@long18/engine-world/sets/explore/explore-time-road-layout';
 
 export type ExploreBuilding = {
   root: Group;
@@ -70,7 +70,7 @@ export function buildExploreBuilding(
   spot: RoadSpot,
   kind: BuildingKind,
   coverUrl: string | null,
-  accent: number | string | null,
+  accent: string | null,
   mats: ExploreMaterials,
   onTexture?: () => void,
 ): ExploreBuilding {

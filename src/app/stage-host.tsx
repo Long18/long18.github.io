@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 
 import type { ActorLayout, ActorPose } from '@long18/engine-world/actors/actor-types';
 import { measureAnchors } from '@long18/engine-world/actors/measure-anchors';
-import { BOOT_WORLD } from '@long18/engine-core/loading';
+import { BOOT_WORLD } from '../engine/core/loading/boot-unit-ids';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { applyRig, easeAt60, easePointer, pointerInfluence } from '@long18/engine-world/camera-rig';
 import { defaultCameraKeys } from '@long18/engine-world/default-shots';

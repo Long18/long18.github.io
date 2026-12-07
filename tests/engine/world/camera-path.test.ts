@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { cameraAt } from '../../../src/engine/world/camera-path';
-import type { CameraShot } from '../../../src/engine/world/camera-shot';
+import { cameraAt } from '@long18/engine-world/camera-path';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 
 const keys = [
   { t: 0, shot: { position: [0, 9, 16] as [number, number, number], target: [0, 1, 0] as [number, number, number], fov: 35 } },

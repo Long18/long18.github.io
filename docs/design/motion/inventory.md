@@ -336,7 +336,7 @@ All use CSS transitions with token values.
 
 ## 18. Zero Rig (3D Character)
 
-**File:** `src/engine/world/zero/zero-rig.ts`
+**File:** `packages/engine-world/src/zero/zero-rig.ts`
 
 | Animation | Trigger | Duration | Easing | Token |
 |-----------|---------|----------|--------|--------|

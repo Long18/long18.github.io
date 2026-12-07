@@ -1,9 +1,10 @@
 import { BackSide, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshMatcapMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, type PerspectiveCamera } from 'three';
 
-import { disposeTree } from '@long18/engine-world/props';
-import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero';
-import type { WorldSet, WorldSetFactory } from '@long18/engine-world/sets';
-import { SCENE_COLOURS, hexToCss } from '@long18/styles/scene-palette';
+import { disposeTree } from '@long18/engine-world/props/dispose-tree';
+import { createZeroLoader, zeroUrl } from '@long18/engine-world/zero/zero-assets';
+import type { WorldSet, WorldSetFactory } from '@long18/engine-world/sets/world-set';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
+import { PressStartParticles } from '@long18/engine-world/sets/press-start/press-start-particles';
 
 const HAND_SCALE = 6; // Zero's `vO`: scale 6, 2 units along the pointer ray, eased 0.2 per frame
 const HAND_DISTANCE = 2;
@@ -17,10 +18,10 @@ function fieldTexture(): CanvasTexture {
   const g = c.getContext('2d');
   if (g) {
     const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, hexToCss(SCENE_COLOURS.pressStartDeep));
-    grad.addColorStop(0.45, hexToCss(SCENE_COLOURS.pressStartMid));
-    grad.addColorStop(0.8, hexToCss(SCENE_COLOURS.pressStartGlow));
-    grad.addColorStop(1, hexToCss(SCENE_COLOURS.pressStartLight));
+    grad.addColorStop(0, SCENE_COLOURS.pressStartDeep);
+    grad.addColorStop(0.45, SCENE_COLOURS.pressStartMid);
+    grad.addColorStop(0.8, SCENE_COLOURS.pressStartGlow);
+    grad.addColorStop(1, SCENE_COLOURS.pressStartLight);
     g.fillStyle = grad;
     g.fillRect(0, 0, 4, 256);
   }
@@ -46,6 +47,11 @@ const factory: WorldSetFactory = {
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
     root.add(floor);
+
+    // Gate particles (instanced, quality-scaled)
+    const particles = new PressStartParticles(ctx.tier);
+    root.add(particles.getObject());
+
     const matcap = new TextureLoader().load(zeroUrl('textures/matcap-hand.webp'));
     matcap.colorSpace = SRGBColorSpace;
     const material = new MeshMatcapMaterial({ matcap });
@@ -74,7 +80,7 @@ const factory: WorldSetFactory = {
     });
     return {
       root,
-      update() {
+      update(_t: number, _time: number, hold: number) {
         const cam = ctx.camera as PerspectiveCamera | undefined;
         if (!cam?.isPerspectiveCamera) return;
         const tan = Math.tan((cam.fov * Math.PI) / 360);
@@ -83,9 +89,13 @@ const factory: WorldSetFactory = {
         if (placed) hand.position.lerp(target, 0.2);
         else hand.position.copy(target);
         placed = true;
+
+        // Update particles with gate hold progress
+        particles.update(hold);
       },
       shown(on) {
         hand.visible = on;
+        particles.getObject().visible = on;
       },
       dispose() {
         alive = false;
@@ -99,6 +109,7 @@ const factory: WorldSetFactory = {
         skyMat.dispose();
         floorGeo.dispose();
         floorMat.dispose();
+        particles.dispose();
         disposeTree(hand);
         root.clear();
       },

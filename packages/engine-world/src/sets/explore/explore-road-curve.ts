@@ -1,4 +1,4 @@
-import { type Pt, centroid, offsetPolygon, pointInPolygon, smoothLine } from './explore-geometry';
+import { type Pt, centroid, offsetPolygon, pointInPolygon, smoothLine } from '@long18/engine-world/sets/explore/explore-geometry';
 
 /** The time road winds in from the harbour on the west shore (by the lake) to the hilltop at the island's centre. */
 export const HARBOUR: Pt = [-16.5, 0];

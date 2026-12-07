@@ -1,6 +1,6 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, VideoTexture } from 'three';
 
-import { zeroUrl } from '@long18/engine-world/zero';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
 
 /** A looping muted clip from `public/assets/zero/videos/` on a plane (`width` x `height` world units); plays only while visible. */
 export function buildVideoPlane(file: string, width: number, height: number) {

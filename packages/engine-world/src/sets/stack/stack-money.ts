@@ -1,14 +1,14 @@
 import { CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, type Texture } from 'three';
 
-import { zeroUrl } from '@long18/engine-world/zero';
+import { zeroUrl } from '@long18/engine-world/zero/zero-assets';
 
-import { loadZeroAtlas } from '@long18/engine-world/zero';
-import { buildCertificates } from './stack-certificates';
-import { buildClippings } from './stack-clippings';
-import { BURN_FRAG, BURN_VERT } from './stack-burn-shader';
-import { buildDust } from './stack-dust';
-import { buildEmbers } from './stack-embers';
-import { buildTunnel } from './stack-tunnel';
+import { loadZeroAtlas } from '@long18/engine-world/zero/zero-ktx2';
+import { buildCertificates } from '@long18/engine-world/sets/stack/stack-certificates';
+import { buildClippings } from '@long18/engine-world/sets/stack/stack-clippings';
+import { BURN_FRAG, BURN_VERT } from '@long18/engine-world/sets/stack/stack-burn-shader';
+import { buildDust } from '@long18/engine-world/sets/stack/stack-dust';
+import { buildEmbers } from '@long18/engine-world/sets/stack/stack-embers';
+import { buildTunnel } from '@long18/engine-world/sets/stack/stack-tunnel';
 import { sceneRgb } from '@long18/styles/scene-rgb';
 
 /** Zero's bills are 0.345 x 0.15 units seen from 0.19 away; this set works 20x larger. */
@@ -46,8 +46,8 @@ function billMaterial(seed: number, wave: number) {
       uCharWidth: { value: 0.18 },
       uBurnDirection: { value: 1 }, // out2in: the rim burns first
       uAspect: { value: 2.3 },
-      uEmberColor: { value: new Vector3(...sceneRgb('stackEmber')) },
-      uEmberTip: { value: new Vector3(...sceneRgb('stackEmberTip')) },
+      uEmberColor: { value: new Vector3(...sceneRgb('stackEmber', 4)) },
+      uEmberTip: { value: new Vector3(...sceneRgb('stackEmberTip', 6)) },
       uCharColor: { value: new Vector3(...sceneRgb('stackShadow')) },
       uSeed: { value: seed },
       uBurnDelay: { value: 0 },

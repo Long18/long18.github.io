@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dualRadialMix, dualRadialPixels, STAGE1_DUAL_RADIAL } from '../../src/engine/world/zero/zero-dual-radial';
+import { dualRadialMix, dualRadialPixels, STAGE1_DUAL_RADIAL } from '@long18/engine-world/zero/zero-dual-radial';
 
 describe("Zero's dual-radial background", () => {
   it('glows fully at the top and bottom centres', () => {

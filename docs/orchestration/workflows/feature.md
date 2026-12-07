@@ -94,7 +94,7 @@ PROCESS:
 ### 5. Implementation (Parallel Subagents)
 ```
 THREEJS-ENGINEER TASKS:
-- engine/render/, engine/world/, engine/stages/
+- engine/render/, packages/engine-world/, engine/stages/
 - Skills: threejs-engineering, tdd, systematic-debugging
 
 FRONTEND-ENGINEER TASKS:

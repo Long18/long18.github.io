@@ -1,7 +1,7 @@
 import { Texture } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { createPointPool } from '../../../src/engine/world/effects/point-pool';
+import { createPointPool } from '@long18/engine-world/effects/point-pool';
 
 const make = (max = 4, fade: 'out' | 'twinkle' = 'out') =>
   createPointPool({ max, size: 1, texture: new Texture(), gravity: 10, fade });

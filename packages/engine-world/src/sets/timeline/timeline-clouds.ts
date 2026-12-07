@@ -1,6 +1,6 @@
 import { DoubleSide, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, PlaneGeometry, Quaternion, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 
-import { loadZeroAtlas } from '@long18/engine-world/zero';
+import { loadZeroAtlas } from '@long18/engine-world/zero/zero-ktx2';
 
 /* Zero's stage 4 cloud deck, from the original page: 17 depth rings (z, count, scale range) and 6 cells of `clouds.ktx2`. */
 const RINGS = [

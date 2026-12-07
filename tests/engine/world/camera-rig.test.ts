@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyRig, easeAt60, pointerInfluence } from '../../../src/engine/world/camera-rig';
-import type { CameraShot } from '../../../src/engine/world/camera-shot';
+import { applyRig, easeAt60, pointerInfluence } from '@long18/engine-world/camera-rig';
+import type { CameraShot } from '@long18/engine-world/camera-shot';
 
 const SHOT: CameraShot = { position: [10, 5, 8], target: [0, 1, 0], fov: 40 };
 

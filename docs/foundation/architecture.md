@@ -10,9 +10,9 @@ In words: input sends intents to the core. The core drives the stages (render, c
 
 | Layer | Owns | May import | Must not import |
 |---|---|---|---|
-| Core | Virtual scroll, timeline and segment progress, gates, quality tier, loading state | Nothing but TypeScript and its own modules | `three`, React, the DOM, Howler |
-| Render | Renderer, passes, materials, camera, stage objects | Core (read only), `three` | React, the interface |
-| Audio | Sound table and playback | Core (read only), Howler | React |
+| Core | Virtual scroll, timeline and segment progress, gates, quality tier, loading state; lives in `src/engine/core` (D59) | Nothing but TypeScript and its own modules | `three`, React, the DOM, Howler |
+| Render | Renderer, passes, materials, camera, stage objects; the persistent world (sets, actors, camera rig) lives only in `packages/engine-world/src` (`@long18/engine-world`, D57) | Core (read only), `three` | React, the interface |
+| Audio | Sound table and playback; lives in `src/engine/audio` (D59) | Core (read only), Howler | React |
 | Input | Wheel, touch, pointer, keys → intents | Core | `three`, React |
 | Store | Observable snapshot of core state for the interface | Core | `three` |
 | Interface (HUD) | Controls, panels, overlays, plain mode | Store, content | `three`, engine internals |
@@ -27,6 +27,7 @@ In words: input sends intents to the core. The core drives the stages (render, c
 4. **A segment is self-contained.** Length plus `enter`, `scrub`, `update`, `teardown`. A jump replays earlier segments; it does not teleport.
 5. **Content is data.** Stages declare what they show; text and links come from the content layer in both modes.
 6. **Boundaries are enforced by lint** (`no-restricted-imports` per folder) and by an architecture test that fails if `core/` imports anything outside itself.
+7. **`three` is imported only under `packages/engine-world/src`.** `tests/architecture.test.ts` fails on a `three` import anywhere else in `src/` or `packages/`, and on any file under the removed `src/engine/world/` (D57).
 
 ## 3. Why the core is pure
 

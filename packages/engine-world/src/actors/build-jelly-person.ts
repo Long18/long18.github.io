@@ -1,6 +1,6 @@
 import { type BufferGeometry, Group, Mesh, type MeshToonMaterial } from 'three';
 
-import { JELLY, type JellyKit } from './jelly-kit';
+import { JELLY, type JellyKit } from '@long18/engine-world/actors/jelly-kit';
 
 export type JellyPerson = {
   root: Group;

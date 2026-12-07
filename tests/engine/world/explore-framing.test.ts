@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { exploreHandoffShot } from '../../../src/engine/stages/explore/explore-handoff-shot';
 import { exploreFreeArea, exploreSubjectBox } from '../../../src/engine/stages/explore/explore-framing';
-import { explorePinScreenPx } from '../../../src/engine/world/sets/explore/explore-pin-project';
-import { curveAt, timeRoadCurve } from '../../../src/engine/world/sets/explore/explore-road-curve';
+import { explorePinScreenPx } from '@long18/engine-world/sets/explore/explore-pin-project';
+import { curveAt, timeRoadCurve } from '@long18/engine-world/sets/explore/explore-road-curve';
 
 const focalInside = (box: { left: number; top: number; right: number; bottom: number }, zone: typeof box) => {
   const cx = (box.left + box.right) / 2;

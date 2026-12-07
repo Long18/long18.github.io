@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 
 /** Stages 1–4, their gate and the HUD read every colour from src/styles/scene-palette.ts or a CSS token (D47). */
 const roots = [
-  "src/engine/world/zero",
-  "src/engine/world/sets/press-start",
-  "src/engine/world/sets/player",
-  "src/engine/world/sets/shipped",
-  "src/engine/world/sets/stack",
-  "src/engine/world/sets/timeline",
+  "packages/engine-world/src/zero",
+  "packages/engine-world/src/sets/press-start",
+  "packages/engine-world/src/sets/player",
+  "packages/engine-world/src/sets/shipped",
+  "packages/engine-world/src/sets/stack",
+  "packages/engine-world/src/sets/timeline",
   "src/hud",
 ];
 

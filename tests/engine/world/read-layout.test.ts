@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readLayout } from '../../../src/engine/world/actors/read-layout';
+import { readLayout } from '@long18/engine-world/actors/read-layout';
 
 describe('readLayout', () => {
   it('maps anchor rects into the section box by id', () => {

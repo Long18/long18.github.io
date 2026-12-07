@@ -1,6 +1,6 @@
-import { type Pt, centroid, polygonArea } from './explore-geometry';
-import { bestSpot, scatterInPolygon, type Avoid, type Spot } from './explore-scatter';
-import { hashString, seededRandom } from './explore-rng';
+import { type Pt, centroid, polygonArea } from '@long18/engine-world/sets/explore/explore-geometry';
+import { bestSpot, scatterInPolygon, type Avoid, type Spot } from '@long18/engine-world/sets/explore/explore-scatter';
+import { hashString, seededRandom } from '@long18/engine-world/sets/explore/explore-rng';
 
 export type ZoneKind = 'village' | 'meadow' | 'lake' | 'hills';
 const KINDS: ZoneKind[] = ['village', 'meadow', 'lake', 'hills'];

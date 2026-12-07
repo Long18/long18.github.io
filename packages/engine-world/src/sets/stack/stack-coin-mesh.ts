@@ -8,13 +8,13 @@ import {
 } from 'three';
 
 import { resolveSkillCoinFace } from '@long18/stages/stack/skill-icons';
-import { createJellyKit } from "@long18/engine-world/actors/jelly-kit";
-import { JELLY } from "@long18/engine-world/actors/jelly-kit";
-import { COIN_MESH } from '@long18/engine-world/props';
-import { SCENE_COLOURS, hexToCss } from '@long18/styles/scene-palette';
+import { createJellyKit } from '@long18/engine-world/actors/jelly-kit';
+import { JELLY } from '@long18/engine-world/actors/jelly-kit';
+import { COIN_MESH } from '@long18/engine-world/props/coin-mesh-params';
+import { SCENE_COLOURS } from '@long18/styles/scene-palette';
 
-const PAPER = hexToCss(SCENE_COLOURS.stackCoinPaper);
-const INK = hexToCss(SCENE_COLOURS.stackCoinInk);
+const PAPER = SCENE_COLOURS.stackCoinPaper;
+const INK = SCENE_COLOURS.stackCoinInk;
 
 function markTexture(name: string): CanvasTexture {
   const canvas = document.createElement('canvas');

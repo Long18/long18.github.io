@@ -3,13 +3,12 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@long18/engine-core/*": ["../engine-core/src/*"],
       "@long18/styles/*": ["../../src/styles/*"],
-      "@long18/content/*": ["../../content/*"],
-      "@long18/i18n/*": ["../../i18n/*"],
+      "@long18/content/*": ["../../src/content/*"],
+      "@long18/i18n/*": ["../../src/i18n/*"],
       "@long18/stages/*": ["../../src/engine/stages/*"]
     }
   },
-  "include": ["src/**/*", "../../styles/**/*", "../../content/**/*", "../../i18n/**/*", "../../src/engine/stages/**/*"],
+  "include": ["src/**/*", "../../src/styles/**/*", "../../src/content/**/*", "../../src/i18n/**/*", "../../src/engine/stages/**/*"],
   "exclude": ["node_modules"]
 }

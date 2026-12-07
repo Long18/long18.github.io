@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { skinBlend } from '../../../src/engine/world/zero/zero-skin';
+import { skinBlend } from '@long18/engine-world/zero/zero-skin';
 
 describe('skinBlend', () => {
   const keys = [0, 0.2, 0.6, 1];

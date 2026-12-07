@@ -1,6 +1,6 @@
 import type { Scene } from 'three';
 
-import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets';
+import type { WorldSet, WorldSetContext, WorldSetFactory } from '@long18/engine-world/sets/world-set';
 
 const loaders = import.meta.glob<{ default: WorldSetFactory }>('./*/*-set.ts');
 

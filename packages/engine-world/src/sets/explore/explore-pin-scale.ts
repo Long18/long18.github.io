@@ -1,4 +1,4 @@
-import { effectiveFov, type CameraShot } from '@long18/engine-world/camera';
+import { effectiveFov, type CameraShot } from '@long18/engine-world/camera-shot';
 
 /** World width of a shop sign at scale 1 and the height of its centre above the building's foot. */
 export const BOARD_D = 1.6;

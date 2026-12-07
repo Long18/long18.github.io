@@ -1,7 +1,7 @@
 import { BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Shape } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-import { CREAM, CREAM_LIGHT, GLASS, GREEN, JELLY_BLUE, JELLY_RED, JELLY_YELLOW, PAPER, STONE, WOOD, WOOD_DARK } from './explore-palette';
+import { CREAM, CREAM_LIGHT, GLASS, GREEN, JELLY_BLUE, JELLY_RED, JELLY_YELLOW, PAPER, STONE, WOOD, WOOD_DARK } from '@long18/engine-world/sets/explore/explore-palette';
 
 export type BuildingKind = 'house' | 'kiosk' | 'stall' | 'workshop';
 
@@ -14,7 +14,7 @@ export function buildingKindFor(slug: string | undefined): BuildingKind {
 export const BUILDING_W = 2;
 export const BUILDING_D = 1.6;
 
-const paint = (g: BufferGeometry, hex: number): BufferGeometry => {
+const paint = (g: BufferGeometry, hex: string): BufferGeometry => {
   const out = g.index ? g.toNonIndexed() : g;
   const c = new Color(hex);
   const rgb: number[] = [];
@@ -24,16 +24,16 @@ const paint = (g: BufferGeometry, hex: number): BufferGeometry => {
   return out;
 };
 
-const box = (w: number, h: number, d: number, x: number, y: number, z: number, color: number) =>
+const box = (w: number, h: number, d: number, x: number, y: number, z: number, color: string) =>
   paint(new BoxGeometry(w, h, d).translate(x, y, z), color);
 
 /** A gable roof whose ridge runs along x: `w` deep (z), `h` tall, `d` long (x). */
-function gable(w: number, h: number, d: number, y: number, color: number): BufferGeometry {
+function gable(w: number, h: number, d: number, y: number, color: string): BufferGeometry {
   const tri = new Shape().moveTo(-w / 2, 0).lineTo(w / 2, 0).lineTo(0, h).closePath();
   return paint(new ExtrudeGeometry(tri, { depth: d, bevelEnabled: false }).translate(0, y, -d / 2).rotateY(Math.PI / 2), color);
 }
 
-const windows = (y: number, z: number, xs: number[], color: number) => xs.map((x) => box(0.34, 0.34, 0.06, x, y, z, color));
+const windows = (y: number, z: number, xs: number[], color: string) => xs.map((x) => box(0.34, 0.34, 0.06, x, y, z, color));
 
 const join = (parts: BufferGeometry[]) => mergeGeometries(parts) as BufferGeometry;
 

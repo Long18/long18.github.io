@@ -3,10 +3,10 @@ import { Group, InstancedMesh, Mesh } from 'three';
 
 import { defaultExploreMapRow } from '../../../../src/content/explore-map-defaults';
 import { loadSnapshot } from '../../../../src/content/snapshot/load-snapshot';
-import { buildCodeMap } from '../../../../src/engine/world/sets/explore/explore-map-mesh';
-import { createExploreMaterials } from '../../../../src/engine/world/sets/explore/explore-map-materials';
-import { distToPolyline } from '../../../../src/engine/world/sets/explore/explore-geometry';
-import { exploreTown } from '../../../../src/engine/world/sets/explore/explore-town';
+import { buildCodeMap } from '@long18/engine-world/sets/explore/explore-map-mesh';
+import { createExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { distToPolyline } from '@long18/engine-world/sets/explore/explore-geometry';
+import { exploreTown } from '@long18/engine-world/sets/explore/explore-town';
 
 const town = exploreTown(loadSnapshot('en'));
 const feet = town.spots.map((s) => [s.x, s.z] as [number, number]);

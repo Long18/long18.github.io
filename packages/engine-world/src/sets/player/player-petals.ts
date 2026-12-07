@@ -1,7 +1,7 @@
 import { DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, Quaternion, ShaderMaterial, Vector3, type Object3D, type Texture } from 'three';
 
-import { loadZeroAtlas } from '@long18/engine-world/zero';
-import { PETAL_FRAG, PETAL_VERT } from './player-petal-shader';
+import { loadZeroAtlas } from '@long18/engine-world/zero/zero-ktx2';
+import { PETAL_FRAG, PETAL_VERT } from '@long18/engine-world/sets/player/player-petal-shader';
 
 /*
  * Zero's petal swarm (class `tb` of the original page): 450 bent quads in a box (1.7, 0.7, 1.1) centred x -0.5. Each frame

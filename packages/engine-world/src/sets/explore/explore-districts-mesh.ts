@@ -9,11 +9,11 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-import type { DistrictPlan } from './explore-district-plan';
-import { addInstances } from './explore-instances';
-import type { ExploreMaterials } from './explore-map-materials';
-import { BLOOMS, FOLIAGE, HILLS, PADS, ROOFS, STONE, TRUNK, WALLS } from './explore-palette';
-import type { Spot } from './explore-scatter';
+import type { DistrictPlan } from '@long18/engine-world/sets/explore/explore-district-plan';
+import { addInstances } from '@long18/engine-world/sets/explore/explore-instances';
+import type { ExploreMaterials } from '@long18/engine-world/sets/explore/explore-map-materials';
+import { BLOOMS, FOLIAGE, HILLS, PADS, ROOFS, STONE, TRUNK, WALLS } from '@long18/engine-world/sets/explore/explore-palette';
+import type { Spot } from '@long18/engine-world/sets/explore/explore-scatter';
 
 const TIERS: [number, number][] = [
   [1, 0],
