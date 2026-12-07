@@ -9,12 +9,12 @@ import { AdminOwnerMenu } from './shell/admin-owner-menu';
 import { useOwnerProfile } from './shell/use-owner-profile';
 
 const sectionLinks = [
-  { to: '/', label: adminText.sections.overview, end: true },
-  { to: '/projects', label: adminText.sections.projects, end: false },
-  { to: '/about', label: adminText.sections.about, end: false },
-  { to: '/story', label: adminText.sections.story, end: false },
-  { to: '/insights', label: adminText.sections.insights, end: false },
-  { to: '/game-design', label: adminText.sections.gameDesign, end: false },
+  { to: '/admin', label: adminText.sections.overview, end: true },
+  { to: '/admin/projects', label: adminText.sections.projects, end: false },
+  { to: '/admin/about', label: adminText.sections.about, end: false },
+  { to: '/admin/story', label: adminText.sections.story, end: false },
+  { to: '/admin/insights', label: adminText.sections.insights, end: false },
+  { to: '/admin/game-design', label: adminText.sections.gameDesign, end: false },
 ] as const;
 
 function SectionNav({ onNavigate }: { onNavigate?: () => void }) {
@@ -47,7 +47,7 @@ export function AdminTopBar() {
           >
             <Menu aria-hidden />
           </button>
-          <a className="adm-bar__brand" href="/admin/">
+          <a className="adm-bar__brand" href="/admin">
             <b>{adminText.brandMark}</b> {adminText.brandTitle}
           </a>
         </div>
@@ -71,7 +71,7 @@ export function AdminTopBar() {
             onClick={() => setMenuOpen(false)}
           />
           <div className="adm-sheet">
-            <a className="adm-bar__brand" href="/admin/" style={{ marginBottom: 'var(--space-3)' }}>
+            <a className="adm-bar__brand" href="/admin" style={{ marginBottom: 'var(--space-3)' }}>
               <b>{adminText.brandMark}</b> {adminText.brandTitle}
             </a>
             <SectionNav onNavigate={() => setMenuOpen(false)} />

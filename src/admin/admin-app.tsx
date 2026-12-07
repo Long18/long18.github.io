@@ -5,7 +5,7 @@ import { Authenticated, Refine } from '@refinedev/core';
 import routerProvider from '@refinedev/react-router';
 import { dataProvider } from '@refinedev/supabase';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Route, Routes, Navigate } from 'react-router';
+import { Route, Routes } from 'react-router';
 
 import { createAdminAuthProvider } from './auth-provider';
 import { AdminLayout } from './admin-layout';
@@ -57,7 +57,6 @@ export default function AdminApp() {
         options={{ disableTelemetry: true }}
       >
         <Routes>
-          <Route index element={<Navigate to="/" replace />} />
           <Route
             path="sign-in"
             element={
