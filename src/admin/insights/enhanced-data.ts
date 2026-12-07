@@ -3,6 +3,7 @@
  * RPC calls for funnel, retention, live log, visitor journey, and enhanced traffic
  */
 import { supabaseClient } from '../supabase-client';
+import { camelizeKeys } from './enhanced-format';
 import type {
   FunnelInsightsPayload,
   RetentionInsightsPayload,
@@ -49,7 +50,7 @@ export async function fetchFunnelInsights(
       console.error('[EnhancedInsights] Funnel error:', error);
       return null;
     }
-    return data as FunnelInsightsPayload;
+    return camelizeKeys<FunnelInsightsPayload>(data);
   } catch (e) {
     console.error('[EnhancedInsights] Funnel fetch failed:', e);
     return null;
@@ -77,7 +78,7 @@ export async function fetchRetentionInsights(
       console.error('[EnhancedInsights] Retention error:', error);
       return null;
     }
-    return data as RetentionInsightsPayload;
+    return camelizeKeys<RetentionInsightsPayload>(data);
   } catch (e) {
     console.error('[EnhancedInsights] Retention fetch failed:', e);
     return null;
@@ -109,7 +110,7 @@ export async function fetchLiveLog(
       console.error('[EnhancedInsights] Live log error:', error);
       return [];
     }
-    return (data as LiveLogPayload)?.data ?? [];
+    return camelizeKeys<LiveLogPayload | null>(data)?.data ?? [];
   } catch (e) {
     console.error('[EnhancedInsights] Live log fetch failed:', e);
     return [];
@@ -133,7 +134,7 @@ export async function fetchVisitorJourney(
       console.error('[EnhancedInsights] Visitor journey error:', error);
       return null;
     }
-    return data as VisitorJourneyPayload;
+    return camelizeKeys<VisitorJourneyPayload>(data);
   } catch (e) {
     console.error('[EnhancedInsights] Visitor journey fetch failed:', e);
     return null;
@@ -161,7 +162,7 @@ export async function fetchEnhancedTraffic(
       console.error('[EnhancedInsights] Enhanced traffic error:', error);
       return null;
     }
-    return data as EnhancedTrafficPayload;
+    return camelizeKeys<EnhancedTrafficPayload>(data);
   } catch (e) {
     console.error('[EnhancedInsights] Enhanced traffic fetch failed:', e);
     return null;
@@ -183,7 +184,7 @@ export async function fetchSessionMerged(
       console.error('[EnhancedInsights] Session merged error:', error);
       return null;
     }
-    return data as SessionMergedPayload;
+    return camelizeKeys<SessionMergedPayload>(data);
   } catch (e) {
     console.error('[EnhancedInsights] Session merged fetch failed:', e);
     return null;

@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { camelizeKeys } from '../../src/admin/insights/enhanced-format';
+import type { EnhancedTrafficPayload, LiveLogPayload } from '../../src/admin/insights/enhanced-types';
+
+describe('camelizeKeys', () => {
+  it('maps the snake_case traffic RPC payload onto the camelCase type', () => {
+    const data = camelizeKeys<EnhancedTrafficPayload>({
+      unique_visitors: 3,
+      projects_viewed: 2,
+      by_source: [{ key: 'direct', value: 3 }],
+    });
+    expect(data.uniqueVisitors.toLocaleString('en-US')).toBe('3');
+    expect(data.projectsViewed).toBe(2);
+    expect(data.bySource).toEqual([{ key: 'direct', value: 3 }]);
+  });
+
+  it('keeps event property keys as sent', () => {
+    const log = camelizeKeys<LiveLogPayload>({
+      data: [{ event_name: 'project_opened', properties: { project_id: 'p1' } }],
+    });
+    expect(log.data[0].eventName).toBe('project_opened');
+    expect(log.data[0].properties).toEqual({ project_id: 'p1' });
+  });
+
+  it('passes null and scalars through', () => {
+    expect(camelizeKeys(null)).toBeNull();
+    expect(camelizeKeys(5)).toBe(5);
+  });
+});

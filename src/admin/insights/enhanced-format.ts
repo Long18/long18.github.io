@@ -92,3 +92,17 @@ export function getUserStateBadge(userState: 'anonymous' | 'authenticated'): { l
 export function formatMetricValue(n: number): string {
   return n.toLocaleString('en-US');
 }
+/**
+ * The enhanced RPCs return snake_case keys; the payload types are camelCase.
+ * `properties` holds raw event data, so its keys are kept as sent.
+ */
+export function camelizeKeys<T>(value: unknown): T {
+  if (Array.isArray(value)) return value.map((item) => camelizeKeys(item)) as T;
+  if (value === null || typeof value !== 'object') return value as T;
+  const out: Record<string, unknown> = {};
+  for (const [key, inner] of Object.entries(value)) {
+    const camel = key.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+    out[camel] = key === 'properties' ? inner : camelizeKeys(inner);
+  }
+  return out as T;
+}
