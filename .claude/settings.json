@@ -1,1 +1,110 @@
-{}
+{
+  "hooks": {
+    "pre-commit": [
+      {
+        "command": "pnpm lint --quiet",
+        "description": "Run ESLint on staged files before commit"
+      },
+      {
+        "command": "pnpm typecheck --quiet",
+        "description": "Run TypeScript type check before commit"
+      }
+    ],
+    "pre-push": [
+      {
+        "command": "pnpm verify",
+        "description": "Run full verification suite before push"
+      }
+    ],
+    "post-edit": [
+      {
+        "matcher": "*.ts",
+        "command": "pnpm typecheck --quiet",
+        "description": "Type check TypeScript files after edit"
+      },
+      {
+        "matcher": "*.tsx",
+        "command": "pnpm typecheck --quiet",
+        "description": "Type check TSX files after edit"
+      },
+      {
+        "matcher": "src/engine/core/**/*.ts",
+        "command": "pnpm test:unit -- tests/engine/core/",
+        "description": "Run core tests after core changes"
+      }
+    ],
+    "post-task": [
+      {
+        "command": "node scripts/check-file-length.mjs",
+        "description": "Verify file length limits after task"
+      },
+      {
+        "command": "node scripts/check-docs.mjs",
+        "description": "Verify docs after task"
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "pnpm install",
+      "pnpm dev",
+      "pnpm build",
+      "pnpm typecheck",
+      "pnpm lint",
+      "pnpm test",
+      "pnpm test:unit",
+      "pnpm test:a11y",
+      "pnpm verify",
+      "node scripts/check-docs.mjs",
+      "node scripts/check-commits.mjs",
+      "node scripts/check-file-length.mjs",
+      "node scripts/build-content-snapshot.mjs",
+      "git status",
+      "git diff",
+      "git log",
+      "git add",
+      "git commit",
+      "git push",
+      "git rebase",
+      "git checkout",
+      "git branch",
+      "supabase start",
+      "supabase stop",
+      "supabase db reset",
+      "supabase test db",
+      "supabase functions serve",
+      "supabase gen types"
+    ],
+    "deny": [
+      "supabase db push",
+      "supabase db reset --linked",
+      "supabase migration up --linked",
+      "supabase db push --linked",
+      "gh secret set",
+      "gh variable set",
+      "git push --force",
+      "git reset --hard",
+      "git merge",
+      "playwright install",
+      "npm install -g",
+      "pnpm add -g"
+    ],
+    "require-approval": [
+      "supabase migration new",
+      "supabase db push",
+      "supabase db reset --linked",
+      "gh workflow run",
+      "git push origin main"
+    ]
+  },
+  "model": {
+    "orchestrator": "opus-5.5",
+    "workers": "sonnet",
+    "fast-mode": true
+  },
+  "cost-control": {
+    "max-tokens-per-task": 50000,
+    "prefer-sonnet-for-workers": true,
+    "parallel-limit": 4
+  }
+}
