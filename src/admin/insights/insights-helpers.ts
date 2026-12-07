@@ -1,4 +1,4 @@
-export type InsightsTab = 'traffic' | 'journeys' | 'health';
+export type InsightsTab = 'traffic' | 'journeys' | 'health' | 'funnel' | 'retention' | 'live' | 'journey';
 
 export type BreakdownTab = 'traffic' | 'content' | 'signups' | 'conversion';
 
@@ -11,11 +11,31 @@ export type TrafficFilters = {
   campaign: string;
 };
 
-const INSIGHTS_TABS: InsightsTab[] = ['traffic', 'journeys', 'health'];
+const INSIGHTS_TABS: InsightsTab[] = ['traffic', 'journeys', 'health', 'funnel', 'retention', 'live', 'journey'];
 
 export function parseInsightsTab(raw: string | null): InsightsTab {
   return (INSIGHTS_TABS as readonly string[]).includes(raw ?? '') ? (raw as InsightsTab) : 'traffic';
 }
+
+export const INSIGHTS_TAB_LABELS: Record<InsightsTab, string> = {
+  traffic: '📊 Traffic',
+  journeys: '🛤️ Journeys',
+  health: '💚 Health',
+  funnel: '📉 Funnel',
+  retention: '📊 Retention',
+  live: '📡 Live Log',
+  journey: '🛤️ Journey',
+};
+
+export const INSIGHTS_TAB_DESCRIPTIONS: Record<InsightsTab, string> = {
+  traffic: 'Overview of sessions, visitors, and traffic sources',
+  journeys: 'Individual visitor sessions and timelines',
+  health: 'Tracking system health and event coverage',
+  funnel: 'Conversion rates between key journey steps',
+  retention: 'Cohort retention analysis over time',
+  live: 'Real-time event stream',
+  journey: 'Visual timeline for a specific visitor',
+};
 
 export function formatDateInput(date: Date): string {
   const y = date.getFullYear();

@@ -89,6 +89,15 @@ function buildDeps(req: Request): TrackClientEventDeps {
       });
       if (error) throw error;
     },
+    mergeAnonymousVisitor: async (visitorId, userId) => {
+      const { error } = await service.rpc('merge_anonymous_visitor', {
+        p_visitor_id: visitorId,
+        p_user_id: userId,
+      });
+      if (error) {
+        console.error('Failed to merge anonymous visitor:', error);
+      }
+    },
     now: () => new Date(),
   };
 }

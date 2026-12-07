@@ -46,9 +46,9 @@ An environment check fails the build when a required variable is missing, mistyp
 
 ## Known gaps
 
-- The `publish` function is implemented for local `supabase functions serve` and documented in [local-supabase.md](local-supabase.md); the owner still sets `GITHUB_DISPATCH_TOKEN` and related secrets on the hosted Supabase project before production publish works.
+- The `publish-workflow` Edge Function is implemented for local `supabase functions serve` and documented in [local-supabase.md](local-supabase.md); the owner must set `GITHUB_DISPATCH_TOKEN` (and `GITHUB_API_URL`, `GITHUB_REPOSITORY` if different from defaults) as function secrets on the hosted Supabase project before production publish works.
 - `pages.yml` runs `pnpm content:snapshot` with the `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` Actions secrets; until the owner sets them, a deploy ships the fixture content (the log says `source=fixture`).
 - Rollback procedure not written.
-- The remote project's Auth settings must allow `https://long18.github.io/admin` as a redirect URL before the admin sign-in works in production (owner action).
+- The remote project's Auth settings must allow `https://long18.github.io/admin/` as a redirect URL before the admin sign-in works in production (owner action).
 - Kill switch shipped at `public/sw.js`; delete that file after old installs expire.
-- Supabase project ref is `puoxwtvjchihwjgnstpg`. Remote schema applied 2026-11-23 (MCP): content, RLS, project sections, progression, tracking, `publish` Edge Function v1. Portfolio `seed.sql` loaded 2026-11-23 (MCP `execute_sql`, 9 batches); spot-check: 1 profile, 32 projects, 32 skills, 39 `site_text`. Actions snapshot secrets not set.
+- Supabase project ref is `puoxwtvjchihwjgnstpg`. Remote schema applied 2026-11-23 (MCP): content, RLS, project sections, progression, tracking, `publish-workflow` Edge Function v2. Portfolio `seed.sql` loaded 2026-11-23 (MCP `execute_sql`, 9 batches); spot-check: 1 profile, 32 projects, 32 skills, 39 `site_text`. Actions snapshot secrets not set.

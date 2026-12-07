@@ -81,6 +81,7 @@ export type TrackClientEventDeps = {
   }) => Promise<void>;
   insertEvents: (rows: TrackInsertRow[]) => Promise<void>;
   incrementProjectPlayCount: (projectId: string) => Promise<void>;
+  mergeAnonymousVisitor: (visitorId: string, userId: string) => Promise<void>;
   now: () => Date;
 };
 
@@ -179,6 +180,11 @@ export async function handleTrackClientEvent(
   const userId = await deps.resolveUserId(accessToken);
   if (await deps.isIgnoredUser(userId)) {
     return json({ accepted: 0, skipped: 'ignored_user' }, 202, origin);
+  }
+
+  // If user is identified and session has anonymous visitor_id, merge their history
+  if (userId && visitorId) {
+    await deps.mergeAnonymousVisitor(visitorId, userId);
   }
 
   const sessionCount = await deps.countSessionEventsLastMinute(session.id);

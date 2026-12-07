@@ -21,6 +21,8 @@ import {
   getStepStatusText,
 } from './publish-site-types';
 
+const FUNCTIONS_URL = import.meta.env.VITE_SUPABASE_URL?.replace('/rest/v1', '') + '/functions/v1';
+
 export type { ExtendedPublishUiState, GitHubJob, GitHubStep, WorkflowStatus };
 
 export function usePublishSite(client: SupabaseClient) {
@@ -46,9 +48,20 @@ export function usePublishSite(client: SupabaseClient) {
 
   const fetchWorkflowStatus = useCallback(async (): Promise<WorkflowStatus | null> => {
     try {
-      const { data, error } = await client.functions.invoke('publish-workflow/status', { method: 'GET' });
-      if (error || !data) return null;
-      return data as WorkflowStatus;
+      const session = await client.auth.getSession();
+      const accessToken = session.data.session?.access_token;
+      if (!accessToken) return null;
+
+      const res = await fetch(`${FUNCTIONS_URL}/publish-workflow/status`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!res.ok) return null;
+      return (await res.json()) as WorkflowStatus;
     } catch {
       return null;
     }

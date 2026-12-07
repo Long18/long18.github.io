@@ -19,5 +19,5 @@ export const ADMIN_RESOURCE_NAMES: readonly AdminResourceName[] = names;
 
 export const adminResources: ResourceProps[] = names.map((name) => ({
   name,
-  list: `/admin/${name}`,
+  list: `/${name}`,
 }));

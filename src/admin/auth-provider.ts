@@ -22,7 +22,7 @@ export function createAdminAuthProvider(
     login: async ({ email }) => {
       const { error } = await client.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: `${getOrigin()}/admin` },
+        options: { emailRedirectTo: `${getOrigin()}/admin/` },
       });
       if (error) {
         return { success: false, error };

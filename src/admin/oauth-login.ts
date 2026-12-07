@@ -10,7 +10,7 @@ export async function loginWithProvider(
 ): Promise<{ success: boolean; error?: { message?: string } }> {
   const { error } = await client.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: `${origin}/admin` },
+    options: { redirectTo: `${origin}/admin/` },
   });
   if (error) {
     return { success: false, error };

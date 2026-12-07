@@ -1,0 +1,174 @@
+/**
+ * Visitor Journey Canvas Styles
+ */
+.journey-canvas-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.canvas-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-text-muted, #8b949e);
+  font-size: 14px;
+}
+
+.canvas-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--color-surface, #161b22);
+  border: 1px solid var(--color-border, #30363d);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--color-text-muted, #8b949e);
+}
+
+.btn-reset {
+  padding: 4px 10px;
+  font-size: 11px;
+  background: var(--color-button-bg, #21262d);
+  border: 1px solid var(--color-border, #30363d);
+  border-radius: 4px;
+  color: var(--color-text, #e6edf3);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-reset:hover {
+  background: var(--color-button-hover, #30363d);
+  border-color: var(--color-accent, #58a6ff);
+}
+
+.canvas-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 360px;
+  padding: 12px;
+  background: var(--color-tooltip-bg, #161b22);
+  border: 1px solid var(--color-tooltip-border, #30363d);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+  color: var(--color-text, #e6edf3);
+  pointer-events: none;
+  animation: tooltipFadeIn 0.1s ease;
+}
+
+.canvas-tooltip.badge-authenticated {
+  border-left: 3px solid #3fb950;
+}
+
+.canvas-tooltip.badge-anonymous {
+  border-left: 3px solid #f78166;
+}
+
+@keyframes tooltipFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tooltip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border, #30363d);
+}
+
+.event-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.event-time {
+  font-size: 11px;
+  color: var(--color-text-muted, #8b949e);
+}
+
+.tooltip-row {
+  margin: 4px 0;
+  line-height: 1.4;
+}
+
+.tooltip-row strong {
+  color: var(--color-text-muted, #8b949e);
+  font-weight: 500;
+  margin-right: 6px;
+}
+
+.tooltip-properties {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border, #30363d);
+}
+
+.tooltip-properties summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--color-text-muted, #8b949e);
+  margin-bottom: 4px;
+}
+
+.tooltip-properties pre {
+  margin: 0;
+  padding: 8px;
+  background: var(--color-background, #0d1117);
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow: auto;
+  max-height: 200px;
+}
+
+.canvas-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 8px 12px;
+  background: var(--color-surface, #161b22);
+  border: 1px solid var(--color-border, #30363d);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--color-text, #e6edf3);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legend-line {
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.legend-item.merged .legend-dot {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .journey-canvas-container {
+    overflow-x: auto;
+  }
+}

@@ -59,19 +59,19 @@ Do not commit `.env.local`.
 2. `config.toml` sets `[functions.track-client-event] verify_jwt = false` for browser POSTs without a JWT.
 3. If the browser shows repeated `503` on `…/track-client-event`, restart the stack (`pnpm db:stop` && `pnpm db:start`) after pulling config changes. Dev still logs `[Analytics]` and pauses HTTP after the first failure.
 
-## Edge Function `publish` (local)
+## Edge Function `publish-workflow` (local)
 
-Plain handler logic lives in `supabase/functions/publish/handler.ts` (unit-tested with Vitest). The Deno entry is `supabase/functions/publish/index.ts`.
+Plain handler logic lives in `supabase/functions/publish-workflow/handler.ts` (unit-tested with Vitest). The Deno entry is `supabase/functions/publish-workflow/index.ts`.
 
 1. Ensure the stack is up: `pnpm db:start`.
 2. Optional: point GitHub at a local mock instead of the real API — set `GITHUB_API_URL=http://host.docker.internal:<port>` in a scratch env file (never commit). Set `GITHUB_DISPATCH_TOKEN` to any test value the mock expects.
 3. Serve one function:
 
 ```bash
-supabase functions serve publish --env-file /path/to/publish-local.env
+supabase functions serve publish-workflow --env-file /path/to/publish-local.env
 ```
 
-The CLI prints the local functions URL (typically port **55321** under `/functions/v1/publish`). `supabase/config.toml` sets `[functions.publish] verify_jwt = true`, so calls need `Authorization: Bearer <access_token>` and `apikey: <anon key>` like other authenticated routes.
+The CLI prints the local functions URL (typically port **55321** under `/functions/v1/publish-workflow`). `supabase/config.toml` sets `[functions.publish-workflow] verify_jwt = true`, so calls need `Authorization: Bearer <access_token>` and `apikey: <anon key>` like other authenticated routes.
 
 4. Owner test: insert your user id into `private.owner`, sign in via admin, POST with your session access token (expect `202`). A non-owner or missing token should get `403` / `401` respectively.
 
