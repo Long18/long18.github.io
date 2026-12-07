@@ -49,6 +49,7 @@ export function LinksFields({
       {(
         [
           ['linksStore', 'store'],
+          ['linksAppStore', 'appStore'],
           ['linksSite', 'site'],
           ['linksSource', 'source'],
           ['linksVideo', 'video'],

@@ -27,7 +27,7 @@ describe('game player messages', () => {
   });
 
   it('reads rows saved before the play link existed', () => {
-    expect(projectLinksSchema.parse({ store: null, site: null, source: null, video: null }).play).toBeNull();
+    expect(projectLinksSchema.parse({ store: null, appStore: null, site: null, source: null, video: null }).play).toBeNull();
   });
 });
 

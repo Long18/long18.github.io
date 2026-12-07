@@ -112,7 +112,7 @@ export function tickRunningFrame(opts: {
   hold?.step(dt);
   const segment = segments[index];
   if (segment && hold) tickSegmentHoldHooks(segment, hold);
-  timeline.update(dt, scroll.speed);
+  timeline.update(dt, scroll.velocity);
   maybeAutoAdvance(gate, false, local, index, segments, advanceGate);
   return indexAfterClamp;
 }

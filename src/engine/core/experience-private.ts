@@ -188,7 +188,6 @@ export class Experience {
     const next = onExperienceStageChanged(index, this.activeIndex, this.enterHold, this.stageHold);
     if (next) ({ activeIndex: this.activeIndex, stageHold: this.stageHold, gateShown: this.gateShown } = next);
   }
-
   private ensureStageHold(): HoldTimeline | null {
     this.stageHold = ensureStageEndHold(this.locate().segment, this.stageHold);
     return this.stageHold;

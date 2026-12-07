@@ -56,9 +56,10 @@ function storeLabel(href: string, locale: Locale): string {
 }
 
 export function projectLinks(project: ResolvedProject, locale: Locale): ProjectLink[] {
-  const { store, site, source, video } = project.links;
+  const { store, appStore, site, source, video } = project.links;
   return [
     store ? { href: store, label: storeLabel(store, locale) } : null,
+    appStore ? { href: appStore, label: storeLabel(appStore, locale) } : null,
     site ? { href: site, label: worksLabel(locale, 'site') } : null,
     source ? { href: source, label: worksLabel(locale, 'source') } : null,
     video ? { href: video, label: worksLabel(locale, 'video') } : null,

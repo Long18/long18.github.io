@@ -21,6 +21,7 @@ export const projectMetricsSchema = z.object({
 
 export const projectLinksSchema = z.object({
   store: z.string().nullable(),
+  appStore: z.string().nullable(),
   site: z.string().nullable(),
   source: z.string().nullable(),
   video: z.string().nullable(),

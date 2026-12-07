@@ -19,7 +19,7 @@ const baseProject: ProjectRow = {
   outcome: { en: '' },
   highlights: [],
   tech: [],
-  links: { store: null, site: null, source: null, video: null, play: null },
+  links: { store: null, appStore: null, site: null, source: null, video: null, play: null },
   metrics: { downloads: { mode: 'live', sources: [] } },
   featured: false,
   published: true,

@@ -23,7 +23,7 @@ export function newProjectDraft(
     outcome: { en: '' },
     highlights: [],
     tech: [],
-    links: { store: null, site: null, source: null, video: null, play: null },
+    links: { store: null, appStore: null, site: null, source: null, video: null, play: null },
     metrics: emptyProjectMetrics(),
     featured: false,
     published: false,

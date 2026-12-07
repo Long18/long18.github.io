@@ -22,7 +22,7 @@ const project = {
   outcome: { en: '' },
   highlights: [{ title: both('Level packs'), text: both('Shipped remote level packs') }],
   tech: ['Unity', 'C#'],
-  links: { store: 'https://play.google.com/store/apps/details?id=store.game', site: null, source: null, video: null, play: null },
+  links: { store: 'https://play.google.com/store/apps/details?id=store.game', appStore: null, site: null, source: null, video: null, play: null },
   metrics: { downloads: { mode: 'live', sources: [] } },
   featured: true,
   published: true,
