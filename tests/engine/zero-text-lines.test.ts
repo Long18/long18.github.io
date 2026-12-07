@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 
 import { loadSnapshot } from '../../src/content/snapshot/load-snapshot';

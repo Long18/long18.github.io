@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync } from "fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DURATIONS } from "../../src/motion/durations";
 import { CURVES } from "../../src/motion/ease";

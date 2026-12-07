@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 
 /** A hex, 0xRRGGBB or rgb/hsl/oklch colour written in code instead of read from a token (D48). */

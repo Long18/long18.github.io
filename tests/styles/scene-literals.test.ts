@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 
 /** Stages 1–4, their gate and the HUD read every colour from src/styles/scene-palette.ts or a CSS token (D47). */

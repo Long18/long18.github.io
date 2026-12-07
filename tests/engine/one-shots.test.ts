@@ -11,13 +11,13 @@ const mockAudioBuffer = {
   numberOfChannels: 2,
 } as AudioBuffer;
 
-const originalFetch = global.fetch;
+const originalFetch = globalThis.fetch;
 const originalDecodeAudioData = AudioContext.prototype.decodeAudioData;
 const originalCreateBufferSource = AudioContext.prototype.createBufferSource;
 
 beforeEach(() => {
   vi.useFakeTimers();
-  global.fetch = vi.fn().mockResolvedValue({
+  globalThis.fetch = vi.fn().mockResolvedValue({
     arrayBuffer: () => Promise.resolve(mockArrayBuffer),
   });
   AudioContext.prototype.decodeAudioData = vi.fn().mockResolvedValue(mockAudioBuffer);
@@ -34,7 +34,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  global.fetch = originalFetch;
+  globalThis.fetch = originalFetch;
   AudioContext.prototype.decodeAudioData = originalDecodeAudioData;
   AudioContext.prototype.createBufferSource = originalCreateBufferSource;
 });

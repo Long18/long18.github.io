@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync } from 'fs'
 import { globSync } from 'glob'
 import { findHardcodedTrackers, TRACKER_HOSTS } from '../../src/analytics/consent-bypass'
 

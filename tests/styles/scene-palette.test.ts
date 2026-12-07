@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 
 import { SCENE_COLOURS, sceneToken } from "../../src/styles/scene-palette";

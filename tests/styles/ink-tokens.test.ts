@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 
 const tokens: string = readFileSync("src/styles/tokens.css", "utf8");

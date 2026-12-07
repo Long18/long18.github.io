@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 
 /** A raw --duration-*, --size-*, or --ease-* token value written in code instead of read from a token mirror (D38). */
