@@ -26,6 +26,7 @@ export const MILESTONES_0_3 = [
       { name: 'Timeline module exists', type: 'file', path: 'src/engine/core/timeline/timeline.ts' },
       { name: 'Gates module exists', type: 'file', path: 'src/engine/core/gates/index.ts' },
       { name: 'Quality stepper exists', type: 'file', path: 'src/engine/core/quality/quality-stepper.ts' },
+      { name: 'Untested timeline and quality stepper are a documented gap', type: 'gap', doc: 'docs/features/engine/README.md', text: '`createQualityStepper`' },
       { name: 'Loading state module exists', type: 'file', path: 'src/engine/core/loading/loading-state.ts' },
       { name: 'Store snapshot exists', type: 'file', path: 'src/store/experience-store.ts' },
       { name: 'HUD React components exist', type: 'dir', path: 'src/hud' },

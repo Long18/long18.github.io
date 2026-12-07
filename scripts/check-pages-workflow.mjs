@@ -5,7 +5,7 @@ const root = process.argv[2]
   ? join(process.cwd(), process.argv[2])
   : join(import.meta.dirname, '..');
 const pagesPath = join(root, '.github/workflows/pages.yml');
-const publishPath = join(root, 'supabase/functions/publish/index.ts');
+const publishPath = join(root, 'supabase/functions/publish-workflow/index.ts');
 
 function fail(messages) {
   console.error('check-pages-workflow:');

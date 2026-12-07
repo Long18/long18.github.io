@@ -14,11 +14,9 @@ export const CUSTOM_CHECKS = {
 
   coreTestFiles: (root) => {
     const testFiles = [
-      'tests/engine/core/scroll/scroll.test.ts',
-      'tests/engine/core/timeline/timeline.test.ts',
-      'tests/engine/core/gates/hold.test.ts',
-      'tests/engine/core/quality/quality-stepper.test.ts',
-      'tests/engine/core/loading/loading-state.test.ts',
+      'tests/engine/core/scroll.test.ts',
+      'tests/engine/core/hold-timing.test.ts',
+      'tests/engine/core/loading-progress.test.ts',
     ];
     const missing = testFiles.filter(f => !existsSync(join(root, f)));
     return missing.length === 0

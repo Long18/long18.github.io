@@ -85,7 +85,7 @@ Production secrets and deploy use the hosted project (see [deployment.md](deploy
 |---|---|
 | `supabase/config.toml` | Local project id and service ports (`project_id = "long18-portfolio"`) |
 | `supabase/migrations/` | Versioned schema |
-| `supabase/functions/publish/` | Owner-only GitHub `repository_dispatch` trigger |
+| `supabase/functions/publish-workflow/` | Owner-only GitHub `repository_dispatch` trigger (POST) and run status (GET `/status`) |
 | `supabase/tests/` | `supabase test db` fixtures |
 | `supabase/.gitignore` | Ignores `.branches`, `.temp`, and local env files from the CLI |
 

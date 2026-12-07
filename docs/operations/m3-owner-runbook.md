@@ -75,19 +75,19 @@ That runs `db:check-remote-ref`, `pnpm db:test`, and asks for `yes` before `supa
 | 6 | `private_owner_rls` (repair migration) | Deny client access to `private.owner` |
 
 4. Load seed data: `supabase db push` applies migrations + seed; or `pnpm db:split-seed-remote` → run `supabase/.seed-batches/batch-*.sql` in order via MCP `execute_sql` or Dashboard SQL (~76 KiB total). After load, with Actions anon key in env: `pnpm db:check-remote-seed` (expects 1 profile, 32 projects, 32 skills, 39 `site_text`).
-5. Deploy Edge Functions: `supabase functions deploy publish` (or Dashboard). **Already deployed** 2026-11-23 if you used MCP; redeploy after code changes.
+5. Deploy Edge Functions: `supabase functions deploy publish-workflow` (or Dashboard). **Already deployed** 2026-11-23 if you used MCP; redeploy after code changes.
 6. Close `63z.2` when remote schema matches the list above and seed is loaded (or you accept empty admin until seed).
 
 Before pushing, run `pnpm m3:pre-push-check` (local `pages.yml`, no legacy `deploy.yml`, publish→snapshot contract, commits ahead). After push, `pnpm m3:post-push-check`.
 
-## 3. Bead `63z.3` — GitHub dispatch token on `publish`
+## 3. Bead `63z.3` — GitHub dispatch token on `publish-workflow`
 
 0. Preflight (no PAT yet): `VITE_SUPABASE_URL=https://puoxwtvjchihwjgnstpg.supabase.co pnpm m3:publish-preflight` — expects three CORS rows `ok`.
 
 1. Create a fine-grained GitHub PAT limited to this repository with **Contents** read and **Metadata** read, and permission to trigger `repository_dispatch` (or classic PAT with `repo` scope if you accept broader scope).
-2. Supabase dashboard → Edge Functions → `publish` → secrets: set `GITHUB_DISPATCH_TOKEN` to that token.
-3. Set `GITHUB_REPOSITORY` secret if the function expects owner/repo (see `supabase/functions/publish/handler.ts`).
-4. Local smoke: `supabase functions serve publish --env-file .env.local.functions` and POST with owner JWT; expect `202` and a workflow run on GitHub.
+2. Supabase dashboard → Edge Functions → `publish-workflow` → secrets: set `GITHUB_DISPATCH_TOKEN` to that token.
+3. Set `GITHUB_REPOSITORY` secret if the function expects owner/repo (see `supabase/functions/publish-workflow/handler.ts`).
+4. Local smoke: `supabase functions serve publish-workflow --env-file .env.local.functions` and POST with owner JWT; expect `202` and a workflow run on GitHub.
 5. Close `63z.3`.
 
 ## 4. GitHub Actions secrets (snapshot on deploy)

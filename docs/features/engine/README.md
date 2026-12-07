@@ -56,3 +56,4 @@ Virtual scroll, timeline, segments, gates, quality, loading state, and the store
 - Hold look visuals in render are not built; core only forwards hooks.
 - Hold resume-within-0.5 s is the gate ring UI rule, not the hold timeline in `gates/hold.ts`.
 - Concurrent segment teardown during hand-over is still open in Port spec §2.
+- `createTimeline` and `createQualityStepper` are wired only into `createEngine` (`src/engine/core/engine/`); the running `Experience` keeps the fixed tier it was given and has no frame-time stepping. Neither module has a unit test; the core tests are `tests/engine/core/scroll.test.ts`, `hold-timing.test.ts` and `loading-progress.test.ts`.

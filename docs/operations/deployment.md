@@ -22,7 +22,7 @@ Runs on push to `main`, `workflow_dispatch`, and `repository_dispatch` with type
 2. A manual or publish dispatch runs the Pages workflow.
 3. On success: fetch published content into the locale snapshot, build the static site, pre-render plain pages.
 4. Deploy to GitHub Pages. Hashed assets cache long; HTML does not.
-5. "Publish site" in the admin POSTs to the Supabase Edge Function `publish` (`supabase/functions/publish/`). It requires a signed-in owner (`public.is_owner()`), then calls GitHub `POST /repos/{owner}/{repo}/dispatches` with `event_type: publish` (see `.github/workflows/pages.yml`). `GITHUB_DISPATCH_TOKEN` is a function secret only; the handler never returns it in a response (D13). On success the function responds `202` with `{ requestedAt }`.
+5. "Publish site" in the admin POSTs to the Supabase Edge Function `publish-workflow` (`supabase/functions/publish-workflow/`). It requires a signed-in owner (`public.is_owner()`), then calls GitHub `POST /repos/{owner}/{repo}/dispatches` with `event_type: publish` (see `.github/workflows/pages.yml`). `GITHUB_DISPATCH_TOKEN` is a function secret only; the handler never returns it in a response (D13). On success the function responds `202` with `{ requestedAt }`.
 
 ## 3. Secrets
 

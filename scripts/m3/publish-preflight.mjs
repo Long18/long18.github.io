@@ -2,7 +2,7 @@
 // Owner smoke helpers for bead 63z.3 — no secrets read from disk except public Supabase URL.
 const EXPECTED_REF = 'puoxwtvjchihwjgnstpg';
 const url = process.env.VITE_SUPABASE_URL ?? '';
-const publishUrl = url.replace(/\/$/, '') + '/functions/v1/publish';
+const publishUrl = url.replace(/\/$/, '') + '/functions/v1/publish-workflow';
 
 async function corsOk(origin) {
   const res = await fetch(publishUrl, { method: 'OPTIONS', headers: { Origin: origin } });

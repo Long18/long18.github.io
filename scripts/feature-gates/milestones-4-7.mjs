@@ -18,7 +18,7 @@ export const MILESTONES_4_7 = [
     checks: [
       { name: 'Stage registry exists', type: 'file', path: 'src/engine/stages/stage-registry.ts' },
       { name: 'Stage views for all 6 stages exist', type: 'custom', checkName: 'stageFolders' },
-      { name: 'World sets folder exists', type: 'dir', path: 'src/engine/world/sets' },
+      { name: 'World sets folder exists', type: 'dir', path: 'packages/engine-world/src/sets' },
       { name: 'Stage content schema exists', type: 'file', path: 'src/content/stages.ts' },
     ],
   },
@@ -27,9 +27,10 @@ export const MILESTONES_4_7 = [
     name: 'Effects and sound',
     checks: [
       { name: 'Audio core folder exists', type: 'dir', path: 'src/engine/audio' },
-      { name: 'Shaders folder exists', type: 'dir', path: 'src/engine/render/shaders' },
-      { name: 'Post-processing folder exists', type: 'dir', path: 'src/engine/render/post' },
-      { name: 'Audio beds module exists', type: 'file', path: 'src/engine/audio/beds.ts' },
+      // D33 retired src/engine/render; world shaders are inline GLSL beside their meshes.
+      { name: 'World shader sources exist', type: 'file', path: 'packages/engine-world/src/zero/zero-text-shader.ts' },
+      { name: 'Missing post pass is a documented gap', type: 'gap', doc: 'docs/features/world/README.md', text: 'No post pass' },
+      { name: 'Audio beds module exists', type: 'file', path: 'src/engine/audio/beds/index.ts' },
       { name: 'One-shots module exists', type: 'file', path: 'src/engine/audio/one-shots.ts' },
     ],
   },

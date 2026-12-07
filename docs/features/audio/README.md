@@ -11,8 +11,7 @@ Web Audio graph, gesture unlock, mute, muffle bus, synthesis voices, and a snaps
 | `src/engine/audio/stage-bed.ts` | One sine note per stage. Starts on the first pointer. Silent when sound is off or the phase is not running |
 | `src/engine/audio/one-shots.ts` | Pooled UI one-shots (gate chime, hold complete, button click, stage transition). Pre-decoded buffers, intent-triggered, zero allocation per frame. Routes through AudioGraph direct/muffle bus. |
 | `src/engine/audio/sounds/index.ts` | UI sound definitions and volume/rate presets. |
-
-The Web Audio graph, beds, one-shots, and muffle bus from the previous tree are not in this branch.
+| `src/engine/audio/beds/index.ts` | Layered bed definitions per stage (`getStageBed`, `BED_STAGE_IDS`), read by `stage-bed.ts` |
 
 ## 2. Not built yet
 
