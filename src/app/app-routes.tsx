@@ -17,7 +17,6 @@ export function AppRoutes() {
     <BrowserRouter>
       <WobbleFilter />
       <Routes>
-        <Route path="/admin" element={<AdminApp />} />
         <Route
           path="/admin/*"
           element={
