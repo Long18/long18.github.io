@@ -45,12 +45,17 @@ export default function AdminApp() {
   }
 
   const authProvider = createAdminAuthProvider(supabaseClient);
-  const client = supabaseClient;
+
+  // Provide getSession to dataProvider so RPC calls use the authenticated user's JWT
+  const getSession = async () => {
+    const { data } = await supabaseClient.auth.getSession();
+    return data.session;
+  };
 
   return (
     <QueryClientProvider client={queryClient}>
       <Refine
-        dataProvider={dataProvider(supabaseClient)}
+        dataProvider={dataProvider(supabaseClient, { getSession })}
         routerProvider={routerProvider}
         authProvider={authProvider}
         resources={adminResources}
