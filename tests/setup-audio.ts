@@ -142,3 +142,11 @@ g.BiquadFilterNode = MockBiquadFilterNode;
 g.OscillatorNode = MockOscillatorNode;
 g.AudioNode = MockAudioNode;
 g.AudioDestinationNode = MockAudioDestinationNode;
+
+// Cleanup between tests
+import { afterEach } from 'vitest';
+import { cleanup } from '@testing-library/react';
+
+afterEach(() => {
+  cleanup();
+});

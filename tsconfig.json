@@ -15,6 +15,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
+    "types": ["vitest/globals", "@testing-library/jest-dom"],
     "paths": {
       "@long18/engine-core": ["packages/engine-core/src/index.ts"],
       "@long18/engine-core/*": ["packages/engine-core/src/*"],
@@ -29,7 +30,8 @@
       "@long18/i18n": ["i18n/index.ts"],
       "@long18/i18n/*": ["i18n/*"],
       "@long18/stages": ["src/engine/stages/index.ts"],
-      "@long18/stages/*": ["src/engine/stages/*"]
+      "@long18/stages/*": ["src/engine/stages/*"],
+      "@/*": ["src/*"]
     }
   },
   "include": ["src", "tests", "packages/*/src", "styles", "content", "i18n", "src/engine/stages"],

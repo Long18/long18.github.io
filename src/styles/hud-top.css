@@ -188,3 +188,81 @@
   height: 2px;
 }
 
+/* Active stage highlight with accent color */
+.ruler__jump--active {
+  color: var(--color-accent);
+}
+.ruler__jump--active::after {
+  width: 40px;
+  background: var(--color-accent);
+  height: 2px;
+}
+
+/* Responsive: compact at 500px, full at 1440px */
+@media (max-width: 768px) {
+  .ruler {
+    --ruler-width: 85vw;
+    height: 2.5rem;
+    top: var(--space-3);
+  }
+  .ruler__major {
+    font-size: 0.5rem;
+    gap: 2px;
+  }
+  .ruler__major::before {
+    height: 12px;
+  }
+  .ruler__indicator {
+    height: 12px;
+  }
+  .ruler__nav {
+    gap: 16px;
+  }
+  .ruler__jump {
+    font-size: 0.5rem;
+    gap: var(--space-1);
+  }
+  .ruler__jump::after {
+    width: 20px;
+  }
+  .ruler__jump:is(:hover, [aria-current='step'])::after,
+  .ruler__jump--active::after {
+    width: 30px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .ruler {
+    --ruler-width: 60vw;
+    height: 4rem;
+  }
+  .ruler__major {
+    font-size: 0.75rem;
+  }
+  .ruler__jump {
+    font-size: 0.6875rem;
+  }
+  .ruler__jump::after {
+    width: 32px;
+  }
+  .ruler__jump:is(:hover, [aria-current='step'])::after,
+  .ruler__jump--active::after {
+    width: 48px;
+  }
+}
+
+/* Reduced motion: instant transitions */
+@media (prefers-reduced-motion: reduce) {
+  .ruler__track,
+  .ruler__indicator,
+  .ruler__nav,
+  .ruler__jump,
+  .ruler__jump::after {
+    transition: none !important;
+  }
+  .ruler:is(:hover, :focus-within, [data-nav='open']) .ruler__track,
+  .ruler:is(:hover, :focus-within, [data-nav='open']) .ruler__indicator {
+    transition: none !important;
+  }
+}
+

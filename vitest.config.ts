@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      '@': path.resolve(__dirname, 'src'),
       '@long18/engine-core': path.resolve(__dirname, 'packages/engine-core/src'),
       '@long18/engine-world': path.resolve(__dirname, 'packages/engine-world/src'),
       '@long18/engine-audio': path.resolve(__dirname, 'packages/engine-audio/src'),
@@ -19,6 +20,6 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     exclude: ['tests/e2e/**', 'node_modules/**'],
-    setupFiles: ['./tests/setup-audio.ts', './tests/setup-analytics.ts'],
+    setupFiles: ['./tests/setup-audio.ts', './tests/setup-analytics.ts', './tests/setup-jest-dom.ts'],
   },
 });
