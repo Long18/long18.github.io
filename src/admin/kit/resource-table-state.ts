@@ -55,11 +55,8 @@ export function sortRows<T>(
   if (!col) return rows;
   const dir = sort.direction === 'asc' ? 1 : -1;
   return [...rows].sort((a, b) => {
-    const av = col.getValue(a).toLowerCase();
-    const bv = col.getValue(b).toLowerCase();
-    if (av < bv) return -dir;
-    if (av > bv) return dir;
-    return 0;
+    // numeric: "9" sorts before "10" in count columns.
+    return dir * col.getValue(a).localeCompare(col.getValue(b), undefined, { numeric: true, sensitivity: 'base' });
   });
 }
 
