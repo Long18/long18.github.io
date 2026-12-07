@@ -28,6 +28,7 @@ export const SCENE_COLOURS = {
   pressStartMid: 0x16213e,
   pressStartGlow: 0x0f3460,
   pressStartLight: 0xe94560,
+  gateParticle: 0xceb15a,
 
   // Shipped
   shippedGlass: 0x88ccff,

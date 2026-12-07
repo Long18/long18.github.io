@@ -52,6 +52,7 @@
   --scene-press-start-glow: #ceb15a; /* v1 vegas-gold */
   --scene-press-start-light: #ffdb70; /* v1 orange-yellow-crayola */
   --scene-press-start-fog: #4a4740; /* the frost's tint over the field */
+  --scene-gate-particle: #ceb15a; /* v1 vegas-gold: gate particle sparkle */
   --scene-player-sky-top: #ceb15a; /* v1 vegas-gold */
   --scene-player-glow: #ffdb70; /* v1 orange-yellow-crayola: sky, hold ripple, portal ember */
   --scene-player-sky-horizon: #f4f3ef; /* v4 paper; also the ground */

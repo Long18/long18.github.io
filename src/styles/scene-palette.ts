@@ -50,6 +50,7 @@ export const SCENE_COLOURS = {
   pressStartGlow: '#ceb15a',
   pressStartLight: '#ffdb70',
   pressStartFog: '#4a4740',
+  gateParticle: '#ceb15a',
   playerSkyTop: '#ceb15a',
   playerGlow: '#ffdb70',
   playerSkyHorizon: '#f4f3ef',

@@ -4,6 +4,7 @@ import { disposeTree } from '../../props/dispose-tree';
 import { createZeroLoader, zeroUrl } from '../../zero/zero-assets';
 import type { WorldSet, WorldSetFactory } from '../world-set';
 import { SCENE_COLOURS } from '../../../../styles/scene-palette';
+import { PressStartParticles } from './PressStartParticles';
 
 const HAND_SCALE = 6; // Zero's `vO`: scale 6, 2 units along the pointer ray, eased 0.2 per frame
 const HAND_DISTANCE = 2;
@@ -46,6 +47,11 @@ const factory: WorldSetFactory = {
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = 0.03;
     root.add(floor);
+
+    // Gate particles (instanced, quality-scaled)
+    const particles = new PressStartParticles(ctx.tier);
+    root.add(particles.getObject());
+
     const matcap = new TextureLoader().load(zeroUrl('textures/matcap-hand.webp'));
     matcap.colorSpace = SRGBColorSpace;
     const material = new MeshMatcapMaterial({ matcap });
@@ -74,7 +80,7 @@ const factory: WorldSetFactory = {
     });
     return {
       root,
-      update() {
+      update(_t: number, _time: number, hold: number) {
         const cam = ctx.camera as PerspectiveCamera | undefined;
         if (!cam?.isPerspectiveCamera) return;
         const tan = Math.tan((cam.fov * Math.PI) / 360);
@@ -83,9 +89,13 @@ const factory: WorldSetFactory = {
         if (placed) hand.position.lerp(target, 0.2);
         else hand.position.copy(target);
         placed = true;
+
+        // Update particles with gate hold progress
+        particles.update(hold);
       },
       shown(on) {
         hand.visible = on;
+        particles.getObject().visible = on;
       },
       dispose() {
         alive = false;
@@ -99,6 +109,7 @@ const factory: WorldSetFactory = {
         skyMat.dispose();
         floorGeo.dispose();
         floorMat.dispose();
+        particles.dispose();
         disposeTree(hand);
         root.clear();
       },
