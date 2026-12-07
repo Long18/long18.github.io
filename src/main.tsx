@@ -10,6 +10,7 @@ import './styles/base.css';
 import './styles/backdrop.css';
 import './styles/scene.css';
 import './styles/hud-top.css';
+import './styles/hud-ruler.css';
 import './styles/hud-draw.css';
 import './styles/hud-hint.css';
 import './styles/hud-dock.css';

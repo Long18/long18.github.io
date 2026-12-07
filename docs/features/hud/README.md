@@ -19,7 +19,7 @@ Look (D41, `src/styles/zero-hud.css`, loaded after the ink styles): frosted glas
 | Ruler (wide) | `src/hud/hud-ruler.tsx` |
 | Timeline (narrow) | `src/hud/hud-timeline.tsx` |
 | Language, sound | `src/hud/hud-language.tsx`, `src/hud/hud-sound.tsx` |
-| Chrome styles | `src/styles/hud-top.css`, `hud-dock.css`, `hud-draw.css`, `hud-hint.css`, `press-start.css` |
+| Chrome styles | `src/styles/hud-top.css`, `hud-ruler.css`, `hud-dock.css`, `hud-draw.css`, `hud-hint.css`, `press-start.css` |
 | Shipped's "See all projects" pill (`stage-title.tsx`, key `stage.shipped.all-projects`) and Explore's List control both navigate to the locale's `/projects/` through `src/app/use-page-navigate.ts`; there is no list overlay in the experience (the project links stay in the DOM for keyboard and screen readers) | `src/panels/stage-title.tsx`, `src/panels/explore-layer.tsx` |
 | Stage text (title corner, beats) | `src/panels/stage-layer.tsx`, `src/styles/content-layer.css`, `src/styles/explore-layer.css` (see `docs/features/stages/README.md` § 6a) |
 
