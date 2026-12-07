@@ -36,6 +36,12 @@ if (!pages.includes('VITE_SUPABASE_URL') || !pages.includes('VITE_SUPABASE_ANON_
   errors.push('snapshot step must pass VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY');
 }
 
+// Tracking tags each event with the build channel; without it production reports app_channel "local".
+const buildStep = pages.slice(pages.indexOf('run: pnpm build'));
+for (const name of ['VITE_APP_CHANNEL', 'VITE_COMMIT_SHA']) {
+  if (!buildStep.includes(`${name}:`)) errors.push(`pnpm build step must set ${name}`);
+}
+
 if (!publishSource.includes("event_type: 'publish'")) {
   errors.push("publish Edge Function must dispatch event_type publish");
 }
