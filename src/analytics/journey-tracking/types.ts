@@ -1,6 +1,6 @@
 export interface TrackingSessionPayload {
   id: string
-  anonymous_id: string
+  visitor_id: string
   started_at: string
   landing_path: string
   landing_referrer: string | null

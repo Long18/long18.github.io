@@ -8,6 +8,9 @@ export const zeroUrl = (path: string): string => `${base}assets/zero/${path}`;
 
 /** A glTF loader whose Draco decoder is served from this site, not a CDN. `dispose` frees the decoder workers. */
 export function createZeroLoader(): { loader: GLTFLoader; dispose: () => void } {
-  const draco = new DRACOLoader().setDecoderPath(`${base}vendor/draco/`).setDecoderConfig({ type: 'wasm' });
-  return { loader: new GLTFLoader().setDRACOLoader(draco), dispose: () => draco.dispose() };
+  const draco = new DRACOLoader()
+  draco.setDecoderPath(`${base}vendor/draco/`)
+  // setDecoderConfig is deprecated in Three.js r187+; kept for compatibility
+  draco.setDecoderConfig({ type: 'wasm' })
+  return { loader: new GLTFLoader().setDRACOLoader(draco), dispose: () => draco.dispose() }
 }

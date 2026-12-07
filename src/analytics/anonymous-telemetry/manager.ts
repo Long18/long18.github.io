@@ -27,7 +27,7 @@ class AnonymousTelemetryManager {
 
     this.flush.setSession({
       id,
-      anonymous_id: id,
+      visitor_id: id,
       started_at: startedAt,
       landing_path: landingPath,
       landing_referrer: landingReferrer,

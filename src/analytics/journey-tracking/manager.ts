@@ -41,7 +41,7 @@ class JourneyTrackingManager {
 
     this.flush.setSession({
       id,
-      anonymous_id: anonymousId,
+      visitor_id: anonymousId,
       started_at: startedAt,
       landing_path: landingPath,
       landing_referrer: landingReferrer,

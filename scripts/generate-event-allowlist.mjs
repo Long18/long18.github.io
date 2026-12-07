@@ -5,11 +5,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const eventsPath = join(root, 'src/visit-track/event-allowlist.ts');
+const eventsPath = join(root, 'src/analytics/journey-tracking/allowed-events.ts');
 const source = readFileSync(eventsPath, 'utf8');
 
 const match = source.match(
-  /export const ALLOWED_TRACKING_EVENT_NAMES = (\[[\s\S]*?\]) as const;/,
+  /export const ALLOWED_TRACKING_EVENTS = (\[[\s\S]*?\]) as const/m,
 );
 if (!match) {
   console.error('Could not find ALLOWED_TRACKING_EVENT_NAMES in events.ts');

@@ -1,47 +1,10 @@
+import { ALLOWED_TRACKING_EVENT_NAMES } from './allowlist.ts';
+
 const ALLOWED_ORIGINS = new Set([
   'https://long18.github.io',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
 ]);
-
-export const ALLOWED_TRACKING_EVENT_NAMES = [
-  'session_started',
-  'page_view',
-  'nav_click',
-  'cta_click',
-  'gate_passed',
-  'stage_entered',
-  'stage_completed',
-  'stage_jumped',
-  'menu_opened',
-  'language_switched',
-  'sound_toggled',
-  'plain_offer_opened',
-  'works_layout_changed',
-  'works_filter_applied',
-  'project_quick_look_opened',
-  'project_opened',
-  'project_section_viewed',
-  'project_media_opened',
-  'project_media_played',
-  'project_embed_played',
-  'project_link_clicked',
-  'project_shared',
-  'contact_opened',
-  'contact_submitted',
-  'contact_success',
-  'contact_failed',
-  'auth_signin_started',
-  'auth_signin_success',
-  'auth_signin_failed',
-  'auth_signout',
-  'profile_opened',
-  'error_boundary_caught',
-  'webgl_context_lost',
-  'api_error',
-  'xp_awarded',
-  'level_reached',
-] as const;
 
 const SERVER_ONLY_EVENTS = new Set(['xp_awarded', 'level_reached']);
 
