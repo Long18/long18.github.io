@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { fetchAllRows } from '../../kit/fetch-all-rows';
 import { supabaseClient } from '../../supabase-client';
-import { fetchVisitorIdentities } from '../visitor-identities';
+import { fetchVisitorIdentities, identityEmail, identityName } from '../visitor-identities';
 import { pathSummary } from './journeys-filter-logic';
 import { aggregatePageCounts, parseSessionRows, visitorLabel, type JourneySessionRow } from './journeys-logic';
 import { journeysText as t } from './journeys-text';
@@ -62,10 +62,12 @@ export function useJourneySessions() {
       setRows(
         sessions.map((s) => {
           const own = bySession.get(s.id) ?? [];
+          const who = s.user_id ? identities.get(s.user_id) : undefined;
           return {
             ...s,
-            visitorName: s.user_id ? visitorLabel(identities.get(s.user_id)?.name ?? undefined, s.user_id) : t.anonymousVisitor,
-            avatarUrl: s.user_id ? (identities.get(s.user_id)?.avatarUrl ?? null) : null,
+            visitorName: s.user_id ? visitorLabel(identityName(who) ?? undefined, s.user_id) : t.anonymousVisitor,
+            visitorEmail: identityEmail(who),
+            avatarUrl: who?.avatarUrl ?? null,
             pages: pageCounts.get(s.id) ?? 1,
             path: own.length ? pathSummary(own) : { pages: [s.landing_path], more: 0 },
             visited: [...new Set(own.map((e) => e.page_path))],

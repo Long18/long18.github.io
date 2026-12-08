@@ -23,11 +23,14 @@ export function PlayersTable({ rows, onReset }: PlayersTableProps) {
       id: 'player',
       label: t.player,
       sortable: false,
-      getValue: (row) => row.display_name,
+      getValue: (row) => `${row.display_name} ${row.email ?? ''}`,
       render: (row) => (
         <span className="who who--inline">
           <PersonAvatar name={row.display_name} url={row.avatar_url ?? null} className="avatar avatar--sm" />
-          <b>{row.display_name}</b>
+          <span className="cell-2">
+            <b>{row.display_name}</b>
+            {row.email ? <span className="muted">{row.email}</span> : null}
+          </span>
         </span>
       ),
     },

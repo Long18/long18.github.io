@@ -10,7 +10,8 @@ export type PlayerStatRow = {
   last_seen_at: string;
   projects_read: number;
   projects_tried: number;
-  /** The provider's picture, from `owner_visitor_identities`; absent until it loads. */
+  /** From `owner_visitor_identities`: the email when the name is the provider's, and the picture. */
+  email?: string | null;
   avatar_url?: string | null;
 };
 

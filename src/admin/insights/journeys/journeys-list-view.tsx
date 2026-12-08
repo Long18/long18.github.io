@@ -23,7 +23,7 @@ const columns: TableColumn<JourneySessionRow>[] = [
   {
     id: 'visitor',
     label: t.visitor,
-    getValue: (row) => `${row.visitor_id} ${row.visitorName}`,
+    getValue: (row) => `${row.visitor_id} ${row.visitorName} ${row.visitorEmail ?? ''}`,
     render: (row) => (
       <span className="who who--inline">
         <PersonAvatar
@@ -33,6 +33,7 @@ const columns: TableColumn<JourneySessionRow>[] = [
         />
         <span className="cell-2">
           <b>{row.visitorName}</b>
+          {row.visitorEmail ? <span className="muted">{row.visitorEmail}</span> : null}
           <span className="muted">
             <code title={row.visitor_id}>{shortId(row.visitor_id)}</code> · {row.user_id ? t.signedIn : t.anonymous}
           </span>

@@ -18,7 +18,7 @@ Visitor accounts earn XP from consented journey events. Awards run only on the s
 
 - `award_xp(rule_key, subject_key, user_id, event_id)` — enforces uniqueness, per-project media cap (`cap_xp` on `project_media_opened`), and daily cap; updates profile level via `private.progression_level_for_xp`.
 - `delete_my_account()` — visitor-only; removes profile, awards, tracking rows when those tables exist, then deletes `auth.users`.
-- `owner_visitor_identities(user_ids)` — owner-only (migration `20261208140000`); each account's name and picture from its `auth.users` metadata (`full_name`, `name`, `user_name`; `avatar_url`, `picture`), pictures only from `googleusercontent.com` and `githubusercontent.com` (D71). The admin fetches it through `fetchVisitorIdentities` (`src/admin/insights/visitor-identities.ts`).
+- `owner_visitor_identities(user_ids)` — owner-only (migration `20261208140000`); each account's email, and its name and picture from its `auth.users` metadata (`full_name`, `name`, `user_name`; `avatar_url`, `picture`), pictures only from `googleusercontent.com` and `githubusercontent.com` (D71). The admin fetches it through `fetchVisitorIdentities` (`src/admin/insights/visitor-identities.ts`).
 
 ## 3. Client schemas
 
@@ -107,7 +107,7 @@ One commit each, tests first:
 - Google and GitHub auth providers are owner setup steps; enable with `VITE_VISITOR_AUTH_*` after Auth is configured remotely.
 - Linking anonymous analytics events on sign-in has no SQL RPC in `20261123130000_progression.sql`; analytics owns merge via `track-client-event`.
 - `/me/` was checked in tests only for the deletion path; deleting a real account was not run against a database from the page.
-- An email-link account has no name or picture: the account panel and the admin show its first letter and "Visitor" (D71). The design's "avatar in the gate disc" is not built.
+- An email-link account has no name or picture: the admin shows its email instead of a name, and both the admin and the account panel show its first letter (D71). The design's "avatar in the gate disc" is not built.
 - Do not show `visitor_profile.avatar_url` or a `user_metadata` picture without the host check in `identityFromMetadata` or `owner_visitor_identities`: the visitor can write both, and the owner's browser would load any URL they set (D71).
 - Do not read the visitor's token from the `Authorization` header only in `track-client-event`: the unload beacon cannot set headers and sends it in the body, and without it `auth_signin_success` sent as a page closes is stored as a guest's and the history award never runs (D69).
 - The provider buttons fall back from Google Sans (not bundled: no licence row in `docs/assets/manifest.md`) to Roboto or the UI font; Google's guidelines name Google Sans Medium.

@@ -2,6 +2,7 @@
 import { Fragment } from 'react';
 
 import { PersonAvatar } from '../../../panels/visitor/person-avatar';
+import { identityEmail, identityName } from '../visitor-identities';
 import type { VisitorJourneyPayload } from '../enhanced-types';
 import { formatDateTime, formatRelativeTime } from '../enhanced-data';
 import { shortId } from './journeys-logic';
@@ -20,7 +21,7 @@ export function VisitorJourneySummary({ journey }: VisitorJourneySummaryProps) {
   const lastSeen = a?.lastSeenAt ?? journey.sessions.map((s) => s.lastSeenAt).sort().at(-1) ?? null;
   const events = journey.sessions.reduce((sum, s) => sum + s.eventCount, 0);
   const name =
-    journey.identity?.name?.trim() ||
+    identityName(journey.identity)?.trim() ||
     journey.profile?.displayName?.trim() ||
     (journey.userId ? t.signedIn : t.anonymousVisitor);
   const seen = (iso: string | null) => (iso ? `${formatRelativeTime(iso)} · ${formatDateTime(iso)}` : t.none);
@@ -51,6 +52,7 @@ export function VisitorJourneySummary({ journey }: VisitorJourneySummaryProps) {
         />
         <div>
           <h2>{name}</h2>
+          {identityEmail(journey.identity) ? <p className="muted">{identityEmail(journey.identity)}</p> : null}
           <p className="muted">
             <code title={journey.visitorId}>{shortId(journey.visitorId)}</code> ·{' '}
             {journey.userId ? t.signedIn : t.anonymous}

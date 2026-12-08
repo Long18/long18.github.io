@@ -116,7 +116,7 @@ export type VisitorJourneyPayload = {
   mergedAt: string | null;
   profile: VisitorJourneyProfile | null;
   /** The name and picture the sign-in provider shared, from `owner_visitor_identities`; filled in by the client. */
-  identity?: { name: string | null; avatarUrl: string | null } | null;
+  identity?: { email: string | null; name: string | null; avatarUrl: string | null } | null;
   attribution: VisitorJourneyAttribution | null;
   sessions: VisitorJourneySession[];
   timeline: VisitorJourneyTimelineEvent[];

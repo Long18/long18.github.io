@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { fetchVisitorIdentities } from '../insights/visitor-identities';
+import { fetchVisitorIdentities, identityEmail, identityName } from '../insights/visitor-identities';
 import { ConfirmDialog } from '../kit/confirm-dialog';
 import { supabaseClient } from '../supabase-client';
 import type { PlayerStatRow } from './game-design-logic';
@@ -34,7 +34,12 @@ export function PlayersTab() {
         setRows(
           players.map((p) => {
             const who = identities.get(p.user_id);
-            return { ...p, display_name: who?.name ?? p.display_name, avatar_url: who?.avatarUrl ?? null };
+            return {
+              ...p,
+              display_name: identityName(who) ?? p.display_name,
+              email: identityEmail(who),
+              avatar_url: who?.avatarUrl ?? null,
+            };
           }),
         );
       });

@@ -15,7 +15,8 @@ export type RawSessionRow = {
 
 export type JourneySessionRow = RawSessionRow & {
   visitorName: string;
-  /** The provider's picture for a signed-in visitor (`owner_visitor_identities`). */
+  /** The account email when `visitorName` is the provider's name; the picture (`owner_visitor_identities`). */
+  visitorEmail: string | null;
   avatarUrl: string | null;
   pages: number;
   /** The pages in visit order, shortened for the list. */
@@ -104,7 +105,8 @@ export function filterByVisitor(rows: JourneySessionRow[], visitorId: string | n
   return rows.filter(
     (row) =>
       row.visitor_id.toLowerCase() === needle ||
-      row.visitorName.toLowerCase().includes(needle),
+      row.visitorName.toLowerCase().includes(needle) ||
+      Boolean(row.visitorEmail?.toLowerCase().includes(needle)),
   );
 }
 

@@ -42,6 +42,7 @@ const row = (over: Partial<JourneySessionRow>): JourneySessionRow => ({
   campaign: 'none',
   events: 1,
   visitorName: 'Anonymous visitor',
+  visitorEmail: null,
   avatarUrl: null,
   pages: 1,
   path: { pages: ['/'], more: 0 },

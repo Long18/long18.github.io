@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(5);
+SELECT plan(6);
 
 \set google_id 'dddddddd-dddd-dddd-dddd-dddddddddd01'
 \set forged_id 'dddddddd-dddd-dddd-dddd-dddddddddd02'
@@ -45,6 +45,11 @@ SELECT results_eq(
   $$ SELECT display_name, avatar_url FROM public.owner_visitor_identities(ARRAY['dddddddd-dddd-dddd-dddd-dddddddddd01']::uuid[]) $$,
   $$ VALUES ('Ada Lovelace'::text, 'https://lh3.googleusercontent.com/a/x'::text) $$,
   'owner reads the provider name and picture'
+);
+SELECT is(
+  (SELECT email FROM public.owner_visitor_identities(ARRAY['dddddddd-dddd-dddd-dddd-dddddddddd01']::uuid[])),
+  'google@example.com',
+  'owner reads the email'
 );
 SELECT results_eq(
   $$ SELECT display_name, avatar_url FROM public.owner_visitor_identities(ARRAY['dddddddd-dddd-dddd-dddd-dddddddddd02']::uuid[]) $$,
