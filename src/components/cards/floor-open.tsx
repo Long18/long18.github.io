@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 import { ArrowLeft, ArrowRight, RotateCcw, X, type IconComponent } from 'runeicons-react';
 
 import type { CardItem, CardLabels } from './card-item';
@@ -69,7 +69,8 @@ export function FloorOpen({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const cover = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  // Layout effect: close before React takes the dialog out, so the lifted cursor and consent move back at once.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();

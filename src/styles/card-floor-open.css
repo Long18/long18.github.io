@@ -12,7 +12,7 @@
   overflow: hidden;
   background: transparent;
   color: var(--color-ink);
-  z-index: 1000000; /* above cursor (999999) and consent banner (1000) */
+  z-index: 1000000; /* showModal puts it in the top layer anyway; cursor and consent move inside it (lift-over-modal) */
 }
 
 .floor__veil::backdrop {

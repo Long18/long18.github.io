@@ -31,6 +31,7 @@ The hold pill sends `holdStart` on pointer down, Space or Enter, and `holdEnd` o
 - Do not put the long continue sentence in the visible pill text: it overflows at 500 px.
 - Do not bring back a drawing-only gate: the pill must stay operable by pointer, Space and Enter.
 - Do not hide the whole `.stage-title` on stages 1–4 (`src/styles/zero-title.css`): Shipped's "See all projects" pill goes with it and the experience loses its way to `/projects/`; hide only the title text.
+- Do not try to raise the hand cursor or the consent banner over a modal `<dialog>` with z-index: `showModal()` puts the dialog in the top layer and makes the page inert, so they would sit under it and the banner would not take clicks. `liftOverModal` (`src/lib/lift-over-modal.ts`) moves both roots into the open modal and back; close a modal in a layout effect (`floor-open.tsx`) so they return before React removes it.
 - Do not hold a gate for a fixed time in an e2e test: stage hold lengths live in `src/engine/core/segments.ts` and change; hold until the stage changes (`tests/e2e/scroll-through.spec.ts`).
 
 ## Known gaps
