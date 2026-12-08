@@ -65,6 +65,9 @@ export function editorPreviewPageProps(
       site_text: [],
       explore_map: [],
       explore_map_pins: [],
+      xp_rule: [],
+      xp_level: [],
+      game_setting: [],
     },
     input.locale,
   );

@@ -15,6 +15,7 @@ import {
 
 import { groupProjectPage } from './group-project-page';
 import { resolveI18n } from './resolve-i18n';
+import { resolveProgression } from './resolve-progression';
 import {
   parseTable,
   resolveCategory,
@@ -38,6 +39,9 @@ export type {
   ResolvedExploreMap,
   ResolvedProfile,
   ResolvedProject,
+  ResolvedProgression,
+  ResolvedXpLevel,
+  ResolvedXpRule,
 } from './snapshot-types';
 export type { ResolvedProjectMedia, ResolvedProjectSection } from './group-project-page';
 
@@ -127,5 +131,6 @@ export function buildSnapshot(
     ),
     exploreMap,
     explorePins,
+    progression: resolveProgression(rows, locale),
   };
 }

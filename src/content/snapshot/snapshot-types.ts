@@ -9,6 +9,8 @@ import type {
   ProjectRow,
   SkillRow,
   StageContentRow,
+  XpLevelRow,
+  XpRuleRow,
 } from '../schema';
 
 import type { ResolvedProjectMedia, ResolvedProjectSection } from './group-project-page';
@@ -28,6 +30,9 @@ export type RawContentRows = {
   site_text: unknown[];
   explore_map: unknown[];
   explore_map_pins: unknown[];
+  xp_rule: unknown[];
+  xp_level: unknown[];
+  game_setting: unknown[];
 };
 
 export type ResolvedExploreMapZone = Omit<ExploreMapRow['zones'][number], 'label'> & {
@@ -79,6 +84,16 @@ export type ResolvedProject = Omit<
   hero: ResolvedProjectMedia | null;
 };
 
+export type ResolvedXpRule = Omit<XpRuleRow, 'label' | 'enabled'> & { label: string };
+
+export type ResolvedXpLevel = Omit<XpLevelRow, 'title'> & { title: string };
+
+export type ResolvedProgression = {
+  rules: ResolvedXpRule[];
+  levels: ResolvedXpLevel[];
+  dailyXpCap: number;
+};
+
 export type ContentSnapshot = {
   locale: SnapshotLocale;
   profile: ResolvedProfile;
@@ -91,4 +106,6 @@ export type ContentSnapshot = {
   siteText: Record<string, string>;
   exploreMap: ResolvedExploreMap | null;
   explorePins: ExploreMapPinRow[];
+  /** Null with no `game_setting` row (the admin preview) or in a snapshot written before progression was added. */
+  progression: ResolvedProgression | null;
 };

@@ -23,10 +23,12 @@ Visitor accounts earn XP from consented journey events. Awards run only on the s
 
 Zod row schemas in `src/content/schema/progression-*.ts` for build-time or live reads of rules, levels, settings, profile, and awards.
 
+The build-time snapshot carries `progression` (`resolveProgression` in `src/content/snapshot/resolve-progression.ts`): the enabled rules in `sort` order and the levels in order, with labels and titles in the snapshot's locale, and `daily_xp_cap` from the `default` `game_setting` row. It is `null` with no setting row (the admin preview passes none) and in a generated snapshot older than the field (`pickSnapshot`). Fixture rows: `src/content/snapshot/fixture-progression.ts`. Do not read `enabled` on the client: the snapshot holds enabled rules only, and anon RLS hides the rest anyway.
+
 ## 4. Tests
 
 - pgTAP: `supabase/tests/progression.test.sql` (RLS, cap, uniqueness, delete).
-- Unit: none for the schemas yet.
+- Unit: `tests/content/snapshot-progression.test.ts` (the schemas through the snapshot).
 
 ## 5. Visitor client: removed
 
@@ -59,7 +61,7 @@ Copy for all of it lives in `src/content` (en, vi); rule labels and level titles
 
 ### 6.3 Data flow
 
-- The build-time snapshot carries the enabled `xp_rule` rows, `xp_level` and the daily cap, so the pill renders at first paint with no Supabase call.
+- The build-time snapshot carries the enabled `xp_rule` rows, `xp_level` and the daily cap (§ 3, built), so the pill renders at first paint with no Supabase call.
 - Guest XP is a pure function of the rules and the events already sent through `trackEvent` (rule, subject, `counted`, `cap_xp`, the daily cap), unit-tested against the same cases as `supabase/tests/progression.test.sql`. It is kept in `localStorage` only under Experience consent; otherwise it lasts for the visit.
 - Keeping XP is server work: on `auth_signin_success`, `track-client-event` sets `user_id` on the sessions of that `visitor_id` and runs their recorded events through `award_xp`. The client never sends XP; `xp_award` uniqueness stops double counting.
 - After sign-in, every tracked event that matches a rule calls `award_xp`; the function answers with the awards, and the toast shows those. The pill then reads `visitor_profile.xp_total`.
@@ -69,7 +71,7 @@ Copy for all of it lives in `src/content` (en, vi); rule labels and level titles
 
 One commit each, tests first:
 
-1. Snapshot: rules and levels.
+1. Snapshot: rules and levels. Built.
 2. Guest XP module, the real pill and the toast (experience and `PlainHud`).
 3. `track-client-event`: award on events, link sessions on sign-in (handler tests, pgTAP).
 4. Visitor client, sign-in sheet, `/sign-in/`.

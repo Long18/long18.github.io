@@ -2,6 +2,7 @@ import { defaultExploreMapRow } from '../explore-map-defaults';
 import { explorePinUvFromIndex } from '../explore-map-pin-layout';
 
 import type { RawContentRows } from './build-snapshot';
+import { fixtureProgressionRows } from './fixture-progression';
 import { fixtureProjectPageRows } from './fixture-project-page';
 import { stageSiteText } from './fixture-stage-text';
 import { versionSiteText } from './fixture-version-text';
@@ -156,4 +157,5 @@ export const snapshotFixture: RawContentRows = {
       zone_id: null,
     },
   ],
+  ...fixtureProgressionRows,
 };

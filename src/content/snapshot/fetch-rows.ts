@@ -18,6 +18,9 @@ const CONTENT_TABLES = [
   'site_text',
   'explore_map',
   'explore_map_pins',
+  'xp_rule',
+  'xp_level',
+  'game_setting',
 ] as const;
 
 const OPTIONAL_TABLES: ReadonlySet<string> = new Set(['explore_map', 'explore_map_pins']);
@@ -41,6 +44,9 @@ export async function fetchRows(
     site_text: [],
     explore_map: [],
     explore_map_pins: [],
+    xp_rule: [],
+    xp_level: [],
+    game_setting: [],
   };
 
   for (const table of CONTENT_TABLES) {
