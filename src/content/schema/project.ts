@@ -21,7 +21,8 @@ export const projectMetricsSchema = z.object({
 
 export const projectLinksSchema = z.object({
   store: z.string().nullable(),
-  appStore: z.string().nullable(),
+  /** Rows saved before the App Store link existed have no key. */
+  appStore: z.string().nullable().default(null),
   site: z.string().nullable(),
   source: z.string().nullable(),
   video: z.string().nullable(),
