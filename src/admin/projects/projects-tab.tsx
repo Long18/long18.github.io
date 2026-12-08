@@ -13,6 +13,7 @@ import {
   sortBySortField,
 } from './projects-helpers';
 import { ProjectsListView } from './projects-list-view';
+import { SkeletonTable } from '../kit/skeleton-table';
 import { projectsText } from './projects-text';
 
 export function ProjectsTab() {
@@ -62,7 +63,7 @@ export function ProjectsTab() {
   const movedCount = countMovedRows(baseOrder, order);
 
   if (projectsQuery.query.isLoading || categoriesQuery.query.isLoading) {
-    return <p className="muted">{projectsText.loading}</p>;
+    return <SkeletonTable label={projectsText.loading} columns={5} rows={6} />;
   }
   if (projectsQuery.query.isError || categoriesQuery.query.isError) {
     return <p className="note" role="alert">{projectsText.loadError}</p>;

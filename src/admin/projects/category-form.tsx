@@ -9,6 +9,7 @@ import { useZodForm } from '../kit/use-zod-form';
 
 import { projectCountByCategory } from './projects-helpers';
 import { CategoryFormView } from './category-form-view';
+import { SkeletonForm } from '../kit/skeleton-form';
 import { projectsText } from './projects-text';
 
 type CategoryFormProps = {
@@ -64,7 +65,7 @@ export function CategoryForm({ categoryId, projects, onDeleted }: CategoryFormPr
   };
 
   if (!draft) {
-    return <p className="muted">{projectsText.loading}</p>;
+    return <SkeletonForm label={projectsText.loading} fields={2} />;
   }
 
   return (

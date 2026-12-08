@@ -10,6 +10,7 @@ import { CategoriesListView } from './categories-list-view';
 import { CategoryCreateForm } from './category-create-form';
 import { CategoryForm } from './category-form';
 import { RecordDialog } from '../kit/record-dialog';
+import { SkeletonTable } from '../kit/skeleton-table';
 import { projectsText } from './projects-text';
 
 export function CategoriesTab() {
@@ -49,7 +50,7 @@ export function CategoriesTab() {
   );
 
   if (categoriesQuery.query.isLoading) {
-    return <p className="muted">{projectsText.loading}</p>;
+    return <SkeletonTable label={projectsText.loading} columns={3} rows={4} />;
   }
   if (categoriesQuery.query.isError) {
     return <p className="note" role="alert">{projectsText.loadError}</p>;

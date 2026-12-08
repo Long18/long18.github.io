@@ -6,6 +6,7 @@ import { useProjectPageDraft } from '../sections/use-project-page-draft';
 import type { PageRowsDraft } from '../sections/page-rows-save';
 import { ProjectFormMediaSlot, type SlotMediaState } from './project-form-media-slot';
 import { projectMediaLabels } from './project-media-labels';
+import { SkeletonForm } from '../kit/skeleton-form';
 import { projectsText } from './projects-text';
 
 export type ProjectFormPagePanelProps = {
@@ -63,7 +64,7 @@ export function ProjectFormPagePanel({
         </div>
       </section>
       {pageLoading ? (
-        <p className="muted">{projectsText.loading}</p>
+        <SkeletonForm label={projectsText.loading} fields={2} />
       ) : (
         <SectionsEditor
           projectId={projectId}

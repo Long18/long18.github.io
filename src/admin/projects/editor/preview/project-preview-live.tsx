@@ -15,6 +15,7 @@ import type { PageRowsDraft } from '../../../sections/page-rows-save';
 import type { SlotMediaState } from '../../project-form-media-slot';
 import { editorPreviewPageProps, type PreviewMode } from './draft-page-props';
 import type { PreviewLocale } from './preview-text';
+import { SkeletonChart } from '../../../kit/skeleton-chart';
 import { previewText } from './preview-text';
 import { useDebouncedValue } from './use-debounced-value';
 
@@ -98,7 +99,7 @@ export function ProjectPreviewLive({
   }, [debounced]);
 
   if (profileQuery.query.isLoading || projectsQuery.query.isLoading) {
-    return <p className="muted preview-loading">{previewText.loading}</p>;
+    return <SkeletonChart label={previewText.loading} />;
   }
 
   if (!rendered) {

@@ -6,6 +6,9 @@ import type { EditedSinceRow } from './edited-since';
 import { OverviewCountsView } from './overview-counts-view';
 import type { OverviewCounts } from './overview-counts';
 import { PublishSiteView } from './publish-site-view';
+import { SkeletonRegion } from '../../components/ui/skeleton-region';
+import { SkeletonStats } from '../kit/skeleton-stats';
+import { SkeletonTable } from '../kit/skeleton-table';
 import { overviewText } from './overview-text';
 import type { ExtendedPublishUiState, GitHubJob, GitHubStep } from './use-publish-site';
 
@@ -41,7 +44,12 @@ export function OverviewContentView({
   getStepDuration,
 }: OverviewContentViewProps) {
   if (loading) {
-    return <p className="muted">{overviewText.loading}</p>;
+    return (
+      <SkeletonRegion label={overviewText.loading}>
+        <SkeletonStats />
+        <SkeletonTable columns={4} rows={5} />
+      </SkeletonRegion>
+    );
   }
   if (error) {
     return (

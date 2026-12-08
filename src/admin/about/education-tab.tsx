@@ -10,6 +10,7 @@ import { setValueAtPath, zodErrorsByPath } from '../kit/zod-form-errors';
 
 import { RecordDialog } from '../kit/record-dialog';
 import { aboutText } from './about-text';
+import { SkeletonForm } from '../kit/skeleton-form';
 import { EducationFormView } from './education-form-view';
 import { EducationListView } from './education-list-view';
 
@@ -58,7 +59,7 @@ export function EducationTab() {
   };
 
   if (query.isLoading) {
-    return <p className="muted">{aboutText.profileLoading}</p>;
+    return <SkeletonForm label={aboutText.profileLoading} fields={4} />;
   }
   if (query.isError) {
     return (

@@ -5,6 +5,7 @@ import { fetchRetentionInsights, formatMetricValue } from '../enhanced-data';
 
 import { StatCard } from '../board/stat-card';
 import { formatCohortDate, retentionCellText, retentionSummary, retentionTint, week1Series } from './retention-logic';
+import { SkeletonChart } from '../../kit/skeleton-chart';
 import { retentionText as t } from './retention-text';
 import { RetentionTrendCard } from './retention-trend-card';
 import './retention-view.css';
@@ -35,7 +36,7 @@ export function RetentionView({ from, to, cohortSizeDays = 7, maxPeriods = 8 }: 
   if (state.status === 'loading') {
     return (
       <section role="tabpanel">
-        <p className="muted">{t.loading}</p>
+        <SkeletonChart label={t.loading} />
       </section>
     );
   }

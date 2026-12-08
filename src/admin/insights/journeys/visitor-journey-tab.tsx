@@ -5,6 +5,7 @@ import type { VisitorJourneyPayload } from '../enhanced-types';
 import { fetchVisitorJourney } from '../enhanced-data';
 import { VisitorJourneySessions } from './visitor-journey-sessions';
 import { VisitorJourneySummary } from './visitor-journey-summary';
+import { SkeletonTable } from '../../kit/skeleton-table';
 import { VisitorStory } from './visitor-story';
 import { visitorJourneyText as t } from './visitor-journey-text';
 import './journeys-kv.css';
@@ -43,13 +44,17 @@ export function VisitorJourneyTab() {
   );
 
   if (!visitorId || error || !journey) {
-    const message = !visitorId ? t.noVisitor : error ? t.error : t.loading;
+    const message = !visitorId ? t.noVisitor : t.error;
     return (
       <section role="tabpanel" className="vj">
         <div className="panel-toolbar">{back}</div>
-        <p className="muted" role={error ? 'alert' : undefined}>
-          {message}
-        </p>
+        {!visitorId || error ? (
+          <p className="muted" role={error ? 'alert' : undefined}>
+            {message}
+          </p>
+        ) : (
+          <SkeletonTable label={t.loading} columns={3} rows={5} />
+        )}
         {error ? (
           <div className="adm-actions">
             <button className="btn btn--sm" type="button" onClick={reload}>

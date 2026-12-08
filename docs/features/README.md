@@ -17,6 +17,7 @@ One folder per product feature. Each starts with a short `README.md` and grows f
 | [content/](content/README.md) | Schemas, snapshot, migration |
 | [projects/](projects/README.md) | Works index and project pages |
 | [admin/](admin/README.md) | Refine admin |
+| [skeleton/](skeleton/README.md) | Placeholders for every view that waits on data |
 | [i18n/](i18n/README.md) | English and Vietnamese |
 | [fallback-mode/](fallback-mode/README.md) | Plain mode |
 | [version-archive/](version-archive/README.md) | Earlier generations under `public/archive/` |

@@ -18,6 +18,7 @@ import { clearPendingMediaRefs, projectRowDirty } from './project-form-editing';
 import { useProjectMetricsBind } from './project-form-metrics-bind';
 import { useProjectFormSave } from './project-form-save-hook';
 import { useProjectPreviewDraftState } from './editor/preview/use-project-preview-draft-state';
+import { SkeletonForm } from '../kit/skeleton-form';
 import { projectsText } from './projects-text';
 
 type ProjectFormProps = {
@@ -144,7 +145,7 @@ export function ProjectForm({ projectId, categories, backHref, metaLine, onDelet
   };
 
   if (!draft) {
-    return <p className="muted">{projectsText.loading}</p>;
+    return <SkeletonForm label={projectsText.loading} fields={8} />;
   }
   return (
     <>

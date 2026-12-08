@@ -14,6 +14,7 @@ import {
   type JourneySessionRow,
   type StepEvent,
 } from './journeys-logic';
+import { SkeletonTable } from '../../kit/skeleton-table';
 import { journeysText as t } from './journeys-text';
 import './journeys-kv.css';
 
@@ -105,7 +106,7 @@ export function JourneysDetailView({ session, onIgnoredChange, onDeleted }: Jour
       ) : null}
 
       <h3 className="kv-heading">{t.stepsTitle}</h3>
-      {steps === null ? <p className="muted">{t.loadingSteps}</p> : null}
+      {steps === null ? <SkeletonTable label={t.loadingSteps} columns={3} rows={4} /> : null}
       {steps?.length === 0 ? <p className="muted">{t.noSteps}</p> : null}
       {steps && steps.length > 0 ? <JourneysStepsTable steps={steps} /> : null}
 

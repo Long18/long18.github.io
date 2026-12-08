@@ -9,6 +9,7 @@ import { supabaseClient } from '../../supabase-client';
 import { VisitorsActivityView } from './visitors-activity-view';
 import type { PeriodDays } from './visitors-ranges';
 import { VisitorsTrendsView } from './visitors-trends-view';
+import { SkeletonChart } from '../../kit/skeleton-chart';
 import { useVisitorsData } from './use-visitors-data';
 import { visitorsText } from './visitors-text';
 
@@ -37,7 +38,7 @@ export function VisitorsView() {
           {visitorsText.loadError}
         </p>
       ) : loading || !data ? (
-        <p className="muted">{visitorsText.loading}</p>
+        <SkeletonChart label={visitorsText.loading} />
       ) : (
         <>
           {data.period !== period ? (

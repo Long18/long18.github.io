@@ -11,6 +11,9 @@ import { fetchTrafficDaily, type TrafficFilters } from './traffic-daily-data';
 import type { TrafficDaily } from './traffic-daily-logic';
 import { TrafficDailyCard } from './traffic-daily-card';
 import { TrafficMetricsView } from './traffic-metrics-view';
+import { SkeletonRegion } from '../../../components/ui/skeleton-region';
+import { SkeletonChart } from '../../kit/skeleton-chart';
+import { SkeletonStats } from '../../kit/skeleton-stats';
 import { trafficText } from './traffic-text';
 import { TrafficToolbar } from './traffic-toolbar';
 
@@ -88,7 +91,12 @@ export function TrafficEnhancedTab({ range, onRange }: TrafficEnhancedTabProps) 
           onRefresh={refresh}
         />
       </div>
-      {loading || (data && data.key !== key) ? (
+      {loading ? (
+        <SkeletonRegion label={insightsText.loading}>
+          <SkeletonStats />
+          <SkeletonChart />
+        </SkeletonRegion>
+      ) : data && data.key !== key ? (
         <p className="muted board-note" role="status">
           {insightsText.loading}
         </p>

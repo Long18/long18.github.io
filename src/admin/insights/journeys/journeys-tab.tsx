@@ -8,6 +8,7 @@ import { filterSessions, NO_FILTERS, optionValues, type JourneyFilters } from '.
 import { JourneysFilters } from './journeys-filters';
 import { JourneysListView } from './journeys-list-view';
 import { filterByVisitor } from './journeys-logic';
+import { SkeletonTable } from '../../kit/skeleton-table';
 import { journeysText as t } from './journeys-text';
 import { useJourneySessions } from './use-journey-sessions';
 
@@ -39,7 +40,7 @@ export function JourneysTab() {
   if (rows === null && !error) {
     return (
       <section role="tabpanel">
-        <p className="muted">{t.loading}</p>
+        <SkeletonTable label={t.loading} columns={5} rows={6} />
       </section>
     );
   }

@@ -2,6 +2,7 @@ import { useList } from '@refinedev/core';
 
 import type { AdminResourceName } from './admin-resources';
 import { adminText } from './admin-text';
+import { SkeletonTable } from './kit/skeleton-table';
 
 type ResourceListPageProps = {
   resource: AdminResourceName;
@@ -11,7 +12,7 @@ export function ResourceListPage({ resource }: ResourceListPageProps) {
   const { query } = useList({ resource });
 
   if (query.isLoading) {
-    return <p className="text-sm text-zinc-400">{adminText.listLoading}</p>;
+    return <SkeletonTable label={adminText.listLoading} columns={4} rows={6} />;
   }
 
   if (query.isError) {

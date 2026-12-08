@@ -6,6 +6,7 @@ import { fetchLiveLog, getEventDisplayName } from '../enhanced-data';
 
 import { EventDetailPanel } from './event-detail-panel';
 import { LiveLogTable } from './live-log-table';
+import { SkeletonTable } from '../../kit/skeleton-table';
 import { liveLogText as t } from './live-log-text';
 import { LiveLogToolbar } from './live-log-toolbar';
 import './live-log-view.css';
@@ -99,7 +100,7 @@ export function LiveLogView({ autoRefresh = false, refreshIntervalMs = 5000, fil
         </p>
       ) : null}
       {events === null && !error ? (
-        <p className="muted">{t.loading}</p>
+        <SkeletonTable label={t.loading} columns={4} rows={6} />
       ) : (
         <ListDetailLayout
           detailTitle={selected ? getEventDisplayName(selected.eventName) : t.detailTitle}

@@ -5,6 +5,7 @@ import { PanelToolbar } from '../projects/panel-toolbar';
 import { useZodForm } from '../kit/use-zod-form';
 
 import { aboutText } from './about-text';
+import { SkeletonForm } from '../kit/skeleton-form';
 import { ProfileFormView } from './profile-form-view';
 
 export function ProfileTab() {
@@ -20,7 +21,7 @@ export function ProfileTab() {
   });
 
   if (query.isLoading) {
-    return <p className="muted">{aboutText.profileLoading}</p>;
+    return <SkeletonForm label={aboutText.profileLoading} fields={6} />;
   }
   if (query.isError) {
     return (

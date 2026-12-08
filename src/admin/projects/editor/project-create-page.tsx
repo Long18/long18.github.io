@@ -6,6 +6,7 @@ import type { CategoryRow, ProjectRow } from '../../../content/schema';
 
 import { ProjectCreateForm } from '../project-create-form';
 import { sortBySortField } from '../projects-helpers';
+import { SkeletonForm } from '../../kit/skeleton-form';
 import { projectsText } from '../projects-text';
 
 export function ProjectCreatePage() {
@@ -24,7 +25,7 @@ export function ProjectCreatePage() {
   const nextSort = (allProjects.at(-1)?.sort ?? 0) + 1;
 
   if (projectsQuery.query.isLoading || categoriesQuery.query.isLoading) {
-    return <p className="muted">{projectsText.loading}</p>;
+    return <SkeletonForm label={projectsText.loading} fields={8} />;
   }
 
   return (

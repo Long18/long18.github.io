@@ -5,6 +5,7 @@ import { DEFAULT_FUNNEL_STEPS, fetchFunnelInsights, formatMetricValue } from '..
 
 import { StatCard } from '../board/stat-card';
 import { funnelRows, funnelSummary } from './funnel-logic';
+import { SkeletonChart } from '../../kit/skeleton-chart';
 import { funnelText as t } from './funnel-text';
 // The step bars reuse the rank bar.
 import '../board/board-lists.css';
@@ -34,7 +35,7 @@ export function FunnelView({ from, to, steps = DEFAULT_FUNNEL_STEPS }: FunnelVie
   if (state.status === 'loading') {
     return (
       <section role="tabpanel">
-        <p className="muted">{t.loading}</p>
+        <SkeletonChart label={t.loading} />
       </section>
     );
   }

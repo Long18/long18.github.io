@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ConfirmDialog } from '../kit/confirm-dialog';
 import { supabaseClient } from '../supabase-client';
 import type { PlayerStatRow } from './game-design-logic';
+import { SkeletonTable } from '../kit/skeleton-table';
 import { gameDesignText } from './game-design-text';
 import { PlayersTable } from './players-table';
 
@@ -51,7 +52,7 @@ export function PlayersTab() {
   };
 
   if (error) return <p className="muted" role="alert">{t.loadError}</p>;
-  if (!rows) return <p className="muted">{t.loading}</p>;
+  if (!rows) return <SkeletonTable label={t.loading} columns={5} rows={6} />;
 
   return (
     <>

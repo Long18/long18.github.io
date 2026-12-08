@@ -8,6 +8,9 @@ import { deltaOf } from '../board/board-logic';
 import { RankCard } from '../board/rank-card';
 import { StatCard } from '../board/stat-card';
 import { formatMetricValue } from '../insights-helpers';
+import { SkeletonRegion } from '../../../components/ui/skeleton-region';
+import { SkeletonChart } from '../../kit/skeleton-chart';
+import { SkeletonStats } from '../../kit/skeleton-stats';
 import { HealthSilentView } from './health-silent-view';
 import { healthText as t } from './health-text';
 
@@ -43,7 +46,10 @@ export function HealthTab() {
   if (loading) {
     return (
       <section role="tabpanel">
-        <p className="muted">{t.loading}</p>
+        <SkeletonRegion label={t.loading}>
+          <SkeletonStats />
+          <SkeletonChart />
+        </SkeletonRegion>
       </section>
     );
   }

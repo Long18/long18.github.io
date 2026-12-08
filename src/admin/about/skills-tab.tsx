@@ -12,6 +12,7 @@ import { RecordDialog } from '../kit/record-dialog';
 import { adjacentSortSwap, nextSortValue, sortOrderPatches } from './about-sort';
 import { filterSkillsByGroup, type SkillGroupFilter } from './skill-group-filter';
 import { aboutText } from './about-text';
+import { SkeletonForm } from '../kit/skeleton-form';
 import { SkillsFormView } from './skills-form-view';
 import { SkillsListView } from './skills-list-view';
 
@@ -85,7 +86,7 @@ export function SkillsTab() {
   };
 
   if (query.isLoading) {
-    return <p className="muted">{aboutText.profileLoading}</p>;
+    return <SkeletonForm label={aboutText.profileLoading} fields={4} />;
   }
   if (query.isError) {
     return (

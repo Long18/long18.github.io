@@ -8,6 +8,7 @@ import { nextRuleSort, sortPatches, swapRuleSort } from './game-design-logic';
 import { gameDesignText } from './game-design-text';
 import { XpRuleCreateView } from './xp-rule-create-view';
 import { XpRuleForm } from './xp-rule-form';
+import { SkeletonForm } from '../kit/skeleton-form';
 import { XpRulesList } from './xp-rules-list';
 import { XpRulesToolbar } from './xp-rules-toolbar';
 
@@ -25,7 +26,7 @@ export function XpRulesTab() {
   const t = gameDesignText;
 
   if (rules.query.isLoading || setting.query.isLoading) {
-    return <p className="muted">{t.loading}</p>;
+    return <SkeletonForm label={t.loading} fields={3} />;
   }
   if (rules.query.isError || setting.query.isError) {
     return (

@@ -6,6 +6,7 @@ import type { CategoryRow, ProjectRow } from '../../../content/schema';
 
 import { categoryLabel, featuredRankByProject, sortBySortField } from '../projects-helpers';
 import { ProjectForm } from '../project-form';
+import { SkeletonForm } from '../../kit/skeleton-form';
 import { projectsText } from '../projects-text';
 
 import { formatProjectEditorMeta } from './project-editor-meta';
@@ -37,7 +38,7 @@ export function ProjectEditorPage() {
   }
 
   if (projectsQuery.query.isLoading || categoriesQuery.query.isLoading) {
-    return <p className="muted">{projectsText.loading}</p>;
+    return <SkeletonForm label={projectsText.loading} fields={8} />;
   }
 
   const draft = projects.find((p) => p.id === id);

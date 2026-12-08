@@ -27,6 +27,7 @@ import { ProjectCreatePage } from './projects/editor/project-create-page';
 import { ProjectEditorPage } from './projects/editor/project-editor-page';
 import { ProjectsSection } from './projects/projects-section';
 import { StorySection } from './story/story-section';
+import { SkeletonStats } from './kit/skeleton-stats';
 import { supabaseClient } from './supabase-client';
 
 const queryClient = new QueryClient();
@@ -74,9 +75,9 @@ export default function AdminApp() {
               <Authenticated
                 key="admin-shell"
                 loading={
-                  <p className="px-4 py-8 text-sm text-zinc-400">
-                    {adminText.ownerSessionLoading}
-                  </p>
+                  <div className="admin-root px-4 py-8">
+                    <SkeletonStats label={adminText.ownerSessionLoading} />
+                  </div>
                 }
               >
                 <AdminLayout />

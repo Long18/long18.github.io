@@ -11,6 +11,7 @@ import { setValueAtPath, zodErrorsByPath } from '../kit/zod-form-errors';
 import { RecordDialog } from '../kit/record-dialog';
 import { adjacentSortSwap, nextSortValue, sortOrderPatches } from './about-sort';
 import { aboutText } from './about-text';
+import { SkeletonForm } from '../kit/skeleton-form';
 import { ExperienceFormView } from './experience-form-view';
 import { ExperienceListView } from './experience-list-view';
 
@@ -87,7 +88,7 @@ export function ExperienceTab() {
   };
 
   if (query.isLoading) {
-    return <p className="muted">{aboutText.profileLoading}</p>;
+    return <SkeletonForm label={aboutText.profileLoading} fields={4} />;
   }
   if (query.isError) {
     return (
