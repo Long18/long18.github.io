@@ -1,0 +1,59 @@
+/* Visitor story: visits as cards, steps as a vertical rail; project and link steps carry the accent. */
+.admin-root .vs-visit {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.admin-root .vs-visit__title {
+  margin: 0;
+  font-size: var(--text-body);
+}
+
+.admin-root .vs-visit__who {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+}
+
+.admin-root .vs-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--color-line);
+}
+
+.admin-root .vs-step {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-1) 0 var(--space-1) var(--space-2);
+  font-size: var(--text-body-sm);
+}
+
+.admin-root .vs-step__time,
+.admin-root .vs-step__dwell {
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .vs-step--project,
+.admin-root .vs-step--link {
+  box-shadow: inset 2px 0 0 var(--color-accent);
+  margin-left: -2px;
+  font-weight: 600;
+}
+
+.admin-root .vs-step--left {
+  color: var(--color-ink-muted);
+}
+
+.admin-root .vs-step__body summary {
+  cursor: pointer;
+}
+
+.admin-root .vs-step__body pre {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-caption);
+  font-weight: 400;
+}

@@ -1,12 +1,12 @@
-/** Visitor timeline (`?tab=journey&visitor=`): summary, attribution, canvas timeline and sessions. */
+/** Visitor timeline (`?tab=journey&visitor=`): summary, attribution, the story of each visit and sessions. */
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { VisitorJourneyPayload } from '../enhanced-types';
 import { fetchVisitorJourney } from '../enhanced-data';
 import { shortId } from './journeys-logic';
-import { VisitorJourneyCanvas } from './visitor-journey-canvas';
 import { VisitorJourneySessions } from './visitor-journey-sessions';
 import { VisitorJourneySummary } from './visitor-journey-summary';
+import { VisitorStory } from './visitor-story';
 import { visitorJourneyText as t } from './visitor-journey-text';
 import './journeys-kv.css';
 import './visitor-journey-tab.css';
@@ -78,7 +78,7 @@ export function VisitorJourneyTab() {
         </button>
       </div>
       <VisitorJourneySummary journey={journey} />
-      <VisitorJourneyCanvas journey={journey} />
+      <VisitorStory journey={journey} />
       <VisitorJourneySessions sessions={journey.sessions} />
     </section>
   );

@@ -77,6 +77,13 @@ export type VisitorJourneySession = {
   entryLink: string;
   deviceType: string | null;
   locale: string | null;
+  country: string | null;
+  city: string | null;
+  networkOrg: string | null;
+  browser: string | null;
+  os: string | null;
+  viewport: string | null;
+  timezone: string | null;
   eventCount: number;
 };
 
