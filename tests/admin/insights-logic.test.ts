@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  defaultTrafficFilters,
   insightsRangeDates,
   parseInsightsRange,
   parseInsightsTab,
   rankBarWidth,
-  trafficRpcParams,
   topCampaignKey,
 } from '../../src/admin/insights/insights-helpers';
 
@@ -28,22 +26,6 @@ describe('rankBarWidth', () => {
   });
   it('returns 0% when there is no max', () => {
     expect(rankBarWidth(10, 0)).toBe('0%');
-  });
-});
-
-describe('trafficRpcParams', () => {
-  it('maps filters to RPC args', () => {
-    const filters = { ...defaultTrafficFilters(), source: 'github', campaign: 'launch_v4' };
-    const args = trafficRpcParams(filters);
-    expect(args.p_source).toBe('github');
-    expect(args.p_campaign).toBe('launch_v4');
-    expect(args.p_medium).toBeNull();
-    expect(new Date(args.p_to).getTime()).toBeGreaterThan(new Date(args.p_from).getTime());
-  });
-  it('sends null when all sources and campaigns', () => {
-    const args = trafficRpcParams(defaultTrafficFilters());
-    expect(args.p_source).toBeNull();
-    expect(args.p_campaign).toBeNull();
   });
 });
 

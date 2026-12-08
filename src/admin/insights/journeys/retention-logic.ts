@@ -1,4 +1,4 @@
-import type { RetentionPeriod } from '../enhanced-types';
+import type { RetentionCohort, RetentionPeriod } from '../enhanced-types';
 
 /** Highest accent share a cell gets, so the ink stays readable on the tint. */
 const MAX_TINT = 60;
@@ -19,4 +19,25 @@ export function retentionTint(rate: number, maxRate: number): string {
 /** Cohort start as a short calendar date, e.g. "Nov 8". */
 export function formatCohortDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+/** Head numbers: cohorts, their visitors, and the share back in week 1 among cohorts whose week 1 has ended. */
+export function retentionSummary(
+  cohorts: RetentionCohort[],
+  now: Date,
+): { cohorts: number; visitors: number; week1: number | null } {
+  let base = 0;
+  let back = 0;
+  for (const cohort of cohorts) {
+    const week1 = cohort.periods.find((p) => p.period === 1);
+    // A week 1 still under way has not had its full week to bring people back.
+    if (!week1 || new Date(week1.periodEnd).getTime() > now.getTime()) continue;
+    base += cohort.cohortSize;
+    back += week1.retained;
+  }
+  return {
+    cohorts: cohorts.length,
+    visitors: cohorts.reduce((sum, c) => sum + c.cohortSize, 0),
+    week1: base > 0 ? (back / base) * 100 : null,
+  };
 }

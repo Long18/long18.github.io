@@ -1,4 +1,6 @@
 /** Display formatters for the enhanced insights views. */
+import type { EnhancedTrafficPayload } from './enhanced-types';
+
 /**
  * Format date for display
  */
@@ -62,4 +64,9 @@ export function camelizeKeys<T>(value: unknown): T {
     out[camel] = key === 'properties' ? inner : camelizeKeys(inner);
   }
   return out as T;
+}
+
+/** The traffic RPC returns null rates for a range with no sessions; the views read them as numbers. */
+export function withTrafficDefaults(data: EnhancedTrafficPayload): EnhancedTrafficPayload {
+  return { ...data, bounceRate: data.bounceRate ?? 0, avgSessionDurationSec: data.avgSessionDurationSec ?? 0 };
 }

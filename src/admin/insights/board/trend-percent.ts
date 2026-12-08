@@ -15,8 +15,3 @@ export function trendPercent(current: number, previous: number): { text: string;
   const sign = rounded > 0 ? '+' : '';
   return { text: `${sign}${rounded}%`, tone: rounded > 0 ? 'up' : 'down' };
 }
-
-export function trendClassName(tone: TrendTone): string {
-  if (tone === 'down') return 'trend trend--down';
-  return 'trend trend--up';
-}

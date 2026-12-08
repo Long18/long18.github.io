@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { previousWindow, rangeWindow, type PeriodDays, toIso } from './visitors-ranges';
+import { dayWindow, previousDayWindow } from '../../insights/insights-helpers';
+import { fetchAllRows } from './fetch-all-rows';
+import { type PeriodDays, toIso } from './visitors-ranges';
 import { buildMetricCards } from './visitors-metrics';
 import { buildActivityRows, parseInsightsSessions } from './visitors-sessions';
 import { dailyVisits, topProjectOpens, weeklySignups } from './visitors-series';
@@ -13,7 +15,13 @@ export type VisitorsData = {
   visits: number[];
   signups: number[];
   topProjects: { key: string; value: number }[];
+  /** Every project open in the period, not only the projects listed. */
+  projectOpens: number;
   activity: ReturnType<typeof buildActivityRows>;
+  /** First day of the period, for the chart's axis. */
+  from: Date;
+  /** The period these numbers count; labels read it, not the control, while a new period loads. */
+  period: PeriodDays;
 };
 
 export function useVisitorsData(client: SupabaseClient | null) {
@@ -27,85 +35,92 @@ export function useVisitorsData(client: SupabaseClient | null) {
 
     const load = async () => {
       const now = new Date();
-      const fetchDays = Math.max(period, 14);
-      const chartFrom = rangeWindow(fetchDays, now).from;
-      const chartTo = rangeWindow(fetchDays, now).to;
+      // Two periods: the chosen one and the one before it, for the cards' change.
+      const current = dayWindow(period, now);
+      const from = toIso(previousDayWindow(period, now).from);
+      const to = toIso(now);
       const [sessionsRpc, sessionRows, eventRows, profiles, xpRows, projects] = await Promise.all([
         client.rpc('owner_insights_sessions', { p_limit: 80 }),
-        client
-          .from('user_tracking_sessions')
-          .select('started_at, visitor_id')
-          .gte('started_at', toIso(chartFrom))
-          .lt('started_at', toIso(chartTo)),
-        client
-          .from('user_tracking_events')
-          .select('event_name, occurred_at, page_path')
-          .gte('occurred_at', toIso(chartFrom))
-          .lt('occurred_at', toIso(chartTo)),
-        client.from('visitor_profile').select('user_id, display_name, last_seen_at'),
-        client.from('xp_award').select('xp, awarded_at'),
+        fetchAllRows<{ started_at: string; visitor_id: string; user_id: string | null }>((a, b) =>
+          client
+            .from('user_tracking_sessions')
+            .select('started_at, visitor_id, user_id')
+            .gte('started_at', from)
+            .lt('started_at', to)
+            .order('started_at')
+            .order('id')
+            .range(a, b),
+        ),
+        fetchAllRows<{ event_name: string; occurred_at: string; page_path: string }>((a, b) =>
+          client
+            .from('user_tracking_events')
+            .select('event_name, occurred_at, page_path')
+            .in('event_name', ['project_opened', 'auth_signin_success'])
+            .gte('occurred_at', from)
+            .lt('occurred_at', to)
+            .order('occurred_at')
+            .order('id')
+            .range(a, b),
+        ),
+        fetchAllRows<{ user_id: string; display_name: string | null }>((a, b) =>
+          client.from('visitor_profile').select('user_id, display_name').order('user_id').range(a, b),
+        ),
+        fetchAllRows<{ xp: number; awarded_at: string }>((a, b) =>
+          client
+            .from('xp_award')
+            .select('xp, awarded_at')
+            .gte('awarded_at', from)
+            .lt('awarded_at', to)
+            .order('awarded_at')
+            .order('id')
+            .range(a, b),
+        ),
         client.from('project').select('slug, title'),
       ]);
 
       if (cancelled) return;
-      if (
-        sessionsRpc.error ||
-        sessionRows.error ||
-        eventRows.error ||
-        profiles.error ||
-        xpRows.error ||
-        projects.error
-      ) {
+      if (sessionsRpc.error || sessionRows.error || eventRows.error || profiles.error || xpRows.error || projects.error) {
         setError(true);
         return;
       }
 
-      const sessions = parseInsightsSessions(sessionsRpc.data);
       const nameMap = new Map<string, string>();
-      let profileCount = 0;
-      let profilesSeenCurrent = 0;
-      let profilesSeenPrevious = 0;
-      const current7 = rangeWindow(7, now);
-      const previous7 = previousWindow(7, now);
       for (const row of profiles.data ?? []) {
-        profileCount += 1;
         if (row.display_name) nameMap.set(row.user_id, row.display_name);
-        const seen = Date.parse(row.last_seen_at);
-        if (seen >= current7.from.getTime() && seen < current7.to.getTime()) profilesSeenCurrent += 1;
-        if (seen >= previous7.from.getTime() && seen < previous7.to.getTime()) profilesSeenPrevious += 1;
       }
 
       const slugTitles = new Map<string, string>();
       for (const p of projects.data ?? []) {
         const raw = p.title as { en?: string } | string | null;
-        const title =
-          raw && typeof raw === 'object' ? (raw.en?.trim() || p.slug) : String(p.slug);
+        const title = raw && typeof raw === 'object' ? raw.en?.trim() || p.slug : String(p.slug);
         slugTitles.set(p.slug, title);
       }
 
-      const metrics = buildMetricCards({
-        sessions: sessionRows.data ?? [],
-        events: eventRows.data ?? [],
-        profileCount,
-        profilesSeenCurrent,
-        profilesSeenPrevious,
-        xpRows: xpRows.data ?? [],
-        labels: {
-          visitors7d: visitorsText.visitors7d,
-          projectsOpened7d: visitorsText.projectsOpened7d,
-          signedIn: visitorsText.signedIn,
-          xpAwarded7d: visitorsText.xpAwarded7d,
-        },
-        now,
-      });
+      const events = eventRows.data;
+      const currentEvents = events.filter((e) => Date.parse(e.occurred_at) >= current.from.getTime());
 
       setError(false);
       setData({
-        metrics,
-        visits: dailyVisits(sessionRows.data ?? [], period, now),
-        signups: weeklySignups(eventRows.data ?? [], period, now),
-        topProjects: topProjectOpens(eventRows.data ?? [], slugTitles),
-        activity: buildActivityRows(sessions, nameMap, visitorsText.anonymous),
+        metrics: buildMetricCards({
+          days: period,
+          sessions: sessionRows.data,
+          events,
+          xpRows: xpRows.data,
+          labels: {
+            visitors: visitorsText.visitors,
+            projectsOpened: visitorsText.projectsOpened,
+            signedIn: visitorsText.signedIn,
+            xpAwarded: visitorsText.xpAwarded,
+          },
+          now,
+        }),
+        visits: dailyVisits(sessionRows.data, period, now),
+        signups: weeklySignups(events, period, now),
+        topProjects: topProjectOpens(currentEvents, slugTitles),
+        projectOpens: currentEvents.filter((e) => e.event_name === 'project_opened').length,
+        activity: buildActivityRows(parseInsightsSessions(sessionsRpc.data), nameMap, visitorsText.anonymous),
+        from: current.from,
+        period,
       });
     };
 

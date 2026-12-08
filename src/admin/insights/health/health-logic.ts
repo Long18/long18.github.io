@@ -1,4 +1,4 @@
-import { formatMetricValue, parseRankRows, type RankRow } from '../insights-helpers';
+import { parseRankRows, type RankRow } from '../insights-helpers';
 
 export type HealthHour = {
   start: string;
@@ -53,22 +53,12 @@ export function namesSentFromAllowlist(allowlistCount: number, silent: string[])
   return Math.max(0, allowlistCount - silent.length);
 }
 
-export function healthTrendPercent(current: number, previous: number): { text: string; direction: 'up' | 'down' | 'flat' } {
-  if (previous <= 0) {
-    return current > 0 ? { text: '+100%', direction: 'up' } : { text: '0%', direction: 'flat' };
-  }
-  const pct = Math.round(((current - previous) / previous) * 100);
-  if (pct === 0) return { text: '0%', direction: 'flat' };
-  const sign = pct > 0 ? '+' : '';
-  return { text: `${sign}${pct}%`, direction: pct > 0 ? 'up' : 'down' };
-}
-
 export function hourBarGeometry(
   counts: number[],
   width = 600,
   height = 220,
+  max = Math.max(...counts, 1),
 ): Array<{ x: number; y: number; w: number; h: number }> {
-  const max = Math.max(...counts, 1);
   const barW = width / counts.length;
   const gap = 2;
   return counts.map((value, index) => {
@@ -82,9 +72,6 @@ export function hourBarGeometry(
   });
 }
 
-export function formatHealthTotal(n: number, eventsWord: string): string {
-  return `${formatMetricValue(n)} ${eventsWord}`;
-}
 /** Local hour (0-23) of an hour bucket's ISO start, or null when the start is not a date. */
 export function hourOfStart(start: string): number | null {
   const date = new Date(start);

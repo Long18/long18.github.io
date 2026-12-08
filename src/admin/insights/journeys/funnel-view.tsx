@@ -3,8 +3,11 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { FunnelInsightsPayload } from '../enhanced-types';
 import { DEFAULT_FUNNEL_STEPS, fetchFunnelInsights, formatMetricValue } from '../enhanced-data';
 
+import { StatCard } from '../board/stat-card';
 import { funnelRows, funnelSummary } from './funnel-logic';
 import { funnelText as t } from './funnel-text';
+// The step bars reuse the rank bar.
+import '../board/board-lists.css';
 import './funnel-view.css';
 
 type FunnelViewProps = {
@@ -50,10 +53,10 @@ export function FunnelView({ from, to, steps = DEFAULT_FUNNEL_STEPS }: FunnelVie
 
   return (
     <section role="tabpanel">
-      <div className="panel-toolbar">
-        <p className="muted">
-          {t.summary(formatMetricValue(summary.start), formatMetricValue(summary.completed), summary.overall)}
-        </p>
+      <div className="stats" role="region" aria-label={t.statsAria}>
+        <StatCard label={t.statStart} value={formatMetricValue(summary.start)} hint={t.statStartHint} />
+        <StatCard label={t.statCompleted} value={formatMetricValue(summary.completed)} hint={t.statCompletedHint} />
+        <StatCard label={t.statOverall} value={summary.overall} hint={t.statOverallHint} />
       </div>
       <section className="card">
         <div className="card__head">

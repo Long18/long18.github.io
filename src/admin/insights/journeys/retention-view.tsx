@@ -3,7 +3,8 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { RetentionInsightsPayload } from '../enhanced-types';
 import { fetchRetentionInsights, formatMetricValue } from '../enhanced-data';
 
-import { formatCohortDate, retentionCellText, retentionTint } from './retention-logic';
+import { StatCard } from '../board/stat-card';
+import { formatCohortDate, retentionCellText, retentionSummary, retentionTint } from './retention-logic';
 import { retentionText as t } from './retention-text';
 import './retention-view.css';
 
@@ -51,8 +52,19 @@ export function RetentionView({ from, to, cohortSizeDays = 7, maxPeriods = 8 }: 
   const maxRate = Math.max(0, ...cohorts.flatMap((c) => c.periods.filter((p) => p.period > 0).map((p) => p.rate)));
   const weeks = Array.from({ length: maxPeriods }, (_, i) => i);
 
+  const summary = retentionSummary(cohorts, to);
+
   return (
     <section role="tabpanel">
+      <div className="stats" role="region" aria-label={t.statsAria}>
+        <StatCard label={t.statCohorts} value={formatMetricValue(summary.cohorts)} hint={t.statCohortsHint} />
+        <StatCard label={t.statVisitors} value={formatMetricValue(summary.visitors)} hint={t.statVisitorsHint} />
+        <StatCard
+          label={t.statWeek1}
+          value={summary.week1 === null ? t.none : t.percent(summary.week1.toFixed(1))}
+          hint={t.statWeek1Hint}
+        />
+      </div>
       <section className="card">
         <div className="card__head">
           <h2>{t.title}</h2>

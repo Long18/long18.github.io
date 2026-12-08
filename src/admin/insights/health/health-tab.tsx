@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 import { supabaseClient } from '../../supabase-client';
 
 import { HealthHourChart } from './health-hour-chart';
-import { parseHealthPayload, type HealthPayload } from './health-logic';
+import { namesSentFromAllowlist, parseHealthPayload, type HealthPayload } from './health-logic';
+import { deltaOf } from '../board/board-logic';
+import { RankCard } from '../board/rank-card';
+import { StatCard } from '../board/stat-card';
+import { formatMetricValue } from '../insights-helpers';
 import { HealthSilentView } from './health-silent-view';
-import { HealthSummaryView } from './health-summary-view';
-import { HealthTopEvents } from './health-top-events';
 import { healthText as t } from './health-text';
 
 export function HealthTab() {
@@ -55,10 +57,23 @@ export function HealthTab() {
       ) : null}
       {data ? (
         <>
-          <HealthSummaryView data={data} />
-          <div className="tables-2">
+          <div className="stats" role="region" aria-label={t.statsAria}>
+            <StatCard
+              label={t.statEvents}
+              value={formatMetricValue(data.totalCurrent)}
+              hint={t.statEventsHint}
+              delta={deltaOf(data.totalCurrent, data.totalPrevious)}
+            />
+            <StatCard
+              label={t.statNames}
+              value={formatMetricValue(namesSentFromAllowlist(data.allowlistCount, data.silent))}
+              hint={t.statNamesHint(data.allowlistCount)}
+            />
+            <StatCard label={t.statSilent} value={formatMetricValue(data.silent.length)} hint={t.statSilentHint} />
+          </div>
+          <div className="board-row">
             <HealthHourChart hours={data.hours} />
-            <HealthTopEvents rows={data.topEvents} />
+            <RankCard title={t.topEvents} sub={t.topEventsSub} rows={data.topEvents} empty={t.emptyRank} total={data.totalCurrent} />
           </div>
           <HealthSilentView names={data.silent} />
         </>

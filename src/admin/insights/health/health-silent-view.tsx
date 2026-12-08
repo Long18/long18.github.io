@@ -6,7 +6,7 @@ type HealthSilentViewProps = {
 
 export function HealthSilentView({ names }: HealthSilentViewProps) {
   return (
-    <section className="card" style={{ marginTop: 'var(--space-3)' }}>
+    <section className="card">
       <div className="card__head">
         <h2>{t.silentTitle}</h2>
       </div>

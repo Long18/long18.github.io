@@ -1,0 +1,82 @@
+/* Charts: a headline number over the chart, dates under it. */
+.admin-root .chart-head {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.admin-root .chart-head b {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.admin-root .trends__body {
+  flex: 1;
+  display: flex;
+  min-height: 15rem;
+  padding: var(--space-3) var(--space-4);
+}
+
+.admin-root .trends__body > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-root .chart {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 12rem;
+}
+
+.admin-root .chart__grid {
+  stroke: var(--color-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.admin-root .chart__area {
+  fill: var(--color-wash);
+}
+
+.admin-root .chart__line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+.admin-root .chart__bar {
+  fill: var(--color-accent);
+}
+
+/* Every hour keeps a faint column, so an hour with no events still shows. */
+.admin-root .chart__track {
+  fill: var(--color-paper-sunk);
+}
+
+.admin-root .chart__bar--previous {
+  fill: var(--color-line-strong);
+}
+
+.admin-root .chart__axis {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  margin-top: var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .chart__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}

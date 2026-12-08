@@ -34,14 +34,15 @@ export function InsightsSection() {
     setSearchParams(params, { replace: true });
   };
   const onRange = (next: InsightsRange) => setParam('range', next === '30d' ? null : next);
-  const ranged = tab === 'traffic' || tab === 'funnel' || tab === 'retention';
+  // Traffic puts the range in its own toolbar, beside its filters.
+  const ranged = tab === 'funnel' || tab === 'retention';
 
   const onTab = (next: InsightsTab) => setParam('tab', next === 'traffic' ? null : next);
 
   const renderTab = () => {
     switch (tab) {
       case 'traffic':
-        return <TrafficEnhancedTab from={dateRange.from} to={dateRange.to} />;
+        return <TrafficEnhancedTab range={range} onRange={onRange} />;
       case 'journeys':
         return <JourneysTab />;
       case 'health':
@@ -55,7 +56,7 @@ export function InsightsSection() {
       case 'journey':
         return <VisitorJourneyTab />;
       default:
-        return <TrafficEnhancedTab from={dateRange.from} to={dateRange.to} />;
+        return <TrafficEnhancedTab range={range} onRange={onRange} />;
     }
   };
 

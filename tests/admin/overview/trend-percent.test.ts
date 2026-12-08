@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { trendPercent } from '../../../src/admin/overview/visitors/trend-percent';
+import { trendPercent } from '../../../src/admin/insights/board/trend-percent';
 
 describe('trendPercent', () => {
   it('formats positive change', () => {

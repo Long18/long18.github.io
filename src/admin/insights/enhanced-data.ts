@@ -3,7 +3,7 @@
  * RPC calls for funnel, retention, live log, visitor journey, and enhanced traffic
  */
 import { supabaseClient } from '../supabase-client';
-import { camelizeKeys } from './enhanced-format';
+import { camelizeKeys, withTrafficDefaults } from './enhanced-format';
 import type {
   FunnelInsightsPayload,
   RetentionInsightsPayload,
@@ -162,7 +162,7 @@ export async function fetchEnhancedTraffic(
       console.error('[EnhancedInsights] Enhanced traffic error:', error);
       return null;
     }
-    return camelizeKeys<EnhancedTrafficPayload>(data);
+    return withTrafficDefaults(camelizeKeys<EnhancedTrafficPayload>(data));
   } catch (e) {
     console.error('[EnhancedInsights] Enhanced traffic fetch failed:', e);
     return null;

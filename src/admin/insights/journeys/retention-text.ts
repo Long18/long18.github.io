@@ -1,5 +1,13 @@
 export const retentionText = {
   title: 'Weekly retention',
+  statsAria: 'Retention summary',
+  statCohorts: 'Cohorts',
+  statCohortsHint: 'Weeks that brought new visitors',
+  statVisitors: 'New visitors',
+  statVisitorsHint: 'First seen in this range',
+  statWeek1: 'Back in week 1',
+  statWeek1Hint: 'Of cohorts whose week 1 has ended',
+  percent: (value: string) => `${value}%`,
   loading: 'Loading retention…',
   error: 'Could not load retention.',
   empty: 'No cohorts in this range.',

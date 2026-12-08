@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { camelizeKeys, getEventDisplayName, getUserStateBadge } from '../../src/admin/insights/enhanced-format';
+import {
+  camelizeKeys,
+  getEventDisplayName,
+  getUserStateBadge,
+  withTrafficDefaults,
+} from '../../src/admin/insights/enhanced-format';
 import type { EnhancedTrafficPayload, LiveLogPayload } from '../../src/admin/insights/enhanced-types';
 
 describe('camelizeKeys', () => {
@@ -37,5 +42,16 @@ describe('display helpers', () => {
   it('labels the user state in plain text', () => {
     expect(getUserStateBadge('authenticated').label).toBe('Signed in');
     expect(getUserStateBadge('anonymous').label).toBe('Anonymous');
+  });
+});
+
+describe('withTrafficDefaults', () => {
+  it('reads a range with no sessions as zero, not null', () => {
+    // The RPC divides by nullif(count, 0), so bounce rate and duration are null for an empty filter.
+    const data = withTrafficDefaults(
+      camelizeKeys<EnhancedTrafficPayload>({ sessions: 0, bounce_rate: null, avg_session_duration_sec: null }),
+    );
+    expect(data.bounceRate.toFixed(1)).toBe('0.0');
+    expect(data.avgSessionDurationSec).toBe(0);
   });
 });

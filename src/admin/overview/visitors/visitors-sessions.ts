@@ -16,6 +16,7 @@ export type ActivityRow = {
   startedAt: string;
   device: string;
   sessionCount: number;
+  signedIn: boolean;
 };
 
 export function parseInsightsSessions(raw: unknown): InsightsSession[] {
@@ -58,6 +59,7 @@ export function buildActivityRows(
       startedAt: s.started_at,
       device,
       sessionCount: counts.get(s.visitor_id) ?? 1,
+      signedIn: Boolean(s.user_id),
     };
   });
 }

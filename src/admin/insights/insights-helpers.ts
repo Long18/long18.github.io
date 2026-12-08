@@ -1,13 +1,8 @@
+import { insightsText } from './insights-text';
+
 export type InsightsTab = 'traffic' | 'journeys' | 'health' | 'funnel' | 'retention' | 'live' | 'journey';
 
 export type RankRow = { key: string; value: number };
-
-export type TrafficFilters = {
-  from: string;
-  to: string;
-  source: string;
-  campaign: string;
-};
 
 const INSIGHTS_TABS: InsightsTab[] = ['traffic', 'journeys', 'health', 'funnel', 'retention', 'live', 'journey'];
 
@@ -26,45 +21,33 @@ export function parseInsightsRange(raw: string | null): InsightsRange {
   return (INSIGHTS_RANGES as readonly string[]).includes(raw ?? '') ? (raw as InsightsRange) : '30d';
 }
 
-/** The range ends now and starts at local midnight, today included. */
-export function insightsRangeDates(range: InsightsRange, now = new Date()): { from: Date; to: Date } {
+/** Local days, one rule for Insights and the Overview: the window starts at local midnight and ends now. */
+export function dayWindow(days: number, now = new Date()): { from: Date; to: Date } {
   const from = new Date(now);
   from.setHours(0, 0, 0, 0);
-  from.setDate(from.getDate() - (RANGE_DAYS[range] - 1));
+  from.setDate(from.getDate() - (days - 1));
   return { from, to: now };
 }
 
-export function formatDateInput(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+/** The same length just before, ending at the same time of day, so a part day meets a part day. */
+export function previousDayWindow(days: number, now = new Date()): { from: Date; to: Date } {
+  const { from } = dayWindow(days, now);
+  const to = new Date(now);
+  from.setDate(from.getDate() - days);
+  to.setDate(to.getDate() - days);
+  return { from, to };
 }
 
-export function defaultTrafficFilters(): TrafficFilters {
-  const to = new Date();
-  const from = new Date(to);
-  from.setDate(from.getDate() - 29);
-  return { from: formatDateInput(from), to: formatDateInput(to), source: '', campaign: '' };
+export function insightsRangeDates(range: InsightsRange, now = new Date()): { from: Date; to: Date } {
+  return dayWindow(RANGE_DAYS[range], now);
 }
 
-export function trafficRpcParams(filters: TrafficFilters): {
-  p_from: string;
-  p_to: string;
-  p_source: string | null;
-  p_campaign: string | null;
-  p_medium: null;
-} {
-  const fromStart = new Date(`${filters.from}T00:00:00`);
-  const toExclusive = new Date(`${filters.to}T00:00:00`);
-  toExclusive.setDate(toExclusive.getDate() + 1);
-  return {
-    p_from: fromStart.toISOString(),
-    p_to: toExclusive.toISOString(),
-    p_source: filters.source || null,
-    p_campaign: filters.campaign || null,
-    p_medium: null,
-  };
+export function previousRangeDates(range: InsightsRange, now = new Date()): { from: Date; to: Date } {
+  return previousDayWindow(RANGE_DAYS[range], now);
+}
+
+export function rangeDays(range: InsightsRange): number {
+  return RANGE_DAYS[range];
 }
 
 export function rankBarWidth(value: number, max: number): string {
@@ -99,4 +82,9 @@ export function parseStringList(raw: unknown): string[] {
 
 export function formatMetricValue(n: number): string {
   return n.toLocaleString('en-US');
+}
+/** Minutes and seconds, as the Traffic stat prints a session's length. */
+export function formatDuration(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.round(totalSeconds));
+  return insightsText.duration(Math.floor(seconds / 60), seconds % 60);
 }

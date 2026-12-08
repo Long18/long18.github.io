@@ -1,49 +1,50 @@
 import { Link } from 'react-router';
 
 import { formatRelativeTime } from '../overview-time';
-import { OverviewCompactPager } from '../overview-compact-pager';
-import { useCompactPager } from '../use-compact-pager';
 import type { ActivityRow } from './visitors-sessions';
-import { visitorsText } from './visitors-text';
+import { visitorsText as t } from './visitors-text';
+
+/** Overview shows the latest few; the full list is Journeys, one click away. */
+const ROWS = 6;
 
 type VisitorsActivityViewProps = {
   rows: ActivityRow[];
 };
 
+/** Latest sessions; each row opens that visitor's timeline in Insights, as a Journeys session does. */
 export function VisitorsActivityView({ rows }: VisitorsActivityViewProps) {
-  const { page, pages, pageItems, setPage } = useCompactPager(rows, 6);
+  const latest = rows.slice(0, ROWS);
 
   return (
     <section className="card activity">
       <div className="card__head">
         <div>
-          <h2>{visitorsText.activityTitle}</h2>
-          <p className="muted card__sub">{visitorsText.activitySub}</p>
+          <h2>{t.activityTitle}</h2>
+          <p className="muted card__sub">{t.activitySub}</p>
         </div>
         <Link className="card__link" to="/admin/insights?tab=journeys">
-          {visitorsText.allJourneys}
+          {t.allJourneys}
         </Link>
       </div>
       <table className="table activity__list">
         <tbody>
-          {pageItems.map((row) => (
+          {latest.map((row) => (
             <tr key={row.sessionId}>
               <td>
-                <Link className="who" to="/admin/insights?tab=journeys">
-                  <b className="avatar avatar--sm" aria-hidden>
+                <Link className="who" to={`/admin/insights?tab=journey&visitor=${encodeURIComponent(row.visitorId)}`}>
+                  <b className={row.signedIn ? 'avatar avatar--sm' : 'avatar avatar--sm avatar--anon'} aria-hidden>
                     {row.avatarLetter}
                   </b>
                   <span className="who__main">
                     <span className="who__name">{row.displayName}</span>
-                    <code>{row.landingPath}</code>
+                    <span className="who__line">
+                      {t.landedOn} <code>{row.landingPath}</code>
+                    </span>
                   </span>
-                  <span className="who__meta">
-                    <span className="muted">{formatRelativeTime(row.startedAt)}</span>
-                    <span className="badge">{row.device}</span>
-                    <span className="badge">
-                      {row.sessionCount === 1
-                        ? visitorsText.sessionOne
-                        : visitorsText.sessions(row.sessionCount)}
+                  <span className="who__meta who__meta--stack">
+                    <span>{formatRelativeTime(row.startedAt)}</span>
+                    <span className="muted">
+                      {row.device} · {row.sessionCount === 1 ? t.sessionOne : t.sessions(row.sessionCount)}
                     </span>
                   </span>
                 </Link>
@@ -52,11 +53,6 @@ export function VisitorsActivityView({ rows }: VisitorsActivityViewProps) {
           ))}
         </tbody>
       </table>
-      <OverviewCompactPager
-        page={page}
-        pages={pages}
-        onPage={setPage}
-      />
     </section>
   );
 }
