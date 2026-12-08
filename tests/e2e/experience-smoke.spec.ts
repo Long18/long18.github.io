@@ -60,7 +60,7 @@ async function worldCanvasHasPixels(page: Page): Promise<boolean> {
 test.describe('experience smoke', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('gate, stages, world canvas, explore list link', { tag: '@webgl' }, async ({ page }) => {
+  test('gate, stages, world canvas, explore projects link', { tag: '@webgl' }, async ({ page }) => {
     test.setTimeout(180_000);
     const consoleErrors = trackConsoleErrors(page);
 
@@ -86,7 +86,7 @@ test.describe('experience smoke', () => {
 
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
 
-    await page.getByRole('link', { name: 'List' }).click();
+    await page.getByRole('link', { name: 'See all projects' }).click();
     await expect(page).toHaveURL(/\/projects\/$/);
   });
 });

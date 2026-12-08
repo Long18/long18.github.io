@@ -1,7 +1,7 @@
 import type { Slot } from './beat-slots';
 
 /** Depth factor per element: the larger k, the nearer it is and the further it drifts. */
-export const DEPTH_K: Record<Slot | 'title', number> = { title: 0.06, tl: 0.1, bl: 0.08, tr: 0.16, br: 0.14 };
+export const DEPTH_K: Record<Slot, number> = { tl: 0.1, bl: 0.08, tr: 0.16, br: 0.14 };
 
 /** Reach of the drift at `--drift` = 1: neuv's offset = -(centre - viewport centre) * k, scaled up for a short handover. */
 const DRIFT_GAIN = 2.5;

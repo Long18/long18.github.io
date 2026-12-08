@@ -1,19 +1,22 @@
 /*
  * Zero University's HUD (D41): frosted glass pills and a dark dock with a yellow logo circle, over every stage.
  * Light ink on dark scenes, dark ink on light ones. Loaded after the ink styles so it wins inside .hud only.
+ * The stage bar (stage-bar.css) sits in the content layer and takes the same variables.
  */
-.hud {
+:is(.hud, .stage-bar) {
   --glass: color-mix(in srgb, var(--color-paper) 45%, transparent);
   --glass-line: color-mix(in srgb, var(--color-paper) 60%, transparent);
   --hud-ink: var(--color-ink);
   --hud-soft: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  --hud-on-ink: var(--color-paper);
   --hud-dock: color-mix(in srgb, var(--color-paper) 45%, transparent);
 }
-html[data-scene='dark'] .hud {
+html[data-scene='dark'] :is(.hud, .stage-bar) {
   --glass: color-mix(in srgb, black 40%, transparent);
   --glass-line: color-mix(in srgb, var(--color-paper) 10%, transparent);
   --hud-ink: var(--color-paper);
   --hud-soft: color-mix(in srgb, var(--color-paper) 60%, transparent);
+  --hud-on-ink: var(--color-ink);
   --hud-dock: color-mix(in srgb, black 30%, transparent);
 }
 .hud :is(.ink-pill, .ink-card) {
@@ -89,24 +92,22 @@ html[data-scene='dark'] .hud {
   color: var(--hud-ink);
 }
 
-/* hint: a glass pill with a bobbing dot, in mono */
+/* hint: the ruler's language, not a pill (D72): a thin track with an ink tick sliding down, a mono label under it */
 .hud .hint {
-  bottom: 102px;
+  bottom: 96px;
+  flex-direction: column;
   height: auto;
-  padding: 12px 26px;
-  gap: 12px;
+  padding: 0;
+  gap: 8px;
   font-family: var(--font-mono);
-  font-size: 16.8px;
-  letter-spacing: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   color: var(--hud-ink);
-  background: var(--glass);
-  border: 1px solid var(--glass-line);
-  backdrop-filter: saturate(120%) blur(14px);
+  background: none;
+  border: 0;
 }
-.hud .hint__dot {
-  width: 9px;
-  height: 9px;
-  background: var(--color-accent-strong);
+.hud .hint__line {
+  background: linear-gradient(var(--hud-ink), var(--hud-ink)) 0 0 / 1px 10px no-repeat, var(--hud-soft);
 }
 /* the keyboard line is for assistive tech and keyboard users; Zero shows none */
 .hud .hud-keys {

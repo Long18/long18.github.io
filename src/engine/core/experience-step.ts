@@ -58,7 +58,7 @@ export function stepExperience(host: ExperienceStepHost, dtMs: number): boolean 
     }
     return before !== host.openingHold.progress || passed;
   }
-  const hintBefore = idleHintKind(host.phase, host.gateShown, host.stillMs, host.scrolled);
+  const hintBefore = idleHintKind(host.phase, host.gateShown, host.stillMs, host.scrolled, host.activeIndex);
   const holdBefore = host.stageHold?.progress ?? 0;
   const run = runExperienceRunningStep({
     dtMs,
@@ -80,6 +80,6 @@ export function stepExperience(host: ExperienceStepHost, dtMs: number): boolean 
   host.setGateShown(run.gateShown);
   host.setStageHold(run.stageHold);
   if (run.stageHoldingReset) host.setStageHolding(false);
-  const hintAfter = idleHintKind(host.phase, host.gateShown, run.stillMs, run.scrolled);
+  const hintAfter = idleHintKind(host.phase, host.gateShown, run.stillMs, run.scrolled, run.activeIndex);
   return run.moved || hintBefore !== hintAfter || holdBefore !== (run.stageHold?.progress ?? 0);
 }

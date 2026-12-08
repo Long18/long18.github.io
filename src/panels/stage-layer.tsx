@@ -1,11 +1,11 @@
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import { useExperienceStore } from '../store/experience-store';
 import { ExploreLayer } from './explore-layer';
+import { ProjectsLink } from './projects-link';
 import { StageBeats } from './stage-beats';
-import { StageCurtain } from './stage-curtain';
-import { StageTitle } from './stage-title';
 import { stageView } from './stage-view-model';
 import '../styles/content-layer.css';
+import '../styles/stage-bar.css';
 
 export function StageLayer() {
   const locale = useExperienceStore((state) => state.locale);
@@ -17,13 +17,17 @@ export function StageLayer() {
 
   return (
     <>
-      {Number(stageId) > 4 ? <StageCurtain key={stageId} stageId={stageId} title={view.title} /> : null}
       <div className="layer layer--content" data-stage={stageId}>
         {view.kind === 'explore' ? (
           <ExploreLayer view={view} />
         ) : (
           <>
-            <StageTitle key={stageId} view={view} />
+            {/* no stage names on screen (D72): Shipped keeps only its way to the project list (D37) */}
+            {view.kind === 'shipped' && view.allProjects ? (
+              <div className="stage-bar">
+                <ProjectsLink locale={locale} label={view.allProjects} trackId="stage-all-projects" />
+              </div>
+            ) : null}
             {/* stages 1 to 4 show Zero's own text sprites in the world (D43); the plain pages keep the owner's copy */}
             {Number(stageId) > 4 ? <StageBeats beats={view.beats} t={localProgress} centered /> : null}
           </>

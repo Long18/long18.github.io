@@ -1,3 +1,5 @@
+import { SEGMENTS } from './segments';
+
 const FIRST_IDLE_MS = 1500;
 const IDLE_MS = 3000;
 
@@ -6,8 +8,11 @@ export function idleHintKind(
   gateShown: boolean,
   stillMs: number,
   scrolled: boolean,
+  stageIndex: number,
 ): 'scroll' | 'hold' | null {
   if (phase !== 'running' || gateShown) return null;
+  // Explore is the end of the scroll: the floor is dragged there, so asking to scroll would lead nowhere.
+  if (SEGMENTS[stageIndex]?.end === 'explore') return null;
   const wait = scrolled ? IDLE_MS : FIRST_IDLE_MS;
   if (stillMs < wait) return null;
   return 'scroll';

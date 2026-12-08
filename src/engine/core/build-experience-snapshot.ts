@@ -41,7 +41,7 @@ export function buildExperienceSnapshot(fields: {
     localProgress: fields.localProgress,
     gate,
     handover: null,
-    hint: idleHintKind(fields.phase, fields.gateShown, fields.stillMs, fields.scrolled),
+    hint: idleHintKind(fields.phase, fields.gateShown, fields.stillMs, fields.scrolled, fields.stageIndex),
     tier: fields.tier,
     soundOn: fields.soundOn,
     audioOff: fields.audioOff,

@@ -119,7 +119,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hint__dot,
+  .hint__line,
   .control-tip {
     animation: none;
   }

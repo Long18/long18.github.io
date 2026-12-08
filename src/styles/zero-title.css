@@ -82,11 +82,7 @@
   }
 }
 
-/* ---------- stage 1 text in Zero's hero style: large script lines, no corner title ---------- */
-/* Shipped's "See all projects" pill stays: it is the experience's way to /projects/ (D37). */
-.layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3'], [data-stage='4']) .stage-title > :not(.stage-title__all) {
-  display: none;
-}
+/* ---------- stage 1 text in Zero's hero style: large script lines ---------- */
 .layer--content:is([data-stage='1'], [data-stage='2'], [data-stage='3'], [data-stage='4']) .beat {
   font-family: var(--font-display);
   font-style: italic;

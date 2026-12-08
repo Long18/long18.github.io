@@ -21,7 +21,7 @@ Defined in `src/styles/tokens.css`, mirrored in `src/motion/durations.ts`.
 | `--duration-chip-scramble` | 500ms | Cursor chip text scramble |
 | `--duration-page-out` | 240ms | View Transition: old page leaves |
 | `--duration-fly` | 720ms | View Transition: cover flies to hero, floor card flies open |
-| `--duration-curtain` | 1100ms | Stage curtain lift (not directly used) |
+| `--duration-curtain` | 1100ms | Not used (the stage curtain was removed, D72) |
 | `--duration-orbit` | 48s | About skill orbit inner ring |
 | `--duration-orbit-outer` | 72s | About skill orbit outer ring |
 | `--duration-pulse` | 2.8s | Hold gate pulse rings, quest log newest node, orbit pulse |
@@ -193,17 +193,7 @@ All motion tokens zero out under `prefers-reduced-motion: reduce`.
 
 ## 10. Stage Title & Panels
 
-**Files:** `src/panels/stage-title.tsx`, `src/motion/split-text.ts`, `src/motion/scramble.ts`, `src/motion/reveal-image.ts`
-
-| Animation | Trigger | Duration | Easing | Token |
-|-----------|---------|----------|--------|-------|
-| Kicker scramble | Stage enter / text change | 0.7s (hardcoded) | `none` (GSAP ScrambleText) | — |
-| Title line reveal | Stage enter / text change | 0.9s + 0.1s delay | `ease('expo')` | — |
-| Counter reveal | Stage enter / text change | 0.8s + 0.3s delay | `ease('expo')` | — |
-
-**From:** `revealLines` (stagger 0.12s), `scrambleTo` (speed 0.6), `revealImage` (from: left/right/top/bottom)
-
-**Reduced motion:** Instant text, no scramble.
+Removed (D72): the experience shows no stage names, so the title corner's kicker scramble, line reveal and counter reveal are gone.
 
 ---
 
@@ -324,13 +314,7 @@ All use CSS transitions with token values.
 
 ## 17. Stage Curtain
 
-**Files:** `src/styles/stage-curtain.css`
-
-| Animation | Trigger | Duration | Easing | Token |
-|-----------|---------|----------|--------|-------|
-| Title fade-in | `--cover-veil` > 0.5 | CSS `clamp` on opacity | — | — |
-
-**Reduced motion:** `display: none`
+Removed (D72) with the stage names it showed.
 
 ---
 
@@ -360,14 +344,12 @@ All use CSS transitions with token values.
 | Page transitions | 4 animations | Disabled |
 | Project page | 4 animations | Disabled |
 | Works reveal | 1 animation | Disabled |
-| Stage title | 3 animations | Instant |
 | Loading | 1 tween | N/A |
 | Hold gate | 4 animations | Instant complete |
 | About page | 10 animations | Disabled |
 | Stage visual vars | 4 stages | N/A (scroll-driven) |
 | UI components | 5 components | CSS respects media query |
 | Cursor chip | 3 animations | Jump/instant |
-| Stage curtain | 1 opacity | Hidden |
 | Zero rig | 2 animations | N/A |
 
 ---

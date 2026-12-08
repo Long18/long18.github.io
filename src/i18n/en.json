@@ -47,7 +47,7 @@
   "hud.ruler.aria": "Stages",
   "hud.sound.label": "Sound",
   "hud.stage.label": "{stage} BZ",
-  "explore.list": "List",
+  "explore.view": "View",
   "explore.cards": "Cards",
   "explore.map": "Map",
   "cards.floor": "Project cards on a floor. Drag or use the arrow keys to look around, Enter opens the focused card.",

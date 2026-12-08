@@ -1,6 +1,6 @@
 /*
  * Layer 30: stage text over the full-screen world (design §16).
- * A small title corner and beat lines in four corner slots; positions come from src/panels/beat-slots.ts.
+ * Beat lines in four corner slots (positions from src/panels/beat-slots.ts) and the stage bar (stage-bar.css).
  */
 .layer--content {
   position: fixed;
@@ -18,21 +18,6 @@
   pointer-events: none;
 }
 
-.stage-title {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  pointer-events: none;
-  translate: 0 calc(var(--drift, 0) * var(--depth-y, 0px));
-}
-
-.stage-title__text {
-  min-width: 0;
-  position: relative;
-}
-
 /* Glitch band overlays for the recede effect (D38-4). */
 .glitch-band {
   pointer-events: none;
@@ -44,43 +29,6 @@
   .glitch-band {
     display: none;
   }
-}
-
-.stage-title__kicker,
-.stage-title__name {
-  margin: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.stage-title__kicker {
-  color: var(--color-ink-muted);
-}
-
-.stage-title__name {
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
-  font-weight: 800;
-  line-height: 1.05;
-}
-
-.stage-title__all {
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 0;
-  padding: 0.15rem 0.6rem;
-  white-space: nowrap;
-  text-decoration: none;
-  pointer-events: auto;
-}
-
-.stage-title__counter {
-  flex: none;
-  margin: 0;
-  padding: 0.15rem 0.6rem;
-  white-space: nowrap;
 }
 
 .beat {
@@ -127,8 +75,7 @@
   }
 }
 
-.tile,
-.explore__view {
+.tile {
   pointer-events: auto;
 }
 
@@ -168,8 +115,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .beat[data-phase],
-  .stage-title {
+  .beat[data-phase] {
     animation: none;
     translate: none;
   }

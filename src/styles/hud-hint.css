@@ -17,16 +17,18 @@
   white-space: nowrap;
   transition: opacity var(--duration-theme);
 }
-.hint__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  animation: hint-bob 1.6s var(--ease-in-out) infinite;
+.hint__line {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / 1px 10px no-repeat, var(--color-ink-muted);
+  animation: hint-slide 1.6s var(--ease-in-out) infinite;
 }
-@keyframes hint-bob {
-  50% {
-    translate: 0 4px;
+@keyframes hint-slide {
+  from {
+    background-position: 0 -10px, 0 0;
+  }
+  to {
+    background-position: 0 28px, 0 0;
   }
 }
 .hud:is([data-state='loading'], [data-state='menu']) .hint,
@@ -44,11 +46,17 @@
 .hud:is([data-hint='idle'], [data-hint='pinned']) .hint {
   transition: opacity var(--duration-theme) var(--ease-out) 300ms;
 }
-.hud[data-hint='pinned'] .hint__dot {
+.hud[data-hint='pinned'] .hint__line {
   animation: hint-pulse 1s var(--ease-in-out) infinite;
 }
 @keyframes hint-pulse {
   50% {
     opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* the animation stops in hud-dock.css; the tick rests mid-track */
+  .hint__line {
+    background-position: 0 9px, 0 0;
   }
 }

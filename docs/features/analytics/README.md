@@ -39,11 +39,11 @@ Names are the database's (`user_tracking_events_name_check`); the client list is
 | `stage_completed` | same, when the stage index moves on by one (not on a jump) | `stage`, `stage_index` of the stage left |
 | `stage_jumped` | `HudRuler` tab click and `HudDock` mark | `to_stage`, `source` |
 | `webgl_context_lost` | `webglcontextlost` listener in `WorldCanvas` | `tier` |
-| `nav_click` | delegated: dock menu items and mark, Explore list link, plain HUD back link | `target_key` |
-| `cta_click` | delegated: the shipped stage's all-projects link | `target_key` |
+| `nav_click` | delegated: dock menu items and mark, plain HUD back link | `target_key` |
+| `cta_click` | delegated: the "See all projects" link on Shipped (`stage-all-projects`) and Explore (`explore-list`) | `target_key` |
 | `menu_opened` | delegated: dock menu button while closed | `target_key` |
 | `contact_opened` | delegated: dock email pill | `target_key`, `link_host` (`mailto`) |
-| `works_layout_changed` | delegated: Explore map/cards toggle | `target_key`, `layout` |
+| `works_layout_changed` | delegated: Explore's Cards / Map switch, only from the option not on screen (`explore-view`) | `target_key`, `layout` |
 | `project_quick_look_opened` | delegated: Works card still | `target_key`, `project_id` |
 | `project_opened` | delegated: Explore tiles, Works View links (cards, deck, show, sheet) | `target_key`, `project_id` (slug) |
 | `project_link_clicked` | delegated: project outbound links (`projectLinks`) | `target_key`, `kind`, `project_id`, `link_host` |

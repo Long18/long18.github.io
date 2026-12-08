@@ -5,8 +5,8 @@ type HudHintProps = { locale: Locale };
 
 export function HudHint({ locale }: HudHintProps) {
   return (
-    <div className="hint ink-card" aria-live="polite">
-      <span className="hint__dot" aria-hidden="true" />
+    <div className="hint" aria-live="polite">
+      <span className="hint__line" aria-hidden="true" />
       <span>{translate(locale, 'hud.hint.scroll')}</span>
     </div>
   );

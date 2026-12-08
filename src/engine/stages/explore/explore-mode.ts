@@ -1,7 +1,7 @@
 export type ExploreMode = 'cards' | 'map';
 
 /**
- * Which Stage 5 view shows: the card floor (default) or the 3D town map behind the pill beside "List". Plain module
+ * Which Stage 5 view shows: the card floor (default) or the 3D town map, chosen in the stage bar's Cards / Map switch. Plain module
  * state with no React, like `exploreOpenPinRef`: the world set reads it (it hides the town under the cards), and
  * `useExploreMode` lets the stage and its toggle follow it.
  */

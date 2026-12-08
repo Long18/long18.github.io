@@ -1,0 +1,91 @@
+/*
+ * The stage's own controls (D72), under the sound button: the way to the project list on Shipped and Explore, and
+ * Explore's Cards / Map switch. The same frosted glass as the XP pill (zero-hud.css gives .stage-bar the HUD's
+ * glass and ink variables), so they follow the scene's tone like the rest of the HUD.
+ */
+.stage-bar {
+  position: absolute;
+  top: calc(var(--edge-y) + var(--control-size) + var(--space-3));
+  left: var(--edge-x);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: calc(100vw - 2 * var(--edge-x));
+  pointer-events: auto;
+}
+/* Narrow: the XP pill drops under the timeline on the right (zero-title.css), so the bar starts below it. */
+@media (max-width: 768px) {
+  .stage-bar {
+    top: calc(var(--edge-y) + 2 * var(--control-size) + 3 * var(--space-2));
+  }
+}
+
+.stage-bar__link,
+.stage-bar__switch {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-size);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 4px 16px color-mix(in srgb, black 18%, transparent);
+  backdrop-filter: saturate(120%) blur(14px);
+  color: var(--hud-ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    background-color 0.6s,
+    color 0.6s,
+    border-color 0.6s;
+}
+
+.stage-bar__link {
+  gap: var(--space-2);
+  padding: 0 18px;
+  text-decoration: none;
+}
+.stage-bar__arrow {
+  color: var(--hud-soft);
+  transition: translate 0.2s var(--ease-out);
+}
+.stage-bar__link:hover .stage-bar__arrow {
+  translate: 3px 0;
+}
+
+.stage-bar__switch {
+  gap: 2px;
+  padding: 3px;
+}
+.stage-bar__option {
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--hud-soft);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.stage-bar__option:hover {
+  color: var(--hud-ink);
+}
+.stage-bar__option[aria-pressed='true'] {
+  background: var(--hud-ink);
+  color: var(--hud-on-ink);
+}
+
+:is(.stage-bar__link, .stage-bar__option):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-bar__arrow {
+    transition: none;
+  }
+}
