@@ -6,6 +6,7 @@ import { visitorText } from '../../i18n/visitor-messages';
 import { sendSignInLink, signInWithProvider } from '../../visitor/visitor-actions';
 import { loadVisitorAuth, type OAuthProvider } from '../../visitor/visitor-auth-api';
 import { visitorOAuthProviders } from '../../visitor/visitor-auth-flags';
+import { ProviderButton } from './provider-button';
 
 type Consent = 'ask' | 'kept' | 'gpc';
 type Status = 'idle' | 'sending' | 'sent' | 'error';
@@ -70,9 +71,12 @@ export function SignInForm({ locale, redirectTo }: { locale: Locale; /** Path th
         {visitorText(locale, status === 'sending' ? 'signin.sending' : 'signin.send')}
       </button>
       {PROVIDERS.map((provider) => (
-        <button key={provider} className="sign-in__provider" type="button" onClick={() => onProvider(provider)}>
-          {visitorText(locale, provider === 'google' ? 'signin.google' : 'signin.github')}
-        </button>
+        <ProviderButton
+          key={provider}
+          provider={provider}
+          label={visitorText(locale, provider === 'google' ? 'signin.google' : 'signin.github')}
+          onClick={() => onProvider(provider)}
+        />
       ))}
       <p className="sign-in__status" role="status">
         {status === 'sent' ? visitorText(locale, 'signin.sent', { email: email.trim() }) : null}

@@ -88,11 +88,10 @@
   margin-bottom: var(--space-3);
 }
 
-.signin__providers .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
+/* The brand buttons (provider-button.css), rectangular here to sit with the admin's buttons; Google allows both shapes */
+.signin__providers .provider-button {
+  width: 100%;
+  border-radius: var(--radius-sm);
 }
 
 .signin__or {
