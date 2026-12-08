@@ -4,6 +4,7 @@ import { trackEvent } from '../analytics/track';
 import { loadSnapshot } from '../content/snapshot/load-snapshot';
 import type { Locale } from '../i18n/messages';
 import { useExperienceStore } from '../store/experience-store';
+import { useVisitorStore } from '../store/visitor-store';
 import { DockView } from './dock-view';
 
 type HudDockProps = { locale: Locale };
@@ -14,6 +15,7 @@ export function HudDock({ locale }: HudDockProps) {
   const closeMenu = useExperienceStore((state) => state.closeMenu);
   const send = useExperienceStore((state) => state.send);
   const profile = loadSnapshot(locale).profile;
+  const signedIn = useVisitorStore((state) => state.user !== null);
 
   return (
     <DockView
@@ -23,6 +25,7 @@ export function HudDock({ locale }: HudDockProps) {
       menuOpen={menuOpen}
       onToggleMenu={toggleMenu}
       onCloseMenu={closeMenu}
+      signedIn={signedIn}
       markHref="#start"
       onMark={(event) => {
         event.preventDefault();

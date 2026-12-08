@@ -1,6 +1,6 @@
 # Progression
 
-Status: Backend local (migration + pgTAP + zod schemas); guest XP on screen; `track-client-event` awards signed-in visitors (not deployed). No visitor sign-in yet; § 6 is the design (D66).
+Status: Backend local (migration + pgTAP + zod schemas); guest XP on screen; `track-client-event` awards signed-in visitors (not deployed). Visitors sign in by email link (Google and GitHub behind flags); § 6 is the design (D66).
 
 Visitor accounts earn XP from consented journey events. Awards run only on the server through `public.award_xp`, called from `track-client-event` with the service role. There is no `award-xp` Edge Function; SQL is enough for this milestone.
 
@@ -30,11 +30,11 @@ The build-time snapshot carries `progression` (`resolveProgression` in `src/cont
 - pgTAP: `supabase/tests/progression.test.sql` (RLS, cap, uniqueness, delete).
 - Unit: `tests/content/snapshot-progression.test.ts` (the schemas through the snapshot), `tests/progression/guest-xp.test.ts` (the award rules), `tests/app/attach-guest-xp.test.ts` (consent and storage), `tests/hud/xp-pill.test.tsx` (pill and toast), `tests/supabase/track-client-event-xp.test.ts` (subject parity with guest XP, claims, sign-in replay), `tests/supabase/track-client-event-handler-xp.test.ts` (consent gate, reply, failure).
 
-## 5. Visitor client: removed
+## 5. Visitor client
 
-Commit `816a91a` built a lazy visitor client, `/sign-in/`, `/me/`, a HUD level pill and an XP toast. Commit `e199dc7` (the greenfield shell) deleted them with the old experience. Nothing in `src/` signs a visitor in today.
+Commit `816a91a` built a first visitor client, `/sign-in/`, `/me/`, a level pill and a toast; commit `e199dc7` (the greenfield shell) deleted them. § 6.4 step 4 rebuilt sign-in from the D66 design; `/me/` is step 5.
 
-## 6. Design: sign-in and XP (decided in D66, built through step 3)
+## 6. Design: sign-in and XP (decided in D66, built through step 4)
 
 A visitor cannot tell that an account exists or what it gives, and the only XP on screen is a counter that means nothing.
 
@@ -80,7 +80,14 @@ One commit each, tests first:
    - `awardXpForEvents` (`supabase/functions/track-client-event/xp-awards.ts`) runs after the events are stored, only when the request carries a signed-in user and the session's `privacy_tier` is `experience`. It calls `award_xp` once per rule and subject (`xpClaims`), and the reply lists the granted awards under `awards`.
    - Linking needs no new SQL: `merge_anonymous_visitor` already sets `user_id` on the sessions and events of the visitor id. A batch holding `auth_signin_success` awards the visitor's whole recorded history (oldest first, up to 1000 events) instead of the batch.
    - A failure while awarding is logged and the reply stays 200, so the client does not resend stored events.
-4. Visitor client, sign-in sheet, `/sign-in/`.
+4. Visitor client, sign-in sheet, `/sign-in/`. Built:
+   - `loadVisitorAuth` (`src/visitor/visitor-auth-api.ts`) adapts the admin's lazily loaded Supabase client (one auth session per origin) to `VisitorAuthApi`: session changes, the own `visitor_profile` row, email link, OAuth, sign-out. `visitorOAuthProviders` shows Google and GitHub only when `VITE_VISITOR_AUTH_GOOGLE` / `VITE_VISITOR_AUTH_GITHUB` are set.
+   - `sendSignInLink` and `signInWithProvider` (`src/visitor/visitor-actions.ts`) send `auth_signin_started` (and `auth_signin_failed` on error) and mark the sign-in in `localStorage` (`portfolio.signin:v1`, one hour). Ticking "keep my XP" is the form's only way to turn Experience consent on; the box is unticked, and it is replaced by a note when Experience is already accepted or the browser sends GPC.
+   - `attachVisitorSession` (`src/visitor/attach-visitor-session.ts`, started by `SiteRoute`) keeps `useVisitorStore` current, sends `auth_signin_success` once for a sign-in this device marked (the server then awards the history, step 3), and reads the profile again `PROFILE_REFRESH_MS` after each award.
+   - `XpPill` is a button that opens `XpSheet` (`src/panels/visitor/`): `LevelSummary` (`levelFor` in `src/progression/level-for.ts`), `WaysToEarn` (rules ticked when earned on this device), then `SignInForm` or `VisitorAccount`. Signed in, the pill shows the level title and the profile's total, or the device's total until the server has a profile row.
+   - The first award of a visit adds "Sign in to keep your XP" to a guest's toast (`portfolio.xp-nudge:v1` in `sessionStorage`).
+   - `/sign-in/` and `/vi/sign-in/` (`src/plain/sign-in-page.tsx`) are dark plain pages with the form, `noindex` and left out of the sitemap. The dock menu ends with "Sign in", or "Your progress" when signed in (both lead there until `/me/` exists).
+   - Copy: `src/i18n/visitor-messages.ts` (`visitorText`), a catalog of its own so `messages.ts` stays under 200 lines.
 5. `/me/` and account deletion.
 
 ### 6.5 Owner decisions (D66)
@@ -94,7 +101,12 @@ One commit each, tests first:
 
 - Google and GitHub auth providers are owner setup steps; enable with `VITE_VISITOR_AUTH_*` after Auth is configured remotely.
 - Linking anonymous analytics events on sign-in has no SQL RPC in `20261123130000_progression.sql`; analytics owns merge via `track-client-event`.
-- The visitor client, the pill's sheet, the keep nudge, `/sign-in/` and `/me/` are not built (§ 6.4 steps 4 and 5). The nudge waits for sign-in: a prompt with nowhere to go is not shown.
+- `/me/` and account deletion are not built (step 5); "Your progress" opens `/sign-in/`, which shows the account and sign-out.
+- Owner setup before sign-in works on the live site: Supabase Auth's redirect URLs must allow every site path (the email link returns to the page it was asked from, else to the Site URL), and the default Supabase mailer sends only a few emails an hour, so a custom SMTP is needed for real use. Google and GitHub need their providers configured and `VITE_VISITOR_AUTH_*` set in the Pages build, which this change does not touch.
+- The toast of a signed-in visitor still shows the device's count of each award, not the server's `awards` reply (the journey tracker does not hand that reply on); the two differ only at the daily or media caps.
+- The public site and `/admin` share one Supabase session: signing in to either signs in to both.
+- Do not style the sheet with the Dialog primitive's Tailwind classes: the public pages load no Tailwind, so `xp-sheet.css` places the sheet and its overlay (`:has(+ .xp-sheet)`, which leaves the admin's dialogs alone).
+- Sign-in was checked against the local stack (email link through its mail catcher, sign-in, the pill and menu switching, sign-out); the server replay was not, as the local stack has no edge runtime.
 - The ink plain pages (Works, project pages) have no XP pill, so XP earned there (opening and trying projects) shows only on the next page that draws one.
 - Nothing sends `project_media_opened` with a `media_id` yet, so the media rule never awards.
 - The experience pill after the gate was not seen in the browser (the gate needs a drawn circle); the plain pill was, at 1280 px and 375 px.

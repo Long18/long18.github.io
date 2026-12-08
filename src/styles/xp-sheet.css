@@ -1,0 +1,191 @@
+/*
+ * The XP sheet the pill opens, and the sign-in form it shares with /sign-in/ (progression doc § 6.2).
+ * Unlayered, so it wins over the Dialog primitive's Tailwind utilities.
+ */
+/* The public pages load no Tailwind, so the sheet places itself and its overlay (the admin's dialogs keep theirs). */
+[data-slot='dialog-overlay']:has(+ .xp-sheet) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: color-mix(in srgb, black 50%, transparent);
+}
+.xp-sheet {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--z-overlay);
+  display: grid;
+  max-height: calc(100svh - 2 * var(--edge-y));
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  width: min(26rem, calc(100% - 2 * var(--edge-x)));
+  max-width: none;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 12%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-ink) 92%, transparent);
+  color: var(--color-paper);
+  font-family: var(--font-ui);
+  backdrop-filter: saturate(120%) blur(14px);
+}
+.xp-sheet__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.xp-sheet__close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.xp-sheet__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.level-summary {
+  display: grid;
+  gap: var(--space-2);
+}
+.level-summary__level {
+  margin: 0;
+  font-weight: 700;
+}
+.level-summary__bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background:
+    linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / calc(var(--share, 0) * 100%) 100% no-repeat,
+    color-mix(in srgb, var(--color-paper) 14%, transparent);
+}
+.level-summary__next {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+
+.ways__title {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.ways__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ways__rule {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+.ways__rule[data-earned='true'] .ways__label::before {
+  content: '✓ ';
+  color: var(--color-accent);
+}
+.ways__xp {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.sign-in {
+  display: grid;
+  gap: var(--space-3);
+}
+.sign-in__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.sign-in__lead,
+.sign-in__note,
+.sign-in__status {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.sign-in__note {
+  opacity: 0.7;
+}
+.sign-in__status:empty {
+  display: none;
+}
+.sign-in__keep {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-size: 0.875rem;
+}
+.sign-in__keep input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  accent-color: var(--color-accent);
+}
+.sign-in__label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sign-in__input {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 24%, transparent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.sign-in__send,
+.sign-in__provider {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sign-in__send {
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+.sign-in__provider {
+  border: 1px solid color-mix(in srgb, var(--color-paper) 24%, transparent);
+  background: transparent;
+  color: inherit;
+}
+.sign-in :is(button, input):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sign-in button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* /sign-in/: the same form in a narrow column under the scene title */
+.sign-in-page__body {
+  display: grid;
+  gap: var(--space-8);
+  width: min(26rem, 100%);
+  margin: var(--space-8) auto 0;
+  text-align: left;
+  font-family: var(--font-ui);
+}

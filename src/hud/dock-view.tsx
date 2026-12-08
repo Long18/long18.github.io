@@ -2,8 +2,9 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 
 import type { Locale } from '../i18n/messages';
 import { translate } from '../i18n/messages';
+import { visitorText } from '../i18n/visitor-messages';
 
-export type DockMenuId = 'about' | 'projects' | 'resume' | 'versions';
+export type DockMenuId = 'about' | 'projects' | 'resume' | 'versions' | 'sign-in';
 
 const MENU = [
   ['hud.dock.menu.about', 'about'],
@@ -17,6 +18,7 @@ function menuHref(locale: Locale, id: DockMenuId, resumeUrl: string | null): str
   if (id === 'projects') return `${prefix}/projects/`;
   if (id === 'versions') return `${prefix}/versions/`;
   if (id === 'about') return `${prefix}/about/`;
+  if (id === 'sign-in') return `${prefix}/sign-in/`;
   // Without a PDF the résumé is About's quest log.
   return resumeUrl ?? `${prefix}/about/#resume`;
 }
@@ -33,6 +35,8 @@ type DockViewProps = {
   onMark?: (event: MouseEvent<HTMLAnchorElement>) => void;
   /** The menu item of the page on screen, marked as current. */
   current?: DockMenuId;
+  /** The last item reads "Your progress" instead of "Sign in" (D66). */
+  signedIn?: boolean;
   /** Draws a menu link; the experience uses the router's link, a plain page a plain anchor. */
   renderLink?: (href: string, label: ReactNode, onClick: () => void, current: boolean) => ReactNode;
 };
@@ -56,14 +60,19 @@ export function DockView({
   markHref,
   onMark,
   current,
+  signedIn = false,
   renderLink = anchor,
 }: DockViewProps) {
+  const items: [DockMenuId, string][] = [
+    ...MENU.map(([key, id]): [DockMenuId, string] => [id, translate(locale, key)]),
+    ['sign-in', visitorText(locale, signedIn ? 'menu.progress' : 'menu.signIn')],
+  ];
   return (
     <div className="dock ink-card">
       <ul className="dock__menu" id="dock-menu">
-        {MENU.map(([key, id], i) => (
+        {items.map(([id, label], i) => (
           <li key={id} style={{ '--i': i } as CSSProperties} data-track-id={`dock-${id}`} data-track-event="nav_click">
-            {renderLink(menuHref(locale, id, resumeUrl), translate(locale, key), onCloseMenu, current === id)}
+            {renderLink(menuHref(locale, id, resumeUrl), label, onCloseMenu, current === id)}
           </li>
         ))}
       </ul>

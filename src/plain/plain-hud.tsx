@@ -5,6 +5,7 @@ import { trackEvent } from '../analytics/track';
 import type { ResolvedProfile } from '../content/snapshot/snapshot-types';
 import { DockView, type DockMenuId } from '../hud/dock-view';
 import { XpPill } from '../hud/xp-pill';
+import { useVisitorStore } from '../store/visitor-store';
 import { translate } from '../i18n/messages';
 import { alternatePath, type PlainPage } from './plain-page-list';
 import { writeStoredLocale } from '../i18n';
@@ -16,6 +17,7 @@ import '../styles/zero-page-hud.css';
  */
 export function PlainHud({ page, profile }: { page: PlainPage; profile: ResolvedProfile }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const signedIn = useVisitorStore((state) => state.user !== null);
   const { locale } = page;
   const nextLocale = locale === 'vi' ? 'en' : 'vi';
   const handleLanguageSwitch = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -53,6 +55,7 @@ export function PlainHud({ page, profile }: { page: PlainPage; profile: Resolved
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}
         onCloseMenu={() => setMenuOpen(false)}
+        signedIn={signedIn}
         markHref="/"
         current={page.routeId as DockMenuId}
       />

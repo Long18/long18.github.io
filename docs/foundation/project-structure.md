@@ -29,7 +29,8 @@ long18.github.io/
 │   ├── panels/                content cards and dialogs
 │   ├── plain/                 plain mode pages
 │   ├── content/               zod schemas, snapshot types, queries
-│   ├── progression/           guest XP rules (pure)
+│   ├── progression/           guest XP rules and levels (pure)
+│   ├── visitor/               visitor sign-in: auth adapter, actions, session
 │   ├── admin/                 Refine, lazy-loaded
 │   ├── components/ui/         shadcn primitives
 │   ├── i18n/                  en.json, vi.json

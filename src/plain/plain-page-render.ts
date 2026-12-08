@@ -6,6 +6,7 @@ import { PlainDocument } from './plain-document';
 import type { PlainPage } from './plain-page-list';
 import { SITE_ORIGIN } from './seo/site-origin';
 import { translate, fill } from '../i18n/messages';
+import { visitorText } from '../i18n/visitor-messages';
 
 function meta(page: PlainPage, snapshot: ContentSnapshot) {
   const { locale } = page;
@@ -27,6 +28,9 @@ function meta(page: PlainPage, snapshot: ContentSnapshot) {
       title: translate(locale, 'plain.projects.title'),
       description: translate(locale, 'plain.projects.description'),
     };
+  }
+  if (page.routeId === 'sign-in') {
+    return { title: visitorText(locale, 'page.title'), description: visitorText(locale, 'page.description') };
   }
   if (page.routeId === 'versions') {
     return {
@@ -63,7 +67,8 @@ export function renderPage(page: PlainPage, snapshot: ContentSnapshot) {
     html: renderToStaticMarkup(createElement(PlainDocument, { page, snapshot })),
     title,
     description,
-    robots: undefined,
+    // A sign-in form is no answer to a search.
+    robots: page.routeId === 'sign-in' ? 'noindex' : undefined,
     jsonLd,
     openGraph: {
       title,

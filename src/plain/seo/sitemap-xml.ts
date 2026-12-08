@@ -6,7 +6,7 @@ export function sitemapXmlForPages(
   alternatePath: (page: PlainPage) => string,
 ): string {
   const urls = pages
-    .filter((page) => page.locale === 'en')
+    .filter((page) => page.locale === 'en' && page.routeId !== 'sign-in')
     .map((page) => {
       const loc = `${origin}${page.path}`;
       const vi = `${origin}${alternatePath(page)}`;

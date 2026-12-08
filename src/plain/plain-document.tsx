@@ -3,6 +3,7 @@ import { AboutPage } from './about/about-page';
 import type { PlainPage } from './plain-page-list';
 import { ProjectPage } from './project-page';
 import { ProjectsIndexPage } from './projects-index-page';
+import { SignInPage } from './sign-in-page';
 import { VersionsPage } from './versions-page';
 
 export function PlainDocument({
@@ -19,6 +20,9 @@ export function PlainDocument({
   }
   if (page.routeId === 'project') {
     return <ProjectPage page={page} snapshot={snapshot} />;
+  }
+  if (page.routeId === 'sign-in') {
+    return <SignInPage page={page} snapshot={snapshot} />;
   }
   if (page.routeId === 'versions') {
     return <VersionsPage page={page} snapshot={snapshot} />;
