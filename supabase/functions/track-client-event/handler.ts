@@ -1,5 +1,6 @@
 import { ALLOWED_TRACKING_EVENT_NAMES } from './allowlist.ts';
 import { isPublicIp, type NetworkContext, type SessionContext, sessionContext } from './visitor-context.ts';
+import { awardXpForEvents, type XpAwardDeps, type XpAwardResult } from './xp-awards.ts';
 
 export { ALLOWED_TRACKING_EVENT_NAMES };
 
@@ -72,7 +73,7 @@ export type TrackInsertRow = {
   occurred_at: string;
 };
 
-export type TrackClientEventDeps = {
+export type TrackClientEventDeps = XpAwardDeps & {
   allowlist: ReadonlySet<string>;
   hashValue: (value: string, salt: string) => Promise<string>;
   ipHashSalt: string;
@@ -267,5 +268,16 @@ export async function handleTrackClientEvent(
     }
   }
 
-  return json({ accepted: acceptedRows.length, rejected }, 200, origin);
+  // XP is kept only for a signed-in visitor who accepted Experience tracking (D66). The events are stored
+  // already, so a failure here is logged and never turns into an error the client would retry.
+  let awards: XpAwardResult[] = [];
+  if (userId && session.privacy_tier === 'experience') {
+    try {
+      awards = await awardXpForEvents(deps, userId, visitorId, acceptedRows);
+    } catch (error) {
+      console.error('Failed to award XP:', error);
+    }
+  }
+
+  return json({ accepted: acceptedRows.length, rejected, awards }, 200, origin);
 }

@@ -1,8 +1,8 @@
 # Progression
 
-Status: Backend local (migration + pgTAP + zod schemas). No visitor sign-in, no real XP on screen and no award call yet; § 6 is the design (D66).
+Status: Backend local (migration + pgTAP + zod schemas); guest XP on screen; `track-client-event` awards signed-in visitors (not deployed). No visitor sign-in yet; § 6 is the design (D66).
 
-Visitor accounts earn XP from consented journey events. Awards run only on the server through `public.award_xp`, meant to be called from `track-client-event` with the service role; the function does not call it yet. There is no `award-xp` Edge Function; SQL is enough for this milestone.
+Visitor accounts earn XP from consented journey events. Awards run only on the server through `public.award_xp`, called from `track-client-event` with the service role. There is no `award-xp` Edge Function; SQL is enough for this milestone.
 
 ## 1. Tables (migration `20261123130000_progression.sql`)
 
@@ -28,13 +28,13 @@ The build-time snapshot carries `progression` (`resolveProgression` in `src/cont
 ## 4. Tests
 
 - pgTAP: `supabase/tests/progression.test.sql` (RLS, cap, uniqueness, delete).
-- Unit: `tests/content/snapshot-progression.test.ts` (the schemas through the snapshot), `tests/progression/guest-xp.test.ts` (the award rules), `tests/app/attach-guest-xp.test.ts` (consent and storage), `tests/hud/xp-pill.test.tsx` (pill and toast).
+- Unit: `tests/content/snapshot-progression.test.ts` (the schemas through the snapshot), `tests/progression/guest-xp.test.ts` (the award rules), `tests/app/attach-guest-xp.test.ts` (consent and storage), `tests/hud/xp-pill.test.tsx` (pill and toast), `tests/supabase/track-client-event-xp.test.ts` (subject parity with guest XP, claims, sign-in replay), `tests/supabase/track-client-event-handler-xp.test.ts` (consent gate, reply, failure).
 
 ## 5. Visitor client: removed
 
 Commit `816a91a` built a lazy visitor client, `/sign-in/`, `/me/`, a HUD level pill and an XP toast. Commit `e199dc7` (the greenfield shell) deleted them with the old experience. Nothing in `src/` signs a visitor in today.
 
-## 6. Design: sign-in and XP (decided in D66, built through step 2)
+## 6. Design: sign-in and XP (decided in D66, built through step 3)
 
 A visitor cannot tell that an account exists or what it gives, and the only XP on screen is a counter that means nothing.
 
@@ -76,7 +76,10 @@ One commit each, tests first:
    - `awardsFor` and `totalXp` in `src/progression/guest-xp.ts` apply the rules as `award_xp` does: subject `once`, the `stage`, the `project_id`, or `project_id:media_id`; the daily cap by UTC day; `cap_xp` per project for `per_item` rules.
    - `onTrackEvent` in `src/analytics/track.ts` hears every event; `attachGuestXp` (`src/app/attach-guest-xp.ts`, started by `SiteRoute`) records awards in `useXpStore` (`src/store/xp-store.ts`) and keeps them under `portfolio.xp:v1` only while Experience consent is given; withdrawing consent removes the key.
    - `XpPill` and `XpToast` (`src/hud/`) draw the total and `+N XP · rule label` (`role="status"`, bursts add up, `--duration-xp-toast` reading time). `HudXp` shows the pill while the experience runs; `PlainHud` shows it in its top-right row, under the language pill below 768 px.
-3. `track-client-event`: award on events, link sessions on sign-in (handler tests, pgTAP).
+3. `track-client-event`: award on events, link sessions on sign-in. Built, not deployed:
+   - `awardXpForEvents` (`supabase/functions/track-client-event/xp-awards.ts`) runs after the events are stored, only when the request carries a signed-in user and the session's `privacy_tier` is `experience`. It calls `award_xp` once per rule and subject (`xpClaims`), and the reply lists the granted awards under `awards`.
+   - Linking needs no new SQL: `merge_anonymous_visitor` already sets `user_id` on the sessions and events of the visitor id. A batch holding `auth_signin_success` awards the visitor's whole recorded history (oldest first, up to 1000 events) instead of the batch.
+   - A failure while awarding is logged and the reply stays 200, so the client does not resend stored events.
 4. Visitor client, sign-in sheet, `/sign-in/`.
 5. `/me/` and account deletion.
 
@@ -96,7 +99,11 @@ One commit each, tests first:
 - Nothing sends `project_media_opened` with a `media_id` yet, so the media rule never awards.
 - The experience pill after the gate was not seen in the browser (the gate needs a drawn circle); the plain pill was, at 1280 px and 375 px.
 - Do not load stored awards before hydration: the prerendered pill reads 0 and React would warn on the mismatch. `attachGuestXp` runs from an effect.
-- `track-client-event` does not call `award_xp`, so no account earns XP yet.
+- The `track-client-event` change is not deployed (owner action); until it is, and until sign-in exists (step 4), no account earns XP.
+- Replayed history counts toward today's daily cap, so a long guest history keeps at most `daily_xp_cap` XP on the day of sign-in.
+- Do not read `xp_rule` with the service client in the function: a local stack grants it to `anon` and `authenticated` only, so the read fails there. `loadXpRules` uses the anon key (the rules are public).
+- Do not award on `privacy_tier` other than `experience`: anonymous telemetry sends the access token of a signed-in visitor too, and that visitor declined Experience tracking.
+- The local stack has no edge runtime, so every local `track-client-event` call answers 500; the function's three database calls were run against the local database instead.
 - Game Design admin editors for rules and levels are placeholders.
 - Visitor `visitor_profile` rows are created on the server when XP is first awarded; until then the profile page shows auth metadata with level 1 and 0 XP.
 - Whether XP earned before a rule change should be recalculated is undecided (Port progression §Known gaps).

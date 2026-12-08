@@ -9,9 +9,9 @@ function text(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
 }
 
-/** The award's subject: what makes it count once. The server must derive the same key (§ 6.3). */
-function subjectFor(rule: ResolvedXpRule, properties: Record<string, unknown>): string | null {
-  switch (rule.counted) {
+/** The award's subject: what makes it count once. `xpSubject` in track-client-event's `xp-awards.ts` must agree (parity test). */
+export function subjectFor(counted: ResolvedXpRule['counted'], properties: Record<string, unknown>): string | null {
+  switch (counted) {
     case 'once':
       return 'once';
     case 'per_stage':
@@ -41,7 +41,7 @@ export function awardsFor(
   const earned: GuestAward[] = [];
   for (const rule of progression.rules) {
     if (!rule.event_names.includes(event.event_name)) continue;
-    const subject = subjectFor(rule, event.properties ?? {});
+    const subject = subjectFor(rule.counted, event.properties ?? {});
     if (subject === null || held.some((a) => a.rule === rule.key && a.subject === subject)) continue;
 
     let xp = Math.min(rule.xp, progression.dailyXpCap - totalXp(held.filter((a) => a.day === day)));

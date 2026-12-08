@@ -107,6 +107,34 @@ function buildDeps(req: Request): TrackClientEventDeps {
         console.error('Failed to merge anonymous visitor:', error);
       }
     },
+    loadXpRules: async () => {
+      // The rules are public: the anon key reads them wherever the service role lacks the grant (local stacks).
+      const anon = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '');
+      const { data, error } = await anon.from('xp_rule').select('key, event_names, counted').eq('enabled', true);
+      if (error) throw error;
+      return data ?? [];
+    },
+    loadVisitorXpEvents: async (visitorId, eventNames) => {
+      // Only Experience sessions share a visitor id across visits; anonymous telemetry uses one per session.
+      const { data, error } = await service
+        .from('user_tracking_events')
+        .select('event_name, properties')
+        .eq('visitor_id', visitorId)
+        .in('event_name', eventNames)
+        .order('occurred_at', { ascending: true })
+        .limit(1000);
+      if (error) throw error;
+      return data ?? [];
+    },
+    awardXp: async (ruleKey, subjectKey, userId) => {
+      const { data, error } = await service.rpc('award_xp', {
+        p_rule_key: ruleKey,
+        p_subject_key: subjectKey,
+        p_user_id: userId,
+      });
+      if (error) throw error;
+      return data;
+    },
     now: () => new Date(),
   };
 }
