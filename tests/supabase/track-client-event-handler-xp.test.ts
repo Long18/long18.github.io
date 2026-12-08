@@ -66,6 +66,36 @@ describe('track-client-event XP', () => {
     expect(d.awardXp).not.toHaveBeenCalled();
   });
 
+  it('reads the token from the body of an unload beacon, which can send no Authorization header', async () => {
+    const handle = await loadHandler();
+    const resolveUserId = vi.fn(async (token: string | null) => (token === 'beacon-token' ? 'user-1' : null));
+    const d = deps(null, { resolveUserId });
+    const res = await handle(
+      new Request('https://example.test/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session: { id: SESSION_ID, visitor_id: 'visitor-1', privacy_tier: 'experience' },
+          events: [{ event_name: 'gate_passed', page_path: '/' }],
+          access_token: 'beacon-token',
+        }),
+      }),
+      d,
+    );
+    expect(resolveUserId).toHaveBeenCalledWith('beacon-token');
+    expect(d.awardXp).toHaveBeenCalledWith('gate_passed', 'once', 'user-1');
+    expect(await res.json()).toMatchObject({ accepted: 1 });
+  });
+
+  it('prefers the Authorization header over a token in the body', async () => {
+    const handle = await loadHandler();
+    const resolveUserId = vi.fn(async () => 'user-1');
+    const req = request('experience');
+    const body = { ...(await req.clone().json()), access_token: 'body-token' };
+    await handle(new Request(req, { body: JSON.stringify(body) }), deps(null, { resolveUserId }));
+    expect(resolveUserId).toHaveBeenCalledWith('token');
+  });
+
   it('keeps the events when awarding fails', async () => {
     const handle = await loadHandler();
     const d = deps('user-1', { awardXp: vi.fn(async () => Promise.reject(new Error('db down'))) });

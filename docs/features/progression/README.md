@@ -107,7 +107,7 @@ One commit each, tests first:
 - Linking anonymous analytics events on sign-in has no SQL RPC in `20261123130000_progression.sql`; analytics owns merge via `track-client-event`.
 - `/me/` was checked in tests only for the deletion path; deleting a real account was not run against a database from the page.
 - `/me/` has no avatar: the design's "avatar in the gate disc" needs a picture the email-link account does not have.
-- Do not redirect away from a page right after sign-in: the journey tracker's unload beacon sends no `Authorization` header, so `auth_signin_success` would be stored as a guest's and the history award would not run (D67).
+- Do not read the visitor's token from the `Authorization` header only in `track-client-event`: the unload beacon cannot set headers and sends it in the body, and without it `auth_signin_success` sent as a page closes is stored as a guest's and the history award never runs (D69).
 - Owner setup before sign-in works on the live site: Supabase Auth's redirect URLs must allow every site path (the email link returns to the page it was asked from, else to the Site URL), and the default Supabase mailer sends only a few emails an hour, so a custom SMTP is needed for real use. Google and GitHub need their providers configured and `VITE_VISITOR_AUTH_*` set in the Pages build, which this change does not touch.
 - The toast of a signed-in visitor still shows the device's count of each award, not the server's `awards` reply (the journey tracker does not hand that reply on); the two differ only at the daily or media caps.
 - The public site and `/admin` share one Supabase session: signing in to either signs in to both.

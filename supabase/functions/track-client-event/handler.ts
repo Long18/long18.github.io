@@ -61,6 +61,8 @@ export type TrackingEventInput = {
 export type TrackRequestBody = {
   session?: TrackingSessionInput;
   events?: TrackingEventInput[];
+  /** The visitor's token, for an unload beacon (`navigator.sendBeacon` cannot set headers). */
+  access_token?: unknown;
 };
 
 export type TrackInsertRow = {
@@ -184,8 +186,10 @@ export async function handleTrackClientEvent(
     ? await deps.hashValue(userAgent, deps.ipHashSalt)
     : null;
 
+  // A beacon sent as the page closes carries the token in its body; it is checked like the header's.
   const accessToken = normalizeText(
-    req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? null,
+    req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ??
+      (typeof body.access_token === 'string' ? body.access_token : null),
     8192,
   );
   const userId = await deps.resolveUserId(accessToken);

@@ -18,7 +18,7 @@ First-party tracking through the Supabase Edge Function `track-client-event` and
 
 ## 2. Trackers
 
-- `src/analytics/journey-tracking/manager.ts` (`journeyTracking`) and `src/analytics/anonymous-telemetry/manager.ts` (`anonymousTelemetry`) expose `pageView(path)` and `trackEvent(input)`. Each is a no-op outside its tier, drops names missing from the allowlist, strips blocked property keys (`message`, `email`, `token`, …), queues (cap 50, batch 20, 1.5 s idle flush, beacon on hide) and sends `session_started` on start.
+- `src/analytics/journey-tracking/manager.ts` (`journeyTracking`) and `src/analytics/anonymous-telemetry/manager.ts` (`anonymousTelemetry`) expose `pageView(path)` and `trackEvent(input)`. Each is a no-op outside its tier, drops names missing from the allowlist, strips blocked property keys (`message`, `email`, `token`, …), queues (cap 50, batch 20, 1.5 s idle flush, beacon on hide) and sends `session_started` on start. A beacon cannot set headers, so `track-client-event` reads the visitor's token from the body's `access_token` when the request has no `Authorization` header (D69).
 - Allowlist: `src/analytics/journey-tracking/allowed-events.ts` → `node scripts/generate-event-allowlist.mjs` → `supabase/functions/track-client-event/allowlist.ts` and `supabase/snippets/event-allowlist.sql`.
 - Sign-in: `watchAuthSession` in `src/analytics/watch-auth-session.ts` loads `src/admin/supabase-client.ts` with a dynamic `import()`.
 
