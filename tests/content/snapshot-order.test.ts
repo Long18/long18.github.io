@@ -30,7 +30,10 @@ describe('published project order', () => {
   it.runIf(hasProductionSnapshot)('keeps one reviewed sequence in both locales', () => {
     for (const locale of ['en', 'vi'] as const) {
       const bySlug = new Map(published(locale).map((project) => [project.slug, project]));
-      expect(bySlug.get('connect-music-tools')?.sort).toBe(1);
+      // The owner hides and shows these from the admin; their slot holds while hidden (sort 1 and 8 on 2026-12-08).
+      for (const [slug, sort] of [['connect-music-tools', 1], ['lijiang-trip', 8]] as const) {
+        if (bySlug.has(slug)) expect(bySlug.get(slug)?.sort).toBe(sort);
+      }
       expect(bySlug.get('melody-connect')?.sort).toBe(2);
       expect(bySlug.get('melody-connect')?.started_on).toBe('2026-10');
       expect(bySlug.get('dopameme')?.started_on).toBe('2026-07');
@@ -44,7 +47,6 @@ describe('published project order', () => {
       expect(bySlug.get('cat-band')?.ended_on).toBe('2025-09');
       expect(bySlug.get('singing-cats')?.started_on).toBe('2025-01');
       expect(bySlug.get('singing-cats')?.ended_on).toBe('2025-08');
-      expect(bySlug.get('lijiang-trip')?.sort).toBe(8);
       expect(bySlug.get('fairpay')?.sort).toBe(10);
       expect((bySlug.get('cat-band')?.sort ?? 0) < (bySlug.get('singing-cats')?.sort ?? 0)).toBe(true);
       expect(bySlug.has('melody-match')).toBe(false);
