@@ -56,7 +56,7 @@ export const PRIVACY_VI: PrivacyPolicy = {
       id: 'account',
       heading: 'Nếu bạn đăng nhập',
       paragraphs: [
-        'Đăng nhập là tuỳ chọn; nó giữ XP của bạn trên mọi thiết bị. Trang lưu email và thời điểm bạn đăng nhập. Với Google hoặc GitHub, dịch vụ đó còn chia sẻ tên và ảnh đại diện của bạn; trang không hiển thị chúng.',
+        'Đăng nhập là tuỳ chọn; nó giữ XP của bạn trên mọi thiết bị. Trang lưu email và thời điểm bạn đăng nhập. Với Google hoặc GitHub, dịch vụ đó còn chia sẻ tên và ảnh đại diện của bạn: bạn thấy chúng ở tài khoản của mình, và {name} thấy chúng bên cạnh các lượt ghé thăm của bạn. Không ai khác thấy chúng.',
         'Khi bạn đã đăng nhập, những gì trang ghi lại được gắn với tài khoản. Nếu bạn đồng ý Trải nghiệm, các lượt ghé thăm trước đó trên cùng thiết bị và XP của chúng cũng vậy.',
       ],
       items: [],

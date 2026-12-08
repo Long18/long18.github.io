@@ -31,7 +31,7 @@ function SectionNav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AdminTopBar() {
   const { mutate: logout, isPending } = useLogout();
-  const { displayName, avatarLetter } = useOwnerProfile();
+  const { displayName, avatarUrl } = useOwnerProfile();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -56,7 +56,7 @@ export function AdminTopBar() {
         </div>
         <div className="adm-bar__actions">
           <AdminDensitySwitch />
-          <AdminOwnerMenu displayName={displayName} avatarLetter={avatarLetter} />
+          <AdminOwnerMenu displayName={displayName} avatarUrl={avatarUrl} />
           <a className="btn btn--sm" href="/">
             {adminText.backToSite}
           </a>

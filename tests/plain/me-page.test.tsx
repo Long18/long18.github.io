@@ -20,7 +20,7 @@ import { useVisitorStore } from '../../src/store/visitor-store';
 const snapshot = buildSnapshot(snapshotFixture, 'en');
 // The generated snapshot wins over the fixture when it exists, so labels come from whichever one loads.
 const label = (key: string) => loadSnapshot('en').progression?.rules.find((rule) => rule.key === key)?.label ?? '';
-const USER = { id: 'user-1', email: 'player@example.test' };
+const USER = { id: 'user-1', email: 'player@example.test', name: 'Ada Lovelace', avatarUrl: 'https://lh3.googleusercontent.com/a/x' };
 const replace = vi.fn();
 
 beforeEach(() => {
@@ -69,6 +69,13 @@ describe('/me/', () => {
     expect(auth.readAwards).toHaveBeenCalledWith('user-1');
     expect(document.querySelector('.ways__rule[data-earned="true"]')).toHaveTextContent(label('gate_passed'));
     expect(screen.getByText('Signed in as player@example.test')).toBeInTheDocument();
+  });
+
+  it('shows the name and picture the sign-in provider shared', () => {
+    useVisitorStore.setState({ ready: true, user: USER, profile: null });
+    const { container } = renderMe();
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    expect(container.querySelector('.sign-in__avatar img')).toHaveAttribute('src', USER.avatarUrl);
   });
 
   it('deletes the account only after a second, explicit choice, then says so instead of redirecting', async () => {

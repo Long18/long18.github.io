@@ -1,4 +1,7 @@
-export type VisitorUser = { id: string; email: string | null };
+import { identityFromMetadata, type VisitorIdentity } from './visitor-identity';
+
+/** The account, with the name and picture Google or GitHub shared (null for an email sign-in). */
+export type VisitorUser = { id: string; email: string | null } & VisitorIdentity;
 
 export type VisitorProfile = { xp_total: number; level: number };
 
@@ -32,8 +35,8 @@ export const loadVisitorAuth: LoadVisitorAuth = async () => {
   if (!client) return null;
   return {
     onChange: (listener) => {
-      const toUser = (user: { id: string; email?: string } | null | undefined) =>
-        user ? { id: user.id, email: user.email ?? null } : null;
+      const toUser = (user: { id: string; email?: string; user_metadata?: Record<string, unknown> } | null | undefined) =>
+        user ? { id: user.id, email: user.email ?? null, ...identityFromMetadata(user.user_metadata) } : null;
       // Supabase reports the stored session first (INITIAL_SESSION), then every change.
       const { data } = client.auth.onAuthStateChange((_event, session) => listener(toUser(session?.user)));
       return () => data.subscription.unsubscribe();

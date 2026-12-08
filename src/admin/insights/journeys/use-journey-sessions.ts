@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { fetchAllRows } from '../../kit/fetch-all-rows';
 import { supabaseClient } from '../../supabase-client';
+import { fetchVisitorIdentities } from '../visitor-identities';
 import { pathSummary } from './journeys-filter-logic';
 import { aggregatePageCounts, parseSessionRows, visitorLabel, type JourneySessionRow } from './journeys-logic';
 import { journeysText as t } from './journeys-text';
@@ -29,10 +30,8 @@ export function useJourneySessions() {
       const sessions = parseSessionRows(raw);
       const ids = sessions.map((s) => s.id);
       const userIds = [...new Set(sessions.map((s) => s.user_id).filter((id): id is string => Boolean(id)))];
-      const [profiles, events, places] = await Promise.all([
-        userIds.length
-          ? client.from('visitor_profile').select('user_id, display_name').in('user_id', userIds)
-          : Promise.resolve({ data: [] as { user_id: string; display_name: string | null }[] }),
+      const [identities, events, places] = await Promise.all([
+        fetchVisitorIdentities(userIds),
         ids.length
           ? fetchAllRows<EventRow>((a, b) =>
               client
@@ -50,7 +49,6 @@ export function useJourneySessions() {
       ]);
       if (cancelled) return;
 
-      const names = new Map((profiles.data ?? []).map((p) => [p.user_id, p.display_name ?? undefined]));
       const bySession = new Map<string, EventRow[]>();
       for (const e of events.data ?? []) {
         const list = bySession.get(e.session_id);
@@ -66,7 +64,8 @@ export function useJourneySessions() {
           const own = bySession.get(s.id) ?? [];
           return {
             ...s,
-            visitorName: s.user_id ? visitorLabel(names.get(s.user_id), s.user_id) : t.anonymousVisitor,
+            visitorName: s.user_id ? visitorLabel(identities.get(s.user_id)?.name ?? undefined, s.user_id) : t.anonymousVisitor,
+            avatarUrl: s.user_id ? (identities.get(s.user_id)?.avatarUrl ?? null) : null,
             pages: pageCounts.get(s.id) ?? 1,
             path: own.length ? pathSummary(own) : { pages: [s.landing_path], more: 0 },
             visited: [...new Set(own.map((e) => e.page_path))],

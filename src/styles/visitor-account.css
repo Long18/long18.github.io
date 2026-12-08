@@ -1,0 +1,27 @@
+/* The signed-in account in the XP sheet and on /me/: picture, name, email (D71). */
+.sign-in__who {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.sign-in__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: 700;
+}
+.sign-in__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sign-in__name {
+  margin: 0;
+  font-weight: 700;
+}

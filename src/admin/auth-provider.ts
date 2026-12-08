@@ -1,6 +1,8 @@
 import type { AuthProvider } from '@refinedev/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { identityFromMetadata } from '../visitor/visitor-identity';
+
 export const NOT_OWNER_REASON = 'not-owner';
 
 type AuthClient = Pick<SupabaseClient, 'auth' | 'rpc'>;
@@ -57,7 +59,9 @@ export function createAdminAuthProvider(
       const { data } = await client.auth.getUser();
       const user = data.user;
       const email = user?.email;
-      return email && user ? { id: user.id, email, name: email } : null;
+      if (!email || !user) return null;
+      const { name, avatarUrl } = identityFromMetadata(user.user_metadata);
+      return { id: user.id, email, name: name ?? email, avatar: avatarUrl };
     },
 
     onError: async (error) => {

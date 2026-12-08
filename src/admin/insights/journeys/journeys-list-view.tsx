@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 
 import type { TableColumn } from '../../kit/resource-table';
 import { ResourceTable } from '../../kit/resource-table';
+import { PersonAvatar } from '../../../panels/visitor/person-avatar';
 import { formatDateTime } from '../enhanced-data';
 
 import { type JourneySessionRow, shortId, startedCell } from './journeys-logic';
@@ -24,10 +25,17 @@ const columns: TableColumn<JourneySessionRow>[] = [
     label: t.visitor,
     getValue: (row) => `${row.visitor_id} ${row.visitorName}`,
     render: (row) => (
-      <span className="cell-2">
-        <b>{row.visitorName}</b>
-        <span className="muted">
-          <code title={row.visitor_id}>{shortId(row.visitor_id)}</code> · {row.user_id ? t.signedIn : t.anonymous}
+      <span className="who who--inline">
+        <PersonAvatar
+          name={row.visitorName}
+          url={row.avatarUrl}
+          className={row.user_id ? 'avatar avatar--sm' : 'avatar avatar--sm avatar--anon'}
+        />
+        <span className="cell-2">
+          <b>{row.visitorName}</b>
+          <span className="muted">
+            <code title={row.visitor_id}>{shortId(row.visitor_id)}</code> · {row.user_id ? t.signedIn : t.anonymous}
+          </span>
         </span>
       </span>
     ),

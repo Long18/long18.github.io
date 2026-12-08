@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { fetchVisitorIdentities } from '../insights/visitor-identities';
 import { ConfirmDialog } from '../kit/confirm-dialog';
 import { supabaseClient } from '../supabase-client';
 import type { PlayerStatRow } from './game-design-logic';
@@ -21,13 +22,21 @@ export function PlayersTab() {
       .from('visitor_player_stat')
       .select('user_id, display_name, level, xp_total, last_seen_at, projects_read, projects_tried')
       .order('xp_total', { ascending: false })
-      .then(({ data, error: queryError }) => {
+      .then(async ({ data, error: queryError }) => {
         if (cancelled) return;
         if (queryError) {
           setError(true);
           return;
         }
-        setRows((data ?? []) as PlayerStatRow[]);
+        const players = (data ?? []) as PlayerStatRow[];
+        const identities = await fetchVisitorIdentities(players.map((p) => p.user_id));
+        if (cancelled) return;
+        setRows(
+          players.map((p) => {
+            const who = identities.get(p.user_id);
+            return { ...p, display_name: who?.name ?? p.display_name, avatar_url: who?.avatarUrl ?? null };
+          }),
+        );
       });
     return () => {
       cancelled = true;

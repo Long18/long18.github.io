@@ -15,6 +15,8 @@ export type RawSessionRow = {
 
 export type JourneySessionRow = RawSessionRow & {
   visitorName: string;
+  /** The provider's picture for a signed-in visitor (`owner_visitor_identities`). */
+  avatarUrl: string | null;
   pages: number;
   /** The pages in visit order, shortened for the list. */
   path: { pages: string[]; more: number };

@@ -8,7 +8,7 @@ Visitor accounts earn XP from consented journey events. Awards run only on the s
 
 | Table | Role |
 |---|---|
-| `visitor_profile` | Signed-in visitor name, avatar, `xp_total`, `level` |
+| `visitor_profile` | `xp_total`, `level`; `display_name` is `Visitor` and `avatar_url` empty (written by `award_xp`, editable by the visitor, so not shown). The name and picture shown come from the provider (D71) |
 | `xp_rule` | Seven seeded rules (gate, stage, project, media, try, share, first sign-in) |
 | `xp_level` | Six levels with en/vi titles |
 | `xp_award` | Unique (`user_id`, `rule_key`, `subject_key`); service role writes via `award_xp` |
@@ -18,6 +18,7 @@ Visitor accounts earn XP from consented journey events. Awards run only on the s
 
 - `award_xp(rule_key, subject_key, user_id, event_id)` — enforces uniqueness, per-project media cap (`cap_xp` on `project_media_opened`), and daily cap; updates profile level via `private.progression_level_for_xp`.
 - `delete_my_account()` — visitor-only; removes profile, awards, tracking rows when those tables exist, then deletes `auth.users`.
+- `owner_visitor_identities(user_ids)` — owner-only (migration `20261208140000`); each account's name and picture from its `auth.users` metadata (`full_name`, `name`, `user_name`; `avatar_url`, `picture`), pictures only from `googleusercontent.com` and `githubusercontent.com` (D71). The admin fetches it through `fetchVisitorIdentities` (`src/admin/insights/visitor-identities.ts`).
 
 ## 3. Client schemas
 
@@ -27,8 +28,8 @@ The build-time snapshot carries `progression` (`resolveProgression` in `src/cont
 
 ## 4. Tests
 
-- pgTAP: `supabase/tests/progression.test.sql` (RLS, cap, uniqueness, delete).
-- Unit: `tests/content/snapshot-progression.test.ts` (the schemas through the snapshot), `tests/progression/guest-xp.test.ts` (the award rules), `tests/app/attach-guest-xp.test.ts` (consent and storage), `tests/hud/xp-pill.test.tsx` (pill and toast), `tests/supabase/track-client-event-xp.test.ts` (subject parity with guest XP, claims, sign-in replay), `tests/supabase/track-client-event-handler-xp.test.ts` (consent gate, reply, failure).
+- pgTAP: `supabase/tests/progression.test.sql` (RLS, cap, uniqueness, delete), `supabase/tests/visitor_identities.test.sql` (owner only, picture host rule).
+- Unit: `tests/content/snapshot-progression.test.ts` (the schemas through the snapshot), `tests/progression/guest-xp.test.ts` (the award rules), `tests/app/attach-guest-xp.test.ts` (consent and storage), `tests/hud/xp-pill.test.tsx` (pill and toast), `tests/supabase/track-client-event-xp.test.ts` (subject parity with guest XP, claims, sign-in replay), `tests/supabase/track-client-event-handler-xp.test.ts` (consent gate, reply, failure), `tests/visitor/visitor-identity.test.ts` and `tests/panels/person-avatar.test.tsx` (name, picture host rule, letter fallback), `tests/admin/visitor-identity-admin.test.tsx` (Overview rows and the visitor journey).
 
 ## 5. Visitor client
 
@@ -106,7 +107,8 @@ One commit each, tests first:
 - Google and GitHub auth providers are owner setup steps; enable with `VITE_VISITOR_AUTH_*` after Auth is configured remotely.
 - Linking anonymous analytics events on sign-in has no SQL RPC in `20261123130000_progression.sql`; analytics owns merge via `track-client-event`.
 - `/me/` was checked in tests only for the deletion path; deleting a real account was not run against a database from the page.
-- `/me/` has no avatar: the design's "avatar in the gate disc" needs a picture the email-link account does not have.
+- An email-link account has no name or picture: the account panel and the admin show its first letter and "Visitor" (D71). The design's "avatar in the gate disc" is not built.
+- Do not show `visitor_profile.avatar_url` or a `user_metadata` picture without the host check in `identityFromMetadata` or `owner_visitor_identities`: the visitor can write both, and the owner's browser would load any URL they set (D71).
 - Do not read the visitor's token from the `Authorization` header only in `track-client-event`: the unload beacon cannot set headers and sends it in the body, and without it `auth_signin_success` sent as a page closes is stored as a guest's and the history award never runs (D69).
 - The provider buttons fall back from Google Sans (not bundled: no licence row in `docs/assets/manifest.md`) to Roboto or the UI font; Google's guidelines name Google Sans Medium.
 - Google and GitHub sign-in was not run end to end: neither provider is set up in Supabase Auth, locally or hosted.

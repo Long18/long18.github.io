@@ -56,7 +56,7 @@ describe('XpPill', () => {
 
   it('shows a signed-in visitor the account total and level title', () => {
     useXpStore.setState({ total: 40 });
-    useVisitorStore.setState({ user: { id: 'u', email: 'p@example.test' }, profile: { xp_total: 260, level: 3 } });
+    useVisitorStore.setState({ user: { id: 'u', email: 'p@example.test', name: null, avatarUrl: null }, profile: { xp_total: 260, level: 3 } });
     render(<XpPill locale="en" />);
     const pill = screen.getByRole('button', { name: 'Your experience points: 260 XP' });
     const title = loadSnapshot('en').progression?.levels.find((level) => level.level === 3)?.title ?? '';
@@ -65,7 +65,7 @@ describe('XpPill', () => {
 
   it('counts the device XP for a signed-in visitor the server has not awarded yet', () => {
     useXpStore.setState({ total: 40 });
-    useVisitorStore.setState({ user: { id: 'u', email: 'p@example.test' }, profile: null });
+    useVisitorStore.setState({ user: { id: 'u', email: 'p@example.test', name: null, avatarUrl: null }, profile: null });
     render(<XpPill locale="en" />);
     expect(screen.getByRole('button', { name: 'Your experience points: 40 XP' })).toBeInTheDocument();
   });

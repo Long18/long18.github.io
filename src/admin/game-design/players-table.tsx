@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
 
+import { PersonAvatar } from '../../panels/visitor/person-avatar';
 import type { TableColumn } from '../kit/resource-table';
 import { ResourceTable } from '../kit/resource-table';
 import type { PlayerStatRow } from './game-design-logic';
-import { formatLastSeen, playerInitial, toPlayerRow } from './game-design-logic';
+import { formatLastSeen, toPlayerRow } from './game-design-logic';
 import { gameDesignText } from './game-design-text';
 
 type PlayerRecord = PlayerStatRow & { id: string };
@@ -25,9 +26,7 @@ export function PlayersTable({ rows, onReset }: PlayersTableProps) {
       getValue: (row) => row.display_name,
       render: (row) => (
         <span className="who who--inline">
-          <b className="avatar avatar--sm" aria-hidden>
-            {playerInitial(row.display_name)}
-          </b>
+          <PersonAvatar name={row.display_name} url={row.avatar_url ?? null} className="avatar avatar--sm" />
           <b>{row.display_name}</b>
         </span>
       ),

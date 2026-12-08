@@ -1,3 +1,5 @@
+import type { VisitorIdentity } from '../../../visitor/visitor-identity';
+
 export type InsightsSession = {
   id: string;
   visitor_id: string;
@@ -11,7 +13,7 @@ export type ActivityRow = {
   sessionId: string;
   visitorId: string;
   displayName: string;
-  avatarLetter: string;
+  avatarUrl: string | null;
   landingPath: string;
   startedAt: string;
   device: string;
@@ -42,19 +44,20 @@ export function buildActivityRows(
   sessions: InsightsSession[],
   names: Map<string, string>,
   anonymousLabel: string,
+  identities: Map<string, VisitorIdentity> = new Map(),
 ): ActivityRow[] {
   const counts = new Map<string, number>();
   for (const s of sessions) counts.set(s.visitor_id, (counts.get(s.visitor_id) ?? 0) + 1);
 
   return sessions.map((s) => {
-    const name = (s.user_id && names.get(s.user_id)) || anonymousLabel;
-    const letter = name === anonymousLabel ? 'A' : name.trim().charAt(0).toUpperCase() || '·';
+    const who = s.user_id ? identities.get(s.user_id) : undefined;
+    const name = (s.user_id && (who?.name || names.get(s.user_id))) || anonymousLabel;
     const device = s.device_type?.trim() || 'desktop';
     return {
       sessionId: s.id,
       visitorId: s.visitor_id,
       displayName: name,
-      avatarLetter: letter,
+      avatarUrl: who?.avatarUrl ?? null,
       landingPath: s.landing_path,
       startedAt: s.started_at,
       device,

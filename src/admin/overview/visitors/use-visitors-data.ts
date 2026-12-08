@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { dayWindow, previousDayWindow } from '../../insights/insights-helpers';
+import { fetchVisitorIdentities } from '../../insights/visitor-identities';
 import { fetchAllRows } from '../../kit/fetch-all-rows';
 import { type PeriodDays, toIso } from './visitors-ranges';
 import { buildMetricCards } from './visitors-metrics';
@@ -84,6 +85,10 @@ export function useVisitorsData(client: SupabaseClient | null) {
         return;
       }
 
+      const sessions = parseInsightsSessions(sessionsRpc.data);
+      const identities = await fetchVisitorIdentities(sessions.flatMap((s) => (s.user_id ? [s.user_id] : [])));
+      if (cancelled) return;
+
       const nameMap = new Map<string, string>();
       for (const row of profiles.data ?? []) {
         if (row.display_name) nameMap.set(row.user_id, row.display_name);
@@ -118,7 +123,7 @@ export function useVisitorsData(client: SupabaseClient | null) {
         signups: weeklySignups(events, period, now),
         topProjects: topProjectOpens(currentEvents, slugTitles),
         projectOpens: currentEvents.filter((e) => e.event_name === 'project_opened').length,
-        activity: buildActivityRows(parseInsightsSessions(sessionsRpc.data), nameMap, visitorsText.anonymous),
+        activity: buildActivityRows(sessions, nameMap, visitorsText.anonymous, identities),
         from: current.from,
         period,
       });

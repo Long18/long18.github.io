@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { PersonAvatar } from '../../../panels/visitor/person-avatar';
 import { formatRelativeTime } from '../overview-time';
 import type { ActivityRow } from './visitors-sessions';
 import { visitorsText as t } from './visitors-text';
@@ -32,9 +33,11 @@ export function VisitorsActivityView({ rows }: VisitorsActivityViewProps) {
             <tr key={row.sessionId}>
               <td>
                 <Link className="who" to={`/admin/insights?tab=journey&visitor=${encodeURIComponent(row.visitorId)}`}>
-                  <b className={row.signedIn ? 'avatar avatar--sm' : 'avatar avatar--sm avatar--anon'} aria-hidden>
-                    {row.avatarLetter}
-                  </b>
+                  <PersonAvatar
+                    name={row.displayName}
+                    url={row.avatarUrl}
+                    className={row.signedIn ? 'avatar avatar--sm' : 'avatar avatar--sm avatar--anon'}
+                  />
                   <span className="who__main">
                     <span className="who__name">{row.displayName}</span>
                     <span className="who__line">

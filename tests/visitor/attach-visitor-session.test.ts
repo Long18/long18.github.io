@@ -9,7 +9,7 @@ import type { VisitorAuthApi, VisitorUser } from '../../src/visitor/visitor-auth
 import { useVisitorStore } from '../../src/store/visitor-store';
 import { useXpStore } from '../../src/store/xp-store';
 
-const USER: VisitorUser = { id: 'user-1', email: 'player@example.test' };
+const USER: VisitorUser = { id: 'user-1', email: 'player@example.test', name: null, avatarUrl: null };
 
 function fakeApi() {
   let listener: (user: VisitorUser | null) => void = () => {};

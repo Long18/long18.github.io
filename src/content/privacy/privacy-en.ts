@@ -56,7 +56,7 @@ export const PRIVACY_EN: PrivacyPolicy = {
       id: 'account',
       heading: 'If you sign in',
       paragraphs: [
-        'Signing in is optional; it keeps your XP across devices. The site stores your email address and when you signed in. With Google or GitHub, that service also shares your name and profile picture; the site does not show them.',
+        'Signing in is optional; it keeps your XP across devices. The site stores your email address and when you signed in. With Google or GitHub, that service also shares your name and profile picture: you see them on your account, and {name} sees them beside your visits. They are not shown to anyone else.',
         'While you are signed in, what the site records is linked to your account. With Experience accepted, so are your earlier visits from the same device, and the XP they earned.',
       ],
       items: [],

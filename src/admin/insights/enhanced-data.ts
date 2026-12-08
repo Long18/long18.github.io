@@ -4,6 +4,7 @@
  */
 import { supabaseClient } from '../supabase-client';
 import { camelizeKeys, withTrafficDefaults } from './enhanced-format';
+import { fetchVisitorIdentities } from './visitor-identities';
 import type {
   FunnelInsightsPayload,
   RetentionInsightsPayload,
@@ -134,7 +135,9 @@ export async function fetchVisitorJourney(
       console.error('[EnhancedInsights] Visitor journey error:', error);
       return null;
     }
-    return camelizeKeys<VisitorJourneyPayload>(data);
+    const journey = camelizeKeys<VisitorJourneyPayload>(data);
+    if (journey?.userId) journey.identity = (await fetchVisitorIdentities([journey.userId])).get(journey.userId) ?? null;
+    return journey;
   } catch (e) {
     console.error('[EnhancedInsights] Visitor journey fetch failed:', e);
     return null;

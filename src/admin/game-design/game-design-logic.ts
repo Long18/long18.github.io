@@ -10,6 +10,8 @@ export type PlayerStatRow = {
   last_seen_at: string;
   projects_read: number;
   projects_tried: number;
+  /** The provider's picture, from `owner_visitor_identities`; absent until it loads. */
+  avatar_url?: string | null;
 };
 
 export function totalRuleXp(rules: XpRuleRow[]): number {
@@ -91,10 +93,6 @@ export function formatLastSeen(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-export function playerInitial(name: string): string {
-  const ch = name.trim().charAt(0);
-  return ch ? ch.toUpperCase() : '?';
-}
 
 export function nextLevelDraft(levels: XpLevelRow[]): XpLevelRow {
   const last = [...levels].sort((a, b) => b.level - a.level)[0];

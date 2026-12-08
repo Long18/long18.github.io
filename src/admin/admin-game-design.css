@@ -42,10 +42,3 @@
 .admin-root .levels td {
   vertical-align: middle;
 }
-
-.admin-root .who--inline {
-  display: inline-flex;
-  padding: 0;
-  gap: var(--space-2);
-  border: 0;
-}

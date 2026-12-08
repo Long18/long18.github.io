@@ -1,5 +1,7 @@
 /** Who this visitor is: identity on top, then the facts as label and value, like a profile column. */
 import { Fragment } from 'react';
+
+import { PersonAvatar } from '../../../panels/visitor/person-avatar';
 import type { VisitorJourneyPayload } from '../enhanced-types';
 import { formatDateTime, formatRelativeTime } from '../enhanced-data';
 import { shortId } from './journeys-logic';
@@ -17,7 +19,10 @@ export function VisitorJourneySummary({ journey }: VisitorJourneySummaryProps) {
   const firstSeen = a?.firstSeenAt ?? starts[0] ?? null;
   const lastSeen = a?.lastSeenAt ?? journey.sessions.map((s) => s.lastSeenAt).sort().at(-1) ?? null;
   const events = journey.sessions.reduce((sum, s) => sum + s.eventCount, 0);
-  const name = journey.profile?.displayName?.trim() || (journey.userId ? t.signedIn : t.anonymousVisitor);
+  const name =
+    journey.identity?.name?.trim() ||
+    journey.profile?.displayName?.trim() ||
+    (journey.userId ? t.signedIn : t.anonymousVisitor);
   const seen = (iso: string | null) => (iso ? `${formatRelativeTime(iso)} · ${formatDateTime(iso)}` : t.none);
 
   const facts: Array<[string, string]> = [
@@ -39,9 +44,11 @@ export function VisitorJourneySummary({ journey }: VisitorJourneySummaryProps) {
   return (
     <section className="card vj-profile" aria-label={t.summaryAria}>
       <div className="vj-profile__who">
-        <b className={journey.userId ? 'avatar' : 'avatar avatar--anon'} aria-hidden>
-          {name.charAt(0).toUpperCase()}
-        </b>
+        <PersonAvatar
+          name={name}
+          url={journey.identity?.avatarUrl ?? null}
+          className={journey.userId ? 'avatar' : 'avatar avatar--anon'}
+        />
         <div>
           <h2>{name}</h2>
           <p className="muted">

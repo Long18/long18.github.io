@@ -65,6 +65,9 @@
 .admin-root .who__meta .btn--sm { margin-left: var(--space-1); }
 .admin-root .avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-ink); color: var(--color-paper); font-size: var(--text-label); font-weight: 800; }
 .admin-root .avatar--sm { width: 1.75rem; height: 1.75rem; font-size: var(--text-caption); }
+.admin-root .avatar { overflow: hidden; flex: none; }
+.admin-root .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.admin-root .who--inline { display: inline-flex; align-items: center; padding: 0; gap: var(--space-2); border: 0; }
 .admin-root .thumb-sm { width: 1.75rem; height: 1.75rem; border-radius: var(--radius-sm); object-fit: cover; background: var(--color-paper-sunk); }
 @media (max-width: 64rem) { .admin-root .overview-row { grid-template-columns: 1fr; } }
 @media (max-width: 48rem) {
