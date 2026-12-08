@@ -4,6 +4,9 @@ export type VisitorProfile = { xp_total: number; level: number };
 
 export type OAuthProvider = 'google' | 'github';
 
+/** One row of `xp_award`, readable by its own visitor (RLS `xp_award_select_own`). */
+export type VisitorAward = { rule_key: string; subject_key: string; xp: number; awarded_at: string };
+
 /** The few auth and profile calls the public site makes; tests pass a fake. */
 export type VisitorAuthApi = {
   /** Calls back with the current user first, then on every change; returns the unsubscribe. */
@@ -12,6 +15,10 @@ export type VisitorAuthApi = {
   sendLink: (email: string, redirectTo: string) => Promise<void>;
   oauth: (provider: OAuthProvider, redirectTo: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** The account's awards, in no set order. */
+  readAwards: (userId: string) => Promise<VisitorAward[]>;
+  /** `delete_my_account`, then drops the session this browser holds. */
+  deleteAccount: () => Promise<void>;
 };
 
 export type LoadVisitorAuth = () => Promise<VisitorAuthApi | null>;
@@ -47,6 +54,20 @@ export const loadVisitorAuth: LoadVisitorAuth = async () => {
     signOut: async () => {
       const { error } = await client.auth.signOut();
       if (error) throw error;
+    },
+    readAwards: async (userId) => {
+      const { data, error } = await client
+        .from('xp_award')
+        .select('rule_key, subject_key, xp, awarded_at')
+        .eq('user_id', userId);
+      if (error) throw error;
+      return data ?? [];
+    },
+    deleteAccount: async () => {
+      const { error } = await client.rpc('delete_my_account');
+      if (error) throw error;
+      // The user is gone, so the logout call answers 403; supabase-js clears the stored session all the same.
+      await client.auth.signOut({ scope: 'local' });
     },
   };
 };

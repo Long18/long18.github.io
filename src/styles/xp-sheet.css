@@ -171,7 +171,13 @@
   background: transparent;
   color: inherit;
 }
-.sign-in :is(button, input):focus-visible {
+a.sign-in__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.sign-in :is(a, button, input):focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }

@@ -22,6 +22,8 @@ function fakeApi() {
     sendLink: vi.fn(async () => undefined),
     oauth: vi.fn(async () => undefined),
     signOut: vi.fn(async () => undefined),
+    readAwards: vi.fn(async () => []),
+    deleteAccount: vi.fn(async () => undefined),
   };
   return { api, emit: (user: VisitorUser | null) => listener(user) };
 }

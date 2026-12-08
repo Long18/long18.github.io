@@ -29,6 +29,8 @@ describe('/sign-in/', () => {
     expect(last).toHaveTextContent('Sign in');
     guest.unmount();
     const member = render(<DockView {...props} signedIn />);
-    expect(member.container.querySelector('#dock-menu li:last-child a')).toHaveTextContent('Your progress');
+    const progress = member.container.querySelector('#dock-menu li:last-child a');
+    expect(progress).toHaveTextContent('Your progress');
+    expect(progress).toHaveAttribute('href', '/me/');
   });
 });

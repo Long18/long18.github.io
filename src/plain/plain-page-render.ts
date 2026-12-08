@@ -5,6 +5,7 @@ import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
 import { PlainDocument } from './plain-document';
 import type { PlainPage } from './plain-page-list';
 import { SITE_ORIGIN } from './seo/site-origin';
+import { VISITOR_ROUTES } from './seo/visitor-routes';
 import { translate, fill } from '../i18n/messages';
 import { visitorText } from '../i18n/visitor-messages';
 
@@ -31,6 +32,9 @@ function meta(page: PlainPage, snapshot: ContentSnapshot) {
   }
   if (page.routeId === 'sign-in') {
     return { title: visitorText(locale, 'page.title'), description: visitorText(locale, 'page.description') };
+  }
+  if (page.routeId === 'me') {
+    return { title: visitorText(locale, 'me.title'), description: visitorText(locale, 'me.description') };
   }
   if (page.routeId === 'versions') {
     return {
@@ -67,8 +71,8 @@ export function renderPage(page: PlainPage, snapshot: ContentSnapshot) {
     html: renderToStaticMarkup(createElement(PlainDocument, { page, snapshot })),
     title,
     description,
-    // A sign-in form is no answer to a search.
-    robots: page.routeId === 'sign-in' ? 'noindex' : undefined,
+    // A sign-in form and a visitor's own page are no answer to a search.
+    robots: VISITOR_ROUTES.has(page.routeId) ? 'noindex' : undefined,
     jsonLd,
     openGraph: {
       title,

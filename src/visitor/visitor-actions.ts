@@ -1,5 +1,6 @@
 import { isGlobalPrivacyControlEnabled, readConsentState, writeConsentState } from '../analytics/consent-gate';
 import { trackEvent } from '../analytics/track';
+import { forgetGuestXp } from '../app/attach-guest-xp';
 import { clearSignInMark, markSignInStarted } from './sign-in-mark';
 import type { LoadVisitorAuth, OAuthProvider, VisitorAuthApi } from './visitor-auth-api';
 
@@ -41,4 +42,12 @@ export async function signOutVisitor(load: LoadVisitorAuth): Promise<void> {
   if (!api) return;
   trackEvent({ event_name: 'auth_signout', event_category: 'auth' });
   await api.signOut();
+}
+
+/** Deletes the account and everything recorded under it, then the XP kept on this device. */
+export async function deleteVisitorAccount(load: LoadVisitorAuth): Promise<void> {
+  const api = await load();
+  if (!api) throw new Error('Sign-in is not configured');
+  await api.deleteAccount();
+  forgetGuestXp();
 }

@@ -32,9 +32,9 @@ The build-time snapshot carries `progression` (`resolveProgression` in `src/cont
 
 ## 5. Visitor client
 
-Commit `816a91a` built a first visitor client, `/sign-in/`, `/me/`, a level pill and a toast; commit `e199dc7` (the greenfield shell) deleted them. § 6.4 step 4 rebuilt sign-in from the D66 design; `/me/` is step 5.
+Commit `816a91a` built a first visitor client, `/sign-in/`, `/me/`, a level pill and a toast; commit `e199dc7` (the greenfield shell) deleted them. § 6.4 steps 4 and 5 rebuilt them from the D66 design.
 
-## 6. Design: sign-in and XP (decided in D66, built through step 4)
+## 6. Design: sign-in and XP (decided in D66 and D67, built)
 
 A visitor cannot tell that an account exists or what it gives, and the only XP on screen is a counter that means nothing.
 
@@ -54,8 +54,8 @@ A visitor cannot tell that an account exists or what it gives, and the only XP o
 | Keep nudge | Once per visit, after the first award: the toast adds `Sign in to keep your XP`; dismissible; never during a hold gate | None |
 | Pill opens a glass sheet (dialog) | Level bar, ways to earn (rules, ticked when done), sign-in buttons | Level bar, ways to earn, link to `/me/`, sign out |
 | Dock menu | `Sign in` after Earlier versions | `Your progress` |
-| `/sign-in/` (dark plain scene) | Email link form; Google and GitHub when `VITE_VISITOR_AUTH_*` is set; works without the experience | Redirects to `/me/` |
-| `/me/` (dark plain scene, `noindex`) | Redirects to `/sign-in/` | The visitor's player screen, built like About: avatar in the gate disc, level and XP bar, quest log of awards (date, rule, XP) and the rules still open, sign out, delete account |
+| `/sign-in/` (dark plain scene, `noindex`) | Email link form, whose link returns to `/me/`; Google and GitHub when `VITE_VISITOR_AUTH_*` is set; works without the experience | The account, a link to `/me/` and sign out (no redirect, D67) |
+| `/me/` (dark plain scene, `noindex`) | Redirects to `/sign-in/` | The visitor's player screen: level and XP bar, quest log of awards (date, rule, XP), the rules ticked when earned, sign out, delete account |
 
 Copy for all of it lives in `src/content` (en, vi); rule labels and level titles come from `xp_rule` and `xp_level`.
 
@@ -86,9 +86,13 @@ One commit each, tests first:
    - `attachVisitorSession` (`src/visitor/attach-visitor-session.ts`, started by `SiteRoute`) keeps `useVisitorStore` current, sends `auth_signin_success` once for a sign-in this device marked (the server then awards the history, step 3), and reads the profile again `PROFILE_REFRESH_MS` after each award.
    - `XpPill` is a button that opens `XpSheet` (`src/panels/visitor/`): `LevelSummary` (`levelFor` in `src/progression/level-for.ts`), `WaysToEarn` (rules ticked when earned on this device), then `SignInForm` or `VisitorAccount`. Signed in, the pill shows the level title and the profile's total, or the device's total until the server has a profile row.
    - The first award of a visit adds "Sign in to keep your XP" to a guest's toast (`portfolio.xp-nudge:v1` in `sessionStorage`).
-   - `/sign-in/` and `/vi/sign-in/` (`src/plain/sign-in-page.tsx`) are dark plain pages with the form, `noindex` and left out of the sitemap. The dock menu ends with "Sign in", or "Your progress" when signed in (both lead there until `/me/` exists).
+   - `/sign-in/` and `/vi/sign-in/` (`src/plain/sign-in-page.tsx`) are dark plain pages with the form, `noindex` and left out of the sitemap. The dock menu ends with "Sign in", or "Your progress" (to `/me/`) when signed in.
    - Copy: `src/i18n/visitor-messages.ts` (`visitorText`), a catalog of its own so `messages.ts` stays under 200 lines.
-5. `/me/` and account deletion.
+5. `/me/` and account deletion. Built:
+   - `/me/` and `/vi/me/` (`src/plain/me-page.tsx`) are dark plain pages, `noindex` and left out of the sitemap with `/sign-in/` (`VISITOR_ROUTES` in `src/plain/seo/visitor-routes.ts`). Prerendered empty; once the session is known a guest is sent to `/sign-in/`.
+   - Signed in: `LevelSummary` from the profile's total, `QuestLog` (`src/panels/visitor/quest-log.tsx`) of the account's `xp_award` rows (`useVisitorAwards`, read again when the total moves), `WaysToEarn` ticked by those awards, `VisitorAccount`, and `DeleteAccount`.
+   - Deleting takes a second choice that says what goes. `deleteVisitorAccount` (`src/visitor/visitor-actions.ts`) calls `delete_my_account`, clears the browser's session (`signOut` with `scope: 'local'`: the user no longer exists), and `forgetGuestXp` drops the device's XP (D67). The page then says the account is deleted instead of redirecting; a failure keeps everything and says so.
+   - The XP sheet and `/sign-in/` link a signed-in visitor to `/me/`; the dock's "Your progress" leads there.
 
 ### 6.5 Owner decisions (D66)
 
@@ -101,7 +105,9 @@ One commit each, tests first:
 
 - Google and GitHub auth providers are owner setup steps; enable with `VITE_VISITOR_AUTH_*` after Auth is configured remotely.
 - Linking anonymous analytics events on sign-in has no SQL RPC in `20261123130000_progression.sql`; analytics owns merge via `track-client-event`.
-- `/me/` and account deletion are not built (step 5); "Your progress" opens `/sign-in/`, which shows the account and sign-out.
+- `/me/` was checked in tests only for the deletion path; deleting a real account was not run against a database from the page.
+- `/me/` has no avatar: the design's "avatar in the gate disc" needs a picture the email-link account does not have.
+- Do not redirect away from a page right after sign-in: the journey tracker's unload beacon sends no `Authorization` header, so `auth_signin_success` would be stored as a guest's and the history award would not run (D67).
 - Owner setup before sign-in works on the live site: Supabase Auth's redirect URLs must allow every site path (the email link returns to the page it was asked from, else to the Site URL), and the default Supabase mailer sends only a few emails an hour, so a custom SMTP is needed for real use. Google and GitHub need their providers configured and `VITE_VISITOR_AUTH_*` set in the Pages build, which this change does not touch.
 - The toast of a signed-in visitor still shows the device's count of each award, not the server's `awards` reply (the journey tracker does not hand that reply on); the two differ only at the daily or media caps.
 - The public site and `/admin` share one Supabase session: signing in to either signs in to both.
@@ -117,6 +123,6 @@ One commit each, tests first:
 - Do not award on `privacy_tier` other than `experience`: anonymous telemetry sends the access token of a signed-in visitor too, and that visitor declined Experience tracking.
 - The local stack has no edge runtime, so every local `track-client-event` call answers 500; the function's three database calls were run against the local database instead.
 - Game Design admin editors for rules and levels are placeholders.
-- Visitor `visitor_profile` rows are created on the server when XP is first awarded; until then the profile page shows auth metadata with level 1 and 0 XP.
+- Visitor `visitor_profile` rows are created on the server when XP is first awarded; until then `/me/` and the pill show level 1 with 0 XP (the pill counts the device's XP).
 - Whether XP earned before a rule change should be recalculated is undecided (Port progression §Known gaps).
-- Privacy and account-deletion confirmation copy are not written.
+- Privacy copy beyond the sign-in sheet's consent line is not written.

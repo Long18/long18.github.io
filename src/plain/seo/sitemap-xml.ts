@@ -1,4 +1,5 @@
 import type { PlainPage } from '../plain-page-list';
+import { VISITOR_ROUTES } from './visitor-routes';
 
 export function sitemapXmlForPages(
   pages: readonly PlainPage[],
@@ -6,7 +7,7 @@ export function sitemapXmlForPages(
   alternatePath: (page: PlainPage) => string,
 ): string {
   const urls = pages
-    .filter((page) => page.locale === 'en' && page.routeId !== 'sign-in')
+    .filter((page) => page.locale === 'en' && !VISITOR_ROUTES.has(page.routeId))
     .map((page) => {
       const loc = `${origin}${page.path}`;
       const vi = `${origin}${alternatePath(page)}`;

@@ -28,6 +28,20 @@ const en = {
   'menu.progress': 'Your progress',
   'page.title': 'Sign in · Long',
   'page.description': 'Sign in to keep the XP you earn on this site.',
+  'me.title': 'Your progress · Long',
+  'me.description': 'Your level, the XP you earned and the ways left to earn more.',
+  'me.log': 'Quest log',
+  'me.loading': 'Reading your quest log…',
+  'me.logEmpty': 'No XP on this account yet. Pass the gate or open a project to start.',
+  'me.logError': 'The quest log did not load. Reload the page to try again.',
+  'me.delete': 'Delete account',
+  'me.deleteLead': 'This deletes your account, its XP and the journey recorded under it, and forgets the XP on this device. It cannot be undone.',
+  'me.deleteConfirm': 'Delete for good',
+  'me.deleteCancel': 'Keep my account',
+  'me.deleting': 'Deleting…',
+  'me.deleteError': 'Your account was not deleted. Try again.',
+  'me.deleted': 'Your account is deleted.',
+  'me.home': 'Back to the start',
 } as const;
 
 export type VisitorMessageKey = keyof typeof en;
@@ -60,6 +74,20 @@ const vi: Record<VisitorMessageKey, string> = {
   'menu.progress': 'Tiến độ của bạn',
   'page.title': 'Đăng nhập · Long',
   'page.description': 'Đăng nhập để giữ XP bạn kiếm được trên trang này.',
+  'me.title': 'Tiến độ của bạn · Long',
+  'me.description': 'Cấp của bạn, XP bạn đã kiếm và những cách còn lại để kiếm thêm.',
+  'me.log': 'Nhật ký nhiệm vụ',
+  'me.loading': 'Đang đọc nhật ký nhiệm vụ…',
+  'me.logEmpty': 'Tài khoản chưa có XP. Vượt cổng hoặc mở một dự án để bắt đầu.',
+  'me.logError': 'Chưa tải được nhật ký nhiệm vụ. Tải lại trang để thử lại.',
+  'me.delete': 'Xoá tài khoản',
+  'me.deleteLead': 'Thao tác này xoá tài khoản, XP và hành trình được ghi dưới tài khoản, đồng thời xoá XP trên thiết bị này. Không thể hoàn tác.',
+  'me.deleteConfirm': 'Xoá vĩnh viễn',
+  'me.deleteCancel': 'Giữ tài khoản',
+  'me.deleting': 'Đang xoá…',
+  'me.deleteError': 'Chưa xoá được tài khoản. Thử lại nhé.',
+  'me.deleted': 'Tài khoản của bạn đã bị xoá.',
+  'me.home': 'Về trang đầu',
 };
 
 /** Copy for visitor sign-in and XP; a separate catalog so `messages.ts` stays under the file limit. */

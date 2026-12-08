@@ -1,4 +1,5 @@
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '../../components/ui/dialog';
+import { pagePath } from '../../app/page-transition';
 import type { Locale } from '../../i18n/messages';
 import { visitorText } from '../../i18n/visitor-messages';
 import { useVisitorStore } from '../../store/visitor-store';
@@ -27,7 +28,7 @@ export function XpSheet({
         <DialogTitle className="xp-sheet__title">{visitorText(locale, 'sheet.title')}</DialogTitle>
         <LevelSummary locale={locale} xp={xp} />
         <WaysToEarn locale={locale} />
-        {signedIn ? <VisitorAccount locale={locale} /> : <SignInForm locale={locale} />}
+        {signedIn ? <VisitorAccount locale={locale} progressHref={pagePath(locale, '/me/')} /> : <SignInForm locale={locale} />}
         <DialogClose className="xp-sheet__close" aria-label={visitorText(locale, 'sheet.close')}>
           <span aria-hidden="true">×</span>
         </DialogClose>

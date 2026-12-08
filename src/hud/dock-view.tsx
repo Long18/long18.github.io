@@ -13,12 +13,12 @@ const MENU = [
   ['hud.dock.menu.earlierVersions', 'versions'],
 ] as const;
 
-function menuHref(locale: Locale, id: DockMenuId, resumeUrl: string | null): string {
+function menuHref(locale: Locale, id: DockMenuId, resumeUrl: string | null, signedIn: boolean): string {
   const prefix = locale === 'vi' ? '/vi' : '';
   if (id === 'projects') return `${prefix}/projects/`;
   if (id === 'versions') return `${prefix}/versions/`;
   if (id === 'about') return `${prefix}/about/`;
-  if (id === 'sign-in') return `${prefix}/sign-in/`;
+  if (id === 'sign-in') return signedIn ? `${prefix}/me/` : `${prefix}/sign-in/`;
   // Without a PDF the résumé is About's quest log.
   return resumeUrl ?? `${prefix}/about/#resume`;
 }
@@ -72,7 +72,7 @@ export function DockView({
       <ul className="dock__menu" id="dock-menu">
         {items.map(([id, label], i) => (
           <li key={id} style={{ '--i': i } as CSSProperties} data-track-id={`dock-${id}`} data-track-event="nav_click">
-            {renderLink(menuHref(locale, id, resumeUrl), label, onCloseMenu, current === id)}
+            {renderLink(menuHref(locale, id, resumeUrl, signedIn), label, onCloseMenu, current === id)}
           </li>
         ))}
       </ul>

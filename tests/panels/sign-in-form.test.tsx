@@ -46,4 +46,14 @@ describe('SignInForm', () => {
     await act(async () => fireEvent.submit(screen.getByRole('button', { name: 'Email me a sign-in link' })));
     expect(screen.getByRole('status')).toHaveTextContent('Sign-in did not start');
   });
+
+  it('sends the link back to the page it is told to', async () => {
+    render(<SignInForm locale="en" redirectTo="/me/" />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'player@example.test' } });
+    await act(async () => fireEvent.submit(screen.getByRole('button', { name: 'Email me a sign-in link' })));
+    expect(actions.sendSignInLink).toHaveBeenCalledWith(expect.any(Function), 'player@example.test', {
+      keepXp: false,
+      redirectTo: `${window.location.origin}/me/`,
+    });
+  });
 });

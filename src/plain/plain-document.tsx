@@ -1,5 +1,6 @@
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
 import { AboutPage } from './about/about-page';
+import { MePage } from './me-page';
 import type { PlainPage } from './plain-page-list';
 import { ProjectPage } from './project-page';
 import { ProjectsIndexPage } from './projects-index-page';
@@ -20,6 +21,9 @@ export function PlainDocument({
   }
   if (page.routeId === 'project') {
     return <ProjectPage page={page} snapshot={snapshot} />;
+  }
+  if (page.routeId === 'me') {
+    return <MePage page={page} snapshot={snapshot} />;
   }
   if (page.routeId === 'sign-in') {
     return <SignInPage page={page} snapshot={snapshot} />;

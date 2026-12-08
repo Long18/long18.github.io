@@ -1,0 +1,80 @@
+/* /me/: the quest log and account deletion under the level summary (xp-sheet.css styles the shared parts) */
+.quest-log {
+  display: grid;
+  gap: var(--space-3);
+}
+.quest-log__title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.quest-log__note {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+.quest-log__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quest-log__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  font-size: 0.875rem;
+}
+.quest-log__date {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+.quest-log__xp {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.delete-account {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+  border-top: 1px solid color-mix(in srgb, var(--color-paper) 16%, transparent);
+}
+.delete-account__lead,
+.delete-account__error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.delete-account button {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 24%, transparent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+/* paper on the signal red keeps 4.5:1; red text on the ink scene would not */
+.delete-account .delete-account__confirm {
+  border-color: var(--color-signal);
+  background: var(--color-signal);
+  color: var(--color-paper);
+}
+.delete-account button:focus-visible,
+.me-page__deleted a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.delete-account button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.me-page__deleted a {
+  color: var(--color-accent);
+}

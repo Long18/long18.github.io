@@ -6,7 +6,8 @@ vi.mock('../../src/analytics/track', () => ({ trackEvent: track.trackEvent, onTr
 import { clearConsentState, isExperienceConsentGiven, resetConsentCacheForTests } from '../../src/analytics/consent-gate';
 import { takeSignInMark } from '../../src/visitor/sign-in-mark';
 import type { VisitorAuthApi } from '../../src/visitor/visitor-auth-api';
-import { sendSignInLink, signInWithProvider } from '../../src/visitor/visitor-actions';
+import { deleteVisitorAccount, sendSignInLink, signInWithProvider } from '../../src/visitor/visitor-actions';
+import { useXpStore } from '../../src/store/xp-store';
 
 function api(over: Partial<VisitorAuthApi> = {}): VisitorAuthApi {
   return {
@@ -15,6 +16,8 @@ function api(over: Partial<VisitorAuthApi> = {}): VisitorAuthApi {
     sendLink: vi.fn(async () => undefined),
     oauth: vi.fn(async () => undefined),
     signOut: vi.fn(async () => undefined),
+    readAwards: async () => [],
+    deleteAccount: vi.fn(async () => undefined),
     ...over,
   };
 }
@@ -50,5 +53,23 @@ describe('visitor sign-in actions', () => {
 
   it('refuses without a configured client', async () => {
     await expect(sendSignInLink(async () => null, 'player@example.test', { keepXp: false, redirectTo: '/' })).rejects.toThrow();
+  });
+
+  it('deletes the account and forgets the XP kept on this device', async () => {
+    const a = api();
+    localStorage.setItem('portfolio.xp:v1', '[{"rule":"gate_passed","subject":"once","xp":10,"day":"2026-12-08"}]');
+    useXpStore.setState({ awards: [{ rule: 'gate_passed', subject: 'once', xp: 10, day: '2026-12-08' }], total: 10 });
+    await deleteVisitorAccount(async () => a);
+    expect(a.deleteAccount).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('portfolio.xp:v1')).toBeNull();
+    expect(useXpStore.getState()).toMatchObject({ awards: [], total: 0 });
+  });
+
+  it('keeps the device XP when deletion fails', async () => {
+    const a = api({ deleteAccount: vi.fn(async () => Promise.reject(new Error('owner_cannot_delete'))) });
+    useXpStore.setState({ awards: [], total: 10 });
+    await expect(deleteVisitorAccount(async () => a)).rejects.toThrow('owner_cannot_delete');
+    expect(useXpStore.getState().total).toBe(10);
+    await expect(deleteVisitorAccount(async () => null)).rejects.toThrow();
   });
 });

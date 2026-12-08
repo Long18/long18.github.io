@@ -21,14 +21,15 @@ const PROVIDERS = visitorOAuthProviders();
  * Email link and provider sign-in (D66). The "keep my XP" box is the form's only way to turn Experience tracking on,
  * unticked until the visitor ticks it; it is not shown when they already accepted, or when the browser sends GPC.
  */
-export function SignInForm({ locale }: { locale: Locale }) {
+export function SignInForm({ locale, redirectTo }: { locale: Locale; /** Path the link returns to; this page by default. */ redirectTo?: string }) {
   const id = useId();
   const consent = useSyncExternalStore(subscribeConsent, readConsent, serverConsent);
   const [keep, setKeep] = useState(false);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>('idle');
 
-  const options = () => ({ keepXp: consent === 'ask' && keep, redirectTo: window.location.href.split('#')[0]! });
+  const back = () => (redirectTo ? new URL(redirectTo, window.location.href).href : window.location.href.split('#')[0]!);
+  const options = () => ({ keepXp: consent === 'ask' && keep, redirectTo: back() });
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     setStatus('sending');

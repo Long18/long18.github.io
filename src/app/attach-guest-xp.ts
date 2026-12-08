@@ -30,6 +30,16 @@ function keep(awards: GuestAward[]): void {
   }
 }
 
+/** Drops the XP kept on this device, as deleting an account does. */
+export function forgetGuestXp(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // no storage: nothing was kept
+  }
+  useXpStore.setState({ awards: [], total: 0, last: null });
+}
+
 /**
  * Counts guest XP from every tracked event (§ 6.3 of the progression doc). Awards stay on this device: in
  * `localStorage` while Experience consent is given, in memory otherwise. Runs after hydration, so the
