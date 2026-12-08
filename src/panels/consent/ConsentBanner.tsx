@@ -135,7 +135,7 @@ export function ConsentBanner() {
         </div>
 
         <p className="consent-banner__privacy-link">
-          <a href="/privacy" target="_blank" rel="noopener noreferrer">
+          <a href="/privacy/" target="_blank" rel="noopener noreferrer">
             {translate('en', 'consent.banner.privacyPolicy')}
           </a>
         </p>

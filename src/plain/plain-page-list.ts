@@ -1,6 +1,6 @@
 import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
 
-export type PlainRouteId = 'about' | 'projects' | 'project' | 'versions' | 'sign-in' | 'me';
+export type PlainRouteId = 'about' | 'projects' | 'project' | 'versions' | 'sign-in' | 'me' | 'privacy';
 
 export type PlainPage = {
   path: string;
@@ -27,6 +27,7 @@ export function listPages(snapshot: ContentSnapshot): PlainPage[] {
     pages.push({ path: `${prefix}/versions/`, locale, routeId: 'versions' });
     pages.push({ path: `${prefix}/sign-in/`, locale, routeId: 'sign-in' });
     pages.push({ path: `${prefix}/me/`, locale, routeId: 'me' });
+    pages.push({ path: `${prefix}/privacy/`, locale, routeId: 'privacy' });
   }
   return pages;
 }

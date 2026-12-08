@@ -1,5 +1,5 @@
 # Consent, compliance probes & telemetry tiers
-Status: In progress (D61: consent v1 schema, pseudonymous tier implemented; GPC and bypass probe active; Privacy Policy wording pending)
+Status: In progress (D61: consent v1 schema, pseudonymous tier implemented; GPC and bypass probe active; Privacy Policy at `/privacy/`, D70)
 
 Portfolio separates **third-party/marketing analytics** from **first-party product telemetry**. The cookie banner UI is unchanged; behavior depends on the user's **Experience** and **Marketing** choices (`portfolio.consent:v1`).
 
@@ -77,6 +77,8 @@ Third-party requests (e.g. `google-analytics.com`) after reject are flagged; **f
 
 ## Known gaps
 
-- Privacy Policy text for pseudonymous tier (logged-in user_id linkage) not yet written
+- The policy (`src/content/privacy/privacy-en.ts`, `privacy-vi.ts`) is written from the code. Do not change tracking, storage or a data processor without changing both files in the same commit: the published page would then misstate what the site records.
+- No automatic retention: `tracking_purge_stale_sessions` exists but nothing schedules it, and the policy says so.
+- The banner's Preferences description names sound and the plain-mode offer, but only the language is stored.
 - Marketing cookies list in `consent-enforcement.ts` may need update when new vendors added
 - `consent-bypass-probe.ts` only checks `index.html` and `src`; edge functions not scanned

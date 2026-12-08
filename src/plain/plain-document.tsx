@@ -2,6 +2,7 @@ import type { ContentSnapshot } from '../content/snapshot/snapshot-types';
 import { AboutPage } from './about/about-page';
 import { MePage } from './me-page';
 import type { PlainPage } from './plain-page-list';
+import { PrivacyPage } from './privacy-page';
 import { ProjectPage } from './project-page';
 import { ProjectsIndexPage } from './projects-index-page';
 import { SignInPage } from './sign-in-page';
@@ -21,6 +22,9 @@ export function PlainDocument({
   }
   if (page.routeId === 'project') {
     return <ProjectPage page={page} snapshot={snapshot} />;
+  }
+  if (page.routeId === 'privacy') {
+    return <PrivacyPage page={page} snapshot={snapshot} />;
   }
   if (page.routeId === 'me') {
     return <MePage page={page} snapshot={snapshot} />;

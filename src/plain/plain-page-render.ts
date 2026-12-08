@@ -8,6 +8,7 @@ import { SITE_ORIGIN } from './seo/site-origin';
 import { VISITOR_ROUTES } from './seo/visitor-routes';
 import { translate, fill } from '../i18n/messages';
 import { visitorText } from '../i18n/visitor-messages';
+import { privacyPolicy } from '../content/privacy/privacy-policy';
 
 function meta(page: PlainPage, snapshot: ContentSnapshot) {
   const { locale } = page;
@@ -32,6 +33,10 @@ function meta(page: PlainPage, snapshot: ContentSnapshot) {
   }
   if (page.routeId === 'sign-in') {
     return { title: visitorText(locale, 'page.title'), description: visitorText(locale, 'page.description') };
+  }
+  if (page.routeId === 'privacy') {
+    const policy = privacyPolicy(locale, { name: snapshot.profile.full_name, email: snapshot.profile.email });
+    return { title: `${policy.title} · ${snapshot.profile.display_name}`, description: policy.description };
   }
   if (page.routeId === 'me') {
     return { title: visitorText(locale, 'me.title'), description: visitorText(locale, 'me.description') };

@@ -127,4 +127,4 @@ One commit each, tests first:
 - Game Design admin editors for rules and levels are placeholders.
 - Visitor `visitor_profile` rows are created on the server when XP is first awarded; until then `/me/` and the pill show level 1 with 0 XP (the pill counts the device's XP).
 - Whether XP earned before a rule change should be recalculated is undecided (Port progression §Known gaps).
-- Privacy copy beyond the sign-in sheet's consent line is not written.
+- The privacy policy is `/privacy/` (D70); it describes sign-in, account linking and deletion.
