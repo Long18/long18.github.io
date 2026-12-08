@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { dayWindow, previousDayWindow } from '../../insights/insights-helpers';
-import { fetchAllRows } from './fetch-all-rows';
+import { fetchAllRows } from '../../kit/fetch-all-rows';
 import { type PeriodDays, toIso } from './visitors-ranges';
 import { buildMetricCards } from './visitors-metrics';
 import { buildActivityRows, parseInsightsSessions } from './visitors-sessions';
