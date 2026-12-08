@@ -51,6 +51,23 @@
   color: var(--color-ink-muted);
 }
 
+/* Sparkline: the number's shape across the range, quiet ink so the number stays first. */
+.admin-root .spark {
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+  margin-top: var(--space-1);
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.admin-root .spark polyline {
+  vector-effect: non-scaling-stroke;
+}
+
 /* Change chip: yellow wash when it helps, red ink when it hurts, plain when flat. */
 .admin-root .delta {
   display: inline-flex;
@@ -103,6 +120,10 @@
   gap: var(--space-3);
 }
 
+.admin-root .board-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .admin-root .board-stack {
   display: grid;
   align-content: start;
@@ -113,6 +134,10 @@
 @media (max-width: 64rem) {
   .admin-root .board-row {
     grid-template-columns: 1fr;
+  }
+
+  .admin-root .board-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

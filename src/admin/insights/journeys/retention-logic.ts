@@ -41,3 +41,12 @@ export function retentionSummary(
     week1: base > 0 ? (back / base) * 100 : null,
   };
 }
+
+/** Week-1 return per cohort, oldest first; a cohort whose week 1 is still running has no value yet. */
+export function week1Series(cohorts: RetentionCohort[], now: Date): { key: string; value: number | null }[] {
+  return cohorts.map((cohort) => {
+    const week1 = cohort.periods.find((p) => p.period === 1);
+    const ended = week1 && new Date(week1.periodEnd).getTime() <= now.getTime();
+    return { key: cohort.cohortStart, value: ended ? week1.rate : null };
+  });
+}

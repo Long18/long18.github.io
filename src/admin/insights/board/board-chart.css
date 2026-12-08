@@ -38,18 +38,6 @@
   vector-effect: non-scaling-stroke;
 }
 
-.admin-root .chart__area {
-  fill: var(--color-wash);
-}
-
-.admin-root .chart__line {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-  stroke-linejoin: round;
-}
-
 .admin-root .chart__bar {
   fill: var(--color-accent);
 }
@@ -66,15 +54,6 @@
 .admin-root .chart__axis {
   display: grid;
   grid-template-columns: repeat(24, 1fr);
-  margin-top: var(--space-2);
-  color: var(--color-ink-muted);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
-}
-
-.admin-root .chart__ends {
-  display: flex;
-  justify-content: space-between;
   margin-top: var(--space-2);
   color: var(--color-ink-muted);
   font-size: var(--text-caption);

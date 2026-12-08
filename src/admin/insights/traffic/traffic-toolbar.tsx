@@ -1,52 +1,48 @@
 import { insightsText } from '../insights-text';
+import type { TrafficFilters } from './traffic-daily-data';
+import { trafficText } from './traffic-text';
 
 type TrafficToolbarProps = {
-  source: string;
-  campaign: string;
+  filters: TrafficFilters;
   sources: string[];
   campaigns: string[];
-  onSource: (next: string) => void;
-  onCampaign: (next: string) => void;
+  mediums: string[];
+  onFilter: (kind: keyof TrafficFilters, value: string) => void;
+  onClear: () => void;
   onRefresh: () => void;
 };
 
-export function TrafficToolbar({
-  source,
-  campaign,
-  sources,
-  campaigns,
-  onSource,
-  onCampaign,
-  onRefresh,
-}: TrafficToolbarProps) {
+/** Source, campaign and medium; a row clicked in a breakdown sets the same filter. */
+export function TrafficToolbar({ filters, sources, campaigns, mediums, onFilter, onClear, onRefresh }: TrafficToolbarProps) {
+  const selects: { kind: keyof TrafficFilters; aria: string; all: string; options: string[] }[] = [
+    { kind: 'source', aria: insightsText.sourceAria, all: insightsText.allSources, options: sources },
+    { kind: 'campaign', aria: insightsText.campaignAria, all: insightsText.allCampaigns, options: campaigns },
+    { kind: 'medium', aria: trafficText.mediumAria, all: trafficText.allMediums, options: mediums },
+  ];
+  const filtered = Boolean(filters.source || filters.campaign || filters.medium);
+
   return (
     <div className="toolbar" role="group" aria-label={insightsText.filtersAria}>
-      <select
-        className="select"
-        aria-label={insightsText.sourceAria}
-        value={source}
-        onChange={(e) => onSource(e.target.value)}
-      >
-        <option value="">{insightsText.allSources}</option>
-        {sources.map((s) => (
-          <option key={s} value={s}>
-            {s}
-          </option>
-        ))}
-      </select>
-      <select
-        className="select"
-        aria-label={insightsText.campaignAria}
-        value={campaign}
-        onChange={(e) => onCampaign(e.target.value)}
-      >
-        <option value="">{insightsText.allCampaigns}</option>
-        {campaigns.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-      </select>
+      {selects.map(({ kind, aria, all, options }) => {
+        const value = filters[kind] ?? '';
+        // Keep a value picked from a breakdown row even if the list does not hold it.
+        const list = value && !options.includes(value) ? [value, ...options] : options;
+        return (
+          <select key={kind} className="select" aria-label={aria} value={value} onChange={(e) => onFilter(kind, e.target.value)}>
+            <option value="">{all}</option>
+            {list.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        );
+      })}
+      {filtered ? (
+        <button className="btn btn--sm" type="button" onClick={onClear}>
+          {trafficText.clearFilters}
+        </button>
+      ) : null}
       <button className="btn btn--sm" type="button" onClick={onRefresh}>
         {insightsText.refresh}
       </button>

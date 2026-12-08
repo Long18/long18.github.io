@@ -53,6 +53,7 @@ export function VisitorsView() {
                 value={card.value}
                 hint={visitorsText.vsPrevious(data.period)}
                 delta={card.delta}
+                trend={card.trend}
               />
             ))}
           </div>
@@ -62,7 +63,6 @@ export function VisitorsView() {
               signups={data.signups}
               topProjects={data.topProjects}
               projectOpens={data.projectOpens}
-              period={data.period}
               from={data.from}
             />
             <VisitorsActivityView rows={data.activity} />

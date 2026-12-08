@@ -7,19 +7,20 @@
   list-style: none;
 }
 
-.admin-root .rank li {
+.admin-root .rank__row {
   display: grid;
+  width: 100%;
   grid-template-columns: minmax(6rem, 1.4fr) minmax(3rem, 1fr) minmax(2.5rem, auto) 2.75rem;
   align-items: center;
   gap: var(--space-3);
   font-size: var(--text-body-sm);
 }
 
-.admin-root .rank--plain li {
+.admin-root .rank--plain .rank__row {
   grid-template-columns: minmax(6rem, 1.4fr) minmax(3rem, 1fr) minmax(2.5rem, auto);
 }
 
-.admin-root .rank li span:first-child {
+.admin-root .rank__row > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -42,16 +43,44 @@
   color: var(--color-ink-muted);
 }
 
+/* A row that drills down: the whole row is the button, marked when its filter is on. */
+.admin-root button.rank__row {
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  width: calc(100% + 2 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-root button.rank__row:hover,
+.admin-root button.rank__row[aria-pressed='true'] {
+  background: var(--color-paper-sunk);
+}
+
+.admin-root button.rank__row[aria-pressed='true'] > span:first-child {
+  font-weight: 700;
+}
+
+.admin-root button.rank__row:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+}
+
 .admin-root .rank-card .card__body {
   flex: 1;
 }
 
 @media (max-width: 40rem) {
-  .admin-root .rank li {
+  .admin-root .rank__row {
     grid-template-columns: 1fr auto 2.75rem;
   }
 
-  .admin-root .rank--plain li {
+  .admin-root .rank--plain .rank__row {
     grid-template-columns: 1fr auto;
   }
 

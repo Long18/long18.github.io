@@ -63,6 +63,7 @@ export function HealthTab() {
               value={formatMetricValue(data.totalCurrent)}
               hint={t.statEventsHint}
               delta={deltaOf(data.totalCurrent, data.totalPrevious)}
+              trend={data.hours.map((h) => h.current)}
             />
             <StatCard
               label={t.statNames}

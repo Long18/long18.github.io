@@ -16,6 +16,12 @@ export type RawSessionRow = {
 export type JourneySessionRow = RawSessionRow & {
   visitorName: string;
   pages: number;
+  /** The pages in visit order, shortened for the list. */
+  path: { pages: string[]; more: number };
+  /** Every page the session viewed, for the page filter. */
+  visited: string[];
+  country: string | null;
+  city: string | null;
 };
 
 export type StepEvent = {

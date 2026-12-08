@@ -1,3 +1,5 @@
+import { Fragment, type ReactNode } from 'react';
+
 import type { TableColumn } from '../../kit/resource-table';
 import { ResourceTable } from '../../kit/resource-table';
 import { formatDateTime } from '../enhanced-data';
@@ -5,12 +7,15 @@ import { formatDateTime } from '../enhanced-data';
 import { type JourneySessionRow, shortId, startedCell } from './journeys-logic';
 import { journeysText as t } from './journeys-text';
 import './journeys-kv.css';
+import './journeys-list.css';
 
 type JourneysListViewProps = {
   rows: JourneySessionRow[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   narrowedByFilter?: boolean;
+  /** Filter bar above the table. */
+  toolbar?: ReactNode;
 };
 
 const columns: TableColumn<JourneySessionRow>[] = [
@@ -27,11 +32,39 @@ const columns: TableColumn<JourneySessionRow>[] = [
       </span>
     ),
   },
+  {
+    id: 'path',
+    label: t.path,
+    getValue: (row) => row.visited.join(' '),
+    render: (row) => (
+      <span className="jpath">
+        {row.path.pages.map((page, i) => (
+          <Fragment key={`${i}${page}`}>
+            {i > 0 ? (
+              <span className="jpath__sep" aria-hidden="true">
+                →
+              </span>
+            ) : null}
+            <span>{page}</span>
+          </Fragment>
+        ))}
+        {row.path.more ? <span className="jpath__more">{t.morePages(row.path.more)}</span> : null}
+      </span>
+    ),
+  },
   { id: 'source', label: t.source, getValue: (row) => row.source },
-  { id: 'campaign', label: t.campaign, getValue: (row) => row.campaign },
-  { id: 'pages', label: t.pages, className: 'num', getValue: (row) => String(row.pages) },
+  {
+    id: 'place',
+    label: t.place,
+    getValue: (row) => `${row.country ?? ''} ${row.city ?? ''} ${row.device_type}`,
+    render: (row) => (
+      <span className="cell-2">
+        <span>{row.country ?? t.unknown}</span>
+        <span className="muted">{[row.city, row.device_type].filter(Boolean).join(' · ') || t.unknown}</span>
+      </span>
+    ),
+  },
   { id: 'events', label: t.events, className: 'num', getValue: (row) => String(row.events) },
-  { id: 'device', label: t.device, getValue: (row) => row.device_type || t.unknown },
   {
     id: 'started',
     label: t.started,
@@ -46,7 +79,7 @@ const columns: TableColumn<JourneySessionRow>[] = [
 ];
 
 /** Row click (or Enter) opens the session detail; the visitor timeline link lives there. */
-export function JourneysListView({ rows, selectedId, onSelect, narrowedByFilter }: JourneysListViewProps) {
+export function JourneysListView({ rows, selectedId, onSelect, narrowedByFilter, toolbar }: JourneysListViewProps) {
   return (
     <ResourceTable
       rows={rows}
@@ -56,6 +89,7 @@ export function JourneysListView({ rows, selectedId, onSelect, narrowedByFilter 
       title={t.recentSessions}
       searchPlaceholder={t.searchSessions}
       narrowedByFilter={narrowedByFilter}
+      toolbar={toolbar}
     />
   );
 }

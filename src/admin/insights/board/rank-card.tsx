@@ -1,20 +1,15 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import type { RankRow } from '../insights-helpers';
 import { RankList } from './rank-list';
 
-type RankCardProps = {
+type RankCardProps = ComponentProps<typeof RankList> & {
   title: string;
   sub?: string;
-  rows: RankRow[];
-  empty: string;
-  limit?: number;
-  total?: number;
   action?: ReactNode;
 };
 
 /** A ranked breakdown in its own card, with an optional link in the head. */
-export function RankCard({ title, sub, rows, empty, limit, total, action }: RankCardProps) {
+export function RankCard({ title, sub, action, ...list }: RankCardProps) {
   return (
     <section className="card rank-card">
       <div className="card__head">
@@ -25,7 +20,7 @@ export function RankCard({ title, sub, rows, empty, limit, total, action }: Rank
         {action}
       </div>
       <div className="card__body">
-        <RankList rows={rows} empty={empty} limit={limit} total={total} />
+        <RankList {...list} />
       </div>
     </section>
   );

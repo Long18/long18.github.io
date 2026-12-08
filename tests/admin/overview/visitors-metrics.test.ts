@@ -23,6 +23,9 @@ describe('buildMetricCards', () => {
     expect(cards.map((c) => c.value)).toEqual(['2', '1', '1', '50']);
     expect(cards[0].delta.text).toBe('+100%');
     expect(cards[2].delta).toEqual({ text: '+0%', tone: 'flat', good: null });
+    // Each card's trend has one point per day of the period and adds up to the period only.
+    expect(cards.map((c) => c.trend.length)).toEqual([7, 7, 7, 7]);
+    expect(cards.map((c) => c.trend.reduce((a, b) => a + b, 0))).toEqual([3, 1, 2, 50]);
   });
 
   it('counts signed-in visitors from sessions, not from profiles', () => {

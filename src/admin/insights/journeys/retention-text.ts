@@ -17,6 +17,13 @@ export const retentionText = {
   notStarted: 'Not started yet',
   visitors: (n: string) => `${n} visitors`,
   none: '–',
+  trendTitle: 'Back in week 1, by cohort',
+  trendSub: "Share of each week's new visitors who came back the week after",
+  trendSummary: (cohort: string, rate: string, cohorts: number) =>
+    `Best: the ${cohort} cohort, ${rate} back · ${cohorts} ${cohorts === 1 ? 'cohort has' : 'cohorts have'} finished week 1`,
+  trendNone: 'No cohort has finished its week 1 yet.',
+  trendPoint: (cohort: string, rate: string) => `${cohort} cohort: ${rate} back in week 1`,
+  trendRunning: (cohort: string) => `${cohort} cohort: week 1 still running`,
   help:
     'Each row is the visitors first seen in that week. Week 0 is that week itself; later weeks show the share who came back. A darker cell means a higher rate; empty cells are weeks that have not started.',
 };

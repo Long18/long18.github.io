@@ -4,8 +4,9 @@ import type { RetentionInsightsPayload } from '../enhanced-types';
 import { fetchRetentionInsights, formatMetricValue } from '../enhanced-data';
 
 import { StatCard } from '../board/stat-card';
-import { formatCohortDate, retentionCellText, retentionSummary, retentionTint } from './retention-logic';
+import { formatCohortDate, retentionCellText, retentionSummary, retentionTint, week1Series } from './retention-logic';
 import { retentionText as t } from './retention-text';
+import { RetentionTrendCard } from './retention-trend-card';
 import './retention-view.css';
 
 type RetentionViewProps = {
@@ -63,8 +64,10 @@ export function RetentionView({ from, to, cohortSizeDays = 7, maxPeriods = 8 }: 
           label={t.statWeek1}
           value={summary.week1 === null ? t.none : t.percent(summary.week1.toFixed(1))}
           hint={t.statWeek1Hint}
+          trend={week1Series(cohorts, to).map((point) => point.value)}
         />
       </div>
+      {cohorts.length > 0 ? <RetentionTrendCard cohorts={cohorts} now={to} /> : null}
       <section className="card">
         <div className="card__head">
           <h2>{t.title}</h2>

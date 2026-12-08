@@ -1,69 +1,88 @@
 import type { EnhancedTrafficPayload } from '../enhanced-data';
-import { deltaOf } from '../board/board-logic';
 import { RankCard } from '../board/rank-card';
 import { ShareBar } from '../board/share-bar';
-import { StatList } from '../board/stat-list';
-import { formatMetricValue } from '../insights-helpers';
 import { insightsText } from '../insights-text';
+import type { TrafficFilters } from './traffic-daily-data';
+import type { TrafficDaily } from './traffic-daily-logic';
+import { TrafficEngagementCard } from './traffic-engagement-card';
+import { TrafficPlacesCard } from './traffic-places-card';
+import { trafficText as t } from './traffic-text';
+
+export type TrafficDrill = {
+  filters: TrafficFilters;
+  /** Turn a source, campaign or medium filter on, or off when it is already on. */
+  onFilter: (kind: keyof TrafficFilters, key: string) => void;
+  /** Open Journeys at the sessions that viewed a page or came from a country. */
+  onPage: (path: string) => void;
+  onCountry: (country: string) => void;
+};
 
 type TrafficBreakdownViewProps = {
   data: EnhancedTrafficPayload;
   previous: EnhancedTrafficPayload | null;
+  daily: TrafficDaily | null;
+  drill: TrafficDrill;
 };
 
 const ROW_LIMIT = 8;
 
-/** Where visits came from beside how they split and what they did, then the smaller breakdowns. */
-export function TrafficBreakdownView({ data, previous }: TrafficBreakdownViewProps) {
-  const c = insightsText.cards;
-  const m = insightsText.metrics;
-  const empty = insightsText.emptyRank;
-  const delta = (pick: (p: EnhancedTrafficPayload) => number) =>
-    previous ? deltaOf(pick(data), pick(previous)) : undefined;
+function ShareCard({ title, sub, rows }: { title: string; sub: string; rows: EnhancedTrafficPayload['byDevice'] }) {
+  return (
+    <section className="card">
+      <div className="card__head">
+        <div>
+          <h2>{title}</h2>
+          <p className="muted card__sub">{sub}</p>
+        </div>
+      </div>
+      <div className="card__body">
+        <ShareBar rows={rows} otherLabel={insightsText.other} empty={insightsText.emptyRank} />
+      </div>
+    </section>
+  );
+}
 
-  const engagement = [
-    { label: m.events, value: formatMetricValue(data.events), delta: delta((p) => p.events) },
-    {
-      label: m.eventsPerSession,
-      value: data.avgEventsPerSession.toFixed(1),
-      delta: delta((p) => p.avgEventsPerSession),
-    },
-    { label: m.projectsViewed, value: formatMetricValue(data.projectsViewed), delta: delta((p) => p.projectsViewed) },
-    { label: m.signups, value: formatMetricValue(data.signups), delta: delta((p) => p.signups) },
-  ];
+/** Where visits came from and how they split, then pages beside places, then the smaller lists. Rows drill down. */
+export function TrafficBreakdownView({ data, previous, daily, drill }: TrafficBreakdownViewProps) {
+  const c = insightsText.cards;
+  const empty = insightsText.emptyRank;
+  const filterCard = (kind: keyof TrafficFilters) => ({
+    empty,
+    limit: ROW_LIMIT,
+    total: data.sessions,
+    onSelect: (key: string) => drill.onFilter(kind, key),
+    selectedKey: drill.filters[kind],
+    selectLabel: t.filterBy,
+  });
 
   return (
     <div role="region" aria-label={insightsText.breakdownsAria}>
       <div className="board-row">
-        <RankCard title={c.bySource} sub={c.bySourceSub} rows={data.bySource} empty={empty} limit={ROW_LIMIT} total={data.sessions} />
+        <RankCard title={c.bySource} sub={c.bySourceSub} rows={data.bySource} {...filterCard('source')} />
         <div className="board-stack">
-          <section className="card">
-            <div className="card__head">
-              <div>
-                <h2>{c.byDevice}</h2>
-                <p className="muted card__sub">{c.byDeviceSub}</p>
-              </div>
-            </div>
-            <div className="card__body">
-              <ShareBar rows={data.byDevice} otherLabel={insightsText.other} empty={empty} />
-            </div>
-          </section>
-          <section className="card">
-            <div className="card__head">
-              <div>
-                <h2>{c.engagement}</h2>
-                <p className="muted card__sub">{c.engagementSub}</p>
-              </div>
-            </div>
-            <StatList items={engagement} />
-          </section>
+          <ShareCard title={c.byDevice} sub={c.byDeviceSub} rows={data.byDevice} />
+          <ShareCard title={c.byLocale} sub={t.languagesSub} rows={data.byLocale} />
         </div>
       </div>
-      <div className="board-grid">
-        <RankCard title={c.topPages} rows={data.byPage} empty={empty} limit={ROW_LIMIT} />
-        <RankCard title={c.byCampaign} rows={data.byCampaign} empty={empty} limit={ROW_LIMIT} total={data.sessions} />
-        <RankCard title={c.byMedium} rows={data.byMedium} empty={empty} limit={ROW_LIMIT} total={data.sessions} />
-        <RankCard title={c.byLocale} rows={data.byLocale} empty={empty} limit={ROW_LIMIT} total={data.sessions} />
+      <div className="board-row">
+        <RankCard
+          title={c.topPages}
+          rows={data.byPage}
+          empty={empty}
+          limit={ROW_LIMIT}
+          onSelect={drill.onPage}
+          selectLabel={t.openSessions}
+        />
+        {daily ? (
+          <TrafficPlacesCard daily={daily} sessions={data.sessions} onCountry={drill.onCountry} />
+        ) : (
+          <TrafficEngagementCard data={data} previous={previous} />
+        )}
+      </div>
+      <div className={daily ? 'board-grid board-grid--3' : 'board-grid'}>
+        {daily ? <TrafficEngagementCard data={data} previous={previous} /> : null}
+        <RankCard title={c.byCampaign} rows={data.byCampaign} {...filterCard('campaign')} />
+        <RankCard title={c.byMedium} rows={data.byMedium} {...filterCard('medium')} />
       </div>
     </div>
   );

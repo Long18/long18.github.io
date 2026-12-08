@@ -1,0 +1,93 @@
+/* Column chart: a readout line, a tick gutter, one column per day on a faint track. */
+.admin-root .colchart {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.admin-root .colchart__readout {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .colchart__frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.admin-root .colchart__ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* Stops above the axis row so the ticks line up with the plot, not the dates. */
+  height: 12rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  line-height: 1;
+}
+
+.admin-root .colchart__plot {
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+}
+
+.admin-root .colchart__plot:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: var(--space-1);
+}
+
+.admin-root .colchart__plot svg {
+  display: block;
+  width: 100%;
+  height: 12rem;
+}
+
+.admin-root .colchart__track {
+  fill: var(--color-paper-sunk);
+}
+
+.admin-root .colchart__prev {
+  fill: var(--color-line-strong);
+}
+
+.admin-root .colchart__bar {
+  fill: var(--color-accent);
+}
+
+.admin-root .colchart__col.is-active .colchart__track {
+  fill: var(--color-line);
+}
+
+.admin-root .colchart__col.is-active .colchart__bar {
+  fill: var(--color-ink);
+}
+
+.admin-root .colchart__axis {
+  display: grid;
+  margin-top: var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Each date sits under the middle of its column. */
+.admin-root .colchart__axis span {
+  justify-self: center;
+}
+
+.admin-root .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
