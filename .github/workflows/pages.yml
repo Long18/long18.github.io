@@ -51,6 +51,9 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_APP_CHANNEL: production
           VITE_COMMIT_SHA: ${{ github.sha }}
+          # Visitor sign-in buttons (D66): set the repository variable to true once the provider is set up in Supabase Auth.
+          VITE_VISITOR_AUTH_GOOGLE: ${{ vars.VITE_VISITOR_AUTH_GOOGLE }}
+          VITE_VISITOR_AUTH_GITHUB: ${{ vars.VITE_VISITOR_AUTH_GITHUB }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
