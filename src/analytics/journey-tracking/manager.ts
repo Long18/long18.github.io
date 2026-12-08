@@ -13,6 +13,7 @@ import { getAnonymousId, setAnonymousId, setSessionId } from './session'
 import { watchAuthSession } from '../watch-auth-session'
 import { MAX_QUEUE, FLUSH_BATCH, FLUSH_DELAY_MS, PAGE_DEDUP_MS, BLOCKED_PROPERTY_KEYS } from './constants'
 import { sessionId, deviceType } from './utils'
+import { visitContext } from '../visit-context'
 import { JourneyTrackingFlush } from './flush-manager'
 import type { TrackEventInput } from './types'
 
@@ -48,6 +49,8 @@ class JourneyTrackingManager {
       entry_link: entryLink,
       locale: navigator.language ?? null,
       device_type: deviceType(navigator.userAgent),
+      ...visitContext(),
+      privacy_tier: 'experience',
     })
 
     this.active = true

@@ -6,6 +6,7 @@ import { pseudonymousSubjectKey } from '../pseudonym'
 import { watchAuthSession } from '../watch-auth-session'
 import { SESSION_STORAGE_KEY, MAX_QUEUE, FLUSH_BATCH, FLUSH_DELAY_MS, PAGE_DEDUP_MS, BLOCKED_PROPERTY_KEYS } from './constants'
 import { sessionId, deviceType } from './utils'
+import { visitContext } from '../visit-context'
 import { AnonymousTelemetryFlush } from './flush'
 import type { TrackEventInput } from '../journey-tracking/types'
 
@@ -34,6 +35,8 @@ class AnonymousTelemetryManager {
       entry_link: entryLink,
       locale: navigator.language ?? null,
       device_type: deviceType(navigator.userAgent),
+      ...visitContext(),
+      privacy_tier: 'pseudonymous',
     })
 
     try {

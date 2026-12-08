@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { parseNetworkLookup, type SessionContext } from './visitor-context.ts';
 import {
   ALLOWED_TRACKING_EVENT_NAMES,
   handleTrackClientEvent,
@@ -72,8 +73,16 @@ function buildDeps(req: Request): TrackClientEventDeps {
       if (error || !data.user) return null;
       return data.user.id;
     },
-    upsertSession: async ({ session, userId, ipHash, userAgentHash }) => {
-      const row = sessionRow(session, userId, ipHash, userAgentHash);
+    lookupNetwork: async (ip) => {
+      // shortcut: ipapi.co free tier (1000 lookups a day, one per new session), swap for a paid source if traffic outgrows it.
+      const res = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`, {
+        signal: AbortSignal.timeout(1500),
+        headers: { 'User-Agent': 'portfolio-tracking' },
+      });
+      return res.ok ? parseNetworkLookup(await res.json()) : null;
+    },
+    upsertSession: async ({ session, userId, ipHash, userAgentHash, context }) => {
+      const row = sessionRow(session, userId, ipHash, userAgentHash, context);
       const { error } = await service.from('user_tracking_sessions').upsert(row, {
         onConflict: 'id',
       });
@@ -107,6 +116,7 @@ function sessionRow(
   userId: string | null,
   ipHash: string | null,
   userAgentHash: string | null,
+  context: SessionContext | null,
 ) {
   const landingPath = session.landing_path?.trim() || '/';
   const entryLink = session.entry_link?.trim() || landingPath;
@@ -122,6 +132,10 @@ function sessionRow(
     ip_hash: ipHash,
     user_agent_hash: userAgentHash,
     last_seen_at: new Date().toISOString(),
+    // Columns left out of the row keep their stored values on upsert.
+    ...(context ?? {}),
+    ...(session.viewport ? { viewport: session.viewport.slice(0, 20) } : {}),
+    ...(session.timezone ? { timezone: session.timezone.slice(0, 64) } : {}),
   };
 }
 

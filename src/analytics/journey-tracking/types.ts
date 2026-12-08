@@ -7,6 +7,9 @@ export interface TrackingSessionPayload {
   entry_link: string
   locale: string | null
   device_type: string | null
+  viewport: string | null
+  timezone: string | null
+  privacy_tier: 'experience' | 'pseudonymous'
 }
 
 export interface TrackEventInput {

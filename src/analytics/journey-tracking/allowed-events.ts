@@ -14,6 +14,7 @@ export const ALLOWED_TRACKING_EVENTS = [
   'cta_click',
   'menu_opened',
   'plain_offer_opened',
+  'page_left',
 
   // Experience
   'gate_passed',

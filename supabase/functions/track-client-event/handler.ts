@@ -1,4 +1,5 @@
 import { ALLOWED_TRACKING_EVENT_NAMES } from './allowlist.ts';
+import { isPublicIp, type NetworkContext, type SessionContext, sessionContext } from './visitor-context.ts';
 
 export { ALLOWED_TRACKING_EVENT_NAMES };
 
@@ -43,6 +44,10 @@ export type TrackingSessionInput = {
   entry_link?: string;
   device_type?: string | null;
   locale?: string | null;
+  viewport?: string | null;
+  timezone?: string | null;
+  /** `experience` when the visitor accepted Experience tracking. */
+  privacy_tier?: string | null;
 };
 
 export type TrackingEventInput = {
@@ -80,7 +85,10 @@ export type TrackClientEventDeps = {
     userId: string | null;
     ipHash: string | null;
     userAgentHash: string | null;
+    /** Set on the batch that starts the session; later batches leave the stored context alone. */
+    context: SessionContext | null;
   }) => Promise<void>;
+  lookupNetwork: (ip: string) => Promise<NetworkContext | null>;
   insertEvents: (rows: TrackInsertRow[]) => Promise<void>;
   incrementProjectPlayCount: (projectId: string) => Promise<void>;
   mergeAnonymousVisitor: (visitorId: string, userId: string) => Promise<void>;
@@ -234,11 +242,18 @@ export async function handleTrackClientEvent(
     return json({ accepted: 0, rejected }, 422, origin);
   }
 
+  let context: SessionContext | null = null;
+  if (acceptedRows.some((row) => row.event_name === 'session_started')) {
+    const network = isPublicIp(clientIp) ? await deps.lookupNetwork(clientIp).catch(() => null) : null;
+    context = sessionContext(userAgent, network, session.privacy_tier === 'experience');
+  }
+
   await deps.upsertSession({
     session,
     userId,
     ipHash,
     userAgentHash,
+    context,
   });
   await deps.insertEvents(acceptedRows);
 

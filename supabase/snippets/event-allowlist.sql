@@ -6,6 +6,7 @@ SELECT unnest(ARRAY[
   'cta_click',
   'menu_opened',
   'plain_offer_opened',
+  'page_left',
   'gate_passed',
   'stage_entered',
   'stage_completed',
