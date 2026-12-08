@@ -41,6 +41,7 @@
   /* Motion for timers, mirrored in src/motion/durations.ts */
   --duration-floor-intro: 3200ms; /* the card floor's entry wave, longest delay plus the stand */
   --duration-chip-scramble: 500ms; /* the cursor chip's title scrambling in */
+  --duration-xp-toast: 2400ms; /* an XP award stays readable under the pill; reading time, not motion */
   /* Sizes the admin's inline styles read */
   --size-admin-measure: 48rem; /* longest line of an admin toolbar's intro */
   --size-admin-modal: 32rem;

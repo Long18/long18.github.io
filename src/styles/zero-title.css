@@ -2,11 +2,14 @@
 .layer--hud {
   isolation: isolate;
 }
-.hud-xp {
+.hud-xp-anchor {
   position: absolute;
   top: 16px;
   right: 20px;
   z-index: var(--z-hud);
+  pointer-events: none;
+}
+.hud-xp {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -27,6 +30,37 @@
 }
 .hud-xp__unit {
   opacity: 0.6;
+}
+.hud-xp-toast {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  margin: 0;
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-ink);
+  background: var(--color-accent); /* the one yellow signal: it reads on the dark and the light scenes */
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+.hud-xp-toast:empty {
+  display: none;
+}
+.hud-xp-toast[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-xp-toast {
+    transition: none;
+  }
 }
 
 /* ---------- stage 1 text in Zero's hero style: large script lines, no corner title ---------- */

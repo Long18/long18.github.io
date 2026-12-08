@@ -30,7 +30,7 @@ describe("ease curves", () => {
 
 describe("durations", () => {
   it("match their --duration tokens in tokens.css", () => {
-    const css = { fly: "--duration-fly", floorIntro: "--duration-floor-intro", chipScramble: "--duration-chip-scramble" } as const;
+    const css = { fly: "--duration-fly", floorIntro: "--duration-floor-intro", chipScramble: "--duration-chip-scramble", xpToast: "--duration-xp-toast" } as const;
     for (const [name, prop] of Object.entries(css)) {
       const m = new RegExp(`${prop}:\\s*(\\d+)ms`).exec(tokens);
       expect(m, prop).not.toBeNull();

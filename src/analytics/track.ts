@@ -13,11 +13,22 @@ export type TrackInput = Omit<TrackEventInput, 'event_name' | 'page_path'> & {
   page_path?: string
 }
 
+const listeners = new Set<(event: TrackEventInput) => void>()
+
+/** Hears every event, whatever the consent; for work that stays on this device (guest XP). */
+export function onTrackEvent(listener: (event: TrackEventInput) => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
 export function trackEvent(input: TrackInput): void {
   if (typeof window === 'undefined') return
   const event: TrackEventInput = { ...input, page_path: input.page_path ?? window.location.pathname }
   journeyTracking.trackEvent(event)
   anonymousTelemetry.trackEvent(event)
+  for (const listener of listeners) listener(event)
 }
 
 export function trackPageView(path: string): void {

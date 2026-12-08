@@ -28,13 +28,13 @@ The build-time snapshot carries `progression` (`resolveProgression` in `src/cont
 ## 4. Tests
 
 - pgTAP: `supabase/tests/progression.test.sql` (RLS, cap, uniqueness, delete).
-- Unit: `tests/content/snapshot-progression.test.ts` (the schemas through the snapshot).
+- Unit: `tests/content/snapshot-progression.test.ts` (the schemas through the snapshot), `tests/progression/guest-xp.test.ts` (the award rules), `tests/app/attach-guest-xp.test.ts` (consent and storage), `tests/hud/xp-pill.test.tsx` (pill and toast).
 
 ## 5. Visitor client: removed
 
-Commit `816a91a` built a lazy visitor client, `/sign-in/`, `/me/`, a HUD level pill and an XP toast. Commit `e199dc7` (the greenfield shell) deleted them with the old experience. Nothing in `src/` signs a visitor in today. `HudXp` (`src/hud/hud-xp.tsx`) is Zero's count-up from 0 to 100 and reads no account.
+Commit `816a91a` built a lazy visitor client, `/sign-in/`, `/me/`, a HUD level pill and an XP toast. Commit `e199dc7` (the greenfield shell) deleted them with the old experience. Nothing in `src/` signs a visitor in today.
 
-## 6. Design: sign-in and XP (decided in D66, not built)
+## 6. Design: sign-in and XP (decided in D66, built through step 2)
 
 A visitor cannot tell that an account exists or what it gives, and the only XP on screen is a counter that means nothing.
 
@@ -72,7 +72,10 @@ Copy for all of it lives in `src/content` (en, vi); rule labels and level titles
 One commit each, tests first:
 
 1. Snapshot: rules and levels. Built.
-2. Guest XP module, the real pill and the toast (experience and `PlainHud`).
+2. Guest XP module, the real pill and the toast (experience and `PlainHud`). Built:
+   - `awardsFor` and `totalXp` in `src/progression/guest-xp.ts` apply the rules as `award_xp` does: subject `once`, the `stage`, the `project_id`, or `project_id:media_id`; the daily cap by UTC day; `cap_xp` per project for `per_item` rules.
+   - `onTrackEvent` in `src/analytics/track.ts` hears every event; `attachGuestXp` (`src/app/attach-guest-xp.ts`, started by `SiteRoute`) records awards in `useXpStore` (`src/store/xp-store.ts`) and keeps them under `portfolio.xp:v1` only while Experience consent is given; withdrawing consent removes the key.
+   - `XpPill` and `XpToast` (`src/hud/`) draw the total and `+N XP · rule label` (`role="status"`, bursts add up, `--duration-xp-toast` reading time). `HudXp` shows the pill while the experience runs; `PlainHud` shows it in its top-right row, under the language pill below 768 px.
 3. `track-client-event`: award on events, link sessions on sign-in (handler tests, pgTAP).
 4. Visitor client, sign-in sheet, `/sign-in/`.
 5. `/me/` and account deletion.
@@ -88,7 +91,11 @@ One commit each, tests first:
 
 - Google and GitHub auth providers are owner setup steps; enable with `VITE_VISITOR_AUTH_*` after Auth is configured remotely.
 - Linking anonymous analytics events on sign-in has no SQL RPC in `20261123130000_progression.sql`; analytics owns merge via `track-client-event`.
-- The visitor client, pill, toast, `/sign-in/` and `/me/` are not built (§ 5, § 6).
+- The visitor client, the pill's sheet, the keep nudge, `/sign-in/` and `/me/` are not built (§ 6.4 steps 4 and 5). The nudge waits for sign-in: a prompt with nowhere to go is not shown.
+- The ink plain pages (Works, project pages) have no XP pill, so XP earned there (opening and trying projects) shows only on the next page that draws one.
+- Nothing sends `project_media_opened` with a `media_id` yet, so the media rule never awards.
+- The experience pill after the gate was not seen in the browser (the gate needs a drawn circle); the plain pill was, at 1280 px and 375 px.
+- Do not load stored awards before hydration: the prerendered pill reads 0 and React would warn on the mismatch. `attachGuestXp` runs from an effect.
 - `track-client-event` does not call `award_xp`, so no account earns XP yet.
 - Game Design admin editors for rules and levels are placeholders.
 - Visitor `visitor_profile` rows are created on the server when XP is first awarded; until then the profile page shows auth metadata with level 1 and 0 XP.

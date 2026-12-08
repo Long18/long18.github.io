@@ -59,7 +59,7 @@ export function HudRoot() {
         <HudGate locale={locale} />
         <HudHint locale={locale} />
         <HudDock locale={locale} />
-        <HudXp />
+        <HudXp locale={locale} />
         <ZeroGate locale={locale} />
         <HudLoader locale={locale} />
         <HudKeys locale={locale} state={state} gateShown={gateShown} />

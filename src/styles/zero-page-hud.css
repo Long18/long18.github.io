@@ -31,6 +31,26 @@
   text-decoration: none;
 }
 
+/* The XP pill sits in the corner's row, before the language pill, instead of at the experience's fixed spot. */
+.hud.plain-hud .hud-xp-anchor {
+  position: relative;
+  top: auto;
+  right: auto;
+}
+/* Too narrow for the back pill, the XP pill and the language pill in one row: XP drops under the language pill. */
+@media (max-width: 768px) {
+  .hud.plain-hud .hud__top-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .hud.plain-hud .hud-xp-anchor {
+    order: 1;
+    display: flex;
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+
 .hud.plain-hud .dock {
   --menu-ink: var(--menu-ink-on-dark);
 }

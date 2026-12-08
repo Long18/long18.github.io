@@ -7,6 +7,7 @@ import { PlainScreen } from '../plain/plain-screen';
 import { attachClickTracking } from './attach-click-tracking';
 import { attachErrorTracking } from './attach-error-tracking';
 import { attachExitTracking } from './attach-exit-tracking';
+import { attachGuestXp } from './attach-guest-xp';
 import { BootApp } from './boot-app';
 import { useTrackPageViews } from './use-track-page-views';
 
@@ -18,10 +19,13 @@ export function SiteRoute() {
     const detachClicks = attachClickTracking(document);
     const detachErrors = attachErrorTracking(window);
     const detachExit = attachExitTracking(window);
+    // Rule keys, XP and caps are the same in both locales; only the labels differ.
+    const detachXp = attachGuestXp(loadSnapshot('en').progression);
     return () => {
       detachClicks();
       detachErrors();
       detachExit();
+      detachXp();
     };
   }, []);
   if (matchPlainPage(pathname, loadSnapshot('en'))) {

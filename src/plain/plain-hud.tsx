@@ -4,6 +4,7 @@ import { ArrowLeft } from 'runeicons-react';
 import { trackEvent } from '../analytics/track';
 import type { ResolvedProfile } from '../content/snapshot/snapshot-types';
 import { DockView, type DockMenuId } from '../hud/dock-view';
+import { XpPill } from '../hud/xp-pill';
 import { translate } from '../i18n/messages';
 import { alternatePath, type PlainPage } from './plain-page-list';
 import { writeStoredLocale } from '../i18n';
@@ -32,6 +33,7 @@ export function PlainHud({ page, profile }: { page: PlainPage; profile: Resolved
         </a>
       </div>
       <div className="hud__top-right">
+        <XpPill locale={locale} />
         <a
           className="hud-pill ink-pill plain-hud__language"
           href={alternatePath(page)}
