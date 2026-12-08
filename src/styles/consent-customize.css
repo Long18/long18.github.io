@@ -3,7 +3,6 @@
 /* Customize panel - opens as bottom sheet */
 .consent-customize {
   inset: 0;
-  padding: 0;
   background: oklch(0 0 0 / 0.4);
   backdrop-filter: blur(4px);
   display: flex;
@@ -12,9 +11,7 @@
 }
 
 .consent-customize__panel {
-  max-width: 100%;
   max-height: 80vh;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
   overflow-y: auto;
   box-shadow: 0 -8px 32px oklch(0 0 0 / 0.2), var(--shadow-hard);
 }

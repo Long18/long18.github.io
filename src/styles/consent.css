@@ -13,6 +13,7 @@
 
 .consent-banner__content,
 .consent-customize__panel {
+  box-sizing: border-box;
   width: 100%;
   max-width: 48rem;
   margin: 0 auto;
