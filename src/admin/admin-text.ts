@@ -82,7 +82,6 @@ export const adminText = {
   signInCheckEmailBody:
     "If this address is the owner's, a sign-in link is on its way.",
   signInWithGoogle: 'Continue with Google',
-  signInComingSoon: 'Coming soon',
   signInWithGitHub: 'Continue with GitHub',
   signInOr: 'or',
   signInErrorGeneric: 'Could not send the sign-in link.',

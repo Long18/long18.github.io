@@ -16,11 +16,11 @@ describe('admin sign-in providers', () => {
   it("draws the same brand buttons as the public site: Google's four-colour G, GitHub's mark", () => {
     const onProvider = vi.fn();
     render(<SignInPageView {...props} onProvider={onProvider} />);
-    const google = screen.getByRole('button', { name: /Continue with Google/ });
+    const google = screen.getByRole('button', { name: 'Continue with Google' });
     expect(google).toHaveAttribute('data-provider', 'google');
     expect(google.querySelectorAll('svg path')).toHaveLength(4);
-    expect(google).toBeDisabled();
-    expect(google).toHaveTextContent('Coming soon');
+    fireEvent.click(google);
+    expect(onProvider).toHaveBeenCalledWith('google');
 
     const github = screen.getByRole('button', { name: 'Continue with GitHub' });
     expect(github).toHaveAttribute('data-provider', 'github');

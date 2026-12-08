@@ -1,7 +1,5 @@
 import { siGithub } from 'simple-icons';
 
-import type { ReactNode } from 'react';
-
 import type { OAuthProvider } from '../../visitor/visitor-auth-api';
 import '../../styles/provider-button.css';
 
@@ -39,20 +37,16 @@ export function ProviderButton({
   label,
   onClick,
   disabled = false,
-  badge,
 }: {
   provider: OAuthProvider;
   label: string;
   onClick: () => void;
   disabled?: boolean;
-  /** A note after the label, such as the admin's "Coming soon". */
-  badge?: ReactNode;
 }) {
   return (
     <button className="provider-button" type="button" data-provider={provider} disabled={disabled} onClick={onClick}>
       <Logo provider={provider} />
       <span>{label}</span>
-      {badge}
     </button>
   );
 }

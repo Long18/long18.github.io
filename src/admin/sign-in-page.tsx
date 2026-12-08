@@ -52,9 +52,8 @@ export function SignInPageView({
             <ProviderButton
               provider="google"
               label={adminText.signInWithGoogle}
-              disabled
+              disabled={isPending}
               onClick={() => onProvider('google')}
-              badge={<span className="signin__badge">{adminText.signInComingSoon}</span>}
             />
             <ProviderButton
               provider="github"
