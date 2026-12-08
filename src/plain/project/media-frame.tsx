@@ -104,7 +104,7 @@ export function MediaFrame({
       }
     : {};
   return (
-    <div className={cls} data-kind={media.kind} style={style} {...view}>
+    <div className={cls} data-kind={media.kind} data-media-id={locale && !still ? media.id : undefined} style={style} {...view}>
       {body ?? <div className="poster-soon label">{soon}</div>}
       {badge && locale ? <span className="badge ink-card label">{clientLabel(locale, badge)}</span> : null}
       {kind && locale && media.kind !== 'embed' ? (

@@ -16,6 +16,7 @@ import { ProjectMotion } from './project/project-motion';
 import { ProjectNext } from './project/project-next';
 import { ProjectRail } from './project/project-rail';
 import { ProjectViewer } from './project/project-viewer';
+import { useProjectMediaTracking } from './project/use-project-media-tracking';
 import { ProjectSection } from './project/project-section';
 import { worksLabel } from './works/works-labels';
 import '../styles/project-page.css';
@@ -36,6 +37,7 @@ function HighlightCards({ highlights }: { highlights: { title: string; text: str
 }
 
 export function ProjectPage({ page, snapshot }: { page: PlainPage; snapshot: ContentSnapshot }) {
+  useProjectMediaTracking(page.slug ?? '');
   const published = publishedProjects(snapshot.projects);
   const index = published.findIndex((row) => row.slug === page.slug);
   const back = `${page.locale === 'vi' ? '/vi' : ''}/projects/`;

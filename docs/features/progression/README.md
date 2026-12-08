@@ -1,6 +1,6 @@
 # Progression
 
-Status: Backend local (migration + pgTAP + zod schemas); guest XP on screen; `track-client-event` awards signed-in visitors (not deployed). Visitors sign in by email link (Google and GitHub behind flags); § 6 is the design (D66).
+Status: Backend local (migration + pgTAP + zod schemas); guest XP on screen; `track-client-event` awards signed-in visitors (deployed 2026-12-08, version 11). Visitors sign in by email link, Google or GitHub; § 6 is the design (D66).
 
 Visitor accounts earn XP from consented journey events. Awards run only on the server through `public.award_xp`, called from `track-client-event` with the service role. There is no `award-xp` Edge Function; SQL is enough for this milestone.
 
@@ -76,7 +76,7 @@ One commit each, tests first:
    - `awardsFor` and `totalXp` in `src/progression/guest-xp.ts` apply the rules as `award_xp` does: subject `once`, the `stage`, the `project_id`, or `project_id:media_id`; the daily cap by UTC day; `cap_xp` per project for `per_item` rules.
    - `onTrackEvent` in `src/analytics/track.ts` hears every event; `attachGuestXp` (`src/app/attach-guest-xp.ts`, started by `SiteRoute`) records awards in `useXpStore` (`src/store/xp-store.ts`) and keeps them under `portfolio.xp:v1` only while Experience consent is given; withdrawing consent removes the key.
    - `XpPill` and `XpToast` (`src/hud/`) draw the total and `+N XP · rule label` (`role="status"`, bursts add up, `--duration-xp-toast` reading time). `HudXp` shows the pill while the experience runs; `PlainHud` shows it in its top-right row, under the language pill below 768 px.
-3. `track-client-event`: award on events, link sessions on sign-in. Built, not deployed:
+3. `track-client-event`: award on events, link sessions on sign-in. Built and deployed to the hosted project on 2026-12-08 (version 11):
    - `awardXpForEvents` (`supabase/functions/track-client-event/xp-awards.ts`) runs after the events are stored, only when the request carries a signed-in user and the session's `privacy_tier` is `experience`. It calls `award_xp` once per rule and subject (`xpClaims`), and the reply lists the granted awards under `awards`.
    - Linking needs no new SQL: `merge_anonymous_visitor` already sets `user_id` on the sessions and events of the visitor id. A batch holding `auth_signin_success` awards the visitor's whole recorded history (oldest first, up to 1000 events) instead of the batch.
    - A failure while awarding is logged and the reply stays 200, so the client does not resend stored events.
@@ -116,10 +116,11 @@ One commit each, tests first:
 - Do not style the sheet with the Dialog primitive's Tailwind classes: the public pages load no Tailwind, so `xp-sheet.css` places the sheet and its overlay (`:has(+ .xp-sheet)`, which leaves the admin's dialogs alone).
 - Sign-in was checked against the local stack (email link through its mail catcher, sign-in, the pill and menu switching, sign-out); the server replay was not, as the local stack has no edge runtime.
 - The ink plain pages (Works, project pages) have no XP pill, so XP earned there (opening and trying projects) shows only on the next page that draws one.
-- Nothing sends `project_media_opened` with a `media_id` yet, so the media rule never awards.
+- `useProjectMediaTracking` (`src/plain/project/use-project-media-tracking.ts`) sends `project_media_opened` (open a picture in the viewer) and `project_embed_played` (press play on an embed) with the project slug and the frame's `data-media-id`, the subjects of the media and "Try it" rules. Do not use the media row's `project_id` there: it is the project's UUID, and "Try it" counted per slug by links would then count the same project twice.
+- Nothing sends `project_shared`: the site has no share control, so the "Share it" rule (hosted `xp_rule`) can never award while it stays enabled.
 - The experience pill after the gate was not seen in the browser (the gate needs a drawn circle); the plain pill was, at 1280 px and 375 px.
 - Do not load stored awards before hydration: the prerendered pill reads 0 and React would warn on the mismatch. `attachGuestXp` runs from an effect.
-- The `track-client-event` change is not deployed (owner action); until it is, and until sign-in exists (step 4), no account earns XP.
+- The deployed function was smoke-tested as a guest (reply carries `awards`); an award to a real signed-in account on the hosted project has not been seen yet.
 - Replayed history counts toward today's daily cap, so a long guest history keeps at most `daily_xp_cap` XP on the day of sign-in.
 - Do not read `xp_rule` with the service client in the function: a local stack grants it to `anon` and `authenticated` only, so the read fails there. `loadXpRules` uses the anon key (the rules are public).
 - Do not award on `privacy_tier` other than `experience`: anonymous telemetry sends the access token of a signed-in visitor too, and that visitor declined Experience tracking.

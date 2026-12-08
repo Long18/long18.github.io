@@ -51,6 +51,8 @@ Names are the database's (`user_tracking_events_name_check`); the client list is
 | `sound_toggled` | `HudSound` | `on` |
 | `page_left` | `attachExitTracking` (`src/app/attach-exit-tracking.ts`) from `SiteRoute`: each time the page is hidden (close, tab or app switch) | in the experience `stage`, `stage_progress` (0–100, written by `attachExperienceTracking` through `setExitStage`); on a plain page `scroll_pct` |
 | `project_section_viewed` | `ProjectRail` (`src/plain/project/project-rail.tsx`), when the section crossing the middle of the viewport changes | `section` (section slug) |
+| `project_media_opened` | `useProjectMediaTracking` (`src/plain/project/use-project-media-tracking.ts`): the open button on a project page picture | `project_id` (slug), `media_id` |
+| `project_embed_played` | same: the play button on an embed | `project_id` (slug), `media_id` |
 | `error_boundary_caught` | `attachErrorTracking` (`src/app/attach-error-tracking.ts`): `error` on `window` | `error_message` (URLs reduced to their path, 200 characters), `source` path, `line` |
 | `api_error` | same: `unhandledrejection` | `error_message` |
 
@@ -86,7 +88,7 @@ Visit context (D62, `supabase/functions/track-client-event/visitor-context.ts`):
 
 - Consent has no database event name: the banner being shown and the choice made are not tracked.
 - The play link sends nothing: `project_play` (the Edge Function's play counter) is not in the database check and no database name fits, so `play_count` does not grow from the client.
-- Not sent yet: `plain_offer_opened`, `works_filter_applied`, `project_media_*`, `project_embed_played`, `project_shared`, `contact_submitted`/`success`/`failed`, `auth_*` and `profile_opened` from public code.
+- Not sent yet: `plain_offer_opened`, `works_filter_applied`, `project_media_played`, `project_shared`, `contact_submitted`/`success`/`failed`, `auth_*` and `profile_opened` from public code.
 - `stage_completed` counts a ruler jump to the adjacent stage as a completion.
 - Accepting Experience mid-visit starts a journey session without a `page_view` for the page on screen; the next navigation sends one.
 - Privacy page linked from the consent banner is not written yet.
