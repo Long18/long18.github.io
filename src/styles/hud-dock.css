@@ -107,10 +107,6 @@
   .hint {
     bottom: 6.5rem;
   }
-  .gate__pill {
-    min-width: min(15rem, calc(100vw - 2 * var(--edge-x)));
-    padding-inline: var(--space-4);
-  }
   /* No room beside the ring: the tip sits above it. */
   .control-tip {
     top: calc(50% - min(10vh, 5.5rem) - var(--space-4));

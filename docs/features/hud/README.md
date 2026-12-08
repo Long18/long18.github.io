@@ -29,6 +29,8 @@ The hold pill sends `holdStart` on pointer down, Space or Enter, and `holdEnd` o
 
 - Do not drop `onBlur` from the hold pill: a keyboard hold latches when focus leaves while a key is down.
 - Do not put the long continue sentence in the visible pill text: it overflows at 500 px.
+- Do not give the hold pill a width or padding at a breakpoint: it is a circle by its fixed size, so a narrow `min-width` stretches it into an oval and pushes `TAP HOLD` off the screen.
+- Do not leave the XP pill in the top row at 768 px or narrower: the timeline fills that row, so the pill covers the last stages and the `BZ` count. It drops under the row (`src/styles/zero-title.css`).
 - Do not bring back a drawing-only gate: the pill must stay operable by pointer, Space and Enter.
 - Do not hide the whole `.stage-title` on stages 1–4 (`src/styles/zero-title.css`): Shipped's "See all projects" pill goes with it and the experience loses its way to `/projects/`; hide only the title text.
 - Do not try to raise the hand cursor or the consent banner over a modal `<dialog>` with z-index: `showModal()` puts the dialog in the top layer and makes the page inert, so they would sit under it and the banner would not take clicks. `liftOverModal` (`src/lib/lift-over-modal.ts`) moves both roots into the open modal and back; close a modal in a layout effect (`floor-open.tsx`) so they return before React removes it.

@@ -9,6 +9,13 @@
   z-index: var(--z-hud);
   pointer-events: none;
 }
+/* Narrow: the timeline fills the top row, so the pill drops under it instead of covering its last stages. */
+@media (max-width: 768px) {
+  .hud-xp-anchor {
+    top: calc(var(--edge-y) + var(--control-size) + var(--space-2));
+    right: var(--edge-x);
+  }
+}
 .hud-xp {
   display: flex;
   align-items: center;
