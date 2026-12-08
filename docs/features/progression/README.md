@@ -1,8 +1,8 @@
 # Progression
 
-Status: Backend local (migration + pgTAP + zod schemas); UI and Edge wiring follow in later beads.
+Status: Backend local (migration + pgTAP + zod schemas). No visitor sign-in, no real XP on screen and no award call yet; § 6 is the design (D66).
 
-Visitor accounts earn XP from consented journey events. Awards run only on the server through `public.award_xp` (called from `track-client-event` with the service role). There is no `award-xp` Edge Function; SQL is enough for this milestone.
+Visitor accounts earn XP from consented journey events. Awards run only on the server through `public.award_xp`, meant to be called from `track-client-event` with the service role; the function does not call it yet. There is no `award-xp` Edge Function; SQL is enough for this milestone.
 
 ## 1. Tables (migration `20261123130000_progression.sql`)
 
@@ -26,20 +26,69 @@ Zod row schemas in `src/content/schema/progression-*.ts` for build-time or live 
 ## 4. Tests
 
 - pgTAP: `supabase/tests/progression.test.sql` (RLS, cap, uniqueness, delete).
-- Unit: `tests/content/progression-schema.test.ts`.
+- Unit: none for the schemas yet.
 
-## 5. Visitor client (plain)
+## 5. Visitor client: removed
 
-- `src/visitor/load-visitor-client.ts` lazy-loads `@supabase/supabase-js` so the main entry chunk stays free of the admin graph (`scripts/check-admin-split.mjs`).
-- `createVisitorClient` handles magic-link and OAuth sign-in (OAuth buttons only when `VITE_VISITOR_AUTH_GOOGLE` / `VITE_VISITOR_AUTH_GITHUB` are set), sign-out, `delete_my_account` RPC, profile/rules/awards reads, and dispatches `portfolio:visitor` for the HUD pill bead.
-- `awardXp` in `src/visitor/award.ts` calls `award_xp(rule, subject)`; production awards still run on the service role from `track-client-event` (authenticated clients cannot execute that RPC today).
-- Plain routes `/sign-in/` and `/me/` (`/vi/…`) pre-render shells in `src/plain/visitor/*-page.tsx` and hydrate through `enhanceVisitorPages`. `/me/` is `noindex` via `plainRouteRobots`.
+Commit `816a91a` built a lazy visitor client, `/sign-in/`, `/me/`, a HUD level pill and an XP toast. Commit `e199dc7` (the greenfield shell) deleted them with the old experience. Nothing in `src/` signs a visitor in today. `HudXp` (`src/hud/hud-xp.tsx`) is Zero's count-up from 0 to 100 and reads no account.
+
+## 6. Design: sign-in and XP (decided in D66, not built)
+
+A visitor cannot tell that an account exists or what it gives, and the only XP on screen is a counter that means nothing.
+
+### 6.1 Principles
+
+- XP never gates content. Every stage and page stays public; XP records what a visitor has seen and tried.
+- Earn first, sign in later. A guest earns XP from the first gate; signing in keeps it. The prompt to sign in comes after the first award, never before.
+- One pill in both modes: the experience HUD and `PlainHud` draw the same pill, so the plain pages carry the feature too.
+- The visitor's level is theirs. The owner's level on About (years, D53) stays the owner's; the pill reads "You" with the visitor's level title.
+
+### 6.2 Surfaces
+
+| Surface | Guest | Signed in |
+|---|---|---|
+| XP pill, top right (replaces `HudXp`) | Star and the XP earned so far | Avatar with a ring filling to the next level, level title, XP |
+| +XP toast under the pill | `+10 XP · Pass the gate` (rule label from data); polite live region; bursts merge into one | Same |
+| Keep nudge | Once per visit, after the first award: the toast adds `Sign in to keep your XP`; dismissible; never during a hold gate | None |
+| Pill opens a glass sheet (dialog) | Level bar, ways to earn (rules, ticked when done), sign-in buttons | Level bar, ways to earn, link to `/me/`, sign out |
+| Dock menu | `Sign in` after Earlier versions | `Your progress` |
+| `/sign-in/` (dark plain scene) | Email link form; Google and GitHub when `VITE_VISITOR_AUTH_*` is set; works without the experience | Redirects to `/me/` |
+| `/me/` (dark plain scene, `noindex`) | Redirects to `/sign-in/` | The visitor's player screen, built like About: avatar in the gate disc, level and XP bar, quest log of awards (date, rule, XP) and the rules still open, sign out, delete account |
+
+Copy for all of it lives in `src/content` (en, vi); rule labels and level titles come from `xp_rule` and `xp_level`.
+
+### 6.3 Data flow
+
+- The build-time snapshot carries the enabled `xp_rule` rows, `xp_level` and the daily cap, so the pill renders at first paint with no Supabase call.
+- Guest XP is a pure function of the rules and the events already sent through `trackEvent` (rule, subject, `counted`, `cap_xp`, the daily cap), unit-tested against the same cases as `supabase/tests/progression.test.sql`. It is kept in `localStorage` only under Experience consent; otherwise it lasts for the visit.
+- Keeping XP is server work: on `auth_signin_success`, `track-client-event` sets `user_id` on the sessions of that `visitor_id` and runs their recorded events through `award_xp`. The client never sends XP; `xp_award` uniqueness stops double counting.
+- After sign-in, every tracked event that matches a rule calls `award_xp`; the function answers with the awards, and the toast shows those. The pill then reads `visitor_profile.xp_total`.
+- Saving XP needs the Experience consent tier, because the awards come from journey events. The sign-in sheet says so in one line and turns Experience on only through its own explicit choice. Under Global Privacy Control the sheet explains that XP stays on this device.
+
+### 6.4 Build order
+
+One commit each, tests first:
+
+1. Snapshot: rules and levels.
+2. Guest XP module, the real pill and the toast (experience and `PlainHud`).
+3. `track-client-event`: award on events, link sessions on sign-in (handler tests, pgTAP).
+4. Visitor client, sign-in sheet, `/sign-in/`.
+5. `/me/` and account deletion.
+
+### 6.5 Owner decisions (D66)
+
+- Guests earn XP; signing in keeps it.
+- Entry points: the pill and a dock menu item.
+- Sign-in at launch: email link, Google and GitHub. The Google and GitHub providers must be set up in Supabase Auth first.
+- On sign-in, XP from every earlier visit with the same `visitor_id` is kept.
 
 ## Known gaps
 
 - Google and GitHub auth providers are owner setup steps; enable with `VITE_VISITOR_AUTH_*` after Auth is configured remotely.
 - Linking anonymous analytics events on sign-in has no SQL RPC in `20261123130000_progression.sql`; analytics owns merge via `track-client-event`.
-- HUD pill, Game Design admin, and live award toasts are separate beads (`u6b.9.3`).
+- The visitor client, pill, toast, `/sign-in/` and `/me/` are not built (§ 5, § 6).
+- `track-client-event` does not call `award_xp`, so no account earns XP yet.
+- Game Design admin editors for rules and levels are placeholders.
 - Visitor `visitor_profile` rows are created on the server when XP is first awarded; until then the profile page shows auth metadata with level 1 and 0 XP.
 - Whether XP earned before a rule change should be recalculated is undecided (Port progression §Known gaps).
 - Privacy and account-deletion confirmation copy are not written.
