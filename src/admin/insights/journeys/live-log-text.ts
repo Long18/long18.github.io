@@ -1,4 +1,6 @@
 export const liveLogText = {
+  today: 'Today',
+  yesterday: 'Yesterday',
   loading: 'Loading events…',
   error: 'Could not load the event log.',
   empty: 'No events yet.',

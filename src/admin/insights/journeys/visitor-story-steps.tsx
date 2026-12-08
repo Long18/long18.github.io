@@ -13,12 +13,10 @@ export function VisitorStorySteps({ steps }: { steps: StoryStep[] }) {
         <li key={step.key} className={`vs-step vs-step--${step.kind}`}>
           <span className="vs-step__time">{offset(step.offsetSec)}</span>
           <details className="vs-step__body">
-            <summary>
-              {step.label}
-              {step.dwellSec ? <span className="vs-step__dwell"> · {t.stayed(formatDuration(step.dwellSec))}</span> : null}
-            </summary>
+            <summary>{step.label}</summary>
             <pre>{JSON.stringify(step.properties, null, 2)}</pre>
           </details>
+          <span className="vs-step__dwell">{step.dwellSec ? t.stayed(formatDuration(step.dwellSec)) : null}</span>
         </li>
       ))}
     </ol>

@@ -4,6 +4,7 @@ import { formatDateTime } from '../enhanced-data';
 
 import { type JourneySessionRow, shortId, startedCell } from './journeys-logic';
 import { journeysText as t } from './journeys-text';
+import './journeys-kv.css';
 
 type JourneysListViewProps = {
   rows: JourneySessionRow[];
@@ -18,10 +19,12 @@ const columns: TableColumn<JourneySessionRow>[] = [
     label: t.visitor,
     getValue: (row) => `${row.visitor_id} ${row.visitorName}`,
     render: (row) => (
-      <>
-        <code title={row.visitor_id}>{shortId(row.visitor_id)}</code>{' '}
-        <span className="badge">{row.user_id ? t.signedIn : t.anonymous}</span>
-      </>
+      <span className="cell-2">
+        <b>{row.visitorName}</b>
+        <span className="muted">
+          <code title={row.visitor_id}>{shortId(row.visitor_id)}</code> · {row.user_id ? t.signedIn : t.anonymous}
+        </span>
+      </span>
     ),
   },
   { id: 'source', label: t.source, getValue: (row) => row.source },

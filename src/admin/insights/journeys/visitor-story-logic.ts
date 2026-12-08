@@ -123,3 +123,12 @@ export function visitContextLine(session: VisitorJourneySession): string {
   const device = [session.deviceType, session.viewport].filter(Boolean).join(' ');
   return [place, session.networkOrg, browser, device, t.from(visitSource(session))].filter(Boolean).join(' · ');
 }
+
+/** How many local calendar days ago `iso` was (0 today, 1 yesterday); null when it is not a date. */
+export function daysAgo(iso: string, now = new Date()): number | null {
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return null;
+  const a = new Date(then.getFullYear(), then.getMonth(), then.getDate());
+  const b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((b.getTime() - a.getTime()) / 86_400_000);
+}

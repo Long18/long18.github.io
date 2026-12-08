@@ -1,16 +1,33 @@
-/* Visitor story: visits as cards, steps as a vertical rail; project and link steps carry the accent. */
+/* Visitor story: each visit with its date in a gutter, steps on a rail with time left and dwell right; project and link steps carry the accent. */
 .admin-root .vs-visit {
-  padding: var(--space-3) 0;
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
   border-top: 1px solid var(--color-line);
 }
 
-.admin-root .vs-visit__title {
-  margin: 0;
-  font-size: var(--text-body);
+.admin-root .vs-visit:first-of-type {
+  border-top: 0;
+}
+
+/* The date reads as a margin note for the whole visit. */
+.admin-root .vs-visit__gutter {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-root .vs-visit__day {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: 1;
 }
 
 .admin-root .vs-visit__who {
-  margin: var(--space-1) 0 var(--space-2);
+  margin: 0 0 var(--space-2);
   color: var(--color-ink-muted);
   font-size: var(--text-caption);
 }
@@ -24,10 +41,15 @@
 
 .admin-root .vs-step {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
   gap: var(--space-2);
   padding: var(--space-1) 0 var(--space-1) var(--space-2);
   font-size: var(--text-body-sm);
+}
+
+.admin-root .vs-step__dwell {
+  text-align: right;
+  white-space: nowrap;
 }
 
 .admin-root .vs-step__time,
@@ -56,4 +78,18 @@
   margin: var(--space-1) 0 0;
   font-size: var(--text-caption);
   font-weight: 400;
+}
+
+@media (max-width: 40rem) {
+  .admin-root .vs-visit {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .admin-root .vs-visit__gutter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
 }

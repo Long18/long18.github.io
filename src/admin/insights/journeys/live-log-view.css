@@ -11,6 +11,9 @@
 .admin-root .live-log__props { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-ink-muted); }
 .admin-root .live-log__json { margin: 0; padding: var(--space-3); overflow-x: auto; border-radius: var(--radius-sm); background: var(--color-paper-sunk); font-family: var(--font-mono); font-size: var(--text-label); }
 
+/* Day rows split the log the way a diary does. */
+.admin-root .live-log__day th { padding: var(--space-3) var(--space-4) var(--space-1); background: var(--color-paper-sunk); font-family: var(--font-label); font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-label); text-align: left; text-transform: uppercase; color: var(--color-ink-muted); }
+
 @media (max-width: 48rem) {
   .admin-root .live-log__page { max-width: none; }
 }

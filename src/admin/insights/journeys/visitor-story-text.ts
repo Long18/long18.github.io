@@ -1,9 +1,13 @@
 /** Labels for the visitor story: one sentence per step. */
 export const visitorStoryText = {
   title: 'What they did',
-  hint: 'One card per visit, newest first. Each step shows when it happened and how long the visitor stayed on it.',
+  hint: 'Newest visit first. Each step shows when it happened after the visit began and how long the visitor stayed.',
   empty: 'No steps recorded in this visit.',
-  visit: (n: number, date: string, duration: string) => `Visit ${n} · ${date} · ${duration}`,
+  visitAria: (n: number) => `Visit ${n}`,
+  visitNumber: (n: number) => `Visit ${n}`,
+  today: 'Today',
+  yesterday: 'Yesterday',
+  lasted: (duration: string) => `lasted ${duration}`,
   home: 'home',
   project: (slug: string) => `project ${slug}`,
   opened: (page: string) => `Opened ${page}`,

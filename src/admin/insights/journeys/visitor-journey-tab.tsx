@@ -1,9 +1,8 @@
-/** Visitor timeline (`?tab=journey&visitor=`): summary, attribution, the story of each visit and sessions. */
+/** Visitor timeline (`?tab=journey&visitor=`): who they are beside the story of each visit, then every session. */
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { VisitorJourneyPayload } from '../enhanced-types';
 import { fetchVisitorJourney } from '../enhanced-data';
-import { shortId } from './journeys-logic';
 import { VisitorJourneySessions } from './visitor-journey-sessions';
 import { VisitorJourneySummary } from './visitor-journey-summary';
 import { VisitorStory } from './visitor-story';
@@ -66,19 +65,14 @@ export function VisitorJourneyTab() {
     <section role="tabpanel" className="vj">
       <div className="panel-toolbar">
         {back}
-        <p className="muted">
-          {journey.profile?.displayName ? <b>{journey.profile.displayName} </b> : null}
-          <code title={journey.visitorId}>{shortId(journey.visitorId)}</code>{' '}
-          <span className="badge">{journey.userId ? t.signedIn : t.anonymous}</span>{' '}
-          {journey.merged ? <span className="badge">{t.merged}</span> : null}{' '}
-          {journey.profile ? t.level(journey.profile.level, journey.profile.xpTotal) : null}
-        </p>
         <button className="btn btn--sm" type="button" onClick={reload}>
           {t.refresh}
         </button>
       </div>
-      <VisitorJourneySummary journey={journey} />
-      <VisitorStory journey={journey} />
+      <div className="vj-layout">
+        <VisitorJourneySummary journey={journey} />
+        <VisitorStory journey={journey} />
+      </div>
       <VisitorJourneySessions sessions={journey.sessions} />
     </section>
   );

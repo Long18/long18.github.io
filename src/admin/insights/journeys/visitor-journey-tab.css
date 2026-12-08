@@ -1,17 +1,55 @@
-/* Visitor timeline page: plain metrics (no icon column) and vertical rhythm between cards. */
+/* Visitor timeline page: a profile column beside the visits, then the sessions table. */
 .admin-root .vj {
   display: grid;
   gap: var(--space-4);
 }
 
-.admin-root .vj-metrics {
-  margin: 0;
-}
-
-.admin-root .vj-metrics .metric {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .admin-root .vj .panel-toolbar {
   margin: 0;
+}
+
+.admin-root .vj-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.2fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.admin-root .vj-profile {
+  position: sticky;
+  top: calc(var(--adm-bar-h) + var(--space-6));
+}
+
+.admin-root .vj-profile__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-root .vj-profile__who h2 {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 800;
+}
+
+.admin-root .vj-profile__who p {
+  margin: 0;
+  font-size: var(--text-caption);
+}
+
+.admin-root .vj-profile__facts {
+  grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr);
+  padding: var(--space-4);
+}
+
+@media (max-width: 64rem) {
+  .admin-root .vj-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-root .vj-profile {
+    position: static;
+  }
 }

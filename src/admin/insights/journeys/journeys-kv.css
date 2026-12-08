@@ -32,3 +32,13 @@
 .admin-root .kv-table td {
   padding: var(--space-2);
 }
+
+/* Two-line table cell: the name, then what identifies it, muted. */
+.admin-root .cell-2 {
+  display: grid;
+  line-height: 1.3;
+}
+
+.admin-root .cell-2 > .muted {
+  font-size: var(--text-caption);
+}

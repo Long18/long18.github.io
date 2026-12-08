@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { VisitorJourneySession, VisitorJourneyTimelineEvent } from '../../src/admin/insights/enhanced-types';
-import {
-  buildStory,
-  formatDuration,
-  pageLabel,
-  visitContextLine,
-  visitSource,
-} from '../../src/admin/insights/journeys/visitor-story-logic';
+import { buildStory, daysAgo, formatDuration, pageLabel, visitContextLine, visitSource } from '../../src/admin/insights/journeys/visitor-story-logic';
 
 const session: VisitorJourneySession = {
   id: 's1',
@@ -88,5 +82,17 @@ describe('visitor story', () => {
     expect([formatDuration(9), formatDuration(75), formatDuration(120), formatDuration(3720)]).toEqual(['9s', '1m 15s', '2m', '1h 2m']);
     expect(pageLabel('/vi/projects/the-brave/')).toBe('project the-brave');
     expect(pageLabel('/about/')).toBe('/about/');
+  });
+});
+
+describe('daysAgo', () => {
+  const now = new Date(2026, 11, 8, 0, 30);
+  it('counts calendar days, not 24 h spans', () => {
+    expect(daysAgo(new Date(2026, 11, 7, 23, 50).toISOString(), now)).toBe(1);
+    expect(daysAgo(new Date(2026, 11, 8, 0, 5).toISOString(), now)).toBe(0);
+  });
+
+  it('is null for a value that is not a date', () => {
+    expect(daysAgo('not a date', now)).toBeNull();
   });
 });
