@@ -27,6 +27,7 @@ import './styles/stack.css';
 import './styles/timeline.css';
 import './styles/explore-map.css';
 import './styles/consent.css';
+import './styles/consent-customize.css';
 
 const root = document.getElementById('root');
 if (root) {
