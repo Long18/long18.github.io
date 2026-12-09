@@ -4,6 +4,7 @@ import { Outlet } from 'react-router';
 import { AdminTopBar } from './admin-top-bar';
 import { useAdminDensity } from './hooks/use-admin-density';
 import { useScrolled } from './hooks/use-scrolled';
+import { AdminToaster } from './kit/admin-toaster';
 import { UploadQueuePanel } from './media-library/upload/upload-queue-panel';
 import './admin-shell.css';
 import './shell/admin-page-head.css';
@@ -12,6 +13,7 @@ import './admin-tables.css';
 import './admin-editor.css';
 import './admin-story.css';
 import './admin-media-library.css';
+import './admin-toast.css';
 
 export function AdminLayout() {
   const { density } = useAdminDensity();
@@ -32,6 +34,7 @@ export function AdminLayout() {
         <Outlet />
       </main>
       <UploadQueuePanel />
+      <AdminToaster />
     </div>
   );
 }

@@ -18,4 +18,6 @@ export const kitText = {
   saveOrder: 'Save order',
   cancel: 'Cancel',
   sortColumn: (label: string) => `Sort by ${label}`,
+  toastRegion: 'Notices (F8)',
+  dismiss: 'Dismiss',
 } as const;
