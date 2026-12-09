@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from 'react';
 
 import type { ProjectBlockRow, ProjectMediaRow } from '../../content/schema';
 import { blockMediaRows, defaultBlockMediaRow } from '../media/block-media-row';
-import type { MediaFieldPending } from '../media/media-pending-file';
 import { Field } from '../projects/project-form-field';
 import type { SlotMediaState } from '../projects/project-form-media-slot';
 import { projectsText } from '../projects/projects-text';
@@ -11,7 +10,8 @@ import {
   reconcileGalleryArrangement,
 } from './gallery-arrangement';
 import { galleryBlockFieldErrors } from './block-form-validation';
-import { BlockFormGalleryItem, type GalleryItemState } from './block-form-gallery-item';
+import { BlockFormGalleryItem } from './block-form-gallery-item';
+import { galleryInitialItems, type GalleryItem } from './gallery-initial-items';
 
 type BlockFormGalleryProps = {
   projectId: string;
@@ -23,7 +23,7 @@ type BlockFormGalleryProps = {
   disabled?: boolean;
 };
 
-type ItemState = GalleryItemState & { saved: ProjectMediaRow | null };
+type ItemState = GalleryItem;
 
 export function BlockFormGallery({
   projectId,
@@ -48,20 +48,7 @@ export function BlockFormGallery({
   const [switchNote, setSwitchNote] = useState<string | null>(null);
 
   if (syncKey !== boundKey) {
-    const initial =
-      savedRows.length >= 2
-        ? savedRows.map((row) => ({
-            key: row.id,
-            row,
-            pending: {} as MediaFieldPending,
-            saved: row,
-          }))
-        : [1, 2].map((sort) => ({
-            key: `draft-${sort}`,
-            row: defaultBlockMediaRow(projectId, block.id, sort),
-            pending: {},
-            saved: null,
-          }));
+    const initial = galleryInitialItems(savedRows, projectId, block.id);
     setBoundKey(syncKey);
     setItems(initial);
     setSwitchNote(null);

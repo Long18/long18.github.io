@@ -5,6 +5,7 @@ import type { SlotMediaState } from '../projects/project-form-media-slot';
 import { adminText } from '../admin-text';
 import { projectsText } from '../projects/projects-text';
 import { BlockFormPanel } from './block-form-panel';
+import { blockSummary } from './block-summary';
 import { MoveButtons } from './move-buttons';
 
 type SectionBlockItemProps = {
@@ -36,9 +37,7 @@ export function SectionBlockItem({
   onBlockMediaState,
   mediaDisabled,
 }: SectionBlockItemProps) {
-  const summary = block.body?.en?.slice(0, 64) || block.items.length
-    ? `${block.items.length} row${block.items.length === 1 ? '' : 's'}`
-    : projectsText.sections.blockEmpty;
+  const summary = blockSummary(block, media);
 
   return (
     <details className="block">

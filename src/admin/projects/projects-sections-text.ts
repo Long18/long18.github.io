@@ -9,6 +9,8 @@ export const projectsSectionsText = {
     addBlock: 'Add block:',
     blockComingNext: 'Coming next',
     blockEmpty: 'Empty block',
+    blockMediaCount: (n: number) => `${n} image${n === 1 ? '' : 's'}`,
+    blockRowCount: (n: number) => `${n} row${n === 1 ? '' : 's'}`,
     moveBlockTo: 'Move block to section',
     addCardRow: 'Add card row',
     addStatRow: 'Add stat row',
