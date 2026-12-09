@@ -68,6 +68,20 @@ Uploads left pending for a day are purged.
 - Queue (`upload-store.ts`, zustand): three at a time; pause, resume and cancel while sending; retry from the failed step without sending the bytes twice. Cancel removes the new object and thumbnail and calls `media_upload_cancel`. The queue is module state and its panel sits in the admin layout, so uploads go on in other admin sections. The open library reloads once per burst of finished files.
 - Do not send a replacement's thumbnail under a new key: the purge only knows `thumbnail_path`, so the old one would stay forever. It overwrites `thumb.webp`, and the list adds `?v=<version>` so the browser does not show the old picture.
 
+### Move, copy and trash
+
+`explorer/use-media-actions.ts`, `media-targets.ts`, `use-media-drag.ts`, `media-trash-view.tsx`:
+
+- An action on an item works on the whole selection when the item is part of it, else on the item alone (`targetIds`).
+- Move: drag onto a folder row, a top-level folder in the rail or a folder in the path (highlighted while over it); Option (Alt) while dropping copies. Also Cut and Paste (⌘X, ⌘V, or the menu), and "Move to…" with a folder tree. A folder cannot go inside itself, and a move to where the items already are is refused (`canDropInto`).
+- Copy: ⌘C then Paste (into the open folder, or "Paste into this folder" on a folder's menu), "Copy to…", or Option-drag. Copying into the same folder is allowed and asks about the name.
+- A name clash asks once — Replace, Keep both, Skip or Cancel — and the answer covers every clashing item (`MediaConflictDialog`). Replace sends the item already there to the Trash.
+- After a move or a trash, a notice offers Undo for 10 s: a move goes back folder by folder (`undoGroups`, Keep both on a new clash); a trash is restored. The clipboard (`media-clipboard.ts`) is kept across folders and sections; cut items show faded.
+- Trash (Delete, ⌘⌫ or the menu): when anything in it is used, a dialog lists each place with a link, and Cancel is the default (`MediaUsedDialog`).
+- The Trash place (`?place=trash`): one row per trashed item (a folder carries what went with it), its size, when, days until it is deleted for good, and where Restore puts it (its old folder, or All files when that folder is gone). Delete forever and Empty Trash ask first, mark the rows, then ask the purge function to run; if it cannot, the rows show "Next clean-up" until the daily run.
+- The public site: `fetchRows` (`src/content/snapshot/fetch-rows.ts`) calls `media_trashed_keys` and `dropTrashedMedia` drops `project_media` rows whose file is trashed and blanks poster, avatar, resume, skill icon and map model fields that point at one. A project without that migration answers PGRST202 and the build goes on unfiltered.
+- Do not undo a move by moving everything to one folder: items came from different folders, so Undo makes one call per source folder.
+
 ## 5. Backfill
 
 `scripts/media-backfill.mjs` (planning in `scripts/lib/media-backfill-plan.mjs`, tests in `tests/scripts/media-backfill-plan.test.ts`):
@@ -103,7 +117,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 3 | Owner functions, client data layer, `media-purge` Edge Function, pg_cron | Built locally |
 | 4 | Explorer page: rail, breadcrumb, table and grid, rename, preview | Built locally |
 | 5 | Upload queue with TUS resume, thumbnails, checksum reuse | Built locally |
-| 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Not started |
+| 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Built locally |
 | 7 | `AssetPicker` in the project and About forms, project Media panel, Used in | Not started |
 | 8 | Storage health: Unused, Broken, Duplicates, Merge, quota | Not started |
 | 9 | Versions, share links and `/s/:token` | Not started |
@@ -120,6 +134,9 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - The purge function has unit tests only; it has not run on the local edge runtime or on hosted.
 - The rail has no Starred, Recent, Shared or Trash entry yet: they come with their phases.
 - Closing the tab mid-upload leaves a pending row that keeps its name until the daily purge (rows pending over a day). There is no folder picker button; folders upload by drop only.
+- Undo of a move that used Keep both leaves the new " (n)" name; Undo of Replace does not bring back the item Replace sent to the Trash (restore it from the Trash).
+- Paste with ⌘V needs focus on an item; in an empty folder use the Paste button.
+- The purge function did not run on this machine, so Delete forever was seen to mark rows only; object removal is covered by the function's unit tests.
 - Videos, PDFs and GLB files get no thumbnail. The duplicate check only finds files that have a checksum: uploads have one, backfilled files only after `--checksums`.
 - The explorer reads the whole library at once; past a few thousand files it needs per-folder reads (`useMediaLibrary`).
 - Checked in the browser on the local stack only (local images and 13 MB generated files); not against hosted data or hosted Storage's resumable endpoint.

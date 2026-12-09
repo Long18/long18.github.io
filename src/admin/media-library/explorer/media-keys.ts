@@ -1,11 +1,28 @@
-export type ExplorerKeyAction = 'open' | 'rename' | 'preview' | 'up' | 'next' | 'previous' | 'select-all' | null;
+export type ExplorerKeyAction =
+  | 'open'
+  | 'rename'
+  | 'preview'
+  | 'up'
+  | 'next'
+  | 'previous'
+  | 'select-all'
+  | 'cut'
+  | 'copy'
+  | 'paste'
+  | 'trash'
+  | null;
 
 type KeyLike = { key: string; altKey: boolean; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean };
 
-/** Keys on a focused item. Later phases add copy, cut, paste, duplicate and delete. */
+/** Keys on a focused item. Later phases add duplicate and the single-letter shortcuts. */
 export function explorerKeyAction(e: KeyLike): ExplorerKeyAction {
   const mod = e.metaKey || e.ctrlKey;
-  if (mod && e.key.toLowerCase() === 'a') return 'select-all';
+  const key = e.key.toLowerCase();
+  if (mod && key === 'a') return 'select-all';
+  if (mod && key === 'x') return 'cut';
+  if (mod && key === 'c') return 'copy';
+  if (mod && key === 'v') return 'paste';
+  if (e.key === 'Delete' || (mod && e.key === 'Backspace')) return 'trash';
   if (e.key === 'Enter') return 'open';
   if (e.key === 'F2') return 'rename';
   if (e.key === ' ') return 'preview';

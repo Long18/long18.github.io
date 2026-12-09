@@ -22,6 +22,7 @@ export function useExplorer(
 ) {
   const [params, setParams] = useSearchParams();
   const raw = params.get('folder');
+  const inTrash = params.get('place') === 'trash';
   const folderId = raw && index.folders.has(raw) ? raw : null;
   const [sort, setSort] = useState<ColumnSort>(null);
   const [selection, setSelection] = useState<Selection>(emptySelection);
@@ -54,6 +55,7 @@ export function useExplorer(
       const next = new URLSearchParams(params);
       if (id) next.set('folder', id);
       else next.delete('folder');
+      next.delete('place');
       setParams(next);
       setSelection(emptySelection);
       setPreviewId(null);
@@ -98,6 +100,14 @@ export function useExplorer(
   const onToggle = (row: MediaRow) =>
     setSelection((s) => selectWithPointer(s, order, row.id, { shift: false, toggle: true }));
   const allSelected = order.length > 0 && order.every((id) => selection.ids.has(id));
+  // Items moved or trashed away leave the selection with the reload.
+  const selectedIds = useMemo(() => new Set(order.filter((id) => selection.ids.has(id))), [order, selection]);
+
+  const openTrash = () => {
+    setParams(new URLSearchParams({ place: 'trash' }));
+    setSelection(emptySelection);
+    setPreviewId(null);
+  };
   const onToggleAll = () => setSelection(allSelected ? emptySelection : selectAll(order));
 
   const onKey = (row: MediaRow, e: KeyboardEvent) => {
@@ -131,8 +141,10 @@ export function useExplorer(
     rows,
     sort,
     onSort: (columnId: string) => setSort((s) => nextSort(s, columnId)),
-    selection,
+    selectedIds,
     allSelected,
+    inTrash,
+    openTrash,
     renaming,
     preview,
     actionError,

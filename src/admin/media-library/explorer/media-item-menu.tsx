@@ -4,19 +4,31 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuSeparator,
   ContextMenuTrigger,
 } from '../../../components/ui/context-menu';
 import { mediaLibraryText as t } from '../media-library-text';
 import type { MediaRow } from './media-index';
 
+type RowAction = (row: MediaRow) => void;
+
 export type MediaItemActions = {
-  onOpen: (row: MediaRow) => void;
-  onPreview: (row: MediaRow) => void;
-  onRename: (row: MediaRow) => void;
+  onOpen: RowAction;
+  onPreview: RowAction;
+  onRename: RowAction;
+  onCut: RowAction;
+  onCopy: RowAction;
+  /** Paste the clipboard into a folder row. */
+  onPasteInto: RowAction;
+  onMoveTo: RowAction;
+  onCopyTo: RowAction;
+  onTrash: RowAction;
 };
 
-/** Right-click menu of one item. Later phases add Move, Copy, Download, Share, Star, Tags and Delete. */
-export function MediaItemMenu({ row, actions, children }: { row: MediaRow; actions: MediaItemActions; children: ReactNode }) {
+type MediaItemMenuProps = { row: MediaRow; actions: MediaItemActions; canPaste: boolean; children: ReactNode };
+
+/** Right-click menu of one item; it acts on the whole selection when the item is part of it. */
+export function MediaItemMenu({ row, actions, canPaste, children }: MediaItemMenuProps) {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
@@ -26,6 +38,16 @@ export function MediaItemMenu({ row, actions, children }: { row: MediaRow; actio
           <ContextMenuItem onSelect={() => actions.onPreview(row)}>{t.menu.preview}</ContextMenuItem>
         ) : null}
         <ContextMenuItem onSelect={() => actions.onRename(row)}>{t.menu.rename}</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={() => actions.onCut(row)}>{t.menu.cut}</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onCopy(row)}>{t.menu.copy}</ContextMenuItem>
+        {row.kind === 'folder' && canPaste ? (
+          <ContextMenuItem onSelect={() => actions.onPasteInto(row)}>{t.menu.pasteInto}</ContextMenuItem>
+        ) : null}
+        <ContextMenuItem onSelect={() => actions.onMoveTo(row)}>{t.menu.moveTo}</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onCopyTo(row)}>{t.menu.copyTo}</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={() => actions.onTrash(row)}>{t.menu.trash}</ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   );

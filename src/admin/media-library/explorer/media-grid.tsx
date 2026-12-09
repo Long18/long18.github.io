@@ -11,10 +11,13 @@ export function MediaGrid(props: MediaViewProps) {
   return (
     <ul className="mlib-grid" aria-label={t.viewGrid}>
       {rows.map((row) => (
-        <MediaItemMenu key={row.id} row={row} actions={actions}>
+        <MediaItemMenu key={row.id} row={row} actions={actions} canPaste={props.canPaste}>
           <li
             className="mlib-tile"
             data-media-id={row.id}
+            data-cut={props.cutIds.has(row.id) ? '' : undefined}
+            {...props.drag.source(() => props.dragIds(row))}
+            {...(row.kind === 'folder' ? props.drag.target(row.id) : {})}
             tabIndex={0}
             aria-selected={selected.has(row.id)}
             onClick={(e) => props.onPointerSelect(row, e)}

@@ -166,3 +166,34 @@
 .admin-root .mlib-up__bad { color: var(--color-signal); }
 .admin-root .mlib-up__bar { width: 100%; height: 0.375rem; accent-color: var(--color-accent-strong); }
 .admin-root .mlib-up__ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* Move, copy, trash (phase 6). */
+.admin-root [data-drop-target] { outline: 2px solid var(--color-accent-strong); outline-offset: -2px; background: var(--color-wash); }
+.admin-root .mlib-table tr[data-cut], .admin-root .mlib-tile[data-cut] { opacity: 0.5; }
+.admin-root .mlib-rail__end { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-line); }
+.admin-root .mlib-row-actions { display: flex; justify-content: flex-end; gap: var(--space-2); white-space: nowrap; }
+.admin-root .mlib-trash-intro { margin: 0; font-size: var(--text-label); }
+
+/* The folder picker renders in a dialog portal, outside .admin-root. */
+.mlib-tree-box { display: grid; gap: 2px; max-height: 50vh; overflow: auto; }
+.mlib-tree { display: grid; gap: 2px; margin: 0; padding: 0 0 0 var(--space-4); list-style: none; }
+.mlib-tree-box > .mlib-tree { padding-left: 0; }
+.mlib-tree__row { display: flex; align-items: center; gap: var(--space-1); }
+.mlib-tree__gap { display: inline-block; width: 2rem; }
+.mlib-tree__pick {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mlib-tree__pick:hover:not(:disabled) { background: var(--color-paper-sunk); }
+.mlib-tree__pick[aria-pressed='true'] { background: var(--color-wash); font-weight: 700; }
+.mlib-tree__pick:disabled { opacity: 0.45; cursor: not-allowed; }

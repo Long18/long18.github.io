@@ -5,7 +5,7 @@ import { mediaLibraryText as t } from './media-library-text';
 
 /** /admin/media: the Media Library. */
 export function MediaLibrarySection() {
-  const { client, index, error, refresh } = useMediaLibrary();
+  const { client, index, trash, error, refresh } = useMediaLibrary();
   return (
     <>
       <header className="adm-top">
@@ -19,7 +19,7 @@ export function MediaLibrarySection() {
           {t.loadError}
         </p>
       ) : index ? (
-        <MediaExplorer client={client} index={index} refresh={refresh} />
+        <MediaExplorer client={client} index={index} trash={trash} refresh={refresh} />
       ) : (
         <SkeletonTable label={t.loading} columns={6} rows={8} />
       )}

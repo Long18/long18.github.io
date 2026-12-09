@@ -9,6 +9,7 @@ import type { MediaRow } from './media-index';
 import { MediaItemMenu, type MediaItemActions } from './media-item-menu';
 import { MediaNameInput } from './media-name-input';
 import { MediaThumb } from './media-thumb';
+import type { MediaDrag } from './use-media-drag';
 
 export type MediaViewProps = {
   client: SupabaseClient;
@@ -21,6 +22,11 @@ export type MediaViewProps = {
   onKey: (row: MediaRow, event: KeyboardEvent) => void;
   onRenameCommit: (row: MediaRow, name: string) => void;
   onRenameCancel: () => void;
+  drag: MediaDrag;
+  /** Ids an action or drag on this row works on. */
+  dragIds: (row: MediaRow) => string[];
+  cutIds: ReadonlySet<string>;
+  canPaste: boolean;
 };
 
 const SORTABLE = ['name', 'type', 'size', 'used', 'modified'] as const;
@@ -49,9 +55,12 @@ export function MediaTable(props: MediaViewProps & { sort: ColumnSort; onSort: (
         {rows.map((row) => {
           const isRenaming = renaming?.id === row.id;
           return (
-            <MediaItemMenu key={row.id} row={row} actions={actions}>
+            <MediaItemMenu key={row.id} row={row} actions={actions} canPaste={props.canPaste}>
               <tr
                 data-media-id={row.id}
+                data-cut={props.cutIds.has(row.id) ? '' : undefined}
+                {...props.drag.source(() => props.dragIds(row))}
+                {...(row.kind === 'folder' ? props.drag.target(row.id) : {})}
                 tabIndex={0}
                 aria-selected={selected.has(row.id)}
                 onClick={(e) => props.onPointerSelect(row, e)}

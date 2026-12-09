@@ -1,31 +1,40 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useRef, useState } from 'react';
-import { FolderPlus, LayoutGrid, Menu } from 'runeicons-react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 import { ListDetailLayout } from '../../kit/list-detail-layout';
 import { ResourceTablePager } from '../../kit/resource-table-pager';
 import { pageRows, totalPages } from '../../kit/resource-table-state';
 import { mediaLibraryText as t } from '../media-library-text';
-import { UploadButton } from '../upload/upload-button';
 import type { PickedFile } from '../upload/upload-entries';
 import { enqueueUploads, onUploadsDone } from '../upload/upload-store';
 import { useUploadDrop } from '../upload/use-upload-drop';
+import { MediaAskDialogs } from './media-ask-dialogs';
 import { MediaBreadcrumb } from './media-breadcrumb';
+import { useMediaClipboard } from './media-clipboard';
 import { MediaEmpty } from './media-empty';
 import { MediaGrid } from './media-grid';
-import type { MediaIndex } from './media-index';
+import type { MediaIndex, MediaRow } from './media-index';
+import type { MediaItemActions } from './media-item-menu';
+import { explorerKeyAction } from './media-keys';
 import { MediaPreview } from './media-preview';
 import { MediaRail } from './media-rail';
 import { MediaTable } from './media-table';
+import { canDropInto, selectionOf, selectionSize, targetIds, type TrashRow } from './media-targets';
+import { MediaToolbar } from './media-toolbar';
+import { MediaTrashView } from './media-trash-view';
 import { useExplorer } from './use-explorer';
+import { useMediaActions } from './use-media-actions';
+import { useMediaDrag } from './use-media-drag';
 import { useMediaView } from './use-media-view';
 
-type MediaExplorerProps = { client: SupabaseClient; index: MediaIndex; refresh: () => void };
+type MediaExplorerProps = { client: SupabaseClient; index: MediaIndex; trash: TrashRow[]; refresh: () => void };
 
-/** File explorer over the library: places rail, path, list or grid, and the detail of the chosen file. */
-export function MediaExplorer({ client, index, refresh }: MediaExplorerProps) {
+/** File explorer over the library: places rail, path, list or grid, the chosen file's detail, and the Trash. */
+export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const x = useExplorer(client, index, refresh, listRef);
+  const actions = useMediaActions(client, index, refresh);
+  const clip = useMediaClipboard((s) => s.clip);
   const [view, setView] = useMediaView();
   const [paging, setPaging] = useState({ folderId: x.folderId, page: 1 });
   const page = paging.folderId === x.folderId ? paging.page : 1;
@@ -34,38 +43,72 @@ export function MediaExplorer({ client, index, refresh }: MediaExplorerProps) {
   const upload = (picked: PickedFile[]) => enqueueUploads(client, picked, x.folderId);
   const drop = useUploadDrop(upload);
   useEffect(() => onUploadsDone(refresh), [refresh]);
+  const drag = useMediaDrag(index, x.folderId, (selection, targetId, copy) =>
+    void (copy ? actions.copy : actions.move)(selection, targetId),
+  );
+
+  const ids = (row: MediaRow) => targetIds(row, x.selectedIds);
+  const sel = (row: MediaRow) => selectionOf(ids(row), index);
+  const canPasteHere =
+    clip !== null && canDropInto(index, clip.selection.folderIds, x.folderId, clip.sourceId, clip.mode === 'copy');
+  const cutIds = useMemo(
+    () => new Set(clip?.mode === 'cut' ? [...clip.selection.folderIds, ...clip.selection.assetIds] : []),
+    [clip],
+  );
+  const itemActions: MediaItemActions = {
+    ...x.view.actions,
+    onCut: (row) => actions.cut(sel(row), x.folderId),
+    onCopy: (row) => actions.copyToClipboard(sel(row), x.folderId),
+    onPasteInto: (row) => actions.paste(row.id),
+    onMoveTo: (row) => actions.pick('move', sel(row), x.folderId),
+    onCopyTo: (row) => actions.pick('copy', sel(row), x.folderId),
+    onTrash: (row) => void actions.trash(sel(row)),
+  };
+  const onKey = (row: MediaRow, e: KeyboardEvent) => {
+    const action = explorerKeyAction(e);
+    if (action === 'cut' || action === 'copy' || action === 'trash') {
+      e.preventDefault();
+      ({ cut: itemActions.onCut, copy: itemActions.onCopy, trash: itemActions.onTrash })[action](row);
+    } else if (action === 'paste') {
+      e.preventDefault();
+      if (canPasteHere) actions.paste(x.folderId);
+    } else {
+      x.view.onKey(row, e);
+    }
+  };
 
   const totalFiles = [...index.childAssets.values()].reduce((n, list) => n + list.length, 0);
   const shown = pageRows(x.rows, page, pageSize);
-  const viewProps = { client, rows: shown, selected: x.selection.ids, renaming: x.renaming, ...x.view };
+  const viewProps = {
+    ...x.view,
+    client,
+    rows: shown,
+    selected: x.selectedIds,
+    renaming: x.renaming,
+    actions: itemActions,
+    onKey,
+    drag,
+    dragIds: ids,
+    cutIds,
+    canPaste: clip !== null,
+  };
 
   const list = (
-    <section
-      className="card mlib-main"
-      aria-labelledby="mlib-path"
-      data-drop={drop.over ? '' : undefined}
-      {...drop.handlers}
-    >
+    <section className="card mlib-main" aria-labelledby="mlib-path" data-drop={drop.over ? '' : undefined} {...drop.handlers}>
       <div className="card__head mlib-head">
         <h2 id="mlib-path" className="sr-only">
           {x.path.at(-1)?.name ?? t.allFiles}
         </h2>
-        <MediaBreadcrumb path={x.path} onOpen={(id) => x.openFolder(id, x.folderId)} />
-        <div className="toolbar">
-          {x.selection.ids.size > 1 ? <span className="badge">{t.selected(x.selection.ids.size)}</span> : null}
-          <div className="seg" role="group" aria-label={t.viewLabel}>
-            <button type="button" aria-pressed={view === 'table'} aria-label={t.viewTable} onClick={() => setView('table')}>
-              <Menu size={14} aria-hidden />
-            </button>
-            <button type="button" aria-pressed={view === 'grid'} aria-label={t.viewGrid} onClick={() => setView('grid')}>
-              <LayoutGrid size={14} aria-hidden />
-            </button>
-          </div>
-          <button type="button" className="btn btn--sm" onClick={() => void x.onNewFolder()}>
-            <FolderPlus size={14} aria-hidden /> {t.newFolder}
-          </button>
-          <UploadButton onFiles={upload} />
-        </div>
+        <MediaBreadcrumb path={x.path} onOpen={(id) => x.openFolder(id, x.folderId)} drag={drag} />
+        <MediaToolbar
+          view={view}
+          onView={setView}
+          selectedCount={x.selectedIds.size}
+          pasteCount={canPasteHere && clip ? selectionSize(clip.selection) : 0}
+          onPaste={() => actions.paste(x.folderId)}
+          onNewFolder={() => void x.onNewFolder()}
+          onUpload={upload}
+        />
       </div>
       {x.actionError ? (
         <p className="note note--bad" role="alert">
@@ -104,13 +147,27 @@ export function MediaExplorer({ client, index, refresh }: MediaExplorerProps) {
 
   return (
     <div className="mlib">
-      <MediaRail index={index} currentId={x.path[0]?.id ?? null} totalFiles={totalFiles} onOpen={(id) => x.openFolder(id)} />
-      <ListDetailLayout
-        list={list}
-        detailTitle={x.preview?.name}
-        onCloseDetail={x.closePreview}
-        detail={x.preview && x.preview.kind === 'asset' ? <MediaPreview client={client} asset={x.preview.item} onStep={x.stepPreview} /> : null}
+      <MediaRail
+        index={index}
+        currentId={x.path[0]?.id ?? null}
+        inTrash={x.inTrash}
+        totalFiles={totalFiles}
+        trashCount={trash.length}
+        drag={drag}
+        onOpen={(id) => x.openFolder(id)}
+        onOpenTrash={x.openTrash}
       />
+      {x.inTrash ? (
+        <MediaTrashView client={client} index={index} rows={trash} refresh={refresh} />
+      ) : (
+        <ListDetailLayout
+          list={list}
+          detailTitle={x.preview?.name}
+          onCloseDetail={x.closePreview}
+          detail={x.preview && x.preview.kind === 'asset' ? <MediaPreview client={client} asset={x.preview.item} onStep={x.stepPreview} /> : null}
+        />
+      )}
+      <MediaAskDialogs client={client} index={index} actions={actions} />
     </div>
   );
 }

@@ -2,13 +2,15 @@ import { ArrowUp } from 'runeicons-react';
 
 import type { MediaFolder } from '../data/media-types';
 import { mediaLibraryText as t } from '../media-library-text';
+import type { MediaDrag } from './use-media-drag';
 
 type MediaBreadcrumbProps = {
   path: MediaFolder[];
   onOpen: (folderId: string | null) => void;
+  drag: MediaDrag;
 };
 
-export function MediaBreadcrumb({ path, onOpen }: MediaBreadcrumbProps) {
+export function MediaBreadcrumb({ path, onOpen, drag }: MediaBreadcrumbProps) {
   const parent = path.length > 1 ? path[path.length - 2].id : null;
   return (
     <div className="mlib-crumbs">
@@ -25,7 +27,7 @@ export function MediaBreadcrumb({ path, onOpen }: MediaBreadcrumbProps) {
       <nav aria-label={t.breadcrumbLabel}>
         <ol>
           <li>
-            <button type="button" aria-current={path.length === 0 ? 'page' : undefined} onClick={() => onOpen(null)}>
+            <button type="button" aria-current={path.length === 0 ? 'page' : undefined} onClick={() => onOpen(null)} {...drag.target(null)}>
               {t.allFiles}
             </button>
           </li>
@@ -35,6 +37,7 @@ export function MediaBreadcrumb({ path, onOpen }: MediaBreadcrumbProps) {
                 type="button"
                 aria-current={i === path.length - 1 ? 'page' : undefined}
                 onClick={() => onOpen(folder.id)}
+                {...drag.target(folder.id)}
               >
                 {folder.name}
               </button>

@@ -6,6 +6,13 @@ import { formatBytes } from '../../../src/admin/media-library/explorer/media-for
 import { explorerKeyAction } from '../../../src/admin/media-library/explorer/media-keys';
 import { selectWithPointer } from '../../../src/admin/media-library/explorer/media-selection';
 import { sortRows } from '../../../src/admin/media-library/explorer/media-sort';
+import {
+  canDropInto,
+  selectionOf,
+  targetIds,
+  trashRows,
+  undoGroups,
+} from '../../../src/admin/media-library/explorer/media-targets';
 
 const T0 = '2026-01-01T00:00:00.000Z';
 
@@ -123,5 +130,80 @@ describe('explorerKeyAction', () => {
     expect(explorerKeyAction(key('a', { metaKey: true }))).toBe('select-all');
     expect(explorerKeyAction(key('a', { ctrlKey: true }))).toBe('select-all');
     expect(explorerKeyAction(key('a'))).toBeNull();
+  });
+});
+
+describe('explorerKeyAction: clipboard and trash', () => {
+  const key = (k: string, mods: Partial<{ metaKey: boolean; ctrlKey: boolean }> = {}) => ({
+    key: k,
+    altKey: false,
+    metaKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    ...mods,
+  });
+
+  it('maps cut, copy, paste and trash without stealing Backspace', () => {
+    expect(explorerKeyAction(key('x', { metaKey: true }))).toBe('cut');
+    expect(explorerKeyAction(key('c', { ctrlKey: true }))).toBe('copy');
+    expect(explorerKeyAction(key('v', { metaKey: true }))).toBe('paste');
+    expect(explorerKeyAction(key('Delete'))).toBe('trash');
+    expect(explorerKeyAction(key('Backspace', { metaKey: true }))).toBe('trash');
+    expect(explorerKeyAction(key('Backspace'))).toBe('up');
+  });
+});
+
+describe('move and trash targets', () => {
+  const index = buildMediaIndex(
+    [folder('a', null), folder('b', 'a'), folder('c', 'b'), folder('d', null)],
+    [asset('x', 'a', 1)],
+    [],
+  );
+
+  it('acts on the selection only when the row is part of it', () => {
+    const row = rowsIn(index, 'a').find((r) => r.id === 'x')!;
+    expect(targetIds(row, new Set(['x', 'b'])).sort()).toEqual(['b', 'x']);
+    expect(targetIds(row, new Set(['b']))).toEqual(['x']);
+    expect(selectionOf(['b', 'x'], index)).toEqual({ folderIds: ['b'], assetIds: ['x'] });
+  });
+
+  it('refuses a folder inside itself and a move to where items already are', () => {
+    expect(canDropInto(index, ['b'], 'c', 'a')).toBe(false);
+    expect(canDropInto(index, ['b'], 'b', 'a')).toBe(false);
+    expect(canDropInto(index, ['b'], 'a', 'a')).toBe(false);
+    expect(canDropInto(index, ['b'], 'a', 'a', true)).toBe(true);
+    expect(canDropInto(index, ['b'], 'd', 'a')).toBe(true);
+    expect(canDropInto(index, ['b'], null, 'a')).toBe(true);
+  });
+
+  it('undoes a move with one call per source folder', () => {
+    expect(
+      undoGroups([
+        { type: 'asset', id: 'x', from: 'a', name: 'x' },
+        { type: 'folder', id: 'b', from: 'a', name: 'b' },
+        { type: 'asset', id: 'y', from: null, name: 'y' },
+      ]),
+    ).toEqual([
+      { targetId: 'a', selection: { folderIds: ['b'], assetIds: ['x'] } },
+      { targetId: null, selection: { folderIds: [], assetIds: ['y'] } },
+    ]);
+  });
+
+  it('lists each trashed root once, with what went with it and where it restores to', () => {
+    const now = Date.parse('2026-12-09T00:00:00Z');
+    const gone = { deleted_at: '2026-12-08T00:00:00Z', purge_after: '2026-12-20T12:00:00Z' };
+    const rows = trashRows(
+      index,
+      [folder('t', 'd', 't', { ...gone, trash_root: 't' }), folder('t2', 't', 't2', { ...gone, trash_root: 't' })],
+      [
+        asset('in', 't2', 5, T0, { ...gone, trash_root: 't' }),
+        asset('solo', 'zzz', 7, T0, { ...gone, deleted_at: '2026-12-08T10:00:00Z', trash_root: 'solo' }),
+      ],
+      now,
+    );
+    expect(rows.map((r) => [r.id, r.items, r.size, r.restoreTo, r.daysLeft])).toEqual([
+      ['solo', 1, 7, null, 12],
+      ['t', 1, 5, 'd', 12],
+    ]);
   });
 });
