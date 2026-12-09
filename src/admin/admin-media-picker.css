@@ -1,0 +1,21 @@
+/* Project editor: library files the project uses */
+.admin-root .mlib-project { margin-top: var(--space-3); }
+.admin-root .mlib-project__hint { font-size: var(--text-caption); }
+.admin-root .mlib-project__list { display: grid; gap: var(--space-3); margin: 0; }
+.admin-root .mlib-project__list dt { font-size: var(--text-label); font-weight: 700; color: var(--color-ink-muted); }
+.admin-root .mlib-project__list dd { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-1) 0 0; }
+.admin-root .mlib-project__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Asset picker (dialog; its body carries .admin-root, see asset-picker.tsx) */
+.mlib-pick { width: min(56rem, calc(100vw - 2rem)); max-width: none; }
+.admin-root.mlib-pick__root { display: grid; gap: var(--space-3); min-height: 0; background: transparent; }
+.admin-root .mlib-pick__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.admin-root .mlib-pick__path { flex: 1 1 10rem; min-width: 0; font-size: var(--text-label); color: var(--color-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-root .mlib-pick__search { flex: 0 1 16rem; }
+.admin-root .mlib-pick__body { height: min(28rem, 55vh); overflow: auto; }
+.admin-root .mlib-pick__grid { padding: 2px; }
+.admin-root .mlib-pick__tile { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.admin-root .mlib-pick__tile[aria-pressed='true'] { border-color: var(--color-accent-strong); background: var(--color-wash); box-shadow: 0 0 0 1px var(--color-accent-strong); }
+.admin-root .mlib-pick__none { padding: var(--space-4); }
+.admin-root .mlib-pick__upload { display: grid; gap: var(--space-3); }
+.mlib-pick__count { margin-right: auto; align-self: center; font-size: var(--text-label); }

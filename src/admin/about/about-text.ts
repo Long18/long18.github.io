@@ -33,6 +33,7 @@ export const aboutText = {
   avatar: 'Avatar',
   avatarEmpty: 'No avatar',
   avatarChosen: 'Avatar chosen',
+  avatarUploading: 'Uploading to the Media Library…',
   comingSoon: 'Coming soon',
   resumeNotYet: 'Not yet',
   resumeUpload: 'Upload a PDF',

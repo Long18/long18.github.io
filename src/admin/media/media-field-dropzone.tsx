@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 
 import { mediaText } from './media-text';
 
@@ -7,6 +7,8 @@ type MediaFieldDropzoneProps = {
   onPasteUrl: (url: string) => void;
   disabled?: boolean;
   filesEnabled?: boolean;
+  /** "Choose from library", under the drop area. */
+  library?: ReactNode;
 };
 
 export function MediaFieldDropzone({
@@ -14,6 +16,7 @@ export function MediaFieldDropzone({
   onPasteUrl,
   disabled,
   filesEnabled = true,
+  library,
 }: MediaFieldDropzoneProps) {
   const inputId = useId();
   const urlId = useId();
@@ -53,6 +56,7 @@ export function MediaFieldDropzone({
           />
         </div>
       ) : null}
+      {library}
       <div className="field" style={{ margin: 0 }}>
         <label htmlFor={urlId}>{mediaText.pasteUrl}</label>
         <input

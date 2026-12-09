@@ -82,6 +82,17 @@ Uploads left pending for a day are purged.
 - The public site: `fetchRows` (`src/content/snapshot/fetch-rows.ts`) calls `media_trashed_keys` and `dropTrashedMedia` drops `project_media` rows whose file is trashed and blanks poster, avatar, resume, skill icon and map model fields that point at one. A project without that migration answers PGRST202 and the build goes on unfiltered.
 - Do not undo a move by moving everything to one folder: items came from different folders, so Undo makes one call per source folder.
 
+### In forms
+
+`picker/asset-picker.tsx`, `data/library-upload.ts`, `usage/project-media-panel.tsx`:
+
+- "Choose from library" sits under every image and video field of a project (cover, hero, media blocks, gallery items) and under the About avatar. The picker has Library (folders, search across every folder, type), Recent (30 newest) and Upload; a field takes one file (double-click chooses at once), a gallery's "Add from library" takes several and fills empty items first, then appends (`galleryWithFiles`). It shows only files the field can take (`pickerAssets`).
+- Choosing a file writes its public URL, kind and size into the row (`rowFromLibraryFile`); alt text stays. A video keeps its poster; a GIF is its own poster.
+- A file dropped on a field goes into the library on Save (`applyMediaPendingUpload` → `uploadToLibrary`): the same checks, key, thumbnail and confirm as the Upload button, into `Projects/<slug>` (made when missing); a file whose bytes are already in the library is reused, not sent again; a taken name gets " (n)". The picker's Upload tab does the same at once. The avatar uploads into `Profile` when dropped.
+- Save never deletes a file: removing or replacing media only changes the row. The library and its Trash own each file.
+- Under the project editor, "Media in the library" lists the files the saved project uses, by field (cover, hero, page blocks, posters), each with "Show in library", which opens the file's folder with the file selected (`?asset=`).
+- Do not delete a storage object from a form: other rows may point at the same file, and the library row would then name a file that is gone.
+
 ## 5. Backfill
 
 `scripts/media-backfill.mjs` (planning in `scripts/lib/media-backfill-plan.mjs`, tests in `tests/scripts/media-backfill-plan.test.ts`):
@@ -118,7 +129,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 4 | Explorer page: rail, breadcrumb, table and grid, rename, preview | Built locally |
 | 5 | Upload queue with TUS resume, thumbnails, checksum reuse | Built locally |
 | 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Built locally |
-| 7 | `AssetPicker` in the project and About forms, project Media panel, Used in | Not started |
+| 7 | `AssetPicker` in the project and About forms, project Media panel, Used in | Built locally |
 | 8 | Storage health: Unused, Broken, Duplicates, Merge, quota | Not started |
 | 9 | Versions, share links and `/s/:token` | Not started |
 | 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Not started |
@@ -132,7 +143,7 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - Local `service_role` has no SELECT on the content tables (hosted has), so a local backfill needs a local grant first.
 - The backfill leaves `width` and `height` empty; images get them when the explorer or an upload reads them.
 - The purge function has unit tests only; it has not run on the local edge runtime or on hosted.
-- The rail has no Starred, Recent, Shared or Trash entry yet: they come with their phases.
+- The rail has no Starred, Recent or Shared entry yet: they come with their phases.
 - Closing the tab mid-upload leaves a pending row that keeps its name until the daily purge (rows pending over a day). There is no folder picker button; folders upload by drop only.
 - Undo of a move that used Keep both leaves the new " (n)" name; Undo of Replace does not bring back the item Replace sent to the Trash (restore it from the Trash).
 - Paste with ⌘V needs focus on an item; in an empty folder use the Paste button.
@@ -140,3 +151,7 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - Videos, PDFs and GLB files get no thumbnail. The duplicate check only finds files that have a checksum: uploads have one, backfilled files only after `--checksums`.
 - The explorer reads the whole library at once; past a few thousand files it needs per-folder reads (`useMediaLibrary`).
 - Checked in the browser on the local stack only (local images and 13 MB generated files); not against hosted data or hosted Storage's resumable endpoint.
+- Phase 7 has unit tests and passes `pnpm verify`, but has not been seen in the browser: local sign-in failed because `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` does not match the running local stack.
+- The picker has no Starred tab and no tag filter: stars and tags come in phase 10. The project Media panel shows saved usage only; it updates after Save.
+- The Explore map model upload (`explore-map-model-panel.tsx`) still writes and deletes bucket keys directly, outside the library.
+- A dropped file uploads on Save one file at a time, with no progress bar in the field.

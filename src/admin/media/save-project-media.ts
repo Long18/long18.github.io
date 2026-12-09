@@ -1,96 +1,62 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { ProjectMediaRow } from '../../content/schema';
-import { fileExtensionForMime, kindFromMime } from './media-kind';
-import { buildMediaObjectPath, buildPosterObjectPath, newMediaRandomId } from './media-path';
+import { projectUploader, type ProjectUploader } from '../media-library/data/library-upload';
+import { MediaError } from '../media-library/data/media-error';
+import { mediaLibraryText } from '../media-library/media-library-text';
+import { kindFromMime } from './media-kind';
 import type { MediaFieldPending } from './media-pending-file';
-import {
-  collectObsoletePaths,
-  deleteStorageObjects,
-  uploadToMediaBucket,
-} from './upload-media';
 
+/**
+ * Put a field's dropped file into the Media Library (Projects/<slug>) and point the row at it.
+ * Removing or replacing media never deletes a file: the library owns files, and its Trash deletes them.
+ */
 export async function applyMediaPendingUpload(
   client: SupabaseClient,
   row: ProjectMediaRow,
   pending: MediaFieldPending | undefined,
-  previous: ProjectMediaRow | null,
+  upload: ProjectUploader = projectUploader(client),
 ): Promise<{ row: ProjectMediaRow; error: string | null }> {
   if (!pending?.file && !pending?.cleared) {
     return { row, error: null };
   }
 
   if (pending.cleared) {
-    const cleanup = collectObsoletePaths(
-      { path: previous?.path ?? null, poster_path: previous?.poster_path ?? null },
-      { path: null, poster_path: null },
-    );
-    const delErr = await deleteStorageObjects(client, cleanup.paths);
-    if (delErr) return { row, error: delErr };
     return {
-      row: {
-        ...row,
-        kind: 'image',
-        path: null,
-        url: null,
-        poster_path: null,
-        playback: null,
-        width: null,
-        height: null,
-      },
+      row: { ...row, kind: 'image', path: null, url: null, poster_path: null, playback: null, width: null, height: null },
       error: null,
     };
   }
 
   const { file: mediaFile, posterFile } = pending.file!;
-  const kind = kindFromMime(mediaFile.type, {
-    animated: mediaFile.type === 'image/gif',
-  });
+  const kind = kindFromMime(mediaFile.type, { animated: mediaFile.type === 'image/gif' });
   if (!kind) {
-    return { row, error: 'unsupported file type' };
+    return { row, error: mediaLibraryText.errors.type_not_allowed };
   }
 
-  const ext = fileExtensionForMime(mediaFile.type);
-  const objectPath = buildMediaObjectPath({
-    projectId: row.project_id,
-    slot: row.slot,
-    randomId: newMediaRandomId(),
-    ext,
-  });
-
-  const uploadErr = await uploadToMediaBucket(client, objectPath, mediaFile);
-  if (uploadErr) return { row, error: uploadErr };
-
-  let posterPath = row.poster_path;
-  if (posterFile) {
-    posterPath = buildPosterObjectPath(objectPath);
-    const posterErr = await uploadToMediaBucket(client, posterPath, posterFile);
-    if (posterErr) return { row, error: posterErr };
-  } else if (kind === 'animation') {
-    posterPath = objectPath;
+  try {
+    const media = await upload(mediaFile, row.project_id);
+    // An animation is its own poster; a video's poster is a library file of its own.
+    const poster =
+      posterFile && posterFile !== mediaFile
+        ? (await upload(posterFile, row.project_id)).url
+        : kind === 'animation'
+          ? media.url
+          : row.poster_path;
+    return {
+      row: {
+        ...row,
+        kind,
+        path: media.url,
+        url: null,
+        poster_path: poster,
+        playback: kind === 'video' ? (row.playback ?? 'loop') : null,
+        width: row.width ?? media.width,
+        height: row.height ?? media.height,
+      },
+      error: null,
+    };
+  } catch (error) {
+    return { row, error: mediaLibraryText.errors[error instanceof MediaError ? error.code : 'unknown'] };
   }
-
-  // Rows store public URLs (the snapshot and site use them as-is), not bucket keys.
-  const publicUrl = (key: string | null) =>
-    key && !/^https?:/.test(key) ? client.storage.from('media').getPublicUrl(key).data.publicUrl : key;
-  const nextRow: ProjectMediaRow = {
-    ...row,
-    kind,
-    path: publicUrl(objectPath),
-    url: null,
-    poster_path: publicUrl(posterPath),
-    playback: kind === 'video' ? row.playback ?? 'loop' : null,
-    width: row.width,
-    height: row.height,
-  };
-
-  if (previous) {
-    const cleanup = collectObsoletePaths(
-      { path: previous.path, poster_path: previous.poster_path },
-      { path: nextRow.path, poster_path: nextRow.poster_path },
-    );
-    await deleteStorageObjects(client, cleanup.paths);
-  }
-
-  return { row: nextRow, error: null };
 }

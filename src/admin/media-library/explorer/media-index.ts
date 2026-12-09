@@ -78,7 +78,12 @@ export function rowsIn(index: MediaIndex, folderId: string | null): MediaRow[] {
       item: f,
     };
   });
-  const assets: MediaRow[] = (index.childAssets.get(folderId) ?? []).map((a) => ({
+  const assets = (index.childAssets.get(folderId) ?? []).map((a) => assetRow(index, a));
+  return [...folders, ...assets];
+}
+
+export function assetRow(index: MediaIndex, a: MediaAsset): MediaRow {
+  return {
     kind: 'asset',
     id: a.id,
     name: a.name,
@@ -87,8 +92,7 @@ export function rowsIn(index: MediaIndex, folderId: string | null): MediaRow[] {
     items: 1,
     usedIn: index.usage.get(a.id) ?? 0,
     item: a,
-  }));
-  return [...folders, ...assets];
+  };
 }
 
 /** Folders from the top down to `folderId`. */

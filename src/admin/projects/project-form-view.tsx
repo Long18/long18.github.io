@@ -14,6 +14,7 @@ import type { SlotMediaState } from './project-form-media-slot';
 
 import { ProjectEditorPreview } from './editor/project-editor-preview';
 import type { PublishCheckFailure } from './publish-checks';
+import { ProjectMediaPanel } from '../media-library/usage/project-media-panel';
 import { ProjectFormEditorTabs, type ProjectEditorTab } from './project-form-editor-tabs';
 import { EditorHeaderActions, EditorTitle } from './project-form-view-parts';
 import {
@@ -174,6 +175,7 @@ export function ProjectFormView({
               />
             </div>
           ) : null}
+          <ProjectMediaPanel projectId={draft.id} savedKey={media.map((row) => `${row.id}:${row.path}`).join('|')} />
         </div>
         <aside className="editor__preview">
           <ProjectEditorPreview

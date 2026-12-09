@@ -35,12 +35,7 @@ export async function persistSlotMedia(
   let row = state.row;
 
   if (needsUpload) {
-    const { row: uploaded, error: uploadError } = await applyMediaPendingUpload(
-      client,
-      state.row,
-      state.pending,
-      state.saved,
-    );
+    const { row: uploaded, error: uploadError } = await applyMediaPendingUpload(client, state.row, state.pending);
     if (uploadError) return uploadError;
     row = uploaded;
   }

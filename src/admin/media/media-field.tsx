@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { projectDirs } from '../media-library/data/library-upload';
+import { AssetPickerButton } from '../media-library/picker/asset-picker-button';
+import { supabaseClient } from '../supabase-client';
+
 import type { ProjectMediaRow } from '../../content/schema';
 
 import { I18nTextInput } from '../projects/project-form-i18n-input';
@@ -15,6 +19,7 @@ import { readImageDimensions, readVideoDimensions } from './media-read-dimension
 import type { MediaFieldPending } from './media-pending-file';
 import { MediaFieldCompact } from './media-field-compact';
 import { MediaFieldVideoSection } from './media-field-video-section';
+import { rowFromLibraryFile } from './media-library-row';
 
 export type MediaFieldProps = {
   row: ProjectMediaRow;
@@ -84,6 +89,23 @@ export function MediaField({
     onRowChange(await rowFromPastedUrl(row, url));
   };
 
+  const client = supabaseClient;
+  const library =
+    client && !embedOnly ? (
+      <AssetPickerButton
+        accept="media"
+        disabled={disabled}
+        uploadDirs={() => projectDirs(client, row.project_id)}
+        onPick={([file]) => {
+          const next = file ? rowFromLibraryFile(row, file) : null;
+          if (!next) return;
+          setFileBytes(undefined);
+          onPendingChange({ cleared: false });
+          onRowChange(next);
+        }}
+      />
+    ) : null;
+
   const sizeMsg = useMemo(() => {
     if (fileBytes == null || row.kind === 'embed') return null;
     return mediaSizeMessage(sizeCheck(row.kind, fileBytes));
@@ -106,6 +128,7 @@ export function MediaField({
         onPendingChange={onPendingChange}
         onFiles={onFiles}
         onPasteUrl={onPasteUrl}
+        library={library}
       />
     );
   }
@@ -118,6 +141,7 @@ export function MediaField({
         onPasteUrl={onPasteUrl}
         disabled={disabled}
         filesEnabled={!embedOnly}
+        library={library}
       />
       {(row.path || row.url) && (
         <p className="field__hint">{row.kind === 'embed' ? row.url : row.path}</p>

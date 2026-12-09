@@ -12,6 +12,8 @@ import {
 import { galleryBlockFieldErrors } from './block-form-validation';
 import { BlockFormGalleryItem } from './block-form-gallery-item';
 import { galleryInitialItems, type GalleryItem } from './gallery-initial-items';
+import { GalleryLibraryButton } from './gallery-library-button';
+import { galleryWithFiles } from './gallery-with-files';
 
 type BlockFormGalleryProps = {
   projectId: string;
@@ -153,10 +155,15 @@ export function BlockFormGallery({
           }}
         />
       ))}
+      <div className="toolbar">
+      <GalleryLibraryButton
+        projectId={projectId}
+        disabled={disabled}
+        onFiles={(files) => patchCount(galleryWithFiles(currentItems(), files, projectId, block.id))}
+      />
       <button
         type="button"
         className="btn btn--sm"
-        style={{ justifySelf: 'start' }}
         onClick={() =>
           patchCount([
             ...items,
@@ -171,6 +178,7 @@ export function BlockFormGallery({
       >
         {projectsText.sections.addGalleryItem}
       </button>
+      </div>
       {errors.length > 0 ? (
         <p className="note note--bad">{projectsText.sections.blockErrors.galleryFields}</p>
       ) : null}

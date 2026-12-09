@@ -25,11 +25,15 @@ export function useExplorer(
   const inTrash = params.get('place') === 'trash';
   const folderId = raw && index.folders.has(raw) ? raw : null;
   const [sort, setSort] = useState<ColumnSort>(null);
-  const [selection, setSelection] = useState<Selection>(emptySelection);
+  // ?asset= (from "Show in library") selects and focuses that file on arrival.
+  const [arrivedAt] = useState(() => params.get('asset'));
+  const [selection, setSelection] = useState<Selection>(() =>
+    arrivedAt ? { ids: new Set([arrivedAt]), anchor: arrivedAt } : emptySelection,
+  );
   const [renaming, setRenaming] = useState<Renaming>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const focusAfter = useRef<string | 'first' | null>(null);
+  const focusAfter = useRef<string | 'first' | null>(arrivedAt);
 
   const rows = useMemo(() => sortRows(rowsIn(index, folderId), sort), [index, folderId, sort]);
   const order = useMemo(() => rows.map((r) => r.id), [rows]);

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
 import type { ProjectMediaRow } from '../../content/schema';
 import { I18nTextInput } from '../projects/project-form-i18n-input';
@@ -40,6 +40,7 @@ type MediaFieldCompactProps = {
   onPendingChange: (pending: MediaFieldPending) => void;
   onFiles: (files: FileList | null) => void;
   onPasteUrl: (url: string) => void;
+  library?: ReactNode;
 };
 
 export function MediaFieldCompact({
@@ -52,6 +53,7 @@ export function MediaFieldCompact({
   onPendingChange,
   onFiles,
   onPasteUrl,
+  library,
 }: MediaFieldCompactProps) {
   const hasMedia = Boolean(row.path || row.url || pending.file?.file);
 
@@ -63,7 +65,7 @@ export function MediaFieldCompact({
 
   if (!hasMedia) {
     return (
-      <MediaFieldDropzone onFiles={onFiles} onPasteUrl={onPasteUrl} disabled={disabled} filesEnabled />
+      <MediaFieldDropzone onFiles={onFiles} onPasteUrl={onPasteUrl} disabled={disabled} filesEnabled library={library} />
     );
   }
 
@@ -96,6 +98,8 @@ export function MediaFieldCompact({
             {sizeMsg}
           </p>
         ) : null}
+        <div className="toolbar">
+        {library}
         <button
           type="button"
           className="btn btn--sm btn--danger"
@@ -112,6 +116,7 @@ export function MediaFieldCompact({
         >
           {mediaText.remove}
         </button>
+        </div>
       </div>
     </div>
   );

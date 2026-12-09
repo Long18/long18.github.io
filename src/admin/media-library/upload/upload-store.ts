@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { MediaError } from '../data/media-error';
 import { uploadCancel } from '../data/media-rpc';
 import type { ConflictMode } from '../data/media-types';
-import { discardUpload, uploadDeps } from './upload-deps';
+import { discardUpload, resumableEndpoint, uploadDeps } from './upload-deps';
 import type { PickedFile } from './upload-entries';
 import { runUploadJob, type JobDeps, type JobState, type UploadItem } from './upload-job';
 import { UploadCancelled } from './tus-upload';
@@ -62,8 +62,7 @@ function pump() {
 
 /** Queue files into a folder; dropped sub-folders are found or made under it. */
 export function enqueueUploads(client: SupabaseClient, picked: PickedFile[], parentId: string | null) {
-  const endpoint = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/upload/resumable`;
-  const deps = uploadDeps(client, endpoint);
+  const deps = uploadDeps(client, resumableEndpoint());
   const added = picked.map(({ file, dirs }): UploadItem => {
     const id = `up-${++nextId}`;
     jobs.set(id, { job: { file, mime: uploadMime(file), cancelled: false }, deps, client });

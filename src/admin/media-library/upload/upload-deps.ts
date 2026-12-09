@@ -8,6 +8,9 @@ import type { JobDeps } from './upload-job';
 
 const BUCKET = 'media';
 
+/** Supabase's resumable (tus) endpoint for this project. */
+export const resumableEndpoint = () => `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/upload/resumable`;
+
 /** The real browser and Supabase side of an upload job; one per drop, so the drop shares its folder lookups. */
 export function uploadDeps(client: SupabaseClient, endpoint: string): JobDeps {
   return {

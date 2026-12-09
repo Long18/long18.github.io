@@ -6,6 +6,7 @@ import { formatBytes } from '../../../src/admin/media-library/explorer/media-for
 import { explorerKeyAction } from '../../../src/admin/media-library/explorer/media-keys';
 import { selectWithPointer } from '../../../src/admin/media-library/explorer/media-selection';
 import { sortRows } from '../../../src/admin/media-library/explorer/media-sort';
+import { pickerAssets } from '../../../src/admin/media-library/picker/picker-assets';
 import {
   canDropInto,
   selectionOf,
@@ -205,5 +206,33 @@ describe('move and trash targets', () => {
       ['solo', 1, 7, null, 12],
       ['t', 1, 5, 'd', 12],
     ]);
+  });
+});
+
+describe('pickerAssets', () => {
+  const index = buildMediaIndex(
+    [folder('p', null)],
+    [
+      asset('b', 'p', 1, '2026-01-02T00:00:00.000Z', { name: 'b10.png' }),
+      asset('a', 'p', 1, '2026-01-03T00:00:00.000Z', { name: 'b2.png' }),
+      asset('v', 'p', 1, '2026-01-01T00:00:00.000Z', { name: 'clip.mp4', mime_type: 'video/mp4' }),
+      asset('d', null, 1, T0, { name: 'cv.pdf', mime_type: 'application/pdf' }),
+      asset('r', null, 1, T0, { name: 'root.png' }),
+    ],
+    [],
+  );
+  const view = { folderId: 'p', query: '', type: 'all' as const, accept: 'media' as const, recent: false };
+  const names = (list: { name: string }[]) => list.map((a) => a.name);
+
+  it('lists a folder in natural order and leaves out what the field cannot take', () => {
+    expect(names(pickerAssets(index, view))).toEqual(['b2.png', 'b10.png', 'clip.mp4']);
+    expect(names(pickerAssets(index, { ...view, accept: 'image' }))).toEqual(['b2.png', 'b10.png']);
+    expect(names(pickerAssets(index, { ...view, type: 'video' }))).toEqual(['clip.mp4']);
+    expect(names(pickerAssets(index, { ...view, folderId: null }))).toEqual(['root.png']);
+  });
+
+  it('searches every folder and lists recent files newest first', () => {
+    expect(names(pickerAssets(index, { ...view, folderId: null, query: 'B1' }))).toEqual(['b10.png']);
+    expect(names(pickerAssets(index, { ...view, recent: true }))).toEqual(['b2.png', 'b10.png', 'clip.mp4', 'root.png']);
   });
 });
