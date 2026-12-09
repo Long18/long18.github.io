@@ -1,11 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FolderPlus, LayoutGrid, Menu } from 'runeicons-react';
 
 import { ListDetailLayout } from '../../kit/list-detail-layout';
 import { ResourceTablePager } from '../../kit/resource-table-pager';
 import { pageRows, totalPages } from '../../kit/resource-table-state';
 import { mediaLibraryText as t } from '../media-library-text';
+import { UploadButton } from '../upload/upload-button';
+import type { PickedFile } from '../upload/upload-entries';
+import { enqueueUploads, onUploadsDone } from '../upload/upload-store';
+import { useUploadDrop } from '../upload/use-upload-drop';
 import { MediaBreadcrumb } from './media-breadcrumb';
 import { MediaEmpty } from './media-empty';
 import { MediaGrid } from './media-grid';
@@ -27,13 +31,21 @@ export function MediaExplorer({ client, index, refresh }: MediaExplorerProps) {
   const page = paging.folderId === x.folderId ? paging.page : 1;
   const setPage = (n: number) => setPaging({ folderId: x.folderId, page: n });
   const [pageSize, setPageSize] = useState(50);
+  const upload = (picked: PickedFile[]) => enqueueUploads(client, picked, x.folderId);
+  const drop = useUploadDrop(upload);
+  useEffect(() => onUploadsDone(refresh), [refresh]);
 
   const totalFiles = [...index.childAssets.values()].reduce((n, list) => n + list.length, 0);
   const shown = pageRows(x.rows, page, pageSize);
   const viewProps = { client, rows: shown, selected: x.selection.ids, renaming: x.renaming, ...x.view };
 
   const list = (
-    <section className="card mlib-main" aria-labelledby="mlib-path">
+    <section
+      className="card mlib-main"
+      aria-labelledby="mlib-path"
+      data-drop={drop.over ? '' : undefined}
+      {...drop.handlers}
+    >
       <div className="card__head mlib-head">
         <h2 id="mlib-path" className="sr-only">
           {x.path.at(-1)?.name ?? t.allFiles}
@@ -52,6 +64,7 @@ export function MediaExplorer({ client, index, refresh }: MediaExplorerProps) {
           <button type="button" className="btn btn--sm" onClick={() => void x.onNewFolder()}>
             <FolderPlus size={14} aria-hidden /> {t.newFolder}
           </button>
+          <UploadButton onFiles={upload} />
         </div>
       </div>
       {x.actionError ? (
@@ -59,9 +72,14 @@ export function MediaExplorer({ client, index, refresh }: MediaExplorerProps) {
           {x.actionError}
         </p>
       ) : null}
+      {drop.over ? (
+        <p className="mlib-drop-hint" aria-hidden>
+          {t.upload.dropHint}
+        </p>
+      ) : null}
       <div className="card__body mlib-list" ref={listRef}>
         {x.rows.length === 0 ? (
-          <MediaEmpty onNewFolder={() => void x.onNewFolder()} />
+          <MediaEmpty onNewFolder={() => void x.onNewFolder()} onUpload={upload} />
         ) : view === 'grid' ? (
           <MediaGrid {...viewProps} />
         ) : (

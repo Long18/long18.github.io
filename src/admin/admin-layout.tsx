@@ -4,6 +4,7 @@ import { Outlet } from 'react-router';
 import { AdminTopBar } from './admin-top-bar';
 import { useAdminDensity } from './hooks/use-admin-density';
 import { useScrolled } from './hooks/use-scrolled';
+import { UploadQueuePanel } from './media-library/upload/upload-queue-panel';
 import './admin-shell.css';
 import './shell/admin-page-head.css';
 import './admin-surfaces.css';
@@ -30,6 +31,7 @@ export function AdminLayout() {
       <main className="adm-main">
         <Outlet />
       </main>
+      <UploadQueuePanel />
     </div>
   );
 }

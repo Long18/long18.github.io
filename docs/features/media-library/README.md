@@ -38,6 +38,7 @@ Every write is an owner-only function that logs to `media_audit_log` in the same
 | Restore | `media_restore` | Back to the old folder, or the top when it is gone; a taken name gets ` (n)` |
 | Delete forever, Empty trash | `media_delete_forever`, then `runPurge` | Sets `purge_after` to now; the purge function removes the objects |
 | Upload | `media_upload_begin`, Storage upload, `media_upload_finalize` | Types and sizes as the admin already accepts: PNG, JPEG, WebP 8 MB; GIF 10 MB; MP4, WebM 50 MB; PDF 5 MB; GLB 50 MB. Finalize checks the object exists |
+| Cancel an upload | `media_upload_cancel` (`20261209120000_media_library_upload_cancel.sql`) | Deletes the pending row only, so the name is free again; a ready file is never touched |
 | Replace | `media_upload_begin` with `replace`, then finalize | New key `<version>.<ext>`; every content reference is rewritten to it (shown on the site after the next Publish) |
 | Copy, Duplicate | `copyItems` (`media-copy.ts`) | Reserve rows, copy objects, confirm the ones that landed; usage is not copied |
 | Download | `media_log` | Logged only |
@@ -56,6 +57,16 @@ Uploads left pending for a day are purged.
 - Rename in place on F2, double-click on the name or the right-click menu; a clash or a bad name shows under the field and keeps it open. New folder makes "Untitled folder" and opens its name.
 - Preview in the kit's detail pane: the picture (click to zoom) or video, ← and → step through the folder's files, details, and Used in with a link to each project, About or the Map.
 - The right-click menu (`src/components/ui/context-menu.tsx`, Radix from `radix-ui`) holds Open, Preview and Rename for now.
+
+### Upload
+
+`src/admin/media-library/upload/`:
+
+- Into the open folder: the Upload button (files), or files and whole folders dropped on the list. Dropped sub-folders are found or made once per drop (`folderResolver`); hidden files such as `.DS_Store` are left out (`filesFromEntries`).
+- Types and sizes are checked before any request (`uploadProblem`, the same table as `private.media_upload_limit`); a type the browser leaves blank is read from the extension (`uploadMime`).
+- Each file (`runUploadJob`): SHA-256 → if a live file has the same bytes, ask "Upload anyway" or "Skip" → `media_upload_begin` → if the name is taken, ask Replace, Keep both or Skip (one choice for every clash when there are several) → resumable upload with `tus-js-client` in 6 MB chunks under the owner's session → size in pixels and a 320 px webp thumbnail drawn on a canvas (`portfolio/assets/<id>/thumb.webp`; images only) → `media_upload_finalize`.
+- Queue (`upload-store.ts`, zustand): three at a time; pause, resume and cancel while sending; retry from the failed step without sending the bytes twice. Cancel removes the new object and thumbnail and calls `media_upload_cancel`. The queue is module state and its panel sits in the admin layout, so uploads go on in other admin sections. The open library reloads once per burst of finished files.
+- Do not send a replacement's thumbnail under a new key: the purge only knows `thumbnail_path`, so the old one would stay forever. It overwrites `thumb.webp`, and the list adds `?v=<version>` so the browser does not show the old picture.
 
 ## 5. Backfill
 
@@ -91,7 +102,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 2 | Tables, usage view, RLS, backfill | Built locally |
 | 3 | Owner functions, client data layer, `media-purge` Edge Function, pg_cron | Built locally |
 | 4 | Explorer page: rail, breadcrumb, table and grid, rename, preview | Built locally |
-| 5 | Upload queue with TUS resume, thumbnails, checksum reuse | Not started |
+| 5 | Upload queue with TUS resume, thumbnails, checksum reuse | Built locally |
 | 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Not started |
 | 7 | `AssetPicker` in the project and About forms, project Media panel, Used in | Not started |
 | 8 | Storage health: Unused, Broken, Duplicates, Merge, quota | Not started |
@@ -107,6 +118,8 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - Local `service_role` has no SELECT on the content tables (hosted has), so a local backfill needs a local grant first.
 - The backfill leaves `width` and `height` empty; images get them when the explorer or an upload reads them.
 - The purge function has unit tests only; it has not run on the local edge runtime or on hosted.
-- The rail has no Starred, Recent, Shared or Trash entry yet, and the empty state has no Upload button: they come with their phases.
+- The rail has no Starred, Recent, Shared or Trash entry yet: they come with their phases.
+- Closing the tab mid-upload leaves a pending row that keeps its name until the daily purge (rows pending over a day). There is no folder picker button; folders upload by drop only.
+- Videos, PDFs and GLB files get no thumbnail. The duplicate check only finds files that have a checksum: uploads have one, backfilled files only after `--checksums`.
 - The explorer reads the whole library at once; past a few thousand files it needs per-folder reads (`useMediaLibrary`).
-- Checked in the browser on the local stack only, with seven local images; not against hosted data.
+- Checked in the browser on the local stack only (local images and 13 MB generated files); not against hosted data or hosted Storage's resumable endpoint.

@@ -10,7 +10,9 @@ export function MediaThumb({ client, row, size = 20 }: { client: SupabaseClient;
   if (row.kind === 'folder') return <Folder size={size} aria-hidden />;
   const { mime_type: mime, thumbnail_path: thumb, storage_path: key } = row.item;
   if (thumb || isImage(mime)) {
-    return <img className="mlib-thumb__img" src={mediaPublicUrl(client, thumb ?? key)} alt="" loading="lazy" decoding="async" />;
+    // A replacement overwrites thumb.webp, so the version keeps the browser from showing the old one.
+    const src = thumb ? `${mediaPublicUrl(client, thumb)}?v=${row.item.current_version}` : mediaPublicUrl(client, key);
+    return <img className="mlib-thumb__img" src={src} alt="" loading="lazy" decoding="async" />;
   }
   if (mime?.startsWith('video/')) return <Film size={size} aria-hidden />;
   if (mime === 'model/gltf-binary') return <Box size={size} aria-hidden />;

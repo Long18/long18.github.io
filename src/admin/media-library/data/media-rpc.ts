@@ -127,3 +127,7 @@ export async function runPurge(client: SupabaseClient): Promise<void> {
   const { error } = await client.functions.invoke('media-purge', { method: 'POST' });
   if (error) throw toMediaError({ message: 'unknown', details: error.message });
 }
+
+/** Drops a pending upload's row so its name is free again; a ready file is left alone. */
+export const uploadCancel = (client: SupabaseClient, assetId: string) =>
+  call<void>(client, 'media_upload_cancel', { p_asset_id: assetId });

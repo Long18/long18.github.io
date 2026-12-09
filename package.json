@@ -49,6 +49,7 @@
     "simple-icons": "16.38.1",
     "tailwind-merge": "3.7.1",
     "three": "0.187.0",
+    "tus-js-client": "^4.3.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
