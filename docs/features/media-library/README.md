@@ -1,8 +1,8 @@
 # Media Library
 
-Status: Draft (database, usage view and backfill built and tested on the local stack; nothing applied to hosted; the admin page is not built)
+Status: Draft (database, owner functions, purge function and backfill built and tested on the local stack; nothing applied to hosted; the admin page is not built)
 
-An admin page over the Storage bucket `media`: folders, upload, rename, move, copy, trash, usage, health, versions, share links and search, for one owner. Decisions D73 to D75 in `docs/decisions.md`. The approved plan and phase order are in §5.
+An admin page over the Storage bucket `media`: folders, upload, rename, move, copy, trash, usage, health, versions, share links and search, for one owner. Decisions D73 to D75 in `docs/decisions.md`. The approved plan and phase order are in §7.
 
 ## 1. What is stored where
 
@@ -17,7 +17,7 @@ An admin page over the Storage bucket `media`: folders, upload, rename, move, co
 | Audit | `media_audit_log` (written by the media functions, read by the owner) |
 | Settings | `media_settings`: trash retention 30 days, 10 versions |
 
-Migration: `supabase/migrations/20261209100000_media_library.sql`. Tests: `supabase/tests/media_library_rls.test.sql`.
+Migrations: `supabase/migrations/20261209100000_media_library.sql` (tables, views), `20261209110000_media_library_organise.sql` (create, rename, move, trash, restore), `20261209110100_media_library_transfer.sql` (upload, replace, copy, log, settings, purge lists), `20261209110200_media_library_schedule.sql` (owner storage read, pg_cron job). Tests: `supabase/tests/media_library_rls.test.sql`, `media_library_rpc.test.sql`, `media_library_purge.test.sql`.
 
 ## 2. Access
 
@@ -25,7 +25,26 @@ Migration: `supabase/migrations/20261209100000_media_library.sql`. Tests: `supab
 - `public.media_trashed_keys()` is the only thing anon can call: the keys of trashed assets, for the snapshot build to leave their media out (D75).
 - The bucket is public. A share link's password or "no download" protects only the share page; anyone holding the raw object URL can still open the file.
 
-## 3. Backfill
+## 3. Writes
+
+Every write is an owner-only function that logs to `media_audit_log` in the same transaction; the browser calls them through `src/admin/media-library/data/media-rpc.ts` and reads rows straight from the tables under RLS. A function raises a token the admin turns into a message (`toMediaError` in `media-error.ts`): `name_conflict` (ask Replace, Keep both or Skip, then call again with the choice), `name_taken`, `bad_name`, `move_into_self`, `type_not_allowed`, `too_large`, `object_missing`.
+
+| Action | Function | Note |
+|---|---|---|
+| New folder | `media_folder_create` | A taken name gets ` (n)` |
+| Rename | `media_rename` | Names hold none of `/ \ : * ? " < > \|` |
+| Move | `media_move` | Rows only; refuses a folder into its own subtree; returns the old parents for Undo |
+| Trash | `media_trash` | A folder takes everything under it, all with the same `trash_root` |
+| Restore | `media_restore` | Back to the old folder, or the top when it is gone; a taken name gets ` (n)` |
+| Delete forever, Empty trash | `media_delete_forever`, then `runPurge` | Sets `purge_after` to now; the purge function removes the objects |
+| Upload | `media_upload_begin`, Storage upload, `media_upload_finalize` | Types and sizes as the admin already accepts: PNG, JPEG, WebP 8 MB; GIF 10 MB; MP4, WebM 50 MB; PDF 5 MB; GLB 50 MB. Finalize checks the object exists |
+| Replace | `media_upload_begin` with `replace`, then finalize | New key `<version>.<ext>`; every content reference is rewritten to it (shown on the site after the next Publish) |
+| Copy, Duplicate | `copyItems` (`media-copy.ts`) | Reserve rows, copy objects, confirm the ones that landed; usage is not copied |
+| Download | `media_log` | Logged only |
+
+Uploads left pending for a day are purged.
+
+## 4. Backfill
 
 `scripts/media-backfill.mjs` (planning in `scripts/lib/media-backfill-plan.mjs`, tests in `tests/scripts/media-backfill-plan.test.ts`):
 
@@ -35,19 +54,29 @@ Migration: `supabase/migrations/20261209100000_media_library.sql`. Tests: `supab
 
 Baseline measured on hosted on 2026-12-09, before the backfill: 456 objects (675 MB of the Free plan's 1 GB); 202 distinct referenced keys, none broken; 191 of 393 `portfolio/v4/` objects (104 MB) and all of `portfolio/apk/`, `portfolio/zip/` and `portfolio/legacy/` (256 MB) referenced by nothing; `portfolio/games/` used only by `public/Games/*`.
 
-## 4. Rules
+## 5. Rules
 
 - Do not move or rename an object to reorganise the library: the public URL is the key that content and prod use, so a moved object breaks every page that shows it. Move the row instead.
 - Do not match usage on the stored URL text: the same object is reached from different hosts (local and hosted). Match on the key from `public.media_key`.
 - Do not count a repository file's reference as an exact key: the game pages load folders, so every object under the prefix is in use.
 
-## 5. Plan (approved 2026-12-09)
+## 6. Purge
+
+`supabase/functions/media-purge/` (`handler.ts`, tests in `tests/supabase/media-purge.test.ts`) asks `media_purge_due()` what is due (trashed past `purge_after`, uploads pending for a day, versions past `max_versions`, never a key an asset that stays still holds), removes those objects through the Storage API in batches of 100, then calls `media_purge_done`. If Storage refuses, no row is deleted and the next run retries. It accepts the header `x-media-purge-secret` equal to the function secret `MEDIA_PURGE_SECRET`, or an owner session.
+
+pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret from Vault and does nothing until both exist. Setup on hosted, once, by the owner:
+
+1. Choose a long random secret; set it as the function secret `MEDIA_PURGE_SECRET` (`supabase secrets set`).
+2. In SQL: `select vault.create_secret('<project url>/functions/v1/media-purge', 'media_purge_url');` and `select vault.create_secret('<the secret>', 'media_purge_secret');`.
+3. Deploy the function.
+
+## 7. Plan (approved 2026-12-09)
 
 | Phase | Scope | State |
 |---|---|---|
 | 0 | "0 rows" and one-image gallery fix in the project editor | Built (`docs/features/projects/README.md`) |
 | 2 | Tables, usage view, RLS, backfill | Built locally |
-| 3 | Owner RPCs, client data layer, `media-purge` Edge Function, pg_cron | Not started |
+| 3 | Owner functions, client data layer, `media-purge` Edge Function, pg_cron | Built locally |
 | 4 | Explorer page: rail, breadcrumb, table and grid, rename, preview | Not started |
 | 5 | Upload queue with TUS resume, thumbnails, checksum reuse | Not started |
 | 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Not started |
@@ -57,11 +86,12 @@ Baseline measured on hosted on 2026-12-09, before the backfill: 456 objects (675
 | 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Not started |
 | 11 | QA against the acceptance list | Not started |
 
-Owner approvals still needed: an owner SELECT policy on `storage.objects` (copy and upsert need it), `pg_cron` and `pg_net` on hosted, each migration on hosted, the packages `tus-js-client` and `fflate`, and running the backfill with `--apply` on hosted.
+Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects`, `pg_cron` and `pg_net`, and the packages `tus-js-client` and `fflate`. Still the owner's to run: each migration on hosted, the backfill with `--apply` on hosted, and the purge secrets (§6).
 
 ## Known gaps
 
 - The migration is applied to the local stack by hand (`psql`), because `supabase migration up` stops at `20261207000000_insights_enhanced.sql` on this machine; it is not applied to hosted.
 - Local `service_role` has no SELECT on the content tables (hosted has), so a local backfill needs a local grant first.
 - The backfill leaves `width` and `height` empty; images get them when the explorer or an upload reads them.
+- The purge function has unit tests only; it has not run on the local edge runtime or on hosted.
 - Nothing in the admin reads these tables yet.

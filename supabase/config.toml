@@ -377,6 +377,10 @@ verify_jwt = true
 [functions.track-client-event]
 verify_jwt = false
 
+# Called by pg_cron with a shared secret (no JWT) or by the owner; the handler checks both (D75).
+[functions.media-purge]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.
