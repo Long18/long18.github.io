@@ -1,24 +1,27 @@
-import { Folder, House, Trash2 } from 'runeicons-react';
+import { Folder, House, ShieldCheck, Trash2 } from 'runeicons-react';
+
+import { healthText } from '../health/health-text';
 
 import { mediaLibraryText as t } from '../media-library-text';
 import type { MediaIndex } from './media-index';
 import type { MediaDrag } from './use-media-drag';
+import type { MediaPlace } from './use-explorer';
 
 type MediaRailProps = {
   index: MediaIndex;
   currentId: string | null;
-  inTrash: boolean;
+  place: MediaPlace;
   totalFiles: number;
   trashCount: number;
   drag: MediaDrag;
   onOpen: (folderId: string | null) => void;
-  onOpenTrash: () => void;
+  onOpenPlace: (place: Exclude<MediaPlace, null>) => void;
 };
 
-/** Places: the whole library, each top-level folder (also drop targets) and the Trash. */
-export function MediaRail({ index, currentId, inTrash, totalFiles, trashCount, drag, onOpen, onOpenTrash }: MediaRailProps) {
+/** Places: the whole library, each top-level folder (also drop targets), Health and the Trash. */
+export function MediaRail({ index, currentId, place, totalFiles, trashCount, drag, onOpen, onOpenPlace }: MediaRailProps) {
   const top = [...(index.childFolders.get(null) ?? [])].sort((a, b) => a.name.localeCompare(b.name));
-  const here = (id: string | null) => (!inTrash && currentId === id ? 'page' : undefined);
+  const here = (id: string | null) => (!place && currentId === id ? 'page' : undefined);
   return (
     <nav className="mlib-rail card" aria-label={t.railLabel}>
       <ul>
@@ -44,7 +47,13 @@ export function MediaRail({ index, currentId, inTrash, totalFiles, trashCount, d
           </li>
         ))}
         <li className="mlib-rail__end">
-          <button type="button" aria-current={inTrash ? 'page' : undefined} onClick={onOpenTrash}>
+          <button type="button" aria-current={place === 'health' ? 'page' : undefined} onClick={() => onOpenPlace('health')}>
+            <ShieldCheck size={16} aria-hidden />
+            <span>{healthText.place}</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" aria-current={place === 'trash' ? 'page' : undefined} onClick={() => onOpenPlace('trash')}>
             <Trash2 size={16} aria-hidden />
             <span>{t.trash.place}</span>
             <span className="mlib-rail__count">{trashCount}</span>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ListDetailLayout } from '../../kit/list-detail-layout';
 import { ResourceTablePager } from '../../kit/resource-table-pager';
 import { pageRows, totalPages } from '../../kit/resource-table-state';
+import { MediaHealthView } from '../health/media-health-view';
 import { mediaLibraryText as t } from '../media-library-text';
 import type { PickedFile } from '../upload/upload-entries';
 import { enqueueUploads, onUploadsDone } from '../upload/upload-store';
@@ -29,7 +30,7 @@ import { useMediaView } from './use-media-view';
 
 type MediaExplorerProps = { client: SupabaseClient; index: MediaIndex; trash: TrashRow[]; refresh: () => void };
 
-/** File explorer over the library: places rail, path, list or grid, the chosen file's detail, and the Trash. */
+/** File explorer over the library: places rail, path, list or grid, the chosen file's detail, Health and the Trash. */
 export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const x = useExplorer(client, index, refresh, listRef);
@@ -150,15 +151,17 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
       <MediaRail
         index={index}
         currentId={x.path[0]?.id ?? null}
-        inTrash={x.inTrash}
+        place={x.place}
         totalFiles={totalFiles}
         trashCount={trash.length}
         drag={drag}
         onOpen={(id) => x.openFolder(id)}
-        onOpenTrash={x.openTrash}
+        onOpenPlace={x.openPlace}
       />
-      {x.inTrash ? (
+      {x.place === 'trash' ? (
         <MediaTrashView client={client} index={index} rows={trash} refresh={refresh} />
+      ) : x.place === 'health' ? (
+        <MediaHealthView client={client} index={index} refresh={refresh} />
       ) : (
         <ListDetailLayout
           list={list}

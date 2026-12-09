@@ -93,6 +93,16 @@ Uploads left pending for a day are purged.
 - Under the project editor, "Media in the library" lists the files the saved project uses, by field (cover, hero, page blocks, posters), each with "Show in library", which opens the file's folder with the file selected (`?asset=`).
 - Do not delete a storage object from a form: other rows may point at the same file, and the library row would then name a file that is gone.
 
+### Health
+
+`health/` (`media-health.ts`, `use-media-health.ts`, `media-health-view.tsx`), the rail's Health place (`?place=health`), migration `20261209130000_media_library_health.sql`:
+
+- Storage: the bucket's real size (`media_bucket_size()`, from `storage.objects`, so thumbnails, old versions, the Trash and files the backfill has not listed count) against the Free plan's 1 GB, with a bar that turns to the signal colour at 80%. Split by top folder and by type from live library files; the rest of the bucket is one line (`storageSplit`).
+- Unused: live files with no row in `media_usage` (repository pages count as use), biggest first; pick several and move them to the Trash with Undo (`unusedAssets`).
+- Broken: `media_broken_refs()` lists each reference whose key has no object (for a repository prefix, no object under it), or whose library file is in the Trash. Each line names the place with a link, the field, the key and the problem.
+- Duplicates: live files with the same checksum (`duplicateGroups`); the suggested file to keep is the most used, then the oldest, and the owner can pick another. Merge (`media_merge(keep, drop[])`) rewrites every reference to the others and to their old versions to the kept file's key (each reference keeps its form, URL or bare key), moves the others to the Trash and logs `merge`. It refuses files with other bytes (`not_duplicate`) and files a repository page loads (`in_repo`).
+- Do not empty the Trash after a Merge before the next Publish: the live site still loads the merged files' URLs until the rebuild.
+
 ## 5. Backfill
 
 `scripts/media-backfill.mjs` (planning in `scripts/lib/media-backfill-plan.mjs`, tests in `tests/scripts/media-backfill-plan.test.ts`):
@@ -130,7 +140,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 5 | Upload queue with TUS resume, thumbnails, checksum reuse | Built locally |
 | 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Built locally |
 | 7 | `AssetPicker` in the project and About forms, project Media panel, Used in | Built locally |
-| 8 | Storage health: Unused, Broken, Duplicates, Merge, quota | Not started |
+| 8 | Storage health: Unused, Broken, Duplicates, Merge, quota | Built locally |
 | 9 | Versions, share links and `/s/:token` | Not started |
 | 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Not started |
 | 11 | QA against the acceptance list | Not started |
@@ -151,7 +161,9 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - Videos, PDFs and GLB files get no thumbnail. The duplicate check only finds files that have a checksum: uploads have one, backfilled files only after `--checksums`.
 - The explorer reads the whole library at once; past a few thousand files it needs per-folder reads (`useMediaLibrary`).
 - Checked in the browser on the local stack only (local images and 13 MB generated files); not against hosted data or hosted Storage's resumable endpoint.
-- Phase 7 has unit tests and passes `pnpm verify`, but has not been seen in the browser: local sign-in failed because `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` does not match the running local stack.
+- Phases 7 and 8 have unit and pgTAP tests and pass `pnpm verify`, but have not been seen in the browser: local sign-in failed because `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` does not match the running local stack.
 - The picker has no Starred tab and no tag filter: stars and tags come in phase 10. The project Media panel shows saved usage only; it updates after Save.
 - The Explore map model upload (`explore-map-model-panel.tsx`) still writes and deletes bucket keys directly, outside the library.
 - A dropped file uploads on Save one file at a time, with no progress bar in the field.
+- The Health report reads every file on load (the library's one read); Broken and the bucket size are one call each. The Storage split counts live library files only; versions and thumbnails are in the "outside the library" line.
+- Merge cannot rewrite references held by repository pages (`public/Games/*`); those files are refused.

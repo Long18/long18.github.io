@@ -131,3 +131,22 @@ export async function runPurge(client: SupabaseClient): Promise<void> {
 /** Drops a pending upload's row so its name is free again; a ready file is left alone. */
 export const uploadCancel = (client: SupabaseClient, assetId: string) =>
   call<void>(client, 'media_upload_cancel', { p_asset_id: assetId });
+
+export type BrokenRef = {
+  entity_type: MediaUsage['entity_type'];
+  entity_id: string;
+  field: string;
+  block_id: string | null;
+  row_id: string;
+  storage_key: string;
+  reason: 'missing' | 'trashed';
+};
+
+export const brokenRefs = (client: SupabaseClient) => call<BrokenRef[]>(client, 'media_broken_refs', {});
+
+export const bucketSize = (client: SupabaseClient) =>
+  call<{ objects: number; bytes: number }[]>(client, 'media_bucket_size', {}).then((rows) => rows[0] ?? { objects: 0, bytes: 0 });
+
+/** Rewrites references to `dropIds` (and their old versions) to `keepId`, trashes them; returns references changed. */
+export const mergeAssets = (client: SupabaseClient, keepId: string, dropIds: string[]) =>
+  call<number>(client, 'media_merge', { p_keep: keepId, p_drop: dropIds });

@@ -176,6 +176,8 @@ export const mediaLibraryText = {
     too_large: 'This file is over the size limit for its type.',
     object_missing: 'The file did not reach storage.',
     not_found: 'That item no longer exists.',
+    not_duplicate: 'These files are not the same bytes any more. Reload and try again.',
+    in_repo: 'A page in the repository loads one of these files, so its references cannot be rewritten.',
     unknown: 'Something went wrong. Try again.',
   } satisfies Record<MediaErrorCode, string>,
 } as const;

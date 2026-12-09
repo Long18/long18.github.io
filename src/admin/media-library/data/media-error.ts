@@ -9,6 +9,8 @@ export type MediaErrorCode =
   | 'too_large'
   | 'object_missing'
   | 'not_found'
+  | 'not_duplicate'
+  | 'in_repo'
   | 'unknown';
 
 const CODES = new Set<MediaErrorCode>([
@@ -22,6 +24,8 @@ const CODES = new Set<MediaErrorCode>([
   'too_large',
   'object_missing',
   'not_found',
+  'not_duplicate',
+  'in_repo',
 ]);
 
 /** Thrown by the data layer; `code` is the token the media functions raise, `detail` the clashing name. */

@@ -13,6 +13,9 @@ import { sortRows } from './media-sort';
 
 type Renaming = { id: string; error: string | null; attempt: number } | null;
 
+/** A place beside the folders: the Trash or the Health report (`?place=`). */
+export type MediaPlace = 'trash' | 'health' | null;
+
 /** State and actions of the explorer: current folder (in the URL), sort, selection, rename, preview and focus. */
 export function useExplorer(
   client: SupabaseClient,
@@ -22,7 +25,8 @@ export function useExplorer(
 ) {
   const [params, setParams] = useSearchParams();
   const raw = params.get('folder');
-  const inTrash = params.get('place') === 'trash';
+  const rawPlace = params.get('place');
+  const place: MediaPlace = rawPlace === 'trash' || rawPlace === 'health' ? rawPlace : null;
   const folderId = raw && index.folders.has(raw) ? raw : null;
   const [sort, setSort] = useState<ColumnSort>(null);
   // ?asset= (from "Show in library") selects and focuses that file on arrival.
@@ -107,8 +111,8 @@ export function useExplorer(
   // Items moved or trashed away leave the selection with the reload.
   const selectedIds = useMemo(() => new Set(order.filter((id) => selection.ids.has(id))), [order, selection]);
 
-  const openTrash = () => {
-    setParams(new URLSearchParams({ place: 'trash' }));
+  const openPlace = (next: Exclude<MediaPlace, null>) => {
+    setParams(new URLSearchParams({ place: next }));
     setSelection(emptySelection);
     setPreviewId(null);
   };
@@ -147,8 +151,8 @@ export function useExplorer(
     onSort: (columnId: string) => setSort((s) => nextSort(s, columnId)),
     selectedIds,
     allSelected,
-    inTrash,
-    openTrash,
+    place,
+    openPlace,
     renaming,
     preview,
     actionError,
