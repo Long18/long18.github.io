@@ -24,6 +24,15 @@
         "--strictPort"
       ],
       "port": 4173
+    },
+    {
+      "name": "vite-local-owner",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "export $(supabase status -o env | grep '^SERVICE_ROLE_KEY=' | sed 's/^SERVICE_ROLE_KEY/SUPABASE_SERVICE_ROLE_KEY/' | tr -d '\"'); exec pnpm dev --port 5174 --strictPort"
+      ],
+      "port": 5174
     }
   ]
 }
