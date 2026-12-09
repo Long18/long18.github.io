@@ -14,7 +14,6 @@ import type {
 } from '../content/schema';
 
 import { coverByProject } from './projects/project-columns';
-import { buildComingSoonItems } from './overview/coming-soon';
 import { buildEditedSinceCandidates } from './overview/edited-since-build';
 import { selectEditedSince } from './overview/edited-since';
 import { readLastBuildRequest } from './overview/last-build-store';
@@ -105,11 +104,6 @@ export function OverviewPage() {
     ],
   );
 
-  const comingSoon = useMemo(
-    () => buildComingSoonItems(projectRows, profileRows, covers),
-    [projectRows, profileRows, covers],
-  );
-
   const editedSince = useMemo(() => {
     const candidates = buildEditedSinceCandidates({
       projects: projectRows,
@@ -134,7 +128,6 @@ export function OverviewPage() {
         loading={loading}
         error={error}
         counts={counts}
-        comingSoon={comingSoon}
         lastBuildIso={lastBuildIso}
         editedSince={editedSince}
         publishState={publishState}

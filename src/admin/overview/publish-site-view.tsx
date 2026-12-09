@@ -9,7 +9,6 @@ type PublishSiteViewProps = {
   lastBuildIso: string | null;
   editedSince: EditedSinceRow[];
   publishState: ExtendedPublishUiState;
-  onPublish: () => void;
   onReset: () => void;
   getJobStatusText: (job: GitHubJob) => string;
   getStepStatusText: (step: GitHubStep) => string;
@@ -21,22 +20,14 @@ export function PublishSiteView({
   lastBuildIso,
   editedSince,
   publishState,
-  onPublish,
   onReset,
   getJobStatusText,
   getStepStatusText,
   formatTime,
   getStepDuration,
 }: PublishSiteViewProps) {
-  const changeCount = editedSince.length;
-  const actionLabel =
-    changeCount > 0 ? overviewText.publishChanges(changeCount) : overviewText.publishButton;
-
-  const isBusy = publishState.kind === 'pending' || publishState.kind === 'polling';
-
   return (
     <>
-      {/* Card 1: Publish site + edited since list */}
       <section className="card activity">
         <div className="card__head">
           <div>
@@ -57,14 +48,9 @@ export function PublishSiteView({
             ))}
           </tbody>
         </table>
-        <div className="card__action">
-          <button className="btn btn--primary" type="button" disabled={isBusy} onClick={onPublish}>
-            {publishState.kind === 'pending' ? overviewText.publishPending : actionLabel}
-          </button>
-        </div>
       </section>
 
-      {/* Card 2: Workflow status (chỉ render khi không idle) */}
+      {/* Workflow status; renders only when not idle. */}
       <PublishStatusView
         state={publishState}
         onReset={onReset}

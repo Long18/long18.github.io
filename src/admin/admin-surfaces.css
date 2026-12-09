@@ -54,8 +54,6 @@
 .admin-root .metric__icon { grid-row: 1 / 3; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); background: var(--color-wash); font-weight: 800; }
 .admin-root .metric__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); font-weight: 700; color: var(--color-ink-muted); }
 .admin-root .metric__value { display: flex; align-items: baseline; gap: var(--space-2); font-family: var(--font-display); font-size: var(--text-lead); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
-.admin-root .overview-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); gap: var(--space-3); align-items: stretch; }
-.admin-root .overview-row > .card { display: flex; flex-direction: column; min-width: 0; }
 .admin-root .who { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-line); text-decoration: none; }
 .admin-root .who__lead { display: grid; place-items: center; }
 .admin-root .who__main { display: grid; min-width: 0; }
@@ -69,7 +67,6 @@
 .admin-root .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .admin-root .who--inline { display: inline-flex; align-items: center; padding: 0; gap: var(--space-2); border: 0; }
 .admin-root .thumb-sm { width: 1.75rem; height: 1.75rem; border-radius: var(--radius-sm); object-fit: cover; background: var(--color-paper-sunk); }
-@media (max-width: 64rem) { .admin-root .overview-row { grid-template-columns: 1fr; } }
 @media (max-width: 48rem) {
   .admin-root .metrics { grid-template-columns: 1fr 1fr; }
   .admin-root .who { grid-template-columns: 1.75rem minmax(0, 1fr); }

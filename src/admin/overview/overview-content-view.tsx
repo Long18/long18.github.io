@@ -1,7 +1,5 @@
 import { Link } from 'react-router';
 
-import type { ComingSoonItem } from './coming-soon';
-import { ComingSoonView } from './coming-soon-view';
 import type { EditedSinceRow } from './edited-since';
 import { OverviewCountsView } from './overview-counts-view';
 import type { OverviewCounts } from './overview-counts';
@@ -16,7 +14,6 @@ type OverviewContentViewProps = {
   loading: boolean;
   error: boolean;
   counts: OverviewCounts;
-  comingSoon: ComingSoonItem[];
   lastBuildIso: string | null;
   editedSince: EditedSinceRow[];
   publishState: ExtendedPublishUiState;
@@ -32,7 +29,6 @@ export function OverviewContentView({
   loading,
   error,
   counts,
-  comingSoon,
   lastBuildIso,
   editedSince,
   publishState,
@@ -78,7 +74,11 @@ export function OverviewContentView({
             disabled={publishBusy}
             onClick={onPublish}
           >
-            {publishBusy ? overviewText.publishPending : overviewText.publishButton}
+            {publishBusy
+              ? overviewText.publishPending
+              : editedSince.length > 0
+                ? overviewText.publishChanges(editedSince.length)
+                : overviewText.publishButton}
           </button>
         </div>
       </header>
@@ -89,20 +89,16 @@ export function OverviewContentView({
         </Link>
       </header>
       <OverviewCountsView counts={counts} />
-      <div className="overview-row">
-        <ComingSoonView items={comingSoon} />
-        <PublishSiteView
-          lastBuildIso={lastBuildIso}
-          editedSince={editedSince}
-          publishState={publishState}
-          onPublish={onPublish}
-          onReset={onReset}
-          getJobStatusText={getJobStatusText}
-          getStepStatusText={getStepStatusText}
-          formatTime={formatTime}
-          getStepDuration={getStepDuration}
-        />
-      </div>
+      <PublishSiteView
+        lastBuildIso={lastBuildIso}
+        editedSince={editedSince}
+        publishState={publishState}
+        onReset={onReset}
+        getJobStatusText={getJobStatusText}
+        getStepStatusText={getStepStatusText}
+        formatTime={formatTime}
+        getStepDuration={getStepDuration}
+      />
     </>
   );
 }
