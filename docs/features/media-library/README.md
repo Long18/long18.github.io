@@ -103,6 +103,17 @@ Uploads left pending for a day are purged.
 - Duplicates: live files with the same checksum (`duplicateGroups`); the suggested file to keep is the most used, then the oldest, and the owner can pick another. Merge (`media_merge(keep, drop[])`) rewrites every reference to the others and to their old versions to the kept file's key (each reference keeps its form, URL or bare key), moves the others to the Trash and logs `merge`. It refuses files with other bytes (`not_duplicate`) and files a repository page loads (`in_repo`).
 - Do not empty the Trash after a Merge before the next Publish: the live site still loads the merged files' URLs until the rebuild.
 
+### Versions and share links
+
+`versions/media-versions.tsx`, `share/`, `data/media-share-rpc.ts`, migration `20261209140000_media_library_share.sql`, Edge Function `supabase/functions/media-share/`, public page `src/plain/share/`:
+
+- Versions: the file preview lists every version Replace kept (`media_asset_versions`, which now also stores each version's type and size). Restore (`media_version_restore`) makes one current again: the file takes that version's key, type, size and checksum, and every reference to the current key is rewritten, as Replace does; a notice offers Undo. The site changes at the next Publish.
+- Share: "Share…" on a file's preview or on any file or folder's menu opens a dialog to make a link, with an optional password (4 to 200 characters, stored as a bcrypt hash), an expiry (never, 1, 7 or 30 days) and a download switch. The new link is copied. The dialog lists the item's links with Copy and Revoke; the Shared place (`?place=shares`) lists every link not revoked, with views and the last open.
+- A token is 24 URL-safe characters from 18 random bytes. The owner reads links through column grants that leave out `password_hash` (`has_password` says whether there is one).
+- The page `/s/<token>` (`SharePage`, lazy, in `src/app/app-routes.tsx`, served by the 404 fallback) calls `media-share` with `fetch` only, so no Supabase client enters the public bundle. It asks for the password when needed, shows images and videos (a folder link lists its live files, sub-folders included, with their path), offers Download (`?download=` on the public URL) when allowed, and sets `noindex`. Copy is in `src/i18n/share-messages.ts`, English and Vietnamese.
+- `media-share` (`verify_jwt = false`, CORS for the site origins) checks the token shape, hashes the first forwarded IP with `TRACKING_IP_HASH_SALT`, and calls `media_share_open`, which only `service_role` may run. The database answers with a status instead of raising, so failures are kept: a wrong password or an unknown token counts as a failure, and five in 15 minutes lock that IP hash out (`rate_limited`), even with the right password. Only a successful open counts as a view.
+- Do not treat a password as protecting the file: the bucket is public, so anyone who has a file's raw URL can open it. The password and the download switch guard the link's page only, and the dialog says so.
+
 ## 5. Backfill
 
 `scripts/media-backfill.mjs` (planning in `scripts/lib/media-backfill-plan.mjs`, tests in `tests/scripts/media-backfill-plan.test.ts`):
@@ -141,7 +152,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Built locally |
 | 7 | `AssetPicker` in the project and About forms, project Media panel, Used in | Built locally |
 | 8 | Storage health: Unused, Broken, Duplicates, Merge, quota | Built locally |
-| 9 | Versions, share links and `/s/:token` | Not started |
+| 9 | Versions, share links and `/s/:token` | Built locally |
 | 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Not started |
 | 11 | QA against the acceptance list | Not started |
 
@@ -161,9 +172,12 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - Videos, PDFs and GLB files get no thumbnail. The duplicate check only finds files that have a checksum: uploads have one, backfilled files only after `--checksums`.
 - The explorer reads the whole library at once; past a few thousand files it needs per-folder reads (`useMediaLibrary`).
 - Checked in the browser on the local stack only (local images and 13 MB generated files); not against hosted data or hosted Storage's resumable endpoint.
-- Phases 7 and 8 have unit and pgTAP tests and pass `pnpm verify`, but have not been seen in the browser: local sign-in failed because `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` does not match the running local stack.
+- Phases 7, 8 and 9 have unit and pgTAP tests and pass `pnpm verify`, but have not been seen in the browser: local sign-in failed because `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` does not match the running local stack.
 - The picker has no Starred tab and no tag filter: stars and tags come in phase 10. The project Media panel shows saved usage only; it updates after Save.
 - The Explore map model upload (`explore-map-model-panel.tsx`) still writes and deletes bucket keys directly, outside the library.
 - A dropped file uploads on Save one file at a time, with no progress bar in the field.
 - The Health report reads every file on load (the library's one read); Broken and the bucket size are one call each. The Storage split counts live library files only; versions and thumbnails are in the "outside the library" line.
 - Merge cannot rewrite references held by repository pages (`public/Games/*`); those files are refused.
+- The thumbnail is one file per asset (`thumb.webp`), overwritten by Replace, so after restoring an older version the thumbnail still shows the newest upload until it is replaced again.
+- `media-share` has unit tests only: no edge runtime runs on this machine, so the page has not opened a real link. Deploying it is the owner's, with the migration.
+- The rail's Shared entry shows no count, and a link to a file that went to the Trash stays listed (as "In the Trash or deleted") until revoked; its page answers "not found".

@@ -11,6 +11,9 @@ export type MediaErrorCode =
   | 'not_found'
   | 'not_duplicate'
   | 'in_repo'
+  | 'bad_version'
+  | 'bad_password'
+  | 'bad_expiry'
   | 'unknown';
 
 const CODES = new Set<MediaErrorCode>([
@@ -26,6 +29,9 @@ const CODES = new Set<MediaErrorCode>([
   'not_found',
   'not_duplicate',
   'in_repo',
+  'bad_version',
+  'bad_password',
+  'bad_expiry',
 ]);
 
 /** Thrown by the data layer; `code` is the token the media functions raise, `detail` the clashing name. */

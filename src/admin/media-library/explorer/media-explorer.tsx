@@ -5,7 +5,10 @@ import { ListDetailLayout } from '../../kit/list-detail-layout';
 import { ResourceTablePager } from '../../kit/resource-table-pager';
 import { pageRows, totalPages } from '../../kit/resource-table-state';
 import { MediaHealthView } from '../health/media-health-view';
+import type { ShareTarget } from '../data/media-share-rpc';
 import { mediaLibraryText as t } from '../media-library-text';
+import { MediaSharesView } from '../share/media-shares-view';
+import { ShareDialog } from '../share/share-dialog';
 import type { PickedFile } from '../upload/upload-entries';
 import { enqueueUploads, onUploadsDone } from '../upload/upload-store';
 import { useUploadDrop } from '../upload/use-upload-drop';
@@ -41,6 +44,7 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
   const page = paging.folderId === x.folderId ? paging.page : 1;
   const setPage = (n: number) => setPaging({ folderId: x.folderId, page: n });
   const [pageSize, setPageSize] = useState(50);
+  const [sharing, setSharing] = useState<ShareTarget | null>(null);
   const upload = (picked: PickedFile[]) => enqueueUploads(client, picked, x.folderId);
   const drop = useUploadDrop(upload);
   useEffect(() => onUploadsDone(refresh), [refresh]);
@@ -64,6 +68,7 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
     onMoveTo: (row) => actions.pick('move', sel(row), x.folderId),
     onCopyTo: (row) => actions.pick('copy', sel(row), x.folderId),
     onTrash: (row) => void actions.trash(sel(row)),
+    onShare: (row) => setSharing({ type: row.kind, id: row.id, name: row.name }),
   };
   const onKey = (row: MediaRow, e: KeyboardEvent) => {
     const action = explorerKeyAction(e);
@@ -162,15 +167,26 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
         <MediaTrashView client={client} index={index} rows={trash} refresh={refresh} />
       ) : x.place === 'health' ? (
         <MediaHealthView client={client} index={index} refresh={refresh} />
+      ) : x.place === 'shares' ? (
+        <MediaSharesView client={client} index={index} />
       ) : (
         <ListDetailLayout
           list={list}
           detailTitle={x.preview?.name}
           onCloseDetail={x.closePreview}
-          detail={x.preview && x.preview.kind === 'asset' ? <MediaPreview client={client} asset={x.preview.item} onStep={x.stepPreview} /> : null}
+          detail={x.preview && x.preview.kind === 'asset' ? (
+              <MediaPreview
+                client={client}
+                asset={x.preview.item}
+                onStep={x.stepPreview}
+                refresh={refresh}
+                onShare={() => x.preview && setSharing({ type: 'asset', id: x.preview.id, name: x.preview.name })}
+              />
+            ) : null}
         />
       )}
       <MediaAskDialogs client={client} index={index} actions={actions} />
+      {sharing ? <ShareDialog client={client} target={sharing} onClose={() => setSharing(null)} /> : null}
     </div>
   );
 }

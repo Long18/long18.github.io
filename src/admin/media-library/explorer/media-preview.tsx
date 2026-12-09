@@ -1,22 +1,26 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronLeft, ChevronRight, SquareArrowOutUpRight } from 'runeicons-react';
+import { ChevronLeft, ChevronRight, Link2, SquareArrowOutUpRight } from 'runeicons-react';
 
 import { useAssetUsage } from '../data/use-asset-usage';
 import type { MediaAsset } from '../data/media-types';
 import { mediaPublicUrl } from '../data/media-url';
 import { mediaLibraryText as t } from '../media-library-text';
+import { shareText } from '../share/share-text';
+import { MediaVersions } from '../versions/media-versions';
 import { fileTypeLabel, formatBytes, formatDate, isImage } from './media-format';
 
 type MediaPreviewProps = {
   client: SupabaseClient;
   asset: MediaAsset;
   onStep: (delta: -1 | 1) => void;
+  onShare: () => void;
+  refresh: () => void;
 };
 
-/** Detail pane of one file: the picture (click to zoom), arrows to step, details and every place that uses it. */
-export function MediaPreview({ client, asset, onStep }: MediaPreviewProps) {
+/** Detail pane of one file: the picture (click to zoom), arrows to step, Share, details, versions and every place that uses it. */
+export function MediaPreview({ client, asset, onStep, onShare, refresh }: MediaPreviewProps) {
   const [zoomedId, setZoomedId] = useState<string | null>(null);
   const zoom = zoomedId === asset.id;
   const usage = useAssetUsage(asset.id);
@@ -55,6 +59,9 @@ export function MediaPreview({ client, asset, onStep }: MediaPreviewProps) {
         <a className="btn btn--sm" href={url} target="_blank" rel="noreferrer">
           <SquareArrowOutUpRight size={14} aria-hidden /> {t.preview.openOriginal}
         </a>
+        <button type="button" className="btn btn--sm" aria-label={shareText.shareLabel(asset.name)} onClick={onShare}>
+          <Link2 size={14} aria-hidden /> {shareText.share}
+        </button>
       </div>
       <h3 className="mlib-preview__h">{t.preview.details}</h3>
       <dl className="mlib-facts">
@@ -77,6 +84,7 @@ export function MediaPreview({ client, asset, onStep }: MediaPreviewProps) {
           <code>{asset.storage_path}</code>
         </dd>
       </dl>
+      <MediaVersions client={client} asset={asset} refresh={refresh} />
       <h3 className="mlib-preview__h">{t.preview.usedIn}</h3>
       {usage === null ? null : usage.length === 0 ? (
         <p className="muted">{t.preview.notUsed}</p>

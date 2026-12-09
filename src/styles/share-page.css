@@ -1,0 +1,17 @@
+/* /s/<token>: a shared file or folder (src/plain/share/). Plain page look, tokens only. */
+.share-page { display: grid; gap: var(--space-4); align-content: start; }
+.share-page__meta { margin: 0; opacity: 0.7; }
+.share-page__note { margin: 0; font-weight: 700; color: var(--color-signal); }
+.share-page__lock { display: grid; gap: var(--space-3); max-width: 24rem; }
+.share-page__lock label { display: grid; gap: var(--space-1); }
+.share-page__lock input { min-height: 2.75rem; padding: 0 var(--space-3); border: 2px solid currentColor; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; }
+.share-page__lock button { justify-self: start; min-height: 2.75rem; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-ink); font: inherit; font-weight: 800; cursor: pointer; }
+.share-page__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); }
+.share-page__one { display: grid; }
+.share-file { display: grid; gap: var(--space-2); margin: 0; }
+.share-file__media { display: grid; place-items: center; min-height: 8rem; border-radius: var(--radius-sm); background: var(--color-paper-sunk); overflow: hidden; }
+.share-file__media img, .share-file__media video { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
+.share-file__caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: 0.875rem; }
+.share-file__name { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.share-file__size { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.share-file__download { font-weight: 800; }

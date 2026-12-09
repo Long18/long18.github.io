@@ -13,8 +13,8 @@ import { sortRows } from './media-sort';
 
 type Renaming = { id: string; error: string | null; attempt: number } | null;
 
-/** A place beside the folders: the Trash or the Health report (`?place=`). */
-export type MediaPlace = 'trash' | 'health' | null;
+/** A place beside the folders: the Trash, the Health report or the shared links (`?place=`). */
+export type MediaPlace = 'trash' | 'health' | 'shares' | null;
 
 /** State and actions of the explorer: current folder (in the URL), sort, selection, rename, preview and focus. */
 export function useExplorer(
@@ -26,7 +26,7 @@ export function useExplorer(
   const [params, setParams] = useSearchParams();
   const raw = params.get('folder');
   const rawPlace = params.get('place');
-  const place: MediaPlace = rawPlace === 'trash' || rawPlace === 'health' ? rawPlace : null;
+  const place: MediaPlace = rawPlace === 'trash' || rawPlace === 'health' || rawPlace === 'shares' ? rawPlace : null;
   const folderId = raw && index.folders.has(raw) ? raw : null;
   const [sort, setSort] = useState<ColumnSort>(null);
   // ?asset= (from "Show in library") selects and focuses that file on arrival.

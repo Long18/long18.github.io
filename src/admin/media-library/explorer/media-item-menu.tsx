@@ -8,6 +8,7 @@ import {
   ContextMenuTrigger,
 } from '../../../components/ui/context-menu';
 import { mediaLibraryText as t } from '../media-library-text';
+import { shareText } from '../share/share-text';
 import type { MediaRow } from './media-index';
 
 type RowAction = (row: MediaRow) => void;
@@ -18,6 +19,7 @@ export type MediaItemActions = {
   onRename: RowAction;
   onCut: RowAction;
   onCopy: RowAction;
+  onShare: RowAction;
   /** Paste the clipboard into a folder row. */
   onPasteInto: RowAction;
   onMoveTo: RowAction;
@@ -46,6 +48,7 @@ export function MediaItemMenu({ row, actions, canPaste, children }: MediaItemMen
         ) : null}
         <ContextMenuItem onSelect={() => actions.onMoveTo(row)}>{t.menu.moveTo}</ContextMenuItem>
         <ContextMenuItem onSelect={() => actions.onCopyTo(row)}>{t.menu.copyTo}</ContextMenuItem>
+        <ContextMenuItem onSelect={() => actions.onShare(row)}>{shareText.share}</ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem onSelect={() => actions.onTrash(row)}>{t.menu.trash}</ContextMenuItem>
       </ContextMenuContent>

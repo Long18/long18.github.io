@@ -1,6 +1,7 @@
-import { Folder, House, ShieldCheck, Trash2 } from 'runeicons-react';
+import { Folder, House, Link2, ShieldCheck, Trash2 } from 'runeicons-react';
 
 import { healthText } from '../health/health-text';
+import { shareText } from '../share/share-text';
 
 import { mediaLibraryText as t } from '../media-library-text';
 import type { MediaIndex } from './media-index';
@@ -18,7 +19,7 @@ type MediaRailProps = {
   onOpenPlace: (place: Exclude<MediaPlace, null>) => void;
 };
 
-/** Places: the whole library, each top-level folder (also drop targets), Health and the Trash. */
+/** Places: the whole library, each top-level folder (also drop targets), Health, Shared and the Trash. */
 export function MediaRail({ index, currentId, place, totalFiles, trashCount, drag, onOpen, onOpenPlace }: MediaRailProps) {
   const top = [...(index.childFolders.get(null) ?? [])].sort((a, b) => a.name.localeCompare(b.name));
   const here = (id: string | null) => (!place && currentId === id ? 'page' : undefined);
@@ -50,6 +51,12 @@ export function MediaRail({ index, currentId, place, totalFiles, trashCount, dra
           <button type="button" aria-current={place === 'health' ? 'page' : undefined} onClick={() => onOpenPlace('health')}>
             <ShieldCheck size={16} aria-hidden />
             <span>{healthText.place}</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" aria-current={place === 'shares' ? 'page' : undefined} onClick={() => onOpenPlace('shares')}>
+            <Link2 size={16} aria-hidden />
+            <span>{shareText.place}</span>
           </button>
         </li>
         <li>

@@ -8,6 +8,7 @@ import { AdminRouteSkeleton } from './admin-route-skeleton';
 import { SiteRoute } from './site-route';
 
 const AdminApp = lazy(() => import('../admin/admin-app'));
+const SharePage = lazy(() => import('../plain/share/share-page').then((m) => ({ default: m.SharePage })));
 
 export function AppRoutes() {
   useEffect(() => {
@@ -23,6 +24,14 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<AdminRouteSkeleton />}>
               <AdminApp />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/s/:token"
+          element={
+            <Suspense fallback={null}>
+              <SharePage />
             </Suspense>
           }
         />

@@ -1,0 +1,10 @@
+/* Media Library: share dialog (body carries .admin-root, see share-dialog.tsx), Shared place, versions */
+.mlib-share { width: min(40rem, calc(100vw - 2rem)); max-width: none; }
+.admin-root.mlib-share__root { display: grid; gap: var(--space-3); min-height: 0; background: transparent; }
+.admin-root .mlib-share__form { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: end; gap: var(--space-3); }
+.admin-root .mlib-share__form .field { display: grid; gap: var(--space-1); margin: 0; font-size: var(--text-label); }
+.admin-root .mlib-share__links { display: grid; gap: var(--space-2); max-height: 16rem; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.admin-root .mlib-share__links li { display: grid; gap: var(--space-1); padding: var(--space-2) 0; border-top: 1px solid var(--color-line); font-size: var(--text-label); }
+.admin-root .mlib-share__token { font-family: var(--font-mono); font-size: var(--text-caption); overflow-wrap: anywhere; }
+.admin-root .mlib-versions { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--text-label); }
+.admin-root .mlib-versions li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 2rem; }
