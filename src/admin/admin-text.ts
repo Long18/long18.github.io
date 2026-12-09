@@ -9,6 +9,7 @@ export const adminText = {
     story: 'Story',
     insights: 'Insights',
     gameDesign: 'Game Design',
+    media: 'Media',
   },
   insightsBody:
     'Traffic, journeys, and tracking health. This section reads visits. It does not edit portfolio content.',

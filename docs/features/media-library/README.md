@@ -1,8 +1,8 @@
 # Media Library
 
-Status: Draft (database, owner functions, purge function and backfill built and tested on the local stack; nothing applied to hosted; the admin page is not built)
+Status: Draft (database, owner functions, purge function, backfill and the explorer page built and checked on the local stack; nothing applied to hosted)
 
-An admin page over the Storage bucket `media`: folders, upload, rename, move, copy, trash, usage, health, versions, share links and search, for one owner. Decisions D73 to D75 in `docs/decisions.md`. The approved plan and phase order are in §7.
+An admin page over the Storage bucket `media`: folders, upload, rename, move, copy, trash, usage, health, versions, share links and search, for one owner. Decisions D73 to D75 in `docs/decisions.md`. The approved plan and phase order are in §8.
 
 ## 1. What is stored where
 
@@ -44,7 +44,20 @@ Every write is an owner-only function that logs to `media_audit_log` in the same
 
 Uploads left pending for a day are purged.
 
-## 4. Backfill
+## 4. Explorer page
+
+`/admin/media` (`src/admin/media-library/media-library-section.tsx`, top bar "Media"):
+
+- Loads every live folder, ready file and usage row once (`useMediaLibrary`) and builds the tree with folder totals client-side (`buildMediaIndex` in `explorer/media-index.ts`).
+- Rail: All files and each top-level folder, with file counts (`MediaRail`). Breadcrumb with an Up button (`MediaBreadcrumb`). The folder sits in the URL (`?folder=<id>`).
+- List or grid, remembered on the device (`useMediaView`). Columns: select, picture, Name, Type, Size, Used in, Modified. Folders come first and the sort applies inside each group (`sortRows` in `explorer/media-sort.ts`); folder size and date are the totals of what they hold. 50 rows a page, with the kit pager.
+- Selection: click, Shift+click, Cmd/Ctrl+click, the checkboxes, Cmd/Ctrl+A (`selectWithPointer`).
+- Keys on an item (`explorerKeyAction`): Enter opens, F2 renames, Space previews, Backspace or Alt+↑ goes up, arrows move focus. Opening a folder focuses its first item; going up focuses the folder you left.
+- Rename in place on F2, double-click on the name or the right-click menu; a clash or a bad name shows under the field and keeps it open. New folder makes "Untitled folder" and opens its name.
+- Preview in the kit's detail pane: the picture (click to zoom) or video, ← and → step through the folder's files, details, and Used in with a link to each project, About or the Map.
+- The right-click menu (`src/components/ui/context-menu.tsx`, Radix from `radix-ui`) holds Open, Preview and Rename for now.
+
+## 5. Backfill
 
 `scripts/media-backfill.mjs` (planning in `scripts/lib/media-backfill-plan.mjs`, tests in `tests/scripts/media-backfill-plan.test.ts`):
 
@@ -54,13 +67,13 @@ Uploads left pending for a day are purged.
 
 Baseline measured on hosted on 2026-12-09, before the backfill: 456 objects (675 MB of the Free plan's 1 GB); 202 distinct referenced keys, none broken; 191 of 393 `portfolio/v4/` objects (104 MB) and all of `portfolio/apk/`, `portfolio/zip/` and `portfolio/legacy/` (256 MB) referenced by nothing; `portfolio/games/` used only by `public/Games/*`.
 
-## 5. Rules
+## 6. Rules
 
 - Do not move or rename an object to reorganise the library: the public URL is the key that content and prod use, so a moved object breaks every page that shows it. Move the row instead.
 - Do not match usage on the stored URL text: the same object is reached from different hosts (local and hosted). Match on the key from `public.media_key`.
 - Do not count a repository file's reference as an exact key: the game pages load folders, so every object under the prefix is in use.
 
-## 6. Purge
+## 7. Purge
 
 `supabase/functions/media-purge/` (`handler.ts`, tests in `tests/supabase/media-purge.test.ts`) asks `media_purge_due()` what is due (trashed past `purge_after`, uploads pending for a day, versions past `max_versions`, never a key an asset that stays still holds), removes those objects through the Storage API in batches of 100, then calls `media_purge_done`. If Storage refuses, no row is deleted and the next run retries. It accepts the header `x-media-purge-secret` equal to the function secret `MEDIA_PURGE_SECRET`, or an owner session.
 
@@ -70,14 +83,14 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 2. In SQL: `select vault.create_secret('<project url>/functions/v1/media-purge', 'media_purge_url');` and `select vault.create_secret('<the secret>', 'media_purge_secret');`.
 3. Deploy the function.
 
-## 7. Plan (approved 2026-12-09)
+## 8. Plan (approved 2026-12-09)
 
 | Phase | Scope | State |
 |---|---|---|
 | 0 | "0 rows" and one-image gallery fix in the project editor | Built (`docs/features/projects/README.md`) |
 | 2 | Tables, usage view, RLS, backfill | Built locally |
 | 3 | Owner functions, client data layer, `media-purge` Edge Function, pg_cron | Built locally |
-| 4 | Explorer page: rail, breadcrumb, table and grid, rename, preview | Not started |
+| 4 | Explorer page: rail, breadcrumb, table and grid, rename, preview | Built locally |
 | 5 | Upload queue with TUS resume, thumbnails, checksum reuse | Not started |
 | 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Not started |
 | 7 | `AssetPicker` in the project and About forms, project Media panel, Used in | Not started |
@@ -86,7 +99,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Not started |
 | 11 | QA against the acceptance list | Not started |
 
-Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects`, `pg_cron` and `pg_net`, and the packages `tus-js-client` and `fflate`. Still the owner's to run: each migration on hosted, the backfill with `--apply` on hosted, and the purge secrets (§6).
+Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects`, `pg_cron` and `pg_net`, and the packages `tus-js-client` and `fflate`. Still the owner's to run: each migration on hosted, the backfill with `--apply` on hosted, and the purge secrets (§7).
 
 ## Known gaps
 
@@ -94,4 +107,6 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - Local `service_role` has no SELECT on the content tables (hosted has), so a local backfill needs a local grant first.
 - The backfill leaves `width` and `height` empty; images get them when the explorer or an upload reads them.
 - The purge function has unit tests only; it has not run on the local edge runtime or on hosted.
-- Nothing in the admin reads these tables yet.
+- The rail has no Starred, Recent, Shared or Trash entry yet, and the empty state has no Upload button: they come with their phases.
+- The explorer reads the whole library at once; past a few thousand files it needs per-folder reads (`useMediaLibrary`).
+- Checked in the browser on the local stack only, with seven local images; not against hosted data.

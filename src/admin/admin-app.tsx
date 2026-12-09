@@ -18,6 +18,7 @@ import {
 import { NotOwnerPage } from './not-owner-page';
 import { GameDesignSection } from './game-design/game-design-section';
 import { InsightsSection } from './insights/insights-section';
+import { MediaLibrarySection } from './media-library/media-library-section';
 import { OverviewPage } from './overview-page';
 import { ResourceListPage } from './resource-list-page';
 import { loginWithProvider } from './oauth-login';
@@ -88,6 +89,7 @@ export default function AdminApp() {
             <Route path="projects/new" element={<ProjectCreatePage />} />
             <Route path="projects/:id" element={<ProjectEditorPage />} />
             <Route path="projects" element={<ProjectsSection />} />
+            <Route path="media" element={<MediaLibrarySection />} />
             <Route path="about" element={<AboutSection />} />
             <Route path="story" element={<StorySection />} />
             <Route path="insights" element={<InsightsSection />} />

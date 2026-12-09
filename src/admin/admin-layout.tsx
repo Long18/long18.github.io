@@ -10,6 +10,7 @@ import './admin-surfaces.css';
 import './admin-tables.css';
 import './admin-editor.css';
 import './admin-story.css';
+import './admin-media-library.css';
 
 export function AdminLayout() {
   const { density } = useAdminDensity();

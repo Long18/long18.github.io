@@ -11,6 +11,7 @@ import { useOwnerProfile } from './shell/use-owner-profile';
 const sectionLinks = [
   { to: '/admin', label: adminText.sections.overview, end: true },
   { to: '/admin/projects', label: adminText.sections.projects, end: false },
+  { to: '/admin/media', label: adminText.sections.media, end: false },
   { to: '/admin/about', label: adminText.sections.about, end: false },
   { to: '/admin/story', label: adminText.sections.story, end: false },
   { to: '/admin/insights', label: adminText.sections.insights, end: false },
