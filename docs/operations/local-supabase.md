@@ -75,6 +75,8 @@ The CLI prints the local functions URL (typically port **55321** under `/functio
 
 4. Owner test: insert your user id into `private.owner`, sign in via admin, POST with your session access token (expect `202`). A non-owner or missing token should get `403` / `401` respectively.
 
+Routing: do not match the request path with the `/functions/v1` prefix; the hosted gateway strips it, so `GET …/status` fell through to the publish handler and answered `405`. `publishRoute` in `handler.ts` accepts both forms.
+
 5. Stop `supabase functions serve` when finished; leave `pnpm db:start` running if you still need the database.
 
 Production secrets and deploy use the hosted project (see [deployment.md](deployment.md) §3); do not run `supabase functions deploy` or `secrets set` against a remote from this repo unless the owner explicitly asks.

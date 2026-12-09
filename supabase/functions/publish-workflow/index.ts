@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { handlePublish, handlePublishStatus, type PublishDeps } from './handler.ts';
+import { handlePublish, handlePublishStatus, publishRoute, type PublishDeps } from './handler.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
 const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
@@ -71,8 +71,7 @@ function buildDeps(authHeader: string): PublishDeps {
 }
 
 Deno.serve(async (req) => {
-  const url = new URL(req.url);
-  const path = url.pathname.replace('/functions/v1/publish-workflow', '');
+  const isStatus = req.method === 'GET' && publishRoute(new URL(req.url).pathname) === 'status';
   const authHeader = req.headers.get('Authorization');
 
   if (!authHeader) {
@@ -84,7 +83,7 @@ Deno.serve(async (req) => {
       now: () => new Date(),
     };
 
-    if (req.method === 'GET' && path === '/status') {
+    if (isStatus) {
       return handlePublishStatus(req, emptyDeps);
     }
     return handlePublish(req, emptyDeps);
@@ -92,7 +91,7 @@ Deno.serve(async (req) => {
 
   const deps = buildDeps(authHeader);
 
-  if (req.method === 'GET' && path === '/status') {
+  if (isStatus) {
     return handlePublishStatus(req, deps);
   }
 

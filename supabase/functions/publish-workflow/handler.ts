@@ -13,6 +13,11 @@ export type PublishDeps = {
   now: () => Date;
 };
 
+// Hosted requests arrive as /publish-workflow/...; /functions/v1 is stripped by the gateway.
+export function publishRoute(pathname: string): 'status' | 'publish' {
+  return /\/publish-workflow\/status\/?$/.test(pathname) ? 'status' : 'publish';
+}
+
 function corsHeaders(origin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
