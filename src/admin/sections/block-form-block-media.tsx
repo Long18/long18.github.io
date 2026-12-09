@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { ProjectMediaRow } from '../../content/schema';
 import { MediaField } from '../media/media-field';
@@ -43,6 +43,9 @@ export function BlockFormBlockMedia({
     savedRows[0] ?? defaultBlockMediaRow(projectId, blockId, 1),
   );
   const [pending, setPending] = useState<MediaFieldPending>({});
+  // MediaField calls onPendingChange then onRowChange in one tick; the ref keeps both reports current.
+  const latest = useRef({ key: '', row, pending });
+  const current = () => (latest.current.key === syncKey ? latest.current : { key: syncKey, row, pending });
 
   if (syncKey !== boundKey) {
     setBoundKey(syncKey);
@@ -64,13 +67,15 @@ export function BlockFormBlockMedia({
       <MediaField
         row={embedOnly ? { ...row, kind: 'embed' } : row}
         onRowChange={(next) => {
+          latest.current = { ...current(), row: next };
           setRow(next);
-          report(next, pending);
+          report(next, latest.current.pending);
         }}
         pending={pending}
         onPendingChange={(next) => {
+          latest.current = { ...current(), pending: next };
           setPending(next);
-          report(row, next);
+          report(latest.current.row, next);
         }}
         disabled={disabled}
         embedOnly={embedOnly}

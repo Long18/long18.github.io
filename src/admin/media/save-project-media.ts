@@ -70,12 +70,15 @@ export async function applyMediaPendingUpload(
     posterPath = objectPath;
   }
 
+  // Rows store public URLs (the snapshot and site use them as-is), not bucket keys.
+  const publicUrl = (key: string | null) =>
+    key && !/^https?:/.test(key) ? client.storage.from('media').getPublicUrl(key).data.publicUrl : key;
   const nextRow: ProjectMediaRow = {
     ...row,
     kind,
-    path: objectPath,
+    path: publicUrl(objectPath),
     url: null,
-    poster_path: posterPath,
+    poster_path: publicUrl(posterPath),
     playback: kind === 'video' ? row.playback ?? 'loop' : null,
     width: row.width,
     height: row.height,

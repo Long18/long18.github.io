@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import type { ProjectBlockRow, ProjectMediaRow } from '../../content/schema';
 import { blockMediaRows, defaultBlockMediaRow } from '../media/block-media-row';
@@ -42,6 +42,9 @@ export function BlockFormGallery({
 
   const [boundKey, setBoundKey] = useState('');
   const [items, setItems] = useState<ItemState[]>([]);
+  // A media field reports pending and row in one tick; edits apply to the latest items, not the render's.
+  const latest = useRef({ key: '', items: [] as ItemState[] });
+  const currentItems = () => (latest.current.key === syncKey ? latest.current.items : items);
   const [switchNote, setSwitchNote] = useState<string | null>(null);
 
   if (syncKey !== boundKey) {
@@ -65,6 +68,7 @@ export function BlockFormGallery({
   }
 
   const report = (next: ItemState[]) => {
+    latest.current = { key: syncKey, items: next };
     setItems(next);
     onMediaStates(next.map(({ row, pending, saved }) => ({ row, pending, saved })));
   };
@@ -152,10 +156,10 @@ export function BlockFormGallery({
           onMove={(delta) => move(index, delta)}
           onRemove={() => patchCount(items.filter((_, i) => i !== index))}
           onRowChange={(row) => {
-            report(items.map((it, i) => (i === index ? { ...it, row } : it)));
+            report(currentItems().map((it, i) => (i === index ? { ...it, row } : it)));
           }}
           onPendingChange={(pending) => {
-            report(items.map((it, i) => (i === index ? { ...it, pending } : it)));
+            report(currentItems().map((it, i) => (i === index ? { ...it, pending } : it)));
           }}
           onSpeedChange={(speed) => {
             report(items.map((it, i) => (i === index ? { ...it, row: { ...it.row, speed } } : it)));

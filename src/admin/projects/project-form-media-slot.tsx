@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import type { ProjectMediaRow, ProjectMediaSlot } from '../../content/schema';
 import { MediaField } from '../media/media-field';
@@ -40,6 +40,9 @@ export function ProjectFormMediaSlot({
   const [boundKey, setBoundKey] = useState('');
   const [row, setRow] = useState<ProjectMediaRow>(() => saved ?? defaultSlotMedia(projectId, slot));
   const [pending, setPending] = useState<MediaFieldPending>({});
+  // MediaField calls onPendingChange then onRowChange in one tick; refs keep both reports current.
+  const latest = useRef({ key: '', row, pending });
+  const current = () => (latest.current.key === key ? latest.current : { key, row, pending });
 
   if (key !== boundKey) {
     setBoundKey(key);
@@ -55,13 +58,15 @@ export function ProjectFormMediaSlot({
   );
 
   const onRowChange = (nextRow: ProjectMediaRow) => {
+    latest.current = { ...current(), row: nextRow };
     setRow(nextRow);
-    report(nextRow, pending);
+    report(nextRow, latest.current.pending);
   };
 
   const onPendingChange = (nextPending: MediaFieldPending) => {
+    latest.current = { ...current(), pending: nextPending };
     setPending(nextPending);
-    report(row, nextPending);
+    report(latest.current.row, nextPending);
   };
 
   return compact ? (

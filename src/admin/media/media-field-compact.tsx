@@ -68,7 +68,14 @@ export function MediaFieldCompact({
   }
 
   return (
-    <div className="media-form">
+    <div
+      className="media-form"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        if (!disabled) onFiles(e.dataTransfer.files);
+      }}
+    >
       {imgSrc ? <img src={imgSrc} alt="" /> : <div className="media-form__stub" aria-hidden />}
       <div>
         <p className="facts">{mediaFacts(row, fileBytes)}</p>

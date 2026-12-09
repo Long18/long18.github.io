@@ -16,6 +16,10 @@ export function kindFromMime(
   return null;
 }
 
+export function isPastedImageUrl(url: string): boolean {
+  return /^https?:\/\/\S+\.(png|jpe?g|webp|avif)(\?\S*)?$/i.test(url.trim());
+}
+
 export function isHostedVideoUrl(url: string): boolean {
   return isAllowedEmbedUrl(url);
 }

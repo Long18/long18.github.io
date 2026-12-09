@@ -7,12 +7,12 @@ import { Field } from '../projects/project-form-field';
 
 import { MediaFieldDropzone } from './media-field-dropzone';
 import { mediaFieldValidation } from './media-field-validation';
-import { mediaKindForInput, kindFromMime } from './media-kind';
+import { kindFromMime } from './media-kind';
+import { rowFromPastedUrl } from './media-pasted-row';
 import { mediaSizeMessage, mediaText } from './media-text';
 import { mediaSizeCheck as sizeCheck, posterSizeCheck as posterCheck } from './media-limits';
 import { readImageDimensions, readVideoDimensions } from './media-read-dimensions';
 import type { MediaFieldPending } from './media-pending-file';
-import { isAllowedEmbedUrl } from './embed-hosts';
 import { MediaFieldCompact } from './media-field-compact';
 import { MediaFieldVideoSection } from './media-field-video-section';
 
@@ -79,24 +79,9 @@ export function MediaField({
     [disabled, embedOnly, onPendingChange, onRowChange, row],
   );
 
-  const onPasteUrl = (url: string) => {
-    if (!isAllowedEmbedUrl(url)) {
-      onRowChange({ ...row, kind: 'embed', path: null, url });
-      return;
-    }
-    const kind = mediaKindForInput({ pastedUrl: url });
-    if (kind !== 'embed') return;
+  const onPasteUrl = async (url: string) => {
     onPendingChange({ cleared: false });
-    onRowChange({
-      ...row,
-      kind: 'embed',
-      path: null,
-      url,
-      poster_path: null,
-      playback: null,
-      width: null,
-      height: null,
-    });
+    onRowChange(await rowFromPastedUrl(row, url));
   };
 
   const sizeMsg = useMemo(() => {

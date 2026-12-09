@@ -53,6 +53,10 @@ Refine admin at `/admin` for every content resource and publish. Spec §1–§2:
 `pnpm verify` runs `scripts/check-pages-workflow.mjs` so the GitHub **Deploy Pages** workflow keeps `repository_dispatch` → `content:snapshot` → `build` aligned with the `publish` Edge Function. Owner smoke: `pnpm m3:local-pipeline`, `pnpm m3:publish-preflight`, then push `main` and `pnpm m3:post-push-check`.
 - Ink theme (`admin-shadcn.css`, `-shell`, `-signin`, `-surfaces`): shadcn `--border`/`--input` map to ink, `--radius` to the card radius; cards, dialogs, menus (`data-slot` on the shadcn content parts) and buttons carry `--shadow-hard` (buttons press to `--shadow-hard-pressed`), inputs get 2px ink borders, primary buttons keep the ink border, focus is a 3px ink outline with a paper gap. No wobble filter or characters. The `--ui-*` tokens and density switch are unchanged. Type and colour come from the shared tokens (D38): headings use `--font-display` (Fraunces), body and controls `--font-ui`, code `--font-mono`; no admin stylesheet or component names a font or colour of its own (`tests/styles/style-literals.test.ts`). Heading widths changed with the font and are not checked at the admin's own screens (they need a sign-in).
 
+- Media fields: a filled cover, hero, block or gallery field takes a dropped file to replace it; a pasted image link (`isPastedImageUrl`) is stored as the image path, other links become embeds. Uploads store the file's public URL in `path`, like every other media row.
+- Do not report a media field's row and pending file from the render's closure: `MediaField` calls `onPendingChange` then `onRowChange` in one tick, so the second report dropped the file and **Save** uploaded nothing. `ProjectFormMediaSlot`, `BlockFormBlockMedia` and the gallery keep the latest values in a ref.
+- Do not store a bucket key in `project_media.path`: nothing resolves keys to URLs, so the admin thumbnail and the site showed a broken image.
+
 ## Known gaps
 - Hosted migration history has ten entries (from `insights_enhanced_fixed` to `fix_owner_insights_traffic_enhanced_properties`) with no file in `supabase/migrations/`; a fresh local database does not match the hosted one.
 - Funnel default steps `stage_completed`, `project_opened`, `project_try` and `auth_signin_success` are not in the tracking allowlist, so they always count 0.
@@ -64,7 +68,7 @@ Refine admin at `/admin` for every content resource and publish. Spec §1–§2:
 - If `owner_insights_traffic_daily` fails (a project without migration `20261208120000`), Traffic shows a note in place of the daily chart and the places card, and its stat cards have no sparklines.
 - Where visitors are lists at most 50 countries and 10 cities (`private.insights_rank` limits).
 - The embed host allowlist lives only in admin (`embed-hosts.ts`); plain pages trust the stored URL.
-- Abandoned uploads before save are not cleaned from the bucket.
+- Abandoned uploads before save are not cleaned from the bucket. Replacing media whose `path` is a public URL does not delete the old file either: `deleteStorageObjects` gets a URL, not a key, and removes nothing.
 - Production publish still needs hosted `GITHUB_DISPATCH_TOKEN` on the Supabase `publish` function.
 - Section tabs must wire `dragReorder` on short lists (e.g. About Experience drops the Order column) and `pagedReorder` instead of bespoke reorder views where Port uses Reorder mode (Port §3).
 - Admin must not import `src/engine` (enforced by convention; lint boundary can follow).
