@@ -135,15 +135,8 @@ export function usePublishSite(client: SupabaseClient) {
     polling.stopPolling();
     clearStoredState();
     setState({ kind: 'idle' });
-  }, [polling]);
-
-  // After a finished poll, refresh the Recent builds list.
-  useEffect(() => {
-    if (state.kind !== 'done') return;
-    if (state.workflowStatus.recent?.length) {
-      setLoadedRuns(state.workflowStatus.recent);
-    }
-  }, [state]);
+    void fetchWorkflowStatus().then((status) => setLoadedRuns(status?.recent ?? []));
+  }, [polling, fetchWorkflowStatus]);
 
   return {
     publishState: state,

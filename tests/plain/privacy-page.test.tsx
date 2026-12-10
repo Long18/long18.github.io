@@ -27,7 +27,7 @@ describe('/privacy/', () => {
     expect(matchPlainPage('/vi/privacy/', snapshot)).toMatchObject({ routeId: 'privacy', locale: 'vi' });
     const rendered = renderPage(matchPlainPage('/privacy/', snapshot)!, snapshot);
     expect(rendered.robots).toBeUndefined();
-    expect(rendered.title).toBe('Privacy · Long');
+    expect(rendered.title).toBe(`Privacy · ${snapshot.profile.display_name}`);
     expect(sitemapXmlForPages(listPages(snapshot), 'https://site.test', () => '/')).toContain('https://site.test/privacy/');
   });
 
