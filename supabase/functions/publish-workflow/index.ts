@@ -54,6 +54,17 @@ function buildDeps(authHeader: string): PublishDeps {
         { headers: githubHeaders },
       );
     },
+    fetchRun: async (runId: number) => {
+      if (!(await assertOwner())) {
+        return new Response('forbidden', { status: 403 });
+      }
+      if (!githubToken) {
+        return new Response('misconfigured', { status: 500 });
+      }
+      return fetch(`${githubApiBase}/repos/${repository}/actions/runs/${runId}`, {
+        headers: githubHeaders,
+      });
+    },
     fetchJobs: async (runId: number) => {
       if (!(await assertOwner())) {
         return new Response('forbidden', { status: 403 });
@@ -91,6 +102,7 @@ Deno.serve(async (req) => {
       isOwner: async () => false,
       dispatch: async () => new Response(null, { status: 204 }),
       fetchRuns: async () => new Response('unauthorized', { status: 401 }),
+      fetchRun: async () => new Response('unauthorized', { status: 401 }),
       fetchJobs: async () => new Response('unauthorized', { status: 401 }),
       fetchRecentRuns: async () => new Response('unauthorized', { status: 401 }),
       now: () => new Date(),

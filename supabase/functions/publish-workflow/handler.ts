@@ -5,10 +5,14 @@ const ALLOWED_ORIGINS = new Set([
   'http://localhost:5174',
 ]);
 
+/** Allow GitHub's created_at to land a few seconds before our request clock. */
+export const PUBLISH_RUN_SKEW_MS = 15_000;
+
 export type PublishDeps = {
   isOwner: (authHeader: string) => Promise<boolean>;
   dispatch: () => Promise<Response>;
   fetchRuns: () => Promise<Response>;
+  fetchRun: (runId: number) => Promise<Response>;
   fetchJobs: (runId: number) => Promise<Response>;
   /** Latest runs of the Pages workflow, any event. */
   fetchRecentRuns: () => Promise<Response>;
@@ -104,15 +108,34 @@ async function recentRuns(deps: PublishDeps): Promise<GitHubRun[]> {
   return data.workflow_runs.slice(0, RECENT_RUNS);
 }
 
-async function findLatestPublishRun(deps: PublishDeps): Promise<GitHubRun | null> {
+/** Pick the publish run for this status poll: a known id, else the newest dispatch after `after`. */
+export function pickPublishRun(
+  runs: GitHubRun[],
+  opts: { after?: string | null; runId?: number | null } = {},
+): GitHubRun | null {
+  if (opts.runId) {
+    return runs.find((run) => run.id === opts.runId) ?? null;
+  }
+  const publishRuns = runs.filter((run) => run.event === 'repository_dispatch');
+  if (!opts.after) return publishRuns[0] ?? null;
+  const min = Date.parse(opts.after) - PUBLISH_RUN_SKEW_MS;
+  if (Number.isNaN(min)) return publishRuns[0] ?? null;
+  return publishRuns.find((run) => Date.parse(run.created_at) >= min) ?? null;
+}
+
+async function findPublishRun(
+  deps: PublishDeps,
+  opts: { after?: string | null; runId?: number | null },
+): Promise<GitHubRun | null> {
+  if (opts.runId) {
+    const res = await deps.fetchRun(opts.runId);
+    if (!res.ok) return null;
+    return (await res.json()) as GitHubRun;
+  }
   const runsRes = await deps.fetchRuns();
   if (!runsRes.ok) return null;
-
   const runsData: GitHubRunsResponse = await runsRes.json();
-  const publishRuns = runsData.workflow_runs.filter(
-    (run) => run.event === 'repository_dispatch'
-  );
-  return publishRuns.length > 0 ? publishRuns[0] : null;
+  return pickPublishRun(runsData.workflow_runs, opts);
 }
 
 export async function handlePublish(
@@ -166,7 +189,17 @@ export async function handlePublishStatus(
   }
 
   try {
-    const [run, recent] = await Promise.all([findLatestPublishRun(deps), recentRuns(deps)]);
+    const url = new URL(req.url);
+    const after = url.searchParams.get('after');
+    const runIdRaw = url.searchParams.get('run_id');
+    const runId = runIdRaw ? Number(runIdRaw) : null;
+    const [run, recent] = await Promise.all([
+      findPublishRun(deps, {
+        after,
+        runId: runId && Number.isFinite(runId) ? runId : null,
+      }),
+      recentRuns(deps),
+    ]);
     const polledAt = deps.now().toISOString();
 
     if (!run) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -37,36 +37,51 @@ export function usePublishSite(client: SupabaseClient) {
       case 'pending':
         return { kind: 'pending', requestedAt: stored.requestedAt };
       case 'polling':
-        return { kind: 'polling', requestedAt: stored.requestedAt, workflowStatus: { run: null, jobs: [], polledAt: '' } };
+        return {
+          kind: 'polling',
+          requestedAt: stored.requestedAt,
+          workflowStatus: { run: null, jobs: [], polledAt: '' },
+        };
       case 'done':
-        return { kind: 'done', requestedAt: stored.requestedAt, workflowStatus: { run: null, jobs: [], polledAt: '' } };
+        return {
+          kind: 'done',
+          requestedAt: stored.requestedAt,
+          workflowStatus: { run: null, jobs: [], polledAt: '' },
+        };
       case 'error':
         return { kind: 'error', message: stored.message };
     }
   });
 
-  const inFlight = useRef(false);
+  const [inFlight, setInFlight] = useState(false);
 
-  const fetchWorkflowStatus = useCallback(async (): Promise<WorkflowStatus | null> => {
-    try {
-      const session = await client.auth.getSession();
-      const accessToken = session.data.session?.access_token;
-      if (!accessToken) return null;
+  const fetchWorkflowStatus = useCallback(
+    async (opts?: { after?: string; runId?: number }): Promise<WorkflowStatus | null> => {
+      try {
+        const session = await client.auth.getSession();
+        const accessToken = session.data.session?.access_token;
+        if (!accessToken) return null;
 
-      const res = await fetch(`${FUNCTIONS_URL}/publish-workflow/status`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!res.ok) return null;
-      return (await res.json()) as WorkflowStatus;
-    } catch {
-      return null;
-    }
-  }, [client]);
+        const url = new URL(`${FUNCTIONS_URL}/publish-workflow/status`);
+        if (opts?.runId) url.searchParams.set('run_id', String(opts.runId));
+        else if (opts?.after) url.searchParams.set('after', opts.after);
+
+        const res = await fetch(url.toString(), {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+            'Content-Type': 'application/json',
+          },
+        });
+        if (!res.ok) return null;
+        return (await res.json()) as WorkflowStatus;
+      } catch {
+        return null;
+      }
+    },
+    [client],
+  );
 
   const [loadedRuns, setLoadedRuns] = useState<GitHubRun[] | null>(null);
   useEffect(() => {
@@ -78,24 +93,20 @@ export function usePublishSite(client: SupabaseClient) {
       live = false;
     };
   }, [fetchWorkflowStatus]);
-  // While a publish is tracked, its polls carry fresher runs than the first load.
-  const polled = state.kind === 'polling' || state.kind === 'done' ? state.workflowStatus.recent : undefined;
-  const recentRuns = polled?.length ? polled : loadedRuns;
 
-  const stopPolling = useCallback(() => {
-    // Implemented in usePolling
-  }, []);
+  const polled =
+    state.kind === 'polling' || state.kind === 'done' ? state.workflowStatus.recent : undefined;
+  const recentRuns = polled?.length ? polled : loadedRuns;
 
   const polling = usePolling({
     fetchWorkflowStatus,
-    stopPolling,
     setState,
   });
 
   const publish = useCallback(async () => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    polling.stopPolling(); // Stop any existing polling
+    if (inFlight) return;
+    setInFlight(true);
+    polling.stopPolling();
 
     const requestedAt = new Date().toISOString();
     setState({ kind: 'pending', requestedAt });
@@ -110,23 +121,29 @@ export function usePublishSite(client: SupabaseClient) {
 
     if (next.kind === 'done') {
       writeLastBuildRequest(next.requestedAt);
-      // Start polling for workflow status
+      // Poll only for a run created for this request — never the previous completed one.
       polling.startPolling(next.requestedAt);
     } else if (next.kind === 'error') {
       setState(next);
       writeStoredState(next);
     }
-    // If next.kind === 'pending', we're already in pending state with requestedAt
 
-    inFlight.current = false;
-  }, [client, polling]);
+    setInFlight(false);
+  }, [client, inFlight, polling]);
 
-  // Helper to reset to idle (e.g., after user acknowledges error)
   const reset = useCallback(() => {
     polling.stopPolling();
     clearStoredState();
     setState({ kind: 'idle' });
   }, [polling]);
+
+  // After a finished poll, refresh the Recent builds list.
+  useEffect(() => {
+    if (state.kind !== 'done') return;
+    if (state.workflowStatus.recent?.length) {
+      setLoadedRuns(state.workflowStatus.recent);
+    }
+  }, [state]);
 
   return {
     publishState: state,

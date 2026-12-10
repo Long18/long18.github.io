@@ -48,10 +48,14 @@ export function PublishStatusView({
   const isDone = state.kind === 'done';
 
   let overallStatus: 'idle' | 'running' | 'success' | 'failure' | 'warning' = 'idle';
-  let overallText: string = t.publishPending;
+  let overallText: string =
+    state.kind === 'pending' ? t.publishPending : isPolling ? t.publishQueued : t.publishPending;
 
   if (run) {
-    if (run.status === 'in_progress') {
+    if (run.status === 'queued') {
+      overallStatus = 'running';
+      overallText = t.publishQueued;
+    } else if (run.status === 'in_progress') {
       overallStatus = 'running';
       overallText = t.publishRunning;
     } else if (run.conclusion === 'success') {
@@ -70,6 +74,9 @@ export function PublishStatusView({
   } else if (isPolling) {
     overallStatus = 'running';
     overallText = t.publishQueued;
+  } else if (isDone) {
+    overallStatus = 'running';
+    overallText = t.polling;
   }
 
   return (

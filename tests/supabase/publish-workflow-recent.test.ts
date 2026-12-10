@@ -14,6 +14,7 @@ function deps(recent: Response): Deps {
     isOwner: async () => true,
     dispatch: async () => ok({}),
     fetchRuns: async () => ok({ workflow_runs: [] }),
+    fetchRun: async () => new Response('missing', { status: 404 }),
     fetchJobs: async () => ok({ jobs: [] }),
     fetchRecentRuns: async () => recent,
     now: () => new Date('2026-12-09T00:00:00Z'),
