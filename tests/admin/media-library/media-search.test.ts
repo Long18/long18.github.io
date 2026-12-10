@@ -44,6 +44,7 @@ describe('media search', () => {
     expect(withFilters(new URLSearchParams('folder=x&q=old'), { ...NO_FILTERS, tag: 'Trailer' }).toString()).toBe(
       'folder=x&tag=Trailer',
     );
+    expect(withFilters(new URLSearchParams('place=trash'), { ...NO_FILTERS, q: 'logo' }).toString()).toBe('q=logo');
   });
 
   it('finds folders and files by name everywhere, and files by tag text', () => {

@@ -30,9 +30,10 @@ export function filtersFrom(params: URLSearchParams): MediaFilters {
   };
 }
 
-/** The URL params for `filters`, leaving out defaults; other params are kept. */
+/** The URL params for `filters`, leaving out defaults; the folder is kept, a place (Trash, Activity…) is left. */
 export function withFilters(params: URLSearchParams, filters: MediaFilters): URLSearchParams {
   const next = new URLSearchParams(params);
+  next.delete('place');
   for (const k of KEYS) {
     if (filters[k] && filters[k] !== NO_FILTERS[k]) next.set(k, filters[k]);
     else next.delete(k);

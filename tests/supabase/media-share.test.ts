@@ -34,6 +34,13 @@ describe('media-share handler', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('prefers the edge IP over a forwarded header the client can write', async () => {
+    const { handleShare } = await loadHandler();
+    const d = deps();
+    await handleShare(post({ token: TOKEN }, { 'x-forwarded-for': '6.6.6.6', 'cf-connecting-ip': '1.2.3.4' }), d);
+    expect(d.open).toHaveBeenCalledWith(TOKEN, null, 'hash:1.2.3.4');
+  });
+
   it('maps each answer to its HTTP status', async () => {
     const { handleShare } = await loadHandler();
     const cases: [string, number][] = [

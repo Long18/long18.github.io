@@ -33,21 +33,32 @@ export const activityPage = (client: SupabaseClient, f: ActivityFilters, from: n
 export const allActivity = (client: SupabaseClient, f: ActivityFilters) =>
   fetchAllRows<ActivityRow>((a, b) => query(client, f).range(a, b).returns<ActivityRow[]>());
 
+const nameOf = (id: string, index: MediaIndex) =>
+  index.folders.get(id)?.name ?? [...index.childAssets.values()].flat().find((a) => a.id === id)?.name;
+
 /** The item's name as the log recorded it, else as the library knows it now. */
 export function activityItem(row: ActivityRow, index: MediaIndex): string {
   const m = row.metadata;
   const named = m.name ?? m.name_after ?? (row.action === 'rename' ? m.after : undefined);
   if (typeof named === 'string') return named;
   if (!row.target_id) return row.target_type;
-  const asset = [...index.childAssets.values()].flat().find((a) => a.id === row.target_id);
-  return index.folders.get(row.target_id)?.name ?? asset?.name ?? row.target_id;
+  return nameOf(row.target_id, index) ?? row.target_id;
 }
 
-/** Everything in metadata except the name, as `key: value` pairs. */
-export const activityDetail = (row: ActivityRow) =>
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Metadata except the name, as `key: value`; ids read as names where the library knows them, lists as counts. */
+export const activityDetail = (row: ActivityRow, index: MediaIndex) =>
   Object.entries(row.metadata)
-    .filter(([k]) => k !== 'name' && k !== 'name_after')
-    .map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`)
+    .filter(([k, v]) => k !== 'name' && k !== 'name_after' && !(Array.isArray(v) && v.length === 0))
+    .map(([k, v]) => {
+      const text = Array.isArray(v)
+        ? String(v.length)
+        : typeof v === 'string'
+          ? (UUID.test(v) ? (nameOf(v, index) ?? v) : v)
+          : JSON.stringify(v);
+      return `${k}: ${text}`;
+    })
     .join(', ');
 
 // A cell a spreadsheet would run as a formula (=, +, -, @) is quoted as text.
@@ -59,7 +70,7 @@ const cell = (value: string) => {
 export function activityCsv(rows: ActivityRow[], index: MediaIndex): string {
   const head = ['when', 'action', 'type', 'item', 'item_id', 'detail', 'ip', 'user_agent'];
   const lines = rows.map((r) =>
-    [r.created_at, r.action, r.target_type, activityItem(r, index), r.target_id ?? '', activityDetail(r), r.ip ?? '', r.user_agent ?? '']
+    [r.created_at, r.action, r.target_type, activityItem(r, index), r.target_id ?? '', activityDetail(r, index), r.ip ?? '', r.user_agent ?? '']
       .map(cell)
       .join(','),
   );

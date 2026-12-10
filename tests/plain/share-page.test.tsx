@@ -74,9 +74,12 @@ describe('SharePage', () => {
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow');
   });
 
-  it('ends at a plain message for an expired link', async () => {
+  it('ends at a plain message for an expired link, with the loading backdrop hidden', async () => {
+    const backdrop = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fp-backdrop' }));
     vi.stubGlobal('fetch', vi.fn(() => reply({ status: 'expired' })));
     renderPage();
+    expect(backdrop.hidden).toBe(true);
+    backdrop.remove();
     await waitFor(() => expect(screen.getByText('This link has expired.')).toBeInTheDocument());
     expect(screen.queryByLabelText('Password')).toBeNull();
   });

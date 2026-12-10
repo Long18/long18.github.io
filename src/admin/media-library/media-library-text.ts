@@ -178,6 +178,7 @@ export const mediaLibraryText = {
     not_found: 'That item no longer exists.',
     not_duplicate: 'These files are not the same bytes any more. Reload and try again.',
     in_repo: 'A page in the repository loads one of these files, so its references cannot be rewritten.',
+    in_use: 'The file with that name is used on the site, so it was not replaced. Choose Keep both, or trash the used file first.',
     bad_version: 'That version cannot be restored. Reload and try again.',
     bad_password: 'A password needs 4 to 200 characters.',
     bad_expiry: 'The expiry date has to be in the future.',

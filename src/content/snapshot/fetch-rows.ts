@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import type { RawContentRows } from './build-snapshot';
-import { dropTrashedMedia } from './drop-trashed-media';
+import { dropTrashedMedia, readTrashedKeys } from './drop-trashed-media';
 import { stageSiteText } from './fixture-stage-text';
 import { versionSiteText } from './fixture-version-text';
 
@@ -67,9 +67,6 @@ export async function fetchRows(
   }
 
   // Media Library trash (D75). PGRST202: the function's migration is not applied to this project yet.
-  const trashed = await supabase.rpc('media_trashed_keys');
-  if (trashed.error && trashed.error.code !== 'PGRST202') {
-    throw new Error(`Failed to fetch media_trashed_keys: ${trashed.error.message}`);
-  }
-  return dropTrashedMedia(rows, new Set((trashed.data as string[] | null) ?? []));
+  const trashed = await readTrashedKeys((from, to) => supabase.rpc('media_trashed_keys').range(from, to));
+  return dropTrashedMedia(rows, trashed);
 }

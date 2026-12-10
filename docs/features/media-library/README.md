@@ -112,7 +112,7 @@ Uploads left pending for a day are purged.
 - A token is 24 URL-safe characters from 18 random bytes. The owner reads links through column grants that leave out `password_hash` (`has_password` says whether there is one).
 - The page `/s/<token>` (`SharePage`, lazy, in `src/app/app-routes.tsx`, served by the 404 fallback) calls `media-share` with `fetch` only, so no Supabase client enters the public bundle. It asks for the password when needed, shows images and videos (a folder link lists its live files, sub-folders included, with their path), offers Download (`?download=` on the public URL) when allowed, and sets `noindex`. Copy is in `src/i18n/share-messages.ts`, English and Vietnamese.
 - `media-share` (`verify_jwt = false`, CORS for the site origins) checks the token shape, hashes the first forwarded IP with `TRACKING_IP_HASH_SALT`, and calls `media_share_open`, which only `service_role` may run. The database answers with a status instead of raising, so failures are kept: a wrong password or an unknown token counts as a failure, and five in 15 minutes lock that IP hash out (`rate_limited`), even with the right password. Only a successful open counts as a view.
-- Do not treat a password as protecting the file: the bucket is public, so anyone who has a file's raw URL can open it. The password and the download switch guard the link's page only, and the dialog says so.
+- Do not treat a password as protecting the file: the bucket is public, so anyone who has a file's raw URL can open it. On the local stack (migration `20261122144443_content.sql`, policy `media_public_read`) anyone with the anon key can also list every key in the bucket; hosted has no such policy. Dropping it is the owner's call (RLS). The password and the download switch guard the link's page only, and the dialog says so.
 
 ### Search, marks and tools
 
@@ -127,6 +127,19 @@ Uploads left pending for a day are purged.
 - Command menu (`MediaCommandMenu`): Cmd/Ctrl+K anywhere on the page opens a list of places, the actions "New folder here" and "Search the library for …", and folders and files whose name matches; Enter runs, arrows move.
 - Activity (`?place=activity`, `MediaActivityView`): `media_audit_log` newest first, 100 a page, filtered by action and date. Export CSV writes every matching row, with IP and user agent; a cell that starts with `=`, `+`, `-` or `@` is written as text.
 - Notices (`MediaNoticesView`), worked out on load: share links that expire within 3 days, Trash items purged within 3 days, and storage at 80% of the quota or more, each with a button to the place.
+
+### QA (phase 11)
+
+- Seen in the browser at 1440 and 500 px on the local stack, signed in with "Sign in on this machine" from the `vite-local-owner` run in `.claude/launch.json`. The `functions` run there serves the Edge Functions locally, so `/s/<token>` opened a real link (wrong password refused, right one shows the file and Download).
+- A code review and a security review read phases 0 to 10. Fixed from them, with a test each that fails without the fix (migration `20261210110000_media_library_review_fixes.sql`, D81):
+  - Copy with Replace into the item's own folder trashed the item; it now keeps both.
+  - Replace in Move or Copy trashed a used file, which the next Publish would drop; it now refuses with `in_use`.
+  - Restore returned the count of its last item only.
+  - `media-share` read the first `x-forwarded-for` value, which a client can write, so it could dodge the rate limit; it reads `cf-connecting-ip` first, opens one attempt per IP hash at a time (advisory lock) and hashes passwords at bcrypt cost 10.
+  - The snapshot read at most 1000 trashed keys (PostgREST `max_rows`); `readTrashedKeys` pages.
+  - A folder named `.` or `..` became a path that climbs out of a zip, and a file in a chosen folder could go in twice.
+  - Space on a row's checkbox opened the preview instead of ticking it; a search from Trash or Activity stayed on that place; a failed or cancelled paste lost the cut; New folder and Upload in search, Starred or Recent went to a hidden folder.
+- Fixed from the browser pass: the search controls took the full width each; a star changed the file's Modified date (the `updated_at` trigger now skips a change to `starred_at` alone); the rail marked a folder current during a search; Activity showed no time and raw ids; `/s/<token>` stayed under the first-paint backdrop; `media-share` refused the 5174 dev origin.
 
 ## 5. Backfill
 
@@ -168,7 +181,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 8 | Storage health: Unused, Broken, Duplicates, Merge, quota | Built locally |
 | 9 | Versions, share links and `/s/:token` | Built locally |
 | 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Built locally |
-| 11 | QA against the acceptance list | Not started |
+| 11 | QA against the acceptance list | Done locally |
 
 Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects`, `pg_cron` and `pg_net`, and the packages `tus-js-client` and `fflate`. Still the owner's to run: each migration on hosted, the backfill with `--apply` on hosted, and the purge secrets (§7).
 
@@ -178,23 +191,22 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - Local `service_role` has no SELECT on the content tables (hosted has), so a local backfill needs a local grant first.
 - The backfill leaves `width` and `height` empty; images get them when the explorer or an upload reads them.
 - The purge function has unit tests only; it has not run on the local edge runtime or on hosted.
-- The rail has no Starred, Recent or Shared entry yet: they come with their phases.
 - Closing the tab mid-upload leaves a pending row that keeps its name until the daily purge (rows pending over a day). There is no folder picker button; folders upload by drop only.
-- Undo of a move that used Keep both leaves the new " (n)" name; Undo of Replace does not bring back the item Replace sent to the Trash (restore it from the Trash).
+- Undo of a move that used Keep both leaves the new " (n)" name; Undo of Replace does not bring back the item Replace sent to the Trash (restore it from the Trash). Replace in Move or Copy refuses (`in_use`) when the item it would trash, or a file in that folder, is used on the site; choose Keep both.
 - Paste with ⌘V needs focus on an item; in an empty folder use the Paste button.
 - The purge function did not run on this machine, so Delete forever was seen to mark rows only; object removal is covered by the function's unit tests.
 - Videos, PDFs and GLB files get no thumbnail. The duplicate check only finds files that have a checksum: uploads have one, backfilled files only after `--checksums`.
 - The explorer reads the whole library at once; past a few thousand files it needs per-folder reads (`useMediaLibrary`).
 - Checked in the browser on the local stack only (local images and 13 MB generated files); not against hosted data or hosted Storage's resumable endpoint.
-- Phases 7 to 10 have unit and pgTAP tests and pass `pnpm verify`, but have not been seen in the browser: local sign-in failed because `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` does not match the running local stack.
-- The picker has no Starred tab and no tag filter: stars and tags come in phase 10. The project Media panel shows saved usage only; it updates after Save.
+- The picker has no Starred tab and no tag filter. The project Media panel shows saved usage only; it updates after Save.
 - The Explore map model upload (`explore-map-model-panel.tsx`) still writes and deletes bucket keys directly, outside the library.
 - A dropped file uploads on Save one file at a time, with no progress bar in the field.
 - The Health report reads every file on load (the library's one read); Broken and the bucket size are one call each. The Storage split counts live library files only; versions and thumbnails are in the "outside the library" line.
 - Merge cannot rewrite references held by repository pages (`public/Games/*`); those files are refused.
-- The thumbnail is one file per asset (`thumb.webp`), overwritten by Replace, so after restoring an older version the thumbnail still shows the newest upload until it is replaced again.
-- `media-share` has unit tests only: no edge runtime runs on this machine, so the page has not opened a real link. Deploying it is the owner's, with the migration.
+- The thumbnail is one file per asset (`thumb.webp`), overwritten by Replace before the new version is final: after restoring an older version it still shows the newest upload, a Replace that fails at the last step leaves the new thumbnail, and replacing an image with a video keeps the image's thumbnail. Per-version thumbnails would fix all three.
 - The rail's Shared entry shows no count, and a link to a file that went to the Trash stays listed (as "In the Trash or deleted") until revoked; its page answers "not found".
 - Search runs over the rows already loaded, not a database function as the plan said; it is fine at today's few hundred files and should move to SQL past a few thousand (`searchRows`).
 - The zip is held in memory until saved; past the 500 MB warning a streamed save would be needed.
 - The storage notice counts current files and the Trash, not older versions, so it can read lower than Health.
+- Pausing an upload gives up its place in the queue (three at a time), so resuming can run four or more together.
+- The snapshot check compared storage URLs on the local stack (one reference) only; hosted has none of the media functions yet, and without them the snapshot rows pass through unchanged (tested).

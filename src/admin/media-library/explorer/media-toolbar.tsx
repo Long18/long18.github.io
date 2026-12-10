@@ -6,6 +6,8 @@ import type { PickedFile } from '../upload/upload-entries';
 import type { MediaView } from './use-media-view';
 
 type MediaToolbarProps = {
+  /** Off for search results, Starred and Recent: nothing to make, paste or upload into. */
+  inFolder: boolean;
   view: MediaView;
   onView: (view: MediaView) => void;
   /** Items waiting on the clipboard that can be pasted here; 0 hides Paste. */
@@ -27,15 +29,19 @@ export function MediaToolbar(props: MediaToolbarProps) {
           <LayoutGrid size={14} aria-hidden />
         </button>
       </div>
-      {props.pasteCount ? (
+      {props.inFolder && props.pasteCount ? (
         <button type="button" className="btn btn--sm" onClick={props.onPaste}>
           <Clipboard size={14} aria-hidden /> {t.actions.pasteHere(props.pasteCount)}
         </button>
       ) : null}
-      <button type="button" className="btn btn--sm" onClick={props.onNewFolder}>
-        <FolderPlus size={14} aria-hidden /> {t.newFolder}
-      </button>
-      <UploadButton onFiles={props.onUpload} />
+      {props.inFolder ? (
+        <>
+          <button type="button" className="btn btn--sm" onClick={props.onNewFolder}>
+            <FolderPlus size={14} aria-hidden /> {t.newFolder}
+          </button>
+          <UploadButton onFiles={props.onUpload} />
+        </>
+      ) : null}
     </div>
   );
 }

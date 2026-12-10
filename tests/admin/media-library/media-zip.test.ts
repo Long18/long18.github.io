@@ -33,6 +33,15 @@ describe('zip download', () => {
     expect(twice.map((e) => e.path)).toEqual(['a.png', 'a (2).png']);
   });
 
+  it('puts a file once when it is chosen and also sits in a chosen folder', () => {
+    expect(zipEntries(index, { folderIds: ['Shots'], assetIds: ['b'] }).map((e) => e.path)).toEqual(['Shots/a.png', 'Shots/Day 2/b.png']);
+  });
+
+  it('never writes a path that climbs out of the zip', () => {
+    const dots = buildMediaIndex([folder('..', null)], [asset('e', '..', 'e.png')], []);
+    expect(zipEntries(dots, { folderIds: ['..'], assetIds: [] }).map((e) => e.path)).toEqual(['_/e.png']);
+  });
+
   it('streams each file into a zip that opens with the same bytes', async () => {
     const fetchFile = vi.fn(async (key: string) => new Response(`body of ${key}`));
     const progress = vi.fn();

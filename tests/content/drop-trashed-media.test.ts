@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dropTrashedMedia, mediaKey } from '../../src/content/snapshot/drop-trashed-media';
+import { dropTrashedMedia, mediaKey, readTrashedKeys } from '../../src/content/snapshot/drop-trashed-media';
 import type { RawContentRows } from '../../src/content/snapshot/snapshot-types';
 
 const URL = 'https://x.supabase.co/storage/v1/object/public/media/';
@@ -45,5 +45,16 @@ describe('dropTrashedMedia', () => {
   it('changes nothing when the trash is empty', () => {
     const input = rows({ project_media: [{ id: 'a', path: `${URL}x.png` }] });
     expect(dropTrashedMedia(input, new Set())).toBe(input);
+  });
+});
+
+describe('readTrashedKeys', () => {
+  it('reads past the 1000-row cut, and reads nothing before the function is deployed', async () => {
+    const all = Array.from({ length: 1500 }, (_, i) => `k/${i}`);
+    const keys = await readTrashedKeys(async (from, to) => ({ data: all.slice(from, to + 1), error: null }));
+    expect(keys.size).toBe(1500);
+    const missing = await readTrashedKeys(async () => ({ data: null, error: { code: 'PGRST202', message: 'no fn' } }));
+    expect(missing.size).toBe(0);
+    await expect(readTrashedKeys(async () => ({ data: null, error: { message: 'down' } }))).rejects.toThrow('down');
   });
 });

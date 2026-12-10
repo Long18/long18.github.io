@@ -81,7 +81,7 @@ export function MediaCommandMenu(props: MediaCommandMenuProps) {
           <input
             className="input"
             role="combobox"
-            aria-expanded
+            aria-expanded={commands.length > 0}
             aria-controls="mlib-command-list"
             aria-activedescendant={commands[at] ? `mlib-cmd-${commands[at].id}` : undefined}
             aria-label={t.label}
@@ -101,8 +101,8 @@ export function MediaCommandMenu(props: MediaCommandMenuProps) {
               }
             }}
           />
+          {commands.length === 0 ? <p className="muted">{t.empty}</p> : null}
           <ul id="mlib-command-list" role="listbox" aria-label={t.label} className="mlib-command__list">
-            {commands.length === 0 ? <li className="muted">{t.empty}</li> : null}
             {commands.map((c, i) => (
               <li
                 key={`${c.group}-${c.id}`}

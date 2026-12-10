@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 
 import { showToast } from '../../kit/toast-store';
-import { formatDate } from '../explorer/media-format';
+import { formatDateTime } from '../explorer/media-format';
 import type { MediaIndex } from '../explorer/media-index';
 import { ACTIVITY_PAGE, activityCsv, activityDetail, activityItem, activityPage, allActivity, type ActivityFilters, type ActivityRow } from './media-activity';
 import { toolsText } from './tools-text';
@@ -90,10 +90,10 @@ export function MediaActivityView({ client, index }: { client: SupabaseClient; i
             <tbody>
               {current.rows.map((r) => (
                 <tr key={r.id}>
-                  <td>{formatDate(r.created_at)}</td>
+                  <td>{formatDateTime(r.created_at)}</td>
                   <td>{r.action.replaceAll('_', ' ')}</td>
                   <td className="mlib-col-name">{activityItem(r, index)}</td>
-                  <td className="muted mlib-activity__detail">{activityDetail(r)}</td>
+                  <td className="muted mlib-activity__detail">{activityDetail(r, index)}</td>
                 </tr>
               ))}
             </tbody>

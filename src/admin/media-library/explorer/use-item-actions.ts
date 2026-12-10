@@ -60,7 +60,9 @@ export function useItemActions(
     ...x.view.actions,
     onCut: (row) => actions.cut(sel(row), x.folderId),
     onCopy: (row) => actions.copyToClipboard(sel(row), x.folderId),
-    onPasteInto: (row) => actions.paste(row.id),
+    onPasteInto: (row) => {
+      if (clip && canDropInto(index, clip.selection.folderIds, row.id, clip.sourceId, clip.mode === 'copy')) actions.paste(row.id);
+    },
     onMoveTo: (row) => actions.pick('move', sel(row), x.folderId),
     onCopyTo: (row) => actions.pick('copy', sel(row), x.folderId),
     onTrash: (row) => void actions.trash(sel(row)),
@@ -72,6 +74,8 @@ export function useItemActions(
   };
 
   const onKey = (row: MediaRow, e: KeyboardEvent) => {
+    // Space on the checkbox or Enter on "Used in" belong to that control, not to the row.
+    if (e.target !== e.currentTarget) return;
     const action = explorerKeyAction(e);
     const byKey = {
       cut: itemActions.onCut,

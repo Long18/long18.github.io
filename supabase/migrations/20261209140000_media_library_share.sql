@@ -171,7 +171,7 @@ BEGIN
     v_token,
     CASE WHEN p_type = 'asset' THEN p_id END,
     CASE WHEN p_type = 'folder' THEN p_id END,
-    CASE WHEN p_password IS NOT NULL THEN extensions.crypt(p_password, extensions.gen_salt('bf')) END,
+    CASE WHEN p_password IS NOT NULL THEN extensions.crypt(p_password, extensions.gen_salt('bf', 10)) END,
     coalesce(p_allow_download, true),
     p_expires_at
   )
@@ -211,6 +211,8 @@ DECLARE
   v_name text;
   v_files jsonb;
 BEGIN
+  -- One open per IP hash at a time, so a burst cannot all read the count before any failure is written.
+  PERFORM pg_advisory_xact_lock(hashtext('media_share_open:' || p_ip_hash));
   DELETE FROM public.media_share_attempts WHERE at < now() - interval '1 day';
   IF (SELECT count(*) FROM public.media_share_attempts
       WHERE ip_hash = p_ip_hash AND at > now() - interval '15 minutes') >= 5 THEN

@@ -14,6 +14,8 @@ type MediaRailProps = {
   index: MediaIndex;
   currentId: string | null;
   place: MediaPlace;
+  /** Search results belong to no folder, so none is marked current. */
+  searching: boolean;
   trashCount: number;
   drag: MediaDrag;
   onOpen: (folderId: string | null) => void;
@@ -28,7 +30,7 @@ export function MediaRail(props: MediaRailProps) {
   const assets = [...index.childAssets.values()].flat();
   const starredCount = assets.filter((a) => a.starred_at).length + [...index.folders.values()].filter((f) => f.starred_at).length;
   const top = [...(index.childFolders.get(null) ?? [])].sort((a, b) => a.name.localeCompare(b.name));
-  const here = (id: string | null) => (!place && currentId === id ? 'page' : undefined);
+  const here = (id: string | null) => (!place && !props.searching && currentId === id ? 'page' : undefined);
   const entry = (to: Place, icon: ReactNode, label: string, count?: number, className?: string) => (
     <li className={className}>
       <button type="button" aria-current={place === to ? 'page' : undefined} onClick={() => onOpenPlace(to)}>

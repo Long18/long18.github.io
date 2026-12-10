@@ -56,9 +56,10 @@ export function useMediaActions(client: SupabaseClient, index: MediaIndex, refre
     }
   };
 
-  const move = (selection: MediaSelection, targetId: string | null) =>
+  const move = (selection: MediaSelection, targetId: string | null, onMoved?: () => void) =>
     withConflict(async (mode) => {
       const result = await moveItems(client, selection, targetId, mode);
+      onMoved?.();
       refresh();
       if (!result.moved.length) return showToast({ message: t.nothingMoved });
       showToast({
@@ -114,8 +115,8 @@ export function useMediaActions(client: SupabaseClient, index: MediaIndex, refre
     const clip = useMediaClipboard.getState().clip;
     if (!clip) return;
     if (clip.mode === 'cut') {
-      setMediaClip(null);
-      void move(clip.selection, targetId);
+      // The cut stays on the clipboard until the move works, so a cancelled clash or an error loses nothing.
+      void move(clip.selection, targetId, () => setMediaClip(null));
     } else {
       void copy(clip.selection, targetId);
     }

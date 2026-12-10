@@ -5,6 +5,22 @@
 ALTER TABLE public.media_assets ADD COLUMN starred_at timestamptz;
 ALTER TABLE public.media_folders ADD COLUMN starred_at timestamptz;
 
+-- A star is not a change to the item: leave updated_at (Modified, Recent) alone when only starred_at moves.
+CREATE OR REPLACE FUNCTION public.set_media_row_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  IF to_jsonb(NEW) - 'starred_at' - 'updated_at' = to_jsonb(OLD) - 'starred_at' - 'updated_at' THEN
+    NEW.updated_at = OLD.updated_at;
+  ELSE
+    NEW.updated_at = now();
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
 CREATE TABLE public.media_tags (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,

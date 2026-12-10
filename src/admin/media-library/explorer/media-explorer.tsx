@@ -54,6 +54,7 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
   const setPage = (n: number) => setPaging({ key: listKey, page: n });
   const [pageSize, setPageSize] = useState(50);
   const upload = (picked: PickedFile[]) => enqueueUploads(client, picked, x.folderId);
+  const inFolder = x.listing === 'folder'; // search, Starred and Recent have no folder to make or drop into
   const drop = useUploadDrop(upload);
   useEffect(() => onUploadsDone(refresh), [refresh]);
   const drag = useMediaDrag(index, x.folderId, (selection, targetId, copy) =>
@@ -79,14 +80,13 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
   const emptyText = x.listing === 'search' ? toolsText.search.none : x.listing === 'starred' ? toolsText.emptyStarred : toolsText.emptyRecent;
 
   const list = (
-    <section className="card mlib-main" aria-labelledby="mlib-path" data-drop={drop.over ? '' : undefined} {...drop.handlers}>
+    <section className="card mlib-main" aria-labelledby="mlib-path" data-drop={drop.over ? '' : undefined} {...(inFolder ? drop.handlers : {})}>
       <MediaSearchBar filters={x.filters} tagNames={index.tagNames} resultCount={x.rows.length} onChange={x.setFilters} />
       <div className="card__head mlib-head">
-        <h2 id="mlib-path" className={x.listing === 'folder' ? 'sr-only' : undefined}>
-          {heading}
-        </h2>
-        {x.listing === 'folder' ? <MediaBreadcrumb path={x.path} onOpen={(id) => x.openFolder(id, x.folderId)} drag={drag} /> : null}
+        <h2 id="mlib-path" className={inFolder ? 'sr-only' : undefined}>{heading}</h2>
+        {inFolder ? <MediaBreadcrumb path={x.path} onOpen={(id) => x.openFolder(id, x.folderId)} drag={drag} /> : null}
         <MediaToolbar
+          inFolder={inFolder}
           view={view}
           onView={setView}
           pasteCount={it.canPasteHere && it.clip ? selectionSize(it.clip.selection) : 0}
@@ -96,11 +96,7 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
         />
       </div>
       {x.selectedIds.size > 1 ? <MediaBulkBar {...it.bulk} /> : null}
-      {dl.progress ? (
-        <p className="note" role="status">
-          {dl.progress}
-        </p>
-      ) : null}
+      {dl.progress ? <p className="note" role="status">{dl.progress}</p> : null}
       {x.actionError ? (
         <p className="note note--bad" role="alert">
           {x.actionError}
@@ -113,7 +109,7 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
       ) : null}
       <div className="card__body mlib-list" ref={listRef}>
         {x.rows.length === 0 ? (
-          x.listing === 'folder' ? <MediaEmpty onNewFolder={() => void x.onNewFolder()} onUpload={upload} /> : <p className="muted">{emptyText}</p>
+          inFolder ? <MediaEmpty onNewFolder={() => void x.onNewFolder()} onUpload={upload} /> : <p className="muted">{emptyText}</p>
         ) : view === 'grid' ? (
           <MediaGrid {...viewProps} />
         ) : (
@@ -145,6 +141,7 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
           index={index}
           currentId={x.path[0]?.id ?? null}
           place={x.place}
+          searching={x.listing === 'search'}
           trashCount={trash.length}
           drag={drag}
           onOpen={(id) => x.openFolder(id)}

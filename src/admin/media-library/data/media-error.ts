@@ -11,6 +11,7 @@ export type MediaErrorCode =
   | 'not_found'
   | 'not_duplicate'
   | 'in_repo'
+  | 'in_use'
   | 'bad_version'
   | 'bad_password'
   | 'bad_expiry'
@@ -29,6 +30,7 @@ const CODES = new Set<MediaErrorCode>([
   'not_found',
   'not_duplicate',
   'in_repo',
+  'in_use',
   'bad_version',
   'bad_password',
   'bad_expiry',

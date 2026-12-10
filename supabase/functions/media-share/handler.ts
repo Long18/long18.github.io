@@ -2,7 +2,13 @@
 // The database decides everything (media_share_open); this handler validates input, hashes the IP and maps
 // the answer to HTTP. Files come back as bucket keys: the page builds public URLs with its own project URL.
 
-const ALLOWED_ORIGINS = new Set(['https://long18.github.io', 'http://localhost:5173', 'http://127.0.0.1:5173']);
+// The site, plus the local dev servers (5174 is the local-owner run in .claude/launch.json).
+const ALLOWED_ORIGINS = new Set([
+  'https://long18.github.io',
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5173',
+]);
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const MAX_PASSWORD = 200;
 
@@ -55,8 +61,9 @@ export async function handleShare(req: Request, deps: ShareDeps): Promise<Respon
     return json({ status: 'bad_request' }, 400, origin);
   }
 
+  // The edge sets cf-connecting-ip; a client can write the first x-forwarded-for value and dodge the rate limit.
   const ip =
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('cf-connecting-ip') || '0.0.0.0';
+    req.headers.get('cf-connecting-ip')?.trim() || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '0.0.0.0';
   try {
     const answer = await deps.open(token, password, await deps.hashIp(ip));
     const status = HTTP[answer.status] ? answer.status : 'not_found';

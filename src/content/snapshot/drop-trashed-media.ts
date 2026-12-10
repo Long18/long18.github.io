@@ -37,3 +37,19 @@ export function dropTrashedMedia(rows: RawContentRows, trashed: ReadonlySet<stri
     explore_map: clearFields(rows.explore_map, ['model_path'], trashed),
   };
 }
+
+type KeysPage = PromiseLike<{ data: unknown; error: { code?: string; message: string } | null }>;
+const PAGE = 1000; // PostgREST max_rows: a longer answer is cut without an error
+
+/** Every trashed key, read page by page; empty when the function is not deployed yet (PGRST202). */
+export async function readTrashedKeys(page: (from: number, to: number) => KeysPage): Promise<Set<string>> {
+  const keys = new Set<string>();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1);
+    if (error?.code === 'PGRST202') return keys;
+    if (error) throw new Error(`Failed to fetch media_trashed_keys: ${error.message}`);
+    const rows = (data as string[] | null) ?? [];
+    for (const key of rows) keys.add(key);
+    if (rows.length < PAGE) return keys;
+  }
+}

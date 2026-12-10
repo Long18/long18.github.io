@@ -20,21 +20,28 @@ function unique(path: string, taken: Set<string>): string {
   return candidate;
 }
 
+// A folder named "." or ".." would let an unzip tool write outside its target folder.
+const segment = (name: string) => (name === '.' || name === '..' ? '_' : name);
+
 /** The files a selection holds, folders walked to the bottom, each with its path inside the zip. */
 export function zipEntries(index: MediaIndex, selection: MediaSelection): ZipEntry[] {
   const taken = new Set<string>();
+  const seenAssets = new Set<string>();
   const out: ZipEntry[] = [];
-  const add = (a: MediaAsset, dir: string) =>
-    out.push({ path: unique(`${dir}${a.name}`, taken), key: a.storage_path, size: a.size_bytes ?? 0 });
+  const add = (a: MediaAsset, dir: string) => {
+    if (seenAssets.has(a.id)) return; // also chosen inside a chosen folder
+    seenAssets.add(a.id);
+    out.push({ path: unique(`${dir}${segment(a.name)}`, taken), key: a.storage_path, size: a.size_bytes ?? 0 });
+  };
   const walk = (folderId: string, dir: string, seen: Set<string>) => {
     if (seen.has(folderId)) return;
     seen.add(folderId);
     for (const a of index.childAssets.get(folderId) ?? []) add(a, dir);
-    for (const f of index.childFolders.get(folderId) ?? []) walk(f.id, `${dir}${f.name}/`, seen);
+    for (const f of index.childFolders.get(folderId) ?? []) walk(f.id, `${dir}${segment(f.name)}/`, seen);
   };
   for (const id of selection.folderIds) {
     const folder = index.folders.get(id);
-    if (folder) walk(id, `${folder.name}/`, new Set());
+    if (folder) walk(id, `${segment(folder.name)}/`, new Set());
   }
   const assets = new Map([...index.childAssets.values()].flat().map((a) => [a.id, a]));
   for (const id of selection.assetIds) {

@@ -31,7 +31,14 @@ export function SharePage() {
     robots.name = 'robots';
     robots.content = 'noindex, nofollow';
     document.head.append(robots);
-    return () => robots.remove();
+    // The first-paint backdrop from index.html covers the page until a screen hides it, as PlainScreen does.
+    const backdrop = document.getElementById('fp-backdrop');
+    if (backdrop) backdrop.hidden = true;
+    document.documentElement.dataset.scene = 'light';
+    return () => {
+      robots.remove();
+      if (backdrop) backdrop.hidden = false;
+    };
   }, []);
 
   useEffect(() => {

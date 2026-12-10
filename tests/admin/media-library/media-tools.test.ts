@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { MediaShare } from '../../../src/admin/media-library/data/media-share-rpc';
 import { buildMediaIndex } from '../../../src/admin/media-library/explorer/media-index';
 import type { TrashRow } from '../../../src/admin/media-library/explorer/media-targets';
-import { activityCsv, activityItem, type ActivityRow } from '../../../src/admin/media-library/tools/media-activity';
+import { activityCsv, activityDetail, activityItem, type ActivityRow } from '../../../src/admin/media-library/tools/media-activity';
 import { mediaNotices } from '../../../src/admin/media-library/tools/media-notices';
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
@@ -34,6 +34,12 @@ describe('media activity', () => {
     expect(activityItem(row({ action: 'rename', metadata: { before: 'a.png', after: 'b.png' } }), index)).toBe('b.png');
     expect(activityItem(row({ action: 'move', metadata: { to: 'f1', name_after: 'c.png' } }), index)).toBe('c.png');
     expect(activityItem(row({ target_type: 'selection' }), index)).toBe('selection');
+  });
+
+  it('reads ids in the detail as names and lists as counts', () => {
+    const named = buildMediaIndex([{ id: 'f0000000-0000-4000-8000-000000000001', name: 'Shots' } as never], [], []);
+    const detail = { to: 'f0000000-0000-4000-8000-000000000001', assetIds: ['a', 'b'], folderIds: [], size: 3 };
+    expect(activityDetail(row({ metadata: detail }), named)).toBe('to: Shots, assetIds: 2, size: 3');
   });
 
   it('writes CSV with quoting and with formulas kept as text', () => {
