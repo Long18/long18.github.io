@@ -10,18 +10,26 @@
   box-shadow: var(--shadow-hard);
 }
 
-.plain .frame > .ink-photo {
+.plain .frame > .ink-photo,
+.plain .frame > .media-load-reveal .ink-photo {
   border: 0;
   box-shadow: none;
   border-radius: 0;
 }
 
 .plain .frame > img,
-.plain .frame > video {
+.plain .frame > video,
+.plain .frame > .media-load-reveal img,
+.plain .frame > .media-load-reveal video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.plain .frame > .media-load-reveal {
+  width: 100%;
+  height: 100%;
 }
 
 .plain .frame--hero {

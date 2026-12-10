@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import { coverAssetPathForDevice } from '../../content/cover-platform';
 import { stageCopy } from '../../content/stage-copy';
 import type { ContentSnapshot } from '../../content/snapshot/snapshot-types';
@@ -32,7 +33,11 @@ export function ShippedShelf({ snapshot, locale }: { snapshot: ContentSnapshot; 
           return (
             <li key={project.id} className="shelf__slot" style={{ '--i': i } as CSSProperties}>
               <a className="shelf__card" href={`${base}${project.slug}/`}>
-                {cover ? <img className="shelf__cover" src={cover} alt="" loading="lazy" /> : null}
+                {cover ? (
+                  <MediaLoadReveal seed={project.id} className="shelf__cover-wrap">
+                    <img className="shelf__cover" src={cover} alt="" loading="lazy" />
+                  </MediaLoadReveal>
+                ) : null}
                 <span className="shelf__foil" aria-hidden="true" />
                 <span className="shelf__meta">
                   <span className="label">{projectYear(project)}</span>

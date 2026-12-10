@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'runeicons-react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import { PillIcon } from '../works/pill-icon';
 import { clientLabel } from './client-labels';
 import { motionAllowed, viewerCount, wrapIndex, type ViewKind } from './media-steps';
@@ -94,7 +95,9 @@ export function ProjectViewer({ locale }: { locale: 'en' | 'vi' }) {
                 setAt(index);
               }}
             >
-              <img className="ink-photo" src={row.poster || row.src} alt="" />
+              <MediaLoadReveal seed={row.src}>
+                <img className="ink-photo" src={row.poster || row.src} alt="" />
+              </MediaLoadReveal>
             </button>
           ))}
         </div>

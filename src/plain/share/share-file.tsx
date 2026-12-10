@@ -1,3 +1,4 @@
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import { shareText } from '../../i18n/share-messages';
 import type { Locale } from '../../i18n/messages';
 import { sharedFileUrl, type SharedFile } from './share-api';
@@ -15,9 +16,13 @@ export function ShareFile({ file, locale, allowDownload }: { file: SharedFile; l
     <figure className="share-file">
       <div className="share-file__media">
         {image ? (
-          <img src={url} alt={file.name} width={file.width ?? undefined} height={file.height ?? undefined} loading="lazy" />
+          <MediaLoadReveal seed={file.key}>
+            <img src={url} alt={file.name} width={file.width ?? undefined} height={file.height ?? undefined} loading="lazy" />
+          </MediaLoadReveal>
         ) : video ? (
-          <video src={url} controls preload="metadata" aria-label={file.name} />
+          <MediaLoadReveal seed={file.key}>
+            <video src={url} controls preload="metadata" aria-label={file.name} />
+          </MediaLoadReveal>
         ) : (
           <p>{shareText(locale, 'share.noPreview')}</p>
         )}

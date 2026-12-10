@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'runeicons-react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { ResolvedProjectMedia } from '../../content/snapshot/group-project-page';
 import { clientLabel } from './client-labels';
 import { motionAllowed } from './media-steps';
@@ -45,7 +46,17 @@ export function GifLoop({ media, locale }: { media: ResolvedProjectMedia; locale
   const Icon = playing ? Pause : Play;
   return (
     <>
-      <img className="ink-photo" ref={ref} src={poster} alt={media.alt} data-gif={gif} width={media.width ?? undefined} height={media.height ?? undefined} />
+      <MediaLoadReveal seed={media.id}>
+        <img
+          className="ink-photo"
+          ref={ref}
+          src={poster}
+          alt={media.alt}
+          data-gif={gif}
+          width={media.width ?? undefined}
+          height={media.height ?? undefined}
+        />
+      </MediaLoadReveal>
       <button className="playpause ink-pill" type="button" aria-label={clientLabel(locale, playing ? 'pause' : 'play')} onClick={toggle}>
         <Icon size={16} aria-hidden="true" />
       </button>

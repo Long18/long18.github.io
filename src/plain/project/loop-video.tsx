@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'runeicons-react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { ResolvedProjectMedia } from '../../content/snapshot/group-project-page';
 import { clientLabel } from './client-labels';
 import { motionAllowed } from './media-steps';
@@ -49,18 +50,20 @@ export function LoopVideo({ media, locale }: { media: ResolvedProjectMedia; loca
   const Icon = playing ? Pause : Play;
   return (
     <>
-      <video
-        className="ink-photo"
-        ref={ref}
-        data-loop=""
-        data-src={path}
-        poster={media.poster_path ?? undefined}
-        aria-label={media.alt || undefined}
-        muted
-        loop
-        playsInline
-        preload="none"
-      />
+      <MediaLoadReveal seed={media.id}>
+        <video
+          className="ink-photo"
+          ref={ref}
+          data-loop=""
+          data-src={path}
+          poster={media.poster_path ?? undefined}
+          aria-label={media.alt || undefined}
+          muted
+          loop
+          playsInline
+          preload="none"
+        />
+      </MediaLoadReveal>
       <button
         className="playpause ink-pill"
         type="button"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play } from 'runeicons-react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { ResolvedProjectMedia } from '../../content/snapshot/group-project-page';
 import { clientLabel } from './client-labels';
 import { isVideoFile } from './media-steps';
@@ -16,14 +17,20 @@ export function EmbedPoster({ media, locale }: { media: ResolvedProjectMedia; lo
   }, [pressed]);
   if (pressed) {
     return isVideoFile(url) ? (
-      <video ref={player} src={url} aria-label={name} controls autoPlay playsInline />
+      <MediaLoadReveal seed={media.id}>
+        <video ref={player} src={url} aria-label={name} controls autoPlay playsInline />
+      </MediaLoadReveal>
     ) : (
       <iframe ref={player} src={url} title={name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
     );
   }
   return (
     <>
-      {media.poster_path ? <img className="ink-photo" src={media.poster_path} alt="" loading="lazy" /> : null}
+      {media.poster_path ? (
+        <MediaLoadReveal seed={media.id}>
+          <img className="ink-photo" src={media.poster_path} alt="" loading="lazy" />
+        </MediaLoadReveal>
+      ) : null}
       <button className="embed__play" type="button" onClick={() => setPressed(true)}>
         <span aria-hidden="true">
           <Play size={24} />

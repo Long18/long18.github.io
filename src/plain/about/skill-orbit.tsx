@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { SkillRow } from '../../content/schema';
 import { resolveSkillCoinFace } from '@long18/stages/stack/skill-icons';
 import '../../styles/skill-orbit.css';
@@ -41,7 +42,9 @@ export function SkillOrbit({ skills, avatar, label }: { skills: SkillRow[]; avat
     <figure className="orbit" aria-label={label}>
       <span className="orbit__glow" aria-hidden="true" />
       <span className="orbit__pulse" aria-hidden="true" />
-      <img className="orbit__avatar" src={avatar} alt="" width={240} height={240} loading="eager" />
+      <MediaLoadReveal seed={avatar} className="orbit__avatar-wrap">
+        <img className="orbit__avatar" src={avatar} alt="" width={240} height={240} loading="eager" />
+      </MediaLoadReveal>
       {rings(skills).map((ring, r) => (
         <ul key={r} className={`orbit__ring orbit__ring--${r}`} style={{ '--count': ring.length } as CSSProperties}>
           {ring.map((skill, i) => (

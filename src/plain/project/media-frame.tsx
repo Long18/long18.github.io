@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'runeicons-react';
 import { PillIcon } from '../works/pill-icon';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import { coverAssetPathForDevice } from '../../content/cover-platform';
 import type { ResolvedProjectMedia } from '../../content/snapshot/group-project-page';
 import { clientLabel } from './client-labels';
@@ -61,37 +62,45 @@ export function MediaFrame({
       </a>
     );
   } else if (moving && still) {
-    body = media.poster_path ? <img className="ink-photo" src={media.poster_path} alt={media.alt} loading={eager ? 'eager' : 'lazy'} /> : null;
+    body = media.poster_path ? (
+      <MediaLoadReveal seed={media.id}>
+        <img className="ink-photo" src={media.poster_path} alt={media.alt} loading={eager ? 'eager' : 'lazy'} />
+      </MediaLoadReveal>
+    ) : null;
   } else if (media.kind === 'animation' && locale) {
     body = <GifLoop media={media} locale={locale} />;
   } else if (moving && loop && locale) {
     body = <LoopVideo media={media} locale={locale} />;
   } else if (moving) {
     body = (
-      <video
-        className="ink-photo"
-        src={path}
-        poster={media.poster_path ?? undefined}
-        aria-label={media.alt || undefined}
-        controls={!loop}
-        loop={loop}
-        muted={loop}
-        autoPlay={loop}
-        playsInline
-        preload="none"
-      />
+      <MediaLoadReveal seed={media.id}>
+        <video
+          className="ink-photo"
+          src={path}
+          poster={media.poster_path ?? undefined}
+          aria-label={media.alt || undefined}
+          controls={!loop}
+          loop={loop}
+          muted={loop}
+          autoPlay={loop}
+          playsInline
+          preload="none"
+        />
+      </MediaLoadReveal>
     );
   } else {
     body = (
-      <img
-        className="ink-photo"
-        src={path}
-        alt={media.alt}
-        width={media.width ?? undefined}
-        height={media.height ?? undefined}
-        loading={eager ? 'eager' : 'lazy'}
-        data-speed={drift}
-      />
+      <MediaLoadReveal seed={media.id}>
+        <img
+          className="ink-photo"
+          src={path}
+          alt={media.alt}
+          width={media.width ?? undefined}
+          height={media.height ?? undefined}
+          loading={eager ? 'eager' : 'lazy'}
+          data-speed={drift}
+        />
+      </MediaLoadReveal>
     );
   }
   const view = kind
