@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(14);
+SELECT plan(15);
 
 \set owner_id 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 \set other_id 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
@@ -109,6 +109,11 @@ SELECT is(
   30,
   'trash keeps items for 30 days by default'
 );
+
+SELECT is(
+  (SELECT count(*)::integer FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects'
+     AND cmd = 'SELECT' AND roles && ARRAY['anon'::name]),
+  0, 'no policy lets anon list storage objects');
 
 SELECT * FROM finish();
 ROLLBACK;
