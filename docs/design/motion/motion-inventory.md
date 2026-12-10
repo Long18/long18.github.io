@@ -26,8 +26,9 @@ One row per animated surface. Columns: surface, trigger, duration token, reduced
 | Page change curtain | Page change | old page dims over `--duration-page-out`; new page opens bottom to top (clip-path) over `--duration-fly` with `--ease-expo` | Instant |
 | Plain page title | Page mounts | `revealImage` clip from the bottom, 0.9 s, no zoom (`PlainPageFrame`) | End state |
 | Project figure picture | Figure scrolls into view | `revealImage` 1 s with the figure's fade (`useArrival`) | End state |
+| Media load reveal (`MediaLoadReveal`) | Image `load` or video `loadeddata` | Canvas cell dissolve ~900 ms (`DISSOLVE_MS`), four distance variants from seed hash | Paper fill until loaded, then media at once; no canvas |
 
-Helpers for the next rows live in `src/motion/` (D38): `revealLines` (line mask rise), `scrambleTo` (title scramble), `revealImage` (clip-path open with settle), `flipTransform` (cover flight box maths). Each surface that uses one is added here when it lands.
+Helpers for the next rows live in `src/motion/` (D38): `revealLines` (line mask rise), `scrambleTo` (title scramble), `revealImage` (clip-path open with settle), `flipTransform` (cover flight box maths). Media file load uses `src/components/media-load-reveal/` (D87), separate from scroll entrance. Each surface that uses one is added here when it lands.
 
 ## Known gaps
 

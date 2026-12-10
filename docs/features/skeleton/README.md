@@ -2,7 +2,7 @@
 
 Status: Built (unit tests pass; the owner has not checked the admin screens in a browser yet)
 
-Placeholders for every view that waits on data. Decision D65 in `docs/decisions.md`.
+Placeholders for every view that waits on data, and a canvas cell dissolve while media files load. Decisions D65 and D87 in `docs/decisions.md`.
 
 ## 1. What shows while loading
 
@@ -16,8 +16,9 @@ Placeholders for every view that waits on data. Decision D65 in `docs/decisions.
 | Project and category editors, About tabs, Game Design XP rules, page rows | Form card | `src/admin/kit/skeleton-form.tsx` |
 | Project preview | Chart card | `src/admin/kit/skeleton-chart.tsx` |
 | Insights: Traffic, Health, Journeys tabs, funnel, retention, live log, visitor story, steps | Stat row, chart card or table | `src/admin/insights/**` |
+| Public and admin images and videos (file bytes) | Canvas 2D pixel dissolve from the centre (four variants) | `MediaLoadReveal` in `src/components/media-load-reveal/` |
 
-Public pages render from the build-time snapshot and do not wait on a request, so they show no skeleton. The experience's own counter loader (`loader` feature) is separate and stays as it is.
+Public pages render from the build-time snapshot and do not wait on a content request, so they show no data skeleton. Media files still use `MediaLoadReveal` until the image or video is ready. The experience's own counter loader (`loader` feature) is separate and stays as it is.
 
 ## 2. Building blocks
 
@@ -25,6 +26,7 @@ Public pages render from the build-time snapshot and do not wait on a request, s
 - `src/components/ui/skeleton-region.tsx`: a `role="status"` wrapper with `aria-busy="true"` and a visually hidden label taken from content.
 - `src/admin/kit/skeleton-table.tsx`, `skeleton-form.tsx`, `skeleton-stats.tsx`, `skeleton-chart.tsx`: the admin shapes. Each takes an optional `label`. Pass one when it is the only loading region on screen; leave it out when a parent region already announces the load, so screen readers do not hear it twice.
 - `src/styles/skeleton.css`: colours and spacing from tokens only. The sweep stops under `prefers-reduced-motion`, leaving static blocks.
+- `src/components/media-load-reveal/media-load-reveal.tsx` and `pixel-dissolve.ts`: wrap one `img` or `video`; waiting noise, then a cell dissolve sampled from the loaded frame. Variant from `hash(seed)`; seed is the media id when known, else the src. `src/styles/media-load-reveal.css` positions the overlay. Concurrent dissolves are capped; reduced motion skips the canvas.
 
 ## 3. Rules
 
@@ -32,13 +34,13 @@ Public pages render from the build-time snapshot and do not wait on a request, s
 - A refresh that keeps the previous data on screen keeps its text note (`board-note`) and does not swap in a skeleton; the old content is still useful.
 - The label text comes from the feature's own text module (`projectsText.loading`, `insightsText.loading` and so on). No loading copy is typed into a component.
 - Do not put admin copy in the public bundle: the lazy-route fallback has no text for that reason.
+- Wrap every concrete image or video that fetches bytes with `MediaLoadReveal`. Skip icons, iframes and empty "Coming soon" posters.
 
 ## 4. Verification
 
-`tests/components/skeleton.test.tsx` checks the status region and its label, that blocks carry no text, the row and column counts of the table, and that the markup has no colour literal. Visual checks at 1440 px and 500 px are not yet done.
+`tests/components/skeleton.test.tsx` checks the status region and its label, that blocks carry no text, the row and column counts of the table, and that the markup has no colour literal. `tests/components/media-load-reveal.test.ts` checks hash stability, variant pick, distance fields, cell sizing and the dissolve concurrency cap. Visual checks at 1440 px and 500 px are not yet done.
 
 ## Known gaps
 
-- Public project pages: the media frames (images, loop videos, embed posters) show their background until the file loads, with no skeleton. Adding one needs a load state in `src/plain/project/media-frame.tsx` and its children.
 - The lazy-route fallback is decorative only, so a screen reader hears nothing while the admin chunk downloads.
-- Not checked in a browser: the admin screens at 1440 px and 500 px with the sweep running.
+- Not checked in a browser: the admin screens at 1440 px and 500 px with the sweep running, and the media dissolve on public and admin surfaces.

@@ -1,0 +1,45 @@
+/* Media load pixel reveal: canvas overlay until the file is ready. Tokens only. */
+
+.media-load-reveal {
+  position: relative;
+  display: grid;
+  width: 100%;
+  isolation: isolate;
+}
+
+.media-load-reveal > * {
+  grid-area: 1 / 1;
+}
+
+.media-load-reveal.is-waiting > :not(.media-load-reveal__canvas),
+.media-load-reveal.is-dissolving > :not(.media-load-reveal__canvas) {
+  opacity: 0;
+}
+
+.media-load-reveal.is-ready > :not(.media-load-reveal__canvas) {
+  opacity: 1;
+}
+
+.media-load-reveal__canvas {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.media-load-reveal.is-ready .media-load-reveal__canvas {
+  display: none;
+}
+
+.media-load-reveal.is-waiting-static {
+  background-color: var(--color-paper-sunk);
+}
+
+.media-load-reveal.is-waiting-static > :not(.media-load-reveal__canvas) {
+  opacity: 0;
+}
+
+.media-load-reveal.is-waiting-static.is-ready > :not(.media-load-reveal__canvas) {
+  opacity: 1;
+  background-color: transparent;
+}
