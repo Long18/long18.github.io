@@ -38,7 +38,7 @@ describe('share api', () => {
     const fetcher = vi.fn(() => reply({ status: 'surprise' })) as unknown as typeof fetch;
     expect(await openShare(TOKEN, 'pw', fetcher)).toEqual({ status: 'error' });
     const [url, init] = (fetcher as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls[0]!;
-    expect(url).toMatch(/\/functions\/v1\/media-share$/);
+    expect(url).toMatch(/\/functions\/v1\/media\/share$/);
     expect(JSON.parse(init.body as string)).toEqual({ token: TOKEN, password: 'pw' });
     expect(await openShare(TOKEN, null, (() => Promise.reject(new Error('offline'))) as typeof fetch)).toEqual({ status: 'error' });
   });

@@ -124,7 +124,7 @@ export const updateSettings = (client: SupabaseClient, trashRetentionDays: numbe
 
 /** Run the purge now (Empty trash, Delete forever) instead of waiting for the daily job. */
 export async function runPurge(client: SupabaseClient): Promise<void> {
-  const { error } = await client.functions.invoke('media-purge', { method: 'POST' });
+  const { error } = await client.functions.invoke('media/purge', { method: 'POST' });
   if (error) throw toMediaError({ message: 'unknown', details: error.message });
 }
 

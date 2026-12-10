@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // Loaded by path so tsc does not type-check the Deno module (its imports end in .ts).
-const HANDLER_PATH = '../../supabase/functions/media-share/handler';
+const HANDLER_PATH = '../../supabase/functions/media/share';
 type Answer = { status: string } & Record<string, unknown>;
 type Deps = {
   open: (token: string, password: string | null, ipHash: string) => Promise<Answer>;
@@ -17,13 +17,13 @@ function deps(answer: Answer = { status: 'ok', files: [] }) {
 }
 
 const post = (body: unknown, headers: Record<string, string> = {}) =>
-  new Request('http://x/media-share', {
+  new Request('http://x/media/share', {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'https://long18.github.io', ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 
-describe('media-share handler', () => {
+describe('media share handler', () => {
   it('opens a link with the hashed first forwarded IP and allows the site origin', async () => {
     const { handleShare } = await loadHandler();
     const d = deps();
@@ -63,7 +63,7 @@ describe('media-share handler', () => {
     for (const body of ['{', { token: 'short' }, { token: `${TOKEN}/..` }, { token: TOKEN, password: 'x'.repeat(201) }]) {
       expect((await handleShare(post(body), d)).status).toBe(400);
     }
-    expect((await handleShare(new Request('http://x/media-share'), d)).status).toBe(405);
+    expect((await handleShare(new Request('http://x/media/share'), d)).status).toBe(405);
     expect(d.open).not.toHaveBeenCalled();
   });
 

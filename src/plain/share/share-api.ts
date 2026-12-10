@@ -1,4 +1,4 @@
-/** The public side of share links (D79): one call to the media-share Edge Function, no Supabase client. */
+/** The public side of share links (D79): one call to the media Edge Function `/share`, no Supabase client. */
 
 export type SharedFile = {
   name: string;
@@ -24,7 +24,7 @@ export async function openShare(token: string, password: string | null, fetcher:
   const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
   if (anon) headers.apikey = anon;
   try {
-    const response = await fetcher(`${base()}/functions/v1/media-share`, {
+    const response = await fetcher(`${base()}/functions/v1/media/share`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ token, password }),

@@ -44,8 +44,10 @@ An environment check fails the build when a required variable is missing, mistyp
 |---|---|---|
 | `track-client-event` | `supabase functions deploy track-client-event --no-verify-jwt` | off: anonymous visitors post without a JWT; `sendBeacon` cannot send headers |
 | `publish-workflow` | `supabase functions deploy publish-workflow` | on |
+| `media` | `supabase functions deploy media --no-verify-jwt` | off: `POST /purge` (cron secret or owner) and `POST /share` (public token; D83) |
 
 - Do not deploy `track-client-event` with JWT verification on: every anonymous visitor gets 401 and only signed-in sessions are recorded.
+- Do not deploy the retired `media-purge` / `media-share` slugs: callers and Vault use `/functions/v1/media/purge` and `/functions/v1/media/share`.
 - Do not import a name in `index.ts` that `handler.ts` does not export: the worker fails at boot and every request returns 503 (`tests/supabase/track-client-event-exports.test.ts`).
 
 ## 4. Before first release

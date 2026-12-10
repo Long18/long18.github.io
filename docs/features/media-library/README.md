@@ -1,6 +1,6 @@
 # Media Library
 
-Status: Draft (local stack checked; hosted 2026-12-10: media SQL + review fixes, backfill 456 assets / 64 folders, Edge Functions `media-purge` + `media-share`, Vault purge secrets, migration history repaired for `20261209*`–`20261210*`)
+Status: Draft (local stack checked; hosted 2026-12-10: media SQL + review fixes, backfill 456 assets / 64 folders, Edge Function `media` (`/purge`, `/share`; D83), Vault purge secrets, migration history repaired for `20261209*`–`20261210*`)
 
 An admin page over the Storage bucket `media`: folders, upload, rename, move, copy, trash, usage, health, versions, share links and search, for one owner. Decisions D73 to D75 in `docs/decisions.md`. The approved plan and phase order are in §8.
 
@@ -105,13 +105,13 @@ Uploads left pending for a day are purged.
 
 ### Versions and share links
 
-`versions/media-versions.tsx`, `share/`, `data/media-share-rpc.ts`, migration `20261209140000_media_library_share.sql`, Edge Function `supabase/functions/media-share/`, public page `src/plain/share/`:
+`versions/media-versions.tsx`, `share/`, `data/media-share-rpc.ts`, migration `20261209140000_media_library_share.sql`, Edge Function `supabase/functions/media/` (`POST /share`), public page `src/plain/share/`:
 
 - Versions: the file preview lists every version Replace kept (`media_asset_versions`, which now also stores each version's type and size). Restore (`media_version_restore`) makes one current again: the file takes that version's key, type, size and checksum, and every reference to the current key is rewritten, as Replace does; a notice offers Undo. The site changes at the next Publish.
 - Share: "Share…" on a file's preview or on any file or folder's menu opens a dialog to make a link, with an optional password (4 to 200 characters, stored as a bcrypt hash), an expiry (never, 1, 7 or 30 days) and a download switch. The new link is copied. The dialog lists the item's links with Copy and Revoke; the Shared place (`?place=shares`) lists every link not revoked, with views and the last open.
 - A token is 24 URL-safe characters from 18 random bytes. The owner reads links through column grants that leave out `password_hash` (`has_password` says whether there is one).
-- The page `/s/<token>` (`SharePage`, lazy, in `src/app/app-routes.tsx`, served by the 404 fallback) calls `media-share` with `fetch` only, so no Supabase client enters the public bundle. It asks for the password when needed, shows images and videos (a folder link lists its live files, sub-folders included, with their path), offers Download (`?download=` on the public URL) when allowed, and sets `noindex`. Copy is in `src/i18n/share-messages.ts`, English and Vietnamese.
-- `media-share` (`verify_jwt = false`, CORS for the site origins) checks the token shape, hashes the first forwarded IP with `TRACKING_IP_HASH_SALT`, and calls `media_share_open`, which only `service_role` may run. The database answers with a status instead of raising, so failures are kept: a wrong password or an unknown token counts as a failure, and five in 15 minutes lock that IP hash out (`rate_limited`), even with the right password. Only a successful open counts as a view.
+- The page `/s/<token>` (`SharePage`, lazy, in `src/app/app-routes.tsx`, served by the 404 fallback) calls `media` at `/share` with `fetch` only, so no Supabase client enters the public bundle. It asks for the password when needed, shows images and videos (a folder link lists its live files, sub-folders included, with their path), offers Download (`?download=` on the public URL) when allowed, and sets `noindex`. Copy is in `src/i18n/share-messages.ts`, English and Vietnamese.
+- `media` `/share` (`verify_jwt = false`, CORS for the site origins) checks the token shape, hashes the first forwarded IP with `TRACKING_IP_HASH_SALT`, and calls `media_share_open`, which only `service_role` may run. The database answers with a status instead of raising, so failures are kept: a wrong password or an unknown token counts as a failure, and five in 15 minutes lock that IP hash out (`rate_limited`), even with the right password. Only a successful open counts as a view.
 - Do not treat a password as protecting the file: the bucket is public, so anyone who has a file's raw URL can open it. Nobody but the owner can list the bucket's keys: migration `20261210120000_media_storage_no_public_list.sql` drops the old `media_public_read` policy (D82), which let anyone with the anon key list every key, trashed and shared files included. Public URLs need no SELECT policy. The password and the download switch guard the link's page only, and the dialog says so.
 
 ### Search, marks and tools
@@ -159,13 +159,13 @@ Baseline measured on hosted on 2026-12-09, before the backfill: 456 objects (675
 
 ## 7. Purge
 
-`supabase/functions/media-purge/` (`handler.ts`, tests in `tests/supabase/media-purge.test.ts`) asks `media_purge_due()` what is due (trashed past `purge_after`, uploads pending for a day, versions past `max_versions`, never a key an asset that stays still holds), removes those objects through the Storage API in batches of 100, then calls `media_purge_done`. If Storage refuses, no row is deleted and the next run retries. It accepts the header `x-media-purge-secret` equal to the function secret `MEDIA_PURGE_SECRET`, or an owner session.
+`supabase/functions/media/` (`purge.ts`, tests in `tests/supabase/media-purge.test.ts`) at `POST /purge` asks `media_purge_due()` what is due (trashed past `purge_after`, uploads pending for a day, versions past `max_versions`, never a key an asset that stays still holds), removes those objects through the Storage API in batches of 100, then calls `media_purge_done`. If Storage refuses, no row is deleted and the next run retries. It accepts the header `x-media-purge-secret` equal to the function secret `MEDIA_PURGE_SECRET`, or an owner session. Share opens at `POST /share` on the same worker (D83).
 
-pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret from Vault and does nothing until both exist. Hosted (2026-12-10): `MEDIA_PURGE_SECRET`, Vault `media_purge_url` / `media_purge_secret`, and `media-purge` are set; a manual purge with the secret returned 200. To recreate elsewhere:
+pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret from Vault and does nothing until both exist. Hosted (2026-12-10): `MEDIA_PURGE_SECRET`, Vault `media_purge_url` / `media_purge_secret`, and `media` are set. To recreate elsewhere:
 
 1. Choose a long random secret; set it as the function secret `MEDIA_PURGE_SECRET` (`supabase secrets set`).
-2. In SQL: `select vault.create_secret('<project url>/functions/v1/media-purge', 'media_purge_url');` and `select vault.create_secret('<the secret>', 'media_purge_secret');`.
-3. Deploy the function.
+2. In SQL: `select vault.create_secret('<project url>/functions/v1/media/purge', 'media_purge_url');` and `select vault.create_secret('<the secret>', 'media_purge_secret');`.
+3. Deploy: `supabase functions deploy media --no-verify-jwt`.
 
 ## 8. Plan (approved 2026-12-09)
 
@@ -173,7 +173,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 |---|---|---|
 | 0 | "0 rows" and one-image gallery fix in the project editor | Built (`docs/features/projects/README.md`) |
 | 2 | Tables, usage view, RLS, backfill | Built locally |
-| 3 | Owner functions, client data layer, `media-purge` Edge Function, pg_cron | Built locally |
+| 3 | Owner functions, client data layer, `media` Edge Function `/purge`, pg_cron | Built locally |
 | 4 | Explorer page: rail, breadcrumb, table and grid, rename, preview | Built locally |
 | 5 | Upload queue with TUS resume, thumbnails, checksum reuse | Built locally |
 | 6 | Drag to move, cut, copy and paste, undo, trash dialog and page, snapshot placeholder | Built locally |

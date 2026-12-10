@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // Loaded by path so tsc does not type-check the Deno module (its imports end in .ts).
-const HANDLER_PATH = '../../supabase/functions/media-purge/handler';
+const HANDLER_PATH = '../../supabase/functions/media/purge';
 type Plan = { asset_ids: string[]; folder_ids: string[]; version_keys: string[]; object_keys: string[] };
 type Deps = {
   cronSecret: string | undefined;
@@ -32,7 +32,7 @@ function deps(patch: Partial<Deps> = {}): Deps {
 }
 
 const post = (headers: Record<string, string>) =>
-  new Request('https://x/media-purge', { method: 'POST', headers });
+  new Request('https://x/media/purge', { method: 'POST', headers });
 
 describe('handlePurge', () => {
   it('refuses a caller with neither the cron secret nor an owner session', async () => {

@@ -377,11 +377,8 @@ verify_jwt = true
 [functions.track-client-event]
 verify_jwt = false
 
-# Called by pg_cron with a shared secret (no JWT) or by the owner; the handler checks both (D75).
-[functions.media-purge]
-verify_jwt = false
-
-[functions.media-share]
+# Purge (pg_cron secret or owner) and public share open; routes /media/purge and /media/share (D83).
+[functions.media]
 verify_jwt = false
 
 [edge_runtime]
