@@ -107,10 +107,11 @@
 .admin-root .media-form video { width: 100%; border-radius: var(--radius-sm); aspect-ratio: 16 / 10; object-fit: cover; background: var(--color-ink); }
 .admin-root .media-form .facts { margin: 0 0 var(--space-3); font-size: var(--text-caption); color: var(--color-ink-muted); }
 
-/* Basics Video URL: paste + library in one control row. */
+/* Basics outbound links: store trio, source/play, then video alone (picker needs width). */
+.admin-root .links { display: grid; gap: 0; }
 .admin-root .links-video { display: flex; align-items: center; gap: var(--space-2); }
 .admin-root .links-video .input { flex: 1; min-width: 0; }
-.admin-root .links-video .btn { flex-shrink: 0; }
+.admin-root .links-video .btn { flex-shrink: 0; white-space: nowrap; }
 
 .admin-root .checks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .admin-root .checks li[data-fail] { color: var(--color-signal); }

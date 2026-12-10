@@ -79,8 +79,6 @@ export function ProjectFormBasicsPanel({
               onChange={(month) => onField('ended_on', monthToDateColumn(month))}
             />
           </Field>
-        </div>
-        <div className="row">
           <Field label={projectsText.fields.teamSize}>
             <input
               type="number"
@@ -89,10 +87,10 @@ export function ProjectFormBasicsPanel({
               onChange={(e) => onField('team_size', e.target.value ? Number(e.target.value) : null)}
             />
           </Field>
-          <Field label={projectsText.fields.tech}>
-            <TextArrayInput values={draft.tech} onChange={(v) => onField('tech', v)} addLabel={projectsText.addTech} />
-          </Field>
         </div>
+        <Field label={projectsText.fields.tech}>
+          <TextArrayInput values={draft.tech} onChange={(v) => onField('tech', v)} addLabel={projectsText.addTech} />
+        </Field>
         <LinksFields draft={draft} onField={onField} projectId={draft.id} disabled={saving} />
         <div className="field">
           <ToggleField

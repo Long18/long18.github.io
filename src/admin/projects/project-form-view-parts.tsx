@@ -52,55 +52,56 @@ export function LinksFields({
   const setLink = (key: keyof ProjectRow['links'], raw: string) => {
     onField('links', { ...draft.links, [key]: raw.trim() ? raw.trim() : null });
   };
+  const urlRows = [
+    [
+      ['linksStore', 'store'],
+      ['linksAppStore', 'appStore'],
+      ['linksSite', 'site'],
+    ],
+    [
+      ['linksSource', 'source'],
+      ['linksPlay', 'play'],
+    ],
+  ] as const;
+
   return (
-    <div className="row">
-      {(
-        [
-          ['linksStore', 'store'],
-          ['linksAppStore', 'appStore'],
-          ['linksSite', 'site'],
-          ['linksSource', 'source'],
-          ['linksVideo', 'video'],
-          ['linksPlay', 'play'],
-        ] as const
-      ).map(([labelKey, linkKey]) => {
-        if (linkKey === 'video') {
-          return (
+    <div className="links">
+      {urlRows.map((row) => (
+        <div key={row.map(([, k]) => k).join('-')} className="row">
+          {row.map(([labelKey, linkKey]) => (
             <Field key={linkKey} label={projectsText.fields[labelKey]}>
-              <div className="links-video">
-                <input
-                  className="input"
-                  value={draft.links.video ?? ''}
-                  disabled={disabled}
-                  onChange={(e) => setLink('video', e.target.value)}
-                />
-                {client ? (
-                  <AssetPickerButton
-                    accept="media"
-                    initialType="video"
-                    disabled={disabled}
-                    uploadDirs={() => projectDirs(client, projectId)}
-                    onPick={([file]) => {
-                      if (file) setLink('video', file.url);
-                    }}
-                  />
-                ) : null}
-              </div>
-              {client ? <p className="field__hint">{projectsText.fields.linksVideoHint}</p> : null}
+              <input
+                className="input"
+                value={draft.links[linkKey] ?? ''}
+                disabled={disabled}
+                onChange={(e) => setLink(linkKey, e.target.value)}
+              />
             </Field>
-          );
-        }
-        return (
-          <Field key={linkKey} label={projectsText.fields[labelKey]}>
-            <input
-              className="input"
-              value={draft.links[linkKey] ?? ''}
+          ))}
+        </div>
+      ))}
+      <Field label={projectsText.fields.linksVideo}>
+        <div className="links-video">
+          <input
+            className="input"
+            value={draft.links.video ?? ''}
+            disabled={disabled}
+            onChange={(e) => setLink('video', e.target.value)}
+          />
+          {client ? (
+            <AssetPickerButton
+              accept="media"
+              initialType="video"
               disabled={disabled}
-              onChange={(e) => setLink(linkKey, e.target.value)}
+              uploadDirs={() => projectDirs(client, projectId)}
+              onPick={([file]) => {
+                if (file) setLink('video', file.url);
+              }}
             />
-          </Field>
-        );
-      })}
+          ) : null}
+        </div>
+        {client ? <p className="field__hint">{projectsText.fields.linksVideoHint}</p> : null}
+      </Field>
     </div>
   );
 }
