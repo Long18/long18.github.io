@@ -98,19 +98,6 @@ export function metricsSourceFieldErrors(
   return errors;
 }
 
-export function metricsDraftHasBlockingErrors(
-  metrics: ProjectRow['metrics'],
-  copy: {
-    packageRequired: string;
-    figureRequired: string;
-    asOfRequired: string;
-  },
-): boolean {
-  return metrics.downloads.sources.some(
-    (row) => Object.keys(metricsSourceFieldErrors(row, metrics.downloads.mode, copy)).length > 0,
-  );
-}
-
 export function parseMetricsJson(
   raw: string,
 ):
