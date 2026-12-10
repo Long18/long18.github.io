@@ -34,8 +34,15 @@ Agents read this before touching the interface. When it disagrees with `src/styl
 - Start from a shadcn/ui primitive before writing a new component.
 - Empty content shows "Coming soon" / "Sắp có", disabled where it would be a link.
 
+## Craft bar (Impeccable)
+
+From now on, every UI change is held to [Impeccable](https://impeccable.style/): one clear hierarchy, no AI-slop defaults (beige gradients, competing headlines, card-in-card, status-chip soup, vague copy), and polish before hand-off. Prefer `/impeccable critique` or `/impeccable polish` on a surface when the change is visual.
+
+This contract and `src/styles/tokens.css` still win when Impeccable’s generic taste disagrees with Portfolio v4 (paper/ink, Zero glass, Port fidelity).
+
 ## Sources
 
 - Token list: `docs/design/design-system/tokens.md`.
 - Rules: `docs/design/design-system/rules.md`.
 - Every animated surface: `docs/design/motion/motion-inventory.md`.
+- Agent craft bar: [impeccable.style](https://impeccable.style/).

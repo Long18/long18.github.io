@@ -19,7 +19,8 @@ Rules and workflow for frontend work in Portfolio v4. Used by the `frontend-engi
 ### 1. Read Context (Required First)
 - Task brief, and the design spec from `ui-ux-designer` if the task is UI
 - `docs/foundation/architecture.md` for layer boundaries
-- `DESIGN.md` and `docs/design/design-system/tokens.md`
+- `DESIGN.md` (incl. Impeccable craft bar) and `docs/design/design-system/tokens.md`
+- For visual UI: [impeccable.style](https://impeccable.style/) — polish/critique before hand-off; never invent a second visual language
 - Existing patterns in `src/hud`, `src/panels`, `src/plain`
 - Decisions in `docs/decisions.md`: D31 (ad-blocker-safe URLs), D37 (View Transitions), D48 (tokens)
 

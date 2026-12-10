@@ -39,6 +39,7 @@ CLAUDE.local.md
 .serena/
 .codex/
 .cursor/
+.impeccable/config.local.json
 .beads/
 *.gate.lock*
 .superpowers/

@@ -5,7 +5,7 @@ description: UI/UX specification, design system compliance, accessibility audit,
 
 # UI/UX Design Skill
 
-Rules and workflow for UI specifications and audits in Portfolio v4. Used by the `ui-ux-designer` agent. Based on Anthropic's frontend-design skill. `DESIGN.md` and `docs/design/design-system/tokens.md` are binding.
+Rules and workflow for UI specifications and audits in Portfolio v4. Used by the `ui-ux-designer` agent. Craft bar: [Impeccable](https://impeccable.style/). `DESIGN.md` and `docs/design/design-system/tokens.md` are binding and win over Impeccable when they disagree.
 
 ## When to Use
 - Design specs for new components or pages
@@ -13,9 +13,11 @@ Rules and workflow for UI specifications and audits in Portfolio v4. Used by the
 - Accessibility review
 - Responsive verification (1440px and 500px)
 - Design system token compliance
+- Any visual polish or anti-slop pass before hand-off
 
 ## Read First
-- `DESIGN.md` (design contract)
+- `DESIGN.md` (design contract, including the Impeccable craft bar)
+- [impeccable.style](https://impeccable.style/) — hierarchy, clarity, craft; strip AI-default tells
 - `docs/design/design-system/tokens.md` (CSS `@theme` in `src/styles/tokens.css`) and `docs/design/design-system/rules.md`
 - `docs/design/motion/motion-inventory.md`
 - `docs/features/hud/README.md` for HUD specifications
@@ -32,6 +34,7 @@ Rules and workflow for UI specifications and audits in Portfolio v4. Used by the
 - Start from shadcn/ui primitives (`src/components/ui`)
 - Empty content reads "Coming soon" / "Sắp có", disabled where it is a link
 - Reduced motion: all durations go to 0
+- Impeccable craft: one job per section, one dominant eye path, no decorative AI slop (generic purple/beige gradients, italic-serif filler, nested cards, chip soup, vague marketing copy). Prefer `/impeccable critique` or `/impeccable polish` when those commands are available in the session.
 
 ## Workflow
 
@@ -62,6 +65,7 @@ Write the spec in your reply, in the design spec format in `.claude/agents/ui-ux
 ☐ shadcn/ui primitives used (src/components/ui/)
 ☐ Empty states handled
 ☐ Reduced motion: all durations → 0
+☐ Impeccable — hierarchy clear, no AI-slop tells, craft matches DESIGN.md mood
 ```
 Report each deviation as `file:line: issue → fix`, in the audit report format in `.claude/agents/ui-ux-designer.md`.
 

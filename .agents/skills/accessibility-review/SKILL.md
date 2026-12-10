@@ -5,7 +5,7 @@ description: WCAG AA compliance audit, keyboard navigation, focus management, sc
 
 # Accessibility Review Skill
 
-Accessibility audit workflow for Portfolio v4. Binding: DESIGN.md, Anthropic frontend-design, testing.md, D50.
+Accessibility audit workflow for Portfolio v4. Binding: DESIGN.md (incl. Impeccable craft bar), testing.md, D50.
 
 ## When to Use
 - Pre-deployment accessibility audit
