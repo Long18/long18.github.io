@@ -18,6 +18,8 @@ type Tab = 'library' | 'recent' | 'upload';
 export type AssetPickerProps = {
   accept: PickerAccept;
   multiple?: boolean;
+  /** Opens with this type filter (Video URL uses `video`). */
+  initialType?: PickerType;
   /** Where Upload puts new files, e.g. ['Projects', slug]. */
   uploadDirs: () => Promise<string[]>;
   onPick: (files: LibraryFile[]) => void;
@@ -25,12 +27,19 @@ export type AssetPickerProps = {
 };
 
 /** Choose files already in the Media Library, or upload new ones into the field's folder. */
-export function AssetPicker({ accept, multiple = false, uploadDirs, onPick, onCancel }: AssetPickerProps) {
+export function AssetPicker({
+  accept,
+  multiple = false,
+  initialType = 'all',
+  uploadDirs,
+  onPick,
+  onCancel,
+}: AssetPickerProps) {
   const { client, index, refresh } = useMediaLibrary();
   const [tab, setTab] = useState<Tab>('library');
   const [folderId, setFolderId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [type, setType] = useState<PickerType>('all');
+  const [type, setType] = useState<PickerType>(accept === 'image' ? 'image' : initialType);
   const [chosen, setChosen] = useState<LibraryFile[]>([]);
 
   const toggle = (file: LibraryFile) =>

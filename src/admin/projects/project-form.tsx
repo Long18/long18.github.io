@@ -19,6 +19,7 @@ import { useProjectMetricsBind } from './project-form-metrics-bind';
 import { useProjectFormSave } from './project-form-save-hook';
 import { useProjectPreviewDraftState } from './editor/preview/use-project-preview-draft-state';
 import { SkeletonForm } from '../kit/skeleton-form';
+import { parseMetricsJson } from './projects-helpers';
 import { projectsText } from './projects-text';
 
 type ProjectFormProps = {
@@ -176,7 +177,9 @@ export function ProjectForm({ projectId, categories, backHref, metaLine, onDelet
         mediaSaveError={mediaSaveError ?? pageSaveError}
         onMetricsText={(value) => {
           setMetricsText(value);
-          setPendingDirty(true);
+          const parsed = parseMetricsJson(value);
+          if (parsed.ok) setFieldDirty('metrics', parsed.value);
+          else setPendingDirty(true);
         }}
         onPublishedChange={onPublishedChange}
         onSave={onSave}

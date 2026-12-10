@@ -1,4 +1,5 @@
 import type { CategoryRow, ProfileRow, ProjectMediaRow, ProjectRow, SkillRow } from '../../content/schema';
+import { formatDownloadsLine } from '../projects/projects-helpers';
 
 function coverSrc(row: ProjectMediaRow): string | null {
   if (row.kind === 'video') return row.poster_path;
@@ -21,10 +22,7 @@ export function coverByProject(rows: ProjectMediaRow[]): Map<string, string> {
 }
 
 export function projectDownloadsLine(project: ProjectRow): string | null {
-  const source = project.metrics.downloads.sources[0];
-  if (!source) return null;
-  const suffix = typeof source.value === 'number' ? `${source.value}+ downloads` : `${source.value} downloads`;
-  return suffix;
+  return formatDownloadsLine(project.metrics);
 }
 
 export function buildFeaturedPicks(

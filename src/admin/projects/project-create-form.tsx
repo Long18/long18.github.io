@@ -103,7 +103,11 @@ export function ProjectCreateForm({
       blocks={[]}
       onMediaState={() => {}}
       onField={setField}
-      onMetricsText={setMetricsText}
+      onMetricsText={(value) => {
+        setMetricsText(value);
+        const parsed = parseMetricsJson(value);
+        if (parsed.ok) setField('metrics', parsed.value);
+      }}
       onPublishedChange={(v) => setField('published', v)}
       onSave={onSave}
     />

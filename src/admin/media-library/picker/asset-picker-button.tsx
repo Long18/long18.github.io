@@ -4,18 +4,27 @@ import { FolderOpen } from 'runeicons-react';
 import type { LibraryFile } from '../data/library-upload';
 import { mediaLibraryText as m } from '../media-library-text';
 import { AssetPicker } from './asset-picker';
-import type { PickerAccept } from './picker-assets';
+import type { PickerAccept, PickerType } from './picker-assets';
 
 type AssetPickerButtonProps = {
   accept: PickerAccept;
   multiple?: boolean;
+  /** Opens with this type filter (Video URL uses `video`). */
+  initialType?: PickerType;
   uploadDirs: () => Promise<string[]>;
   disabled?: boolean;
   onPick: (files: LibraryFile[]) => void;
 };
 
 /** "Choose from library" (or "Add from library" for several) and the picker it opens. */
-export function AssetPickerButton({ accept, multiple, uploadDirs, disabled, onPick }: AssetPickerButtonProps) {
+export function AssetPickerButton({
+  accept,
+  multiple,
+  initialType,
+  uploadDirs,
+  disabled,
+  onPick,
+}: AssetPickerButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -26,6 +35,7 @@ export function AssetPickerButton({ accept, multiple, uploadDirs, disabled, onPi
         <AssetPicker
           accept={accept}
           multiple={multiple}
+          initialType={initialType}
           uploadDirs={uploadDirs}
           onCancel={() => setOpen(false)}
           onPick={(files) => {

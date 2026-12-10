@@ -4,6 +4,7 @@ import { dateColumnToMonth, monthToDateColumn } from '../kit/month-value';
 import { TextArrayInput } from '../kit/text-array-input';
 
 import { Field } from './project-form-field';
+import { ProjectMetricsInput } from './project-metrics-input';
 import { LinksFields, ToggleField } from './project-form-view-parts';
 import { projectsText } from './projects-text';
 
@@ -28,6 +29,7 @@ export function ProjectFormBasicsPanel({
   draft,
   categories,
   errors,
+  saving,
   metricsText,
   metricsError,
   onField,
@@ -91,7 +93,7 @@ export function ProjectFormBasicsPanel({
             <TextArrayInput values={draft.tech} onChange={(v) => onField('tech', v)} addLabel={projectsText.addTech} />
           </Field>
         </div>
-        <LinksFields draft={draft} onField={onField} />
+        <LinksFields draft={draft} onField={onField} projectId={draft.id} disabled={saving} />
         <div className="field">
           <ToggleField
             label={projectsText.fields.featured}
@@ -99,14 +101,11 @@ export function ProjectFormBasicsPanel({
             onChange={(v) => onField('featured', v)}
           />
         </div>
-        <Field label={projectsText.fields.metrics} error={metricsError ?? errors.metrics}>
-          <textarea
-            className="textarea"
-            style={{ minHeight: 'var(--size-admin-note)', fontFamily: 'var(--font-mono)' }}
-            value={metricsText}
-            onChange={(e) => onMetricsText(e.target.value)}
-          />
-        </Field>
+        <ProjectMetricsInput
+          metricsText={metricsText}
+          error={metricsError ?? errors.metrics}
+          onChange={onMetricsText}
+        />
       </div>
     </section>
   );

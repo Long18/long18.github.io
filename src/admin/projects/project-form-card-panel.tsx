@@ -83,7 +83,6 @@ export function ProjectFormCardPanel({
           compact
           labelled
         />
-        <p className="field__hint">{projectsText.fields.coverMediaHint}</p>
       </div>
     </section>
   );

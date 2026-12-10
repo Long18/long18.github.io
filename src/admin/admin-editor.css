@@ -45,6 +45,48 @@
 .admin-root .section__anchor { font-size: var(--text-caption); opacity: 0.5; }
 .admin-root .section__body { display: grid; gap: var(--space-2); padding: var(--space-3); }
 
+/* Project Basics · Downloads (Stage 2 figure) */
+.admin-root .dl-metrics { display: grid; gap: var(--space-3); }
+.admin-root .dl-metrics__preview {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-wash);
+  min-width: 0;
+}
+.admin-root .dl-metrics__preview-line {
+  font-family: var(--font-display);
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.admin-root .dl-metrics__preview-line[data-empty] {
+  font-family: var(--font-ui);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+.admin-root .dl-metrics .block[data-invalid] {
+  border-color: var(--color-signal);
+}
+.admin-root .dl-metrics__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.admin-root .dl-metrics__stack { display: grid; gap: var(--space-2); }
+.admin-root .dl-metrics__store { flex: 0 1 10rem; min-width: 0; }
+.admin-root .dl-metrics__cell { display: grid; gap: var(--space-1); min-width: 0; }
+.admin-root .dl-metrics__cell > span {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--color-ink-muted);
+}
+
 .admin-root .block { border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-paper); }
 .admin-root .block__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
 .admin-root .block__kind { min-width: 4.5rem; padding: 0 var(--space-2); border-radius: 4px; background: var(--color-ink); color: var(--color-paper); font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-label); text-align: center; text-transform: uppercase; }
@@ -64,6 +106,11 @@
 .admin-root .media-form img,
 .admin-root .media-form video { width: 100%; border-radius: var(--radius-sm); aspect-ratio: 16 / 10; object-fit: cover; background: var(--color-ink); }
 .admin-root .media-form .facts { margin: 0 0 var(--space-3); font-size: var(--text-caption); color: var(--color-ink-muted); }
+
+/* Basics Video URL: paste + library in one control row. */
+.admin-root .links-video { display: flex; align-items: center; gap: var(--space-2); }
+.admin-root .links-video .input { flex: 1; min-width: 0; }
+.admin-root .links-video .btn { flex-shrink: 0; }
 
 .admin-root .checks { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .admin-root .checks li[data-fail] { color: var(--color-signal); }

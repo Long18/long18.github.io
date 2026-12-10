@@ -56,11 +56,11 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Opened on its own (the archive's links), a game page draws the same loader itself.
 - Downloads are kept on the device (D55): `build-cache.js` stores the data, framework and code files in Cache Storage and passes blob URLs to Unity. The download fills 90% of the bar and Unity's start-up the rest. A second visit sends only a HEAD per file and refetches a file whose `Last-Modified` changed.
 - Labels live in `src/plain/project/client-labels.ts`; styles in `src/styles/project-page/game.css`.
-- Admin: **Play URL** in the project form's links row.
+- Admin: **Play URL** in the project form's links row. **Downloads** on Basics edits store figures and previews the Stage 2 line (not raw JSON).
 
 ## Admin (Page tab)
 
-- **Where each image is edited:** Cover (list/card only) on the **Card** tab; Hero and every in-page picture on the **Page** tab (Hero card, then Section → **Media** / **Gallery** blocks). The Page tab opens with a note that says so; Card keeps a Cover hint that it is not on the project page.
+- **Where each image is edited:** Cover (list/card only) on the **Card** tab; Hero and every in-page picture on the **Page** tab (Hero card, then Section → **Media** / **Gallery** blocks).
 - **Caption vs Alt** on each media field (`mediaText` in `src/admin/media/media-text.ts`): **Caption** is the line under the figure on `/projects/<slug>`; **Alt** is accessibility only and is not drawn under the image. The media viewer still falls back to Alt when Caption is empty (`MediaFrame` `data-caption` / View label).
 - **Legacy Alt-only rows:** block media that had English Alt and an empty Caption used to show Alt under the figure. `backfillProjectMediaCaption` copies Alt into Caption for those rows (snapshot resolve, admin block/gallery load). Migration `20261210130000_project_media_caption_backfill.sql` writes the same into Postgres (local until the owner approves a remote apply, D28). Do not fall back to Alt in `ProjectFigure` again — that made Alt look like page copy.
 - Sections and every block kind are editable in `/admin` (`src/admin/sections/**`); **media**, **gallery** and **embed** blocks use the shared media field (`src/admin/media/**`).
