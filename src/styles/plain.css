@@ -58,19 +58,32 @@ body:has(.plain:is(.works, .project)) {
   font-weight: 800;
 }
 
-/* Skip link: hidden until focused, then the first thing on the page. */
+/* Skip link: clipped until Tab focus, then a paper/ink pill matching project chrome. */
 .plain__skip {
   position: absolute;
-  left: var(--space-4, 1rem);
-  top: var(--space-4, 1rem);
-  z-index: 10;
-  padding: 0.5rem 0.75rem;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: var(--z-overlay);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-ink);
+  border-radius: var(--radius-pill);
   background: var(--color-paper);
   color: var(--color-ink);
-  transform: translateY(-200%);
+  box-shadow: var(--shadow-hard);
+  font-family: var(--font-ui);
+  font-size: var(--text-body-sm);
+  font-weight: 800;
+  text-decoration: none;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .plain__skip:focus {
-  transform: none;
+  outline: none;
+}
+.plain__skip:focus-visible {
+  clip-path: none;
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 main#main:focus {
   outline: none;

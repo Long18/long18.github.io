@@ -33,7 +33,7 @@ export function ProjectFigure({
         drift={bleed ? media.speed : undefined}
         style={shape.aspect ? { aspectRatio: shape.aspect } : undefined}
       />
-      {media.caption || media.alt ? <figcaption className="caption">{media.caption || media.alt}</figcaption> : null}
+      {media.caption ? <figcaption className="caption">{media.caption}</figcaption> : null}
     </figure>
   );
 }

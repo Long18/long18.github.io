@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ProjectBlockRow, ProjectMediaRow } from '../../../src/content/schema';
+import { blockMediaThumbSrcs } from '../../../src/admin/sections/block-media-thumb-srcs';
 import { blockSummary } from '../../../src/admin/sections/block-summary';
 import { galleryInitialItems } from '../../../src/admin/sections/gallery-initial-items';
 
@@ -68,6 +69,23 @@ describe('blockSummary', () => {
 
   it('says empty when nothing is set', () => {
     expect(blockSummary(block({}), [])).toBe('Empty block');
+  });
+});
+
+describe('blockMediaThumbSrcs', () => {
+  it('returns up to three paths in sort order for the closed summary', () => {
+    const rows = [media('m3', 3), media('m1', 1), media('m2', 2), media('m4', 4)];
+    expect(blockMediaThumbSrcs(rows, 'b1')).toEqual([
+      rows.find((r) => r.id === 'm1')!.path,
+      rows.find((r) => r.id === 'm2')!.path,
+      rows.find((r) => r.id === 'm3')!.path,
+    ]);
+  });
+
+  it('prefers a poster and skips other blocks', () => {
+    const withPoster = { ...media('m1', 1), poster_path: 'https://x/poster.webp' };
+    const other = { ...media('m2', 2), block_id: 'b2' };
+    expect(blockMediaThumbSrcs([withPoster, other], 'b1')).toEqual(['https://x/poster.webp']);
   });
 });
 

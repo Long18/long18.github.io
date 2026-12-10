@@ -48,6 +48,9 @@
 .admin-root .block { border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-paper); }
 .admin-root .block__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
 .admin-root .block__kind { min-width: 4.5rem; padding: 0 var(--space-2); border-radius: 4px; background: var(--color-ink); color: var(--color-paper); font-size: var(--text-caption); font-weight: 800; letter-spacing: var(--tracking-label); text-align: center; text-transform: uppercase; }
+.admin-root .block__thumbs { display: inline-flex; flex-shrink: 0; align-items: center; gap: var(--space-1); }
+.admin-root .block__thumbs img { width: 1.75rem; height: 1.1rem; border-radius: var(--space-1); object-fit: cover; background: var(--color-ink); }
+.admin-root .block__thumbs-more { font-size: var(--text-caption); font-weight: 800; color: var(--color-ink-muted); padding-inline: var(--space-1); }
 .admin-root .block__sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-root .block__body { padding: var(--space-3); border-top: 1px solid var(--color-line); }
 .admin-root .add-block { display: flex; flex-wrap: wrap; gap: var(--space-1); padding-top: var(--space-1); }

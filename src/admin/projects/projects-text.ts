@@ -122,9 +122,12 @@ export const projectsText = {
     published: 'Published',
     highlights: 'Highlights',
     coverMedia: 'Cover media',
+    coverMediaHint: 'List and card image only — not on the project page.',
     heroMedia: 'Hero media',
     heroCardTitle: 'Hero',
     heroCardNote: '16:9, under the title',
+    pageImagesNote:
+      'Images on the project page live here (Hero + Media / Gallery blocks). Cover for list cards → Card.',
     metrics: 'Metrics (JSON)',
     label: 'Label',
     sort: 'Sort order',

@@ -44,6 +44,9 @@ export function ProjectFormPagePanel({
 
   return (
     <div>
+      <p className="note" style={{ marginBottom: 'var(--space-3)' }}>
+        {projectsText.fields.pageImagesNote}
+      </p>
       <section className="card" style={{ marginBottom: 'var(--space-3)' }}>
         <div className="card__head">
           <h2>{projectsText.fields.heroCardTitle}</h2>

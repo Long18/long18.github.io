@@ -5,6 +5,7 @@ import type { SlotMediaState } from '../projects/project-form-media-slot';
 import { adminText } from '../admin-text';
 import { projectsText } from '../projects/projects-text';
 import { BlockFormPanel } from './block-form-panel';
+import { BlockMediaThumbs } from './block-media-thumbs';
 import { blockSummary } from './block-summary';
 import { MoveButtons } from './move-buttons';
 
@@ -38,11 +39,18 @@ export function SectionBlockItem({
   mediaDisabled,
 }: SectionBlockItemProps) {
   const summary = blockSummary(block, media);
+  const mediaTotal =
+    block.kind === 'media' || block.kind === 'gallery'
+      ? media.filter((row) => row.slot === 'block' && row.block_id === block.id).length
+      : 0;
 
   return (
     <details className="block">
       <summary className="block__head" style={{ cursor: 'pointer', listStyle: 'none' }}>
         <span className="block__kind">{projectsText.sections.blockKinds[block.kind]}</span>
+        {mediaTotal > 0 ? (
+          <BlockMediaThumbs media={media} blockId={block.id} total={mediaTotal} />
+        ) : null}
         <span className="block__sum">{summary}</span>
         <MoveButtons
           onUp={() => onMove(-1)}

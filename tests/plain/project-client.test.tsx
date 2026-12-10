@@ -5,6 +5,7 @@ import type { ResolvedProjectBlock, ResolvedProjectMedia } from '../../src/conte
 import type { ContentSnapshot } from '../../src/content/snapshot/snapshot-types';
 import { PlainDocument } from '../../src/plain/plain-document';
 import { listPages } from '../../src/plain/plain-page-list';
+import { ProjectFigure } from '../../src/plain/project/project-figure';
 import { isVideoFile, nearestSlide, viewKind, viewerCount, wrapIndex } from '../../src/plain/project/media-steps';
 
 import { plainSnapshot } from './plain-snapshot';
@@ -77,6 +78,20 @@ describe('project page client features', () => {
     expect(html).toContain('data-view-kind="video"');
     expect(html).toContain('data-view-kind="image"');
     expect(html).toContain(`aria-label="View: ${images[0].caption || images[0].alt}"`);
+  });
+
+  it('draws a figcaption only when Caption is set, never from Alt alone', () => {
+    const withCaption = renderToStaticMarkup(
+      <ProjectFigure media={media({ alt: 'Alt only backup', caption: 'Shown under the image' })} locale="en" />,
+    );
+    expect(withCaption).toContain('<figcaption class="caption">Shown under the image</figcaption>');
+    expect(withCaption).not.toContain('Alt only backup</figcaption>');
+
+    const altOnly = renderToStaticMarkup(
+      <ProjectFigure media={media({ alt: 'Screen reader text', caption: '' })} locale="en" />,
+    );
+    expect(altOnly).not.toContain('<figcaption');
+    expect(altOnly).toContain('alt="Screen reader text"');
   });
 
   it('keeps Works cards free of client controls', () => {
