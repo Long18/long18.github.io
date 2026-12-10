@@ -1,0 +1,66 @@
+/* Chrome section tabs with concave 14px join (D84). */
+
+.adm-chrome__tabs {
+  display: flex;
+  align-items: end;
+  gap: 0;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.adm-chrome__tab {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  align-items: center;
+  height: calc(100% - 2px);
+  padding: 0 var(--space-3);
+  border-radius: var(--adm-tab-radius) var(--adm-tab-radius) 0 0;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-ink-muted);
+  scroll-snap-align: center;
+}
+
+.adm-chrome__tab:hover {
+  color: var(--color-ink);
+  background: color-mix(in oklch, var(--color-paper) 55%, transparent);
+}
+
+.adm-chrome__tab[aria-current='page'] {
+  z-index: 1;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.adm-chrome__tab[aria-current='page']::before,
+.adm-chrome__tab[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: var(--adm-tab-radius);
+  height: var(--adm-tab-radius);
+  pointer-events: none;
+}
+
+.adm-chrome__tab[aria-current='page']::before {
+  left: calc(var(--adm-tab-radius) * -1);
+  background: radial-gradient(
+    circle at top left,
+    transparent var(--adm-tab-radius),
+    var(--color-paper) calc(var(--adm-tab-radius) + 0.5px)
+  );
+}
+
+.adm-chrome__tab[aria-current='page']::after {
+  right: calc(var(--adm-tab-radius) * -1);
+  background: radial-gradient(
+    circle at top right,
+    transparent var(--adm-tab-radius),
+    var(--color-paper) calc(var(--adm-tab-radius) + 0.5px)
+  );
+}

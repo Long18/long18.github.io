@@ -1,6 +1,7 @@
-/* Paper admin shell. Matches prototypes/admin: a top bar, no side bar. */
+/* Paper admin shell (D84): one chrome tab strip, no duplicate sidebar nav. */
 
 .admin-root {
+  --adm-tab-radius: 0.875rem; /* 14px concave join */
   min-height: 100%;
   background: var(--color-paper-sunk);
   color: var(--color-ink);
@@ -16,20 +17,20 @@ body:has(.admin-root) {
 }
 
 body:has(.admin-root) {
-  --adm-bar-h: 4rem;
+  --adm-bar-h: 2.75rem;
 }
 
-.adm-bar {
+.adm-chrome {
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
   height: var(--adm-bar-h);
   margin: 0 auto;
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-3);
   border-bottom: var(--border-ink);
   background: color-mix(in oklch, var(--color-paper) 95%, transparent);
   backdrop-filter: blur(6px);
@@ -37,72 +38,28 @@ body:has(.admin-root) {
     max-width var(--duration-slow) var(--ease-out),
     top var(--duration-slow) var(--ease-out),
     border-radius var(--duration-slow),
-    box-shadow var(--duration-slow);
+    box-shadow var(--duration-slow),
+    background var(--duration-slow) var(--ease-out);
 }
 
-.admin-root[data-scrolled] .adm-bar {
+/* Scrolled pill: brand, section tabs, density, owner, and site stay reachable. */
+.admin-root[data-scrolled] .adm-chrome {
   top: var(--space-3);
   max-width: 64rem;
   border: var(--border-ink);
   border-radius: var(--radius-md);
+  border-bottom: var(--border-ink);
   background: color-mix(in oklch, var(--color-paper) 70%, transparent);
   backdrop-filter: blur(16px);
   box-shadow: var(--shadow-hard);
 }
 
-.adm-bar__brand {
+.adm-chrome__actions {
   display: flex;
   align-items: center;
+  align-self: center;
   gap: var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--text-lead);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.adm-bar__brand b {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: var(--text-body);
-}
-
-.adm-bar__nav {
-  display: flex;
-  gap: var(--space-1);
-  overflow-x: auto;
-}
-
-.adm-bar__nav a,
-.adm-sheet a {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  font-weight: 700;
-  white-space: nowrap;
-  text-decoration: none;
-  color: var(--color-ink-muted);
-}
-
-.adm-bar__nav a:hover,
-.adm-sheet a:hover {
-  background: var(--color-paper-sunk);
-  color: var(--color-ink);
-}
-
-.adm-bar__nav a[aria-current='page'],
-.adm-sheet a[aria-current='page'] {
-  background: var(--color-wash);
-  color: var(--color-ink);
-}
-
-.adm-bar__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  z-index: 2;
 }
 
 .adm-bar__who,
@@ -134,63 +91,20 @@ body:has(.admin-root) {
   font-weight: 800;
 }
 
-.admin-root .adm-bar .adm-bar__menu {
-  display: none;
-}
-
-.adm-sheet {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  width: min(20rem, 85vw);
-  padding: var(--space-4);
-  background: var(--color-paper);
-  border-right: var(--border-ink);
-  box-shadow: var(--shadow-hard);
-}
-
-.adm-sheet__foot {
-  margin-top: auto;
-  padding-top: var(--space-3);
-  border-top: var(--border-ink);
-}
-
-.adm-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: oklch(0 0 0 / 0.35);
-}
-
 .adm-main {
   min-width: 0;
   max-width: 105rem;
   margin: 0 auto;
   padding: calc(var(--adm-bar-h) + var(--space-6)) var(--space-6) var(--space-12);
+  background: var(--color-paper);
 }
 
 @media (max-width: 48rem) {
   body:has(.admin-root) {
-    --adm-bar-h: 3.5rem;
+    --adm-bar-h: 3rem;
   }
 
-  .adm-bar {
-    padding: 0 var(--space-3);
-  }
-
-  .adm-bar__nav,
-  .adm-bar__who span,
-  .adm-bar [data-density-toggle] {
+  .adm-bar__who span {
     display: none;
-  }
-
-  .admin-root .adm-bar .adm-bar__menu {
-    display: inline-grid;
-    place-items: center;
-    width: var(--control-size);
-    height: var(--control-size);
   }
 }

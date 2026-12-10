@@ -15,9 +15,5 @@ function getServerSnapshot() {
 }
 
 export function useScrolled(threshold = 8) {
-  return useSyncExternalStore(
-    subscribe,
-    () => getSnapshot(threshold),
-    getServerSnapshot,
-  );
+  return useSyncExternalStore(subscribe, () => getSnapshot(threshold), getServerSnapshot);
 }

@@ -11,6 +11,7 @@ Every brief for a child of bead `long18_github_io-shk` points here. Read this fi
 - Gap audit: `docs/features/admin/port-gap.md`.
 - Copy layout, structure, class names, labels and the intro lines word for word from the Port `.html`. Data comes from Supabase, not from the prototype's sample rows. Port's "Vercel" reads "GitHub Actions" here.
 - Do not invent UI that Port does not show. Do not "improve" Port. If Port and this brief disagree, stop and ask.
+- **Shell exception (D84):** the admin chrome uses a concave section tab strip (no left sidebar) and still floats as a pill on scroll. Do not treat exact Port bar/pill pixel pairs as a gate for the chrome. Section screens still follow Port inside `.adm-main`.
 
 ## Rules
 

@@ -1,7 +1,5 @@
 export const adminText = {
   brandTitle: 'Admin',
-  /** The monogram before the title. */
-  brandMark: 'L',
   sections: {
     overview: 'Overview',
     projects: 'Projects',
@@ -16,7 +14,7 @@ export const adminText = {
   gameDesignBody:
     'XP rules, levels, and players. Editing those tables is the progression screen; nothing here is saved yet.',
   backToSite: '← Site',
-  openAdminMenu: 'Open the admin menu',
+  chromeTabs: 'Admin section tabs',
   signedInAsOwner: 'Signed in as the owner',
   densityComfortable: 'Comfortable',
   densityCompact: 'Compact',

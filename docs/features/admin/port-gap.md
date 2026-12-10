@@ -2,7 +2,7 @@
 
 Status: Draft (audit 2026-11-24 at 1440x900 and 500x900; work tracked under bead long18_github_io-shk)
 
-The owner's rule: every admin screen follows Port's prototype in `/Users/long18/Desktop/Projects/Port/prototypes/admin/` (`index.html` and its siblings, `admin.css`, `admin.js`) and Port `docs/features/admin/`. Where v4 and Port differ, Port wins, except for the host (GitHub Pages, not Vercel) and data (real Supabase rows, not the prototype's sample rows).
+The owner's rule: every admin screen follows Port's prototype in `/Users/long18/Desktop/Projects/Port/prototypes/admin/` (`index.html` and its siblings, `admin.css`, `admin.js`) and Port `docs/features/admin/`. Where v4 and Port differ, Port wins, except for the host (GitHub Pages, not Vercel), data (real Supabase rows, not the prototype's sample rows), and the **shell chrome** (D84: section tab strip with concave join, not Port's scrolled pill).
 
 Compare any screen with `node scripts/admin-fidelity-shots.mjs <screen>`. It writes Port | v4 pairs to `evidence/admin-fidelity/` and exits 1 when anything spills out of a card or scrolls sideways. The screen names are in `SCREENS` in that script.
 
@@ -31,6 +31,7 @@ Compare any screen with `node scripts/admin-fidelity-shots.mjs <screen>`. It wri
 
 ## Known gaps
 
+- Shell chrome (D84): v4 uses concave section tabs in the chrome (no duplicate left rail) and keeps the scrolled floating pill for brand/tabs/actions; Port still uses its own top bar and phone sheet. Fidelity pairs for exact Port bar chrome are not a gate.
 - The Port prototype's site text keys (`stage.1.title`, …) differ from the keys v4's code defines (`stage.press-start.headline`, …). The admin edits the keys the code defines; renaming keys is content work, not admin work.
 - Local Supabase has almost no visitors, sessions or XP rows, so Insights, Players and the Overview's Visitors half need the local sample seed (shk.7) before they can be compared.
 - The owner-only migrations `20261124100000_progression_owner.sql` and `20261124110000_tracking_owner.sql` are applied locally only; they need the owner's approval before any remote push.

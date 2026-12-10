@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
 
-import { AdminTopBar } from './admin-top-bar';
 import { useAdminDensity } from './hooks/use-admin-density';
 import { useScrolled } from './hooks/use-scrolled';
 import { AdminToaster } from './kit/admin-toaster';
 import { UploadQueuePanel } from './media-library/upload/upload-queue-panel';
+import { AdminChrome } from './shell/admin-chrome';
 import './admin-shell.css';
+import './shell/admin-chrome.css';
 import './shell/admin-page-head.css';
 import './admin-surfaces.css';
 import './admin-tables.css';
@@ -32,8 +33,12 @@ export function AdminLayout() {
   }, []);
 
   return (
-    <div className="admin-root" data-admin-density={density} data-scrolled={scrolled ? '' : undefined}>
-      <AdminTopBar />
+    <div
+      className="admin-root"
+      data-admin-density={density}
+      data-scrolled={scrolled ? '' : undefined}
+    >
+      <AdminChrome />
       <main className="adm-main">
         <Outlet />
       </main>
