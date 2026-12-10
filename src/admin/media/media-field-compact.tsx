@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { ProjectMediaRow } from '../../content/schema';
 import { I18nTextInput } from '../projects/project-form-i18n-input';
 import { Field } from '../projects/project-form-field';
@@ -60,12 +61,20 @@ export function MediaFieldCompact({
 
   useEffect(() => {
     if (!pendingFile) {
-      setPendingUrl(null);
+      // Blob URL lifecycle: clear when the pending file is gone.
+      queueMicrotask(() => setPendingUrl(null));
       return;
     }
-    const url = URL.createObjectURL(pendingFile);
-    setPendingUrl(url);
-    return () => URL.revokeObjectURL(url);
+    let url: string | null = null;
+    try {
+      url = URL.createObjectURL(pendingFile);
+    } catch {
+      return;
+    }
+    queueMicrotask(() => setPendingUrl(url));
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
   }, [pendingFile]);
 
   const imgSrc = pendingUrl ?? savedThumbSrc(row);
@@ -92,9 +101,13 @@ export function MediaFieldCompact({
       }}
     >
       {isVideoPreview ? (
-        <video src={row.path ?? row.url ?? undefined} muted playsInline preload="metadata" />
+        <MediaLoadReveal seed={row.id}>
+          <video src={row.path ?? row.url ?? undefined} muted playsInline preload="metadata" />
+        </MediaLoadReveal>
       ) : imgSrc ? (
-        <img src={imgSrc} alt="" />
+        <MediaLoadReveal seed={row.id}>
+          <img src={imgSrc} alt="" />
+        </MediaLoadReveal>
       ) : (
         <div className="media-form__stub" aria-hidden />
       )}

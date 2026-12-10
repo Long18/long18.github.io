@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { EditedSinceRow } from './edited-since';
 import { formatRelativeTime } from './overview-time';
 import { overviewText } from './overview-text';
@@ -10,7 +11,9 @@ type PublishSiteRowProps = {
 
 export function PublishSiteRow({ row }: PublishSiteRowProps) {
   const lead = row.coverUrl ? (
-    <img className="thumb-sm" src={row.coverUrl} alt="" loading="lazy" />
+    <MediaLoadReveal seed={row.editHref} className="thumb-sm">
+      <img src={row.coverUrl} alt="" loading="lazy" />
+    </MediaLoadReveal>
   ) : (
     <b className="avatar avatar--sm" aria-hidden>
       {(row.avatarLetter ?? row.name.trim().charAt(0).toUpperCase()) || '·'}

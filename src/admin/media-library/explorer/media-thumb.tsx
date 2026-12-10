@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Box, File, Film, Folder } from 'runeicons-react';
 
+import { MediaLoadReveal } from '../../../components/media-load-reveal/media-load-reveal';
 import { mediaPublicUrl } from '../data/media-url';
 import type { MediaRow } from './media-index';
 import { isImage } from './media-format';
@@ -12,7 +13,11 @@ export function MediaThumb({ client, row, size = 20 }: { client: SupabaseClient;
   if (thumb || isImage(mime)) {
     // A replacement overwrites thumb.webp, so the version keeps the browser from showing the old one.
     const src = thumb ? `${mediaPublicUrl(client, thumb)}?v=${row.item.current_version}` : mediaPublicUrl(client, key);
-    return <img className="mlib-thumb__img" src={src} alt="" loading="lazy" decoding="async" />;
+    return (
+      <MediaLoadReveal seed={row.item.id}>
+        <img className="mlib-thumb__img" src={src} alt="" loading="lazy" decoding="async" />
+      </MediaLoadReveal>
+    );
   }
   if (mime?.startsWith('video/')) return <Film size={size} aria-hidden />;
   if (mime === 'model/gltf-binary') return <Box size={size} aria-hidden />;

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { CategoryRow, ProjectMediaRow, ProjectRow } from '../../content/schema';
 import { emptyFields } from '../overview/coming-soon';
 import type { TableColumn } from '../kit/resource-table';
@@ -53,7 +54,9 @@ export function buildProjectColumns(
       render: (r) => {
         const src = covers.get(r.id);
         return src ? (
-          <img src={src} alt="" loading="lazy" />
+          <MediaLoadReveal seed={r.id}>
+            <img src={src} alt="" loading="lazy" />
+          </MediaLoadReveal>
         ) : (
           <span className="thumb__soon">{projectsText.columns.comingSoon}</span>
         );

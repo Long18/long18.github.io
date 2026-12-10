@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import { uploadToLibrary } from '../media-library/data/library-upload';
 import { MediaError } from '../media-library/data/media-error';
 import { mediaLibraryText } from '../media-library/media-library-text';
@@ -59,7 +60,9 @@ export function ProfileAvatarField({ avatarPath, onPath }: ProfileAvatarFieldPro
           <b>{aboutText.avatarUploading}</b>
         ) : showPath ? (
           <div className="profile-avatar-preview">
-            <img src={showPath} alt="" />
+            <MediaLoadReveal seed={showPath}>
+              <img src={showPath} alt="" />
+            </MediaLoadReveal>
           </div>
         ) : (
           <>

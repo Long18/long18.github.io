@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import { projectDownloadsLine } from './stage-preview-data';
 import type { StagePreviewBundle } from './use-stage-ref-options';
 import { storyText } from './story-text';
@@ -37,7 +38,13 @@ export function StagePreview({ stageId, preview }: StagePreviewProps) {
         {picks.map(({ project, cover, order, total }) => (
           <li key={project.id}>
             <Link className="pick" to="/admin/projects" aria-label={project.title}>
-              {cover ? <img src={cover} alt="" loading="lazy" /> : <span className="pick__order" aria-hidden />}
+              {cover ? (
+                <MediaLoadReveal seed={project.id}>
+                  <img src={cover} alt="" loading="lazy" />
+                </MediaLoadReveal>
+              ) : (
+                <span className="pick__order" aria-hidden />
+              )}
               <span className="pick__order">{t.pickOrder(order, total)}</span>
               <b>{project.title}</b>
               {project.published ? (

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { ComingSoonItem } from './coming-soon';
 import { displayFieldBadges } from './coming-soon';
 import { overviewText } from './overview-text';
@@ -11,7 +12,9 @@ type ComingSoonRowProps = {
 export function ComingSoonRow({ item }: ComingSoonRowProps) {
   const badges = displayFieldBadges(item.fields);
   const lead = item.coverUrl ? (
-    <img className="thumb-sm" src={item.coverUrl} alt="" loading="lazy" />
+    <MediaLoadReveal seed={item.editHref} className="thumb-sm">
+      <img src={item.coverUrl} alt="" loading="lazy" />
+    </MediaLoadReveal>
   ) : (
     <b className="avatar avatar--sm" aria-hidden>
       {item.title.trim().charAt(0).toUpperCase() || '·'}

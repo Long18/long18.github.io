@@ -1,3 +1,4 @@
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { ProjectMediaRow } from '../../content/schema';
 
 import { blockMediaThumbSrcs } from './block-media-thumb-srcs';
@@ -17,7 +18,9 @@ export function BlockMediaThumbs({
   return (
     <span className="block__thumbs" aria-hidden>
       {srcs.map((src) => (
-        <img key={src} src={src} alt="" />
+        <MediaLoadReveal key={src} seed={src}>
+          <img src={src} alt="" />
+        </MediaLoadReveal>
       ))}
       {extra > 0 ? <span className="block__thumbs-more">+{extra}</span> : null}
     </span>

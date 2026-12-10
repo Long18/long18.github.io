@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ChevronLeft, ChevronRight, Link2, SquareArrowOutUpRight } from 'runeicons-react';
 
+import { MediaLoadReveal } from '../../../components/media-load-reveal/media-load-reveal';
 import { useAssetUsage } from '../data/use-asset-usage';
 import type { MediaAsset } from '../data/media-types';
 import { mediaPublicUrl } from '../data/media-url';
@@ -41,10 +42,14 @@ export function MediaPreview({ client, asset, onStep, onShare, refresh }: MediaP
       <div className="mlib-preview__stage" data-zoom={zoom ? '' : undefined}>
         {isImage(asset.mime_type) ? (
           <button type="button" className="mlib-preview__zoom" aria-label={zoom ? t.preview.zoomOut : t.preview.zoomIn} onClick={() => setZoomedId(zoom ? null : asset.id)}>
-            <img src={url} alt={asset.name} />
+            <MediaLoadReveal seed={asset.id}>
+              <img src={url} alt={asset.name} />
+            </MediaLoadReveal>
           </button>
         ) : asset.mime_type?.startsWith('video/') ? (
-          <video src={url} controls preload="metadata" />
+          <MediaLoadReveal seed={asset.id}>
+            <video src={url} controls preload="metadata" />
+          </MediaLoadReveal>
         ) : (
           <p className="muted">{t.preview.noPreview}</p>
         )}

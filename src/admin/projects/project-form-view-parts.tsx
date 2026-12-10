@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import { MediaLoadReveal } from '../../components/media-load-reveal/media-load-reveal';
 import type { ProjectMediaRow, ProjectRow } from '../../content/schema';
 
 import { projectDirs } from '../media-library/data/library-upload';
@@ -182,7 +183,9 @@ export function EditorTitle({
   const cover = coverMap.get(draft.id);
   return (
     <div className="editor-title">
-      {cover ? <img className="editor-title__cover" src={cover} alt="" /> : null}
+      {cover ? (
+        <MediaLoadReveal seed={draft.id} className="editor-title__cover"><img src={cover} alt="" /></MediaLoadReveal>
+      ) : null}
       <div>
         <Link className="adm-crumb" to={backHref}>
           {projectsText.crumbProjects}
