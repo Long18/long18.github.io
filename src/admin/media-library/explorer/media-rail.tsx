@@ -1,7 +1,9 @@
-import { Folder, House, Link2, ShieldCheck, Trash2 } from 'runeicons-react';
+import { Activity, Clock, Folder, House, Link2, ShieldCheck, Star, Trash2 } from 'runeicons-react';
+import type { ReactNode } from 'react';
 
 import { healthText } from '../health/health-text';
 import { shareText } from '../share/share-text';
+import { toolsText } from '../tools/tools-text';
 
 import { mediaLibraryText as t } from '../media-library-text';
 import type { MediaIndex } from './media-index';
@@ -12,17 +14,30 @@ type MediaRailProps = {
   index: MediaIndex;
   currentId: string | null;
   place: MediaPlace;
-  totalFiles: number;
   trashCount: number;
   drag: MediaDrag;
   onOpen: (folderId: string | null) => void;
   onOpenPlace: (place: Exclude<MediaPlace, null>) => void;
 };
 
-/** Places: the whole library, each top-level folder (also drop targets), Health, Shared and the Trash. */
-export function MediaRail({ index, currentId, place, totalFiles, trashCount, drag, onOpen, onOpenPlace }: MediaRailProps) {
+type Place = Exclude<MediaPlace, null>;
+
+/** Places: the whole library, Starred, Recent, each top-level folder (also drop targets), then the tools and the Trash. */
+export function MediaRail(props: MediaRailProps) {
+  const { index, currentId, place, drag, onOpen, onOpenPlace } = props;
+  const assets = [...index.childAssets.values()].flat();
+  const starredCount = assets.filter((a) => a.starred_at).length + [...index.folders.values()].filter((f) => f.starred_at).length;
   const top = [...(index.childFolders.get(null) ?? [])].sort((a, b) => a.name.localeCompare(b.name));
   const here = (id: string | null) => (!place && currentId === id ? 'page' : undefined);
+  const entry = (to: Place, icon: ReactNode, label: string, count?: number, className?: string) => (
+    <li className={className}>
+      <button type="button" aria-current={place === to ? 'page' : undefined} onClick={() => onOpenPlace(to)}>
+        {icon}
+        <span>{label}</span>
+        {count === undefined ? null : <span className="mlib-rail__count">{count}</span>}
+      </button>
+    </li>
+  );
   return (
     <nav className="mlib-rail card" aria-label={t.railLabel}>
       <ul>
@@ -30,9 +45,11 @@ export function MediaRail({ index, currentId, place, totalFiles, trashCount, dra
           <button type="button" aria-current={here(null)} onClick={() => onOpen(null)} {...drag.target(null)}>
             <House size={16} aria-hidden />
             <span>{t.allFiles}</span>
-            <span className="mlib-rail__count">{totalFiles}</span>
+            <span className="mlib-rail__count">{assets.length}</span>
           </button>
         </li>
+        {entry('starred', <Star size={16} aria-hidden />, toolsText.places.starred, starredCount)}
+        {entry('recent', <Clock size={16} aria-hidden />, toolsText.places.recent)}
         {top.map((folder) => (
           <li key={folder.id}>
             <button
@@ -47,25 +64,10 @@ export function MediaRail({ index, currentId, place, totalFiles, trashCount, dra
             </button>
           </li>
         ))}
-        <li className="mlib-rail__end">
-          <button type="button" aria-current={place === 'health' ? 'page' : undefined} onClick={() => onOpenPlace('health')}>
-            <ShieldCheck size={16} aria-hidden />
-            <span>{healthText.place}</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" aria-current={place === 'shares' ? 'page' : undefined} onClick={() => onOpenPlace('shares')}>
-            <Link2 size={16} aria-hidden />
-            <span>{shareText.place}</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" aria-current={place === 'trash' ? 'page' : undefined} onClick={() => onOpenPlace('trash')}>
-            <Trash2 size={16} aria-hidden />
-            <span>{t.trash.place}</span>
-            <span className="mlib-rail__count">{trashCount}</span>
-          </button>
-        </li>
+        {entry('health', <ShieldCheck size={16} aria-hidden />, healthText.place, undefined, 'mlib-rail__end')}
+        {entry('shares', <Link2 size={16} aria-hidden />, shareText.place)}
+        {entry('activity', <Activity size={16} aria-hidden />, toolsText.places.activity)}
+        {entry('trash', <Trash2 size={16} aria-hidden />, t.trash.place, props.trashCount)}
       </ul>
     </nav>
   );

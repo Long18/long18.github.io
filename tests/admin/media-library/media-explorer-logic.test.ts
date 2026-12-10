@@ -18,7 +18,7 @@ import {
 const T0 = '2026-01-01T00:00:00.000Z';
 
 function folder(id: string, parent: string | null, name = id, patch: Partial<MediaFolder> = {}): MediaFolder {
-  return { id, parent_id: parent, name, created_at: T0, updated_at: T0, deleted_at: null, purge_after: null, trash_root: null, ...patch };
+  return { id, parent_id: parent, name, created_at: T0, updated_at: T0, deleted_at: null, purge_after: null, trash_root: null, starred_at: null, ...patch };
 }
 
 function asset(id: string, folderId: string | null, size: number, updated = T0, patch: Partial<MediaAsset> = {}): MediaAsset {
@@ -39,7 +39,7 @@ function asset(id: string, folderId: string | null, size: number, updated = T0, 
     updated_at: updated,
     deleted_at: null,
     purge_after: null,
-    trash_root: null,
+    trash_root: null, starred_at: null,
     ...patch,
   };
 }
@@ -131,6 +131,12 @@ describe('explorerKeyAction', () => {
     expect(explorerKeyAction(key('a', { metaKey: true }))).toBe('select-all');
     expect(explorerKeyAction(key('a', { ctrlKey: true }))).toBe('select-all');
     expect(explorerKeyAction(key('a'))).toBeNull();
+  });
+
+  it('maps the single-letter shortcuts only without a modifier', () => {
+    expect(['c', 'x', 'V', 'd', 's'].map((k) => explorerKeyAction(key(k)))).toEqual(['copy', 'cut', 'paste', 'duplicate', 'star']);
+    expect(explorerKeyAction(key('d', { metaKey: true }))).toBeNull();
+    expect(explorerKeyAction(key('s', { altKey: true }))).toBeNull();
   });
 });
 

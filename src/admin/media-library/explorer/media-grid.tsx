@@ -1,6 +1,7 @@
 import { mediaLibraryText as t } from '../media-library-text';
 import { formatBytes } from './media-format';
 import { MediaItemMenu } from './media-item-menu';
+import { MediaMarks } from '../tools/media-marks';
 import { MediaNameInput } from './media-name-input';
 import type { MediaViewProps } from './media-table';
 import { MediaThumb } from './media-thumb';
@@ -47,6 +48,7 @@ export function MediaGrid(props: MediaViewProps) {
             ) : (
               <span className="mlib-tile__name">{row.name}</span>
             )}
+            <MediaMarks row={row} tags={props.tags.get(row.id) ?? []} />
             <span className="mlib-tile__meta muted">
               {row.kind === 'folder' ? t.folderItems(row.items) : `${formatBytes(row.size)} · ${t.usedIn(row.usedIn)}`}
             </span>

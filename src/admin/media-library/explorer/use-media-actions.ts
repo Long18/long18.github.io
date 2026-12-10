@@ -74,6 +74,13 @@ export function useMediaActions(client: SupabaseClient, index: MediaIndex, refre
       showToast({ message: t.copied(result.copied, result.failed), tone: result.failed ? 'bad' : undefined });
     });
 
+  // Duplicate is a copy into the item's own folder, so the names always clash: keep both.
+  const duplicate = (selection: MediaSelection, targetId: string | null) =>
+    copyItems(client, selection, targetId, 'keep_both').then((result) => {
+      refresh();
+      showToast({ message: t.copied(result.copied, result.failed), tone: result.failed ? 'bad' : undefined });
+    }, fail);
+
   const trash = async (selection: MediaSelection, confirmed = false) => {
     try {
       if (!confirmed) {
@@ -119,6 +126,7 @@ export function useMediaActions(client: SupabaseClient, index: MediaIndex, refre
     dismiss: () => setAsk(null),
     move,
     copy,
+    duplicate,
     trash,
     paste,
     cut: (selection: MediaSelection, sourceId: string | null) => setMediaClip({ mode: 'cut', selection, sourceId }),

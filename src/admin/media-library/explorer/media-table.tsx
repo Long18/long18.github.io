@@ -8,6 +8,7 @@ import { fileTypeLabel, formatBytes, formatDate } from './media-format';
 import type { MediaRow } from './media-index';
 import { MediaItemMenu, type MediaItemActions } from './media-item-menu';
 import { MediaNameInput } from './media-name-input';
+import { MediaMarks } from '../tools/media-marks';
 import { MediaThumb } from './media-thumb';
 import type { MediaDrag } from './use-media-drag';
 
@@ -27,6 +28,8 @@ export type MediaViewProps = {
   dragIds: (row: MediaRow) => string[];
   cutIds: ReadonlySet<string>;
   canPaste: boolean;
+  /** Tag names on each file. */
+  tags: Map<string, string[]>;
 };
 
 const SORTABLE = ['name', 'type', 'size', 'used', 'modified'] as const;
@@ -92,7 +95,10 @@ export function MediaTable(props: MediaViewProps & { sort: ColumnSort; onSort: (
                       onCancel={props.onRenameCancel}
                     />
                   ) : (
-                    <span className="mlib-name">{row.name}</span>
+                    <>
+                      <span className="mlib-name">{row.name}</span>
+                      <MediaMarks row={row} tags={props.tags.get(row.id) ?? []} />
+                    </>
                   )}
                 </td>
                 <td>

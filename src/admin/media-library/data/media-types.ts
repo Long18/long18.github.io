@@ -9,6 +9,7 @@ export type MediaFolder = {
   deleted_at: string | null;
   purge_after: string | null;
   trash_root: string | null;
+  starred_at: string | null;
 };
 
 export type MediaAsset = {
@@ -29,6 +30,7 @@ export type MediaAsset = {
   deleted_at: string | null;
   purge_after: string | null;
   trash_root: string | null;
+  starred_at: string | null;
 };
 
 export type MediaUsage = {

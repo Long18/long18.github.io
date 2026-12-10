@@ -56,7 +56,7 @@ Uploads left pending for a day are purged.
 - Keys on an item (`explorerKeyAction`): Enter opens, F2 renames, Space previews, Backspace or Alt+↑ goes up, arrows move focus. Opening a folder focuses its first item; going up focuses the folder you left.
 - Rename in place on F2, double-click on the name or the right-click menu; a clash or a bad name shows under the field and keeps it open. New folder makes "Untitled folder" and opens its name.
 - Preview in the kit's detail pane: the picture (click to zoom) or video, ← and → step through the folder's files, details, and Used in with a link to each project, About or the Map.
-- The right-click menu (`src/components/ui/context-menu.tsx`, Radix from `radix-ui`) holds Open, Preview and Rename for now.
+- The right-click menu (`src/components/ui/context-menu.tsx`, Radix from `radix-ui`) holds Open, Preview, Rename, Cut, Copy, Paste into, Move to, Copy to, Duplicate, Star, Tags (files), Download, Share and Move to Trash.
 
 ### Upload
 
@@ -114,6 +114,20 @@ Uploads left pending for a day are purged.
 - `media-share` (`verify_jwt = false`, CORS for the site origins) checks the token shape, hashes the first forwarded IP with `TRACKING_IP_HASH_SALT`, and calls `media_share_open`, which only `service_role` may run. The database answers with a status instead of raising, so failures are kept: a wrong password or an unknown token counts as a failure, and five in 15 minutes lock that IP hash out (`rate_limited`), even with the right password. Only a successful open counts as a view.
 - Do not treat a password as protecting the file: the bucket is public, so anyone who has a file's raw URL can open it. The password and the download switch guard the link's page only, and the dialog says so.
 
+### Search, marks and tools
+
+`tools/`, `explorer/media-search.ts`, `explorer/use-item-actions.ts`, `download/`, `data/media-marks-rpc.ts`, migration `20261210100000_media_library_marks.sql`:
+
+- Search (`MediaSearchBar`, `searchRows`): the text matches file and folder names and tag names across the whole library; filters narrow files by type, tag, used or unused, and a modified date range. Filters sit in the URL (`?q=&type=&tag=&used=&from=&to=`), so a search survives reload and can be linked; opening a folder clears them. Results show each file's own row, and the menu and keys work on them as in a folder.
+- Stars and tags: Star (menu, S, or the bulk bar) sets `starred_at` on the folder or file through `media_star`. Tags… opens `TagDialog`, which puts a tag on the chosen files or takes it off (`media_tag`); a name matches an existing tag whatever its case, and a tag no file carries is deleted. Names show a star and tag chips (`MediaMarks`).
+- Starred and Recent are rail places (`?place=starred|recent`): starred items newest star first, and the 50 files changed most recently (upload, replace, rename, move set `updated_at`).
+- Shortcuts on an item, without a modifier: C copy, X cut, V paste, D duplicate (a copy into the same folder, keeping both names), S star; besides Enter, F2, Space, Backspace or Alt+↑, Delete and Cmd/Ctrl+A, X, C, V.
+- Bulk bar (`MediaBulkBar`) when two or more items are selected: Move to, Copy to, Star or Unstar, Tags, Download zip, Move to Trash, Clear selection.
+- Download (`useMediaDownload`): one file saves from its public URL with `?download=`; anything else becomes a zip built in the browser with `fflate` (`buildZip`, stored, not recompressed; folders keep their sub-folders; clashing names get " (2)"). Above 500 MB it asks first. Both are logged (`media_log`).
+- Command menu (`MediaCommandMenu`): Cmd/Ctrl+K anywhere on the page opens a list of places, the actions "New folder here" and "Search the library for …", and folders and files whose name matches; Enter runs, arrows move.
+- Activity (`?place=activity`, `MediaActivityView`): `media_audit_log` newest first, 100 a page, filtered by action and date. Export CSV writes every matching row, with IP and user agent; a cell that starts with `=`, `+`, `-` or `@` is written as text.
+- Notices (`MediaNoticesView`), worked out on load: share links that expire within 3 days, Trash items purged within 3 days, and storage at 80% of the quota or more, each with a button to the place.
+
 ## 5. Backfill
 
 `scripts/media-backfill.mjs` (planning in `scripts/lib/media-backfill-plan.mjs`, tests in `tests/scripts/media-backfill-plan.test.ts`):
@@ -153,7 +167,7 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 7 | `AssetPicker` in the project and About forms, project Media panel, Used in | Built locally |
 | 8 | Storage health: Unused, Broken, Duplicates, Merge, quota | Built locally |
 | 9 | Versions, share links and `/s/:token` | Built locally |
-| 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Not started |
+| 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Built locally |
 | 11 | QA against the acceptance list | Not started |
 
 Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects`, `pg_cron` and `pg_net`, and the packages `tus-js-client` and `fflate`. Still the owner's to run: each migration on hosted, the backfill with `--apply` on hosted, and the purge secrets (§7).
@@ -172,7 +186,7 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - Videos, PDFs and GLB files get no thumbnail. The duplicate check only finds files that have a checksum: uploads have one, backfilled files only after `--checksums`.
 - The explorer reads the whole library at once; past a few thousand files it needs per-folder reads (`useMediaLibrary`).
 - Checked in the browser on the local stack only (local images and 13 MB generated files); not against hosted data or hosted Storage's resumable endpoint.
-- Phases 7, 8 and 9 have unit and pgTAP tests and pass `pnpm verify`, but have not been seen in the browser: local sign-in failed because `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` does not match the running local stack.
+- Phases 7 to 10 have unit and pgTAP tests and pass `pnpm verify`, but have not been seen in the browser: local sign-in failed because `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` does not match the running local stack.
 - The picker has no Starred tab and no tag filter: stars and tags come in phase 10. The project Media panel shows saved usage only; it updates after Save.
 - The Explore map model upload (`explore-map-model-panel.tsx`) still writes and deletes bucket keys directly, outside the library.
 - A dropped file uploads on Save one file at a time, with no progress bar in the field.
@@ -181,3 +195,6 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - The thumbnail is one file per asset (`thumb.webp`), overwritten by Replace, so after restoring an older version the thumbnail still shows the newest upload until it is replaced again.
 - `media-share` has unit tests only: no edge runtime runs on this machine, so the page has not opened a real link. Deploying it is the owner's, with the migration.
 - The rail's Shared entry shows no count, and a link to a file that went to the Trash stays listed (as "In the Trash or deleted") until revoked; its page answers "not found".
+- Search runs over the rows already loaded, not a database function as the plan said; it is fine at today's few hundred files and should move to SQL past a few thousand (`searchRows`).
+- The zip is held in memory until saved; past the 500 MB warning a streamed save would be needed.
+- The storage notice counts current files and the Trash, not older versions, so it can read lower than Health.

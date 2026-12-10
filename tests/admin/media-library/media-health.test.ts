@@ -11,12 +11,12 @@ import {
 
 const T0 = '2026-01-01T00:00:00.000Z';
 const folder = (id: string, parent: string | null): MediaFolder => ({
-  id, parent_id: parent, name: id.toUpperCase(), created_at: T0, updated_at: T0, deleted_at: null, purge_after: null, trash_root: null,
+  id, parent_id: parent, name: id.toUpperCase(), created_at: T0, updated_at: T0, deleted_at: null, purge_after: null, trash_root: null, starred_at: null,
 });
 const asset = (id: string, folderId: string | null, size: number, patch: Partial<MediaAsset> = {}): MediaAsset => ({
   id, folder_id: folderId, name: `${id}.png`, storage_path: `portfolio/${id}.png`, mime_type: 'image/png', size_bytes: size,
   width: null, height: null, checksum_sha256: null, thumbnail_path: null, current_version: 1, status: 'ready',
-  created_at: T0, updated_at: T0, deleted_at: null, purge_after: null, trash_root: null, ...patch,
+  created_at: T0, updated_at: T0, deleted_at: null, purge_after: null, trash_root: null, starred_at: null, ...patch,
 });
 
 const index = buildMediaIndex(

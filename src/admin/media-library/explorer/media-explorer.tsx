@@ -1,50 +1,58 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { ConfirmDialog } from '../../kit/confirm-dialog';
 import { ListDetailLayout } from '../../kit/list-detail-layout';
 import { ResourceTablePager } from '../../kit/resource-table-pager';
 import { pageRows, totalPages } from '../../kit/resource-table-state';
+import { useMediaDownload } from '../download/use-media-download';
 import { MediaHealthView } from '../health/media-health-view';
-import type { ShareTarget } from '../data/media-share-rpc';
 import { mediaLibraryText as t } from '../media-library-text';
 import { MediaSharesView } from '../share/media-shares-view';
 import { ShareDialog } from '../share/share-dialog';
+import { MediaActivityView } from '../tools/media-activity-view';
+import { MediaBulkBar } from '../tools/media-bulk-bar';
+import { MediaCommandMenu } from '../tools/media-command-menu';
+import { MediaNoticesView } from '../tools/media-notices-view';
+import { MediaSearchBar } from '../tools/media-search-bar';
+import { TagDialog } from '../tools/tag-dialog';
+import { toolsText } from '../tools/tools-text';
 import type { PickedFile } from '../upload/upload-entries';
 import { enqueueUploads, onUploadsDone } from '../upload/upload-store';
 import { useUploadDrop } from '../upload/use-upload-drop';
 import { MediaAskDialogs } from './media-ask-dialogs';
 import { MediaBreadcrumb } from './media-breadcrumb';
-import { useMediaClipboard } from './media-clipboard';
 import { MediaEmpty } from './media-empty';
 import { MediaGrid } from './media-grid';
-import type { MediaIndex, MediaRow } from './media-index';
-import type { MediaItemActions } from './media-item-menu';
-import { explorerKeyAction } from './media-keys';
+import type { MediaIndex } from './media-index';
 import { MediaPreview } from './media-preview';
 import { MediaRail } from './media-rail';
+import { NO_FILTERS } from './media-search';
 import { MediaTable } from './media-table';
-import { canDropInto, selectionOf, selectionSize, targetIds, type TrashRow } from './media-targets';
+import { selectionSize, type TrashRow } from './media-targets';
 import { MediaToolbar } from './media-toolbar';
 import { MediaTrashView } from './media-trash-view';
 import { useExplorer } from './use-explorer';
+import { useItemActions } from './use-item-actions';
 import { useMediaActions } from './use-media-actions';
 import { useMediaDrag } from './use-media-drag';
 import { useMediaView } from './use-media-view';
 
 type MediaExplorerProps = { client: SupabaseClient; index: MediaIndex; trash: TrashRow[]; refresh: () => void };
 
-/** File explorer over the library: places rail, path, list or grid, the chosen file's detail, Health and the Trash. */
+/** File explorer over the library: places rail, search, path, list or grid, the chosen file's detail and the tool places. */
 export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const x = useExplorer(client, index, refresh, listRef);
   const actions = useMediaActions(client, index, refresh);
-  const clip = useMediaClipboard((s) => s.clip);
+  const dl = useMediaDownload(client, index);
+  const it = useItemActions(client, index, refresh, x, actions, dl.download);
   const [view, setView] = useMediaView();
-  const [paging, setPaging] = useState({ folderId: x.folderId, page: 1 });
-  const page = paging.folderId === x.folderId ? paging.page : 1;
-  const setPage = (n: number) => setPaging({ folderId: x.folderId, page: n });
+  const listKey = `${x.listing}:${x.folderId}:${JSON.stringify(x.filters)}`;
+  const [paging, setPaging] = useState({ key: listKey, page: 1 });
+  const page = paging.key === listKey ? paging.page : 1;
+  const setPage = (n: number) => setPaging({ key: listKey, page: n });
   const [pageSize, setPageSize] = useState(50);
-  const [sharing, setSharing] = useState<ShareTarget | null>(null);
   const upload = (picked: PickedFile[]) => enqueueUploads(client, picked, x.folderId);
   const drop = useUploadDrop(upload);
   useEffect(() => onUploadsDone(refresh), [refresh]);
@@ -52,38 +60,6 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
     void (copy ? actions.copy : actions.move)(selection, targetId),
   );
 
-  const ids = (row: MediaRow) => targetIds(row, x.selectedIds);
-  const sel = (row: MediaRow) => selectionOf(ids(row), index);
-  const canPasteHere =
-    clip !== null && canDropInto(index, clip.selection.folderIds, x.folderId, clip.sourceId, clip.mode === 'copy');
-  const cutIds = useMemo(
-    () => new Set(clip?.mode === 'cut' ? [...clip.selection.folderIds, ...clip.selection.assetIds] : []),
-    [clip],
-  );
-  const itemActions: MediaItemActions = {
-    ...x.view.actions,
-    onCut: (row) => actions.cut(sel(row), x.folderId),
-    onCopy: (row) => actions.copyToClipboard(sel(row), x.folderId),
-    onPasteInto: (row) => actions.paste(row.id),
-    onMoveTo: (row) => actions.pick('move', sel(row), x.folderId),
-    onCopyTo: (row) => actions.pick('copy', sel(row), x.folderId),
-    onTrash: (row) => void actions.trash(sel(row)),
-    onShare: (row) => setSharing({ type: row.kind, id: row.id, name: row.name }),
-  };
-  const onKey = (row: MediaRow, e: KeyboardEvent) => {
-    const action = explorerKeyAction(e);
-    if (action === 'cut' || action === 'copy' || action === 'trash') {
-      e.preventDefault();
-      ({ cut: itemActions.onCut, copy: itemActions.onCopy, trash: itemActions.onTrash })[action](row);
-    } else if (action === 'paste') {
-      e.preventDefault();
-      if (canPasteHere) actions.paste(x.folderId);
-    } else {
-      x.view.onKey(row, e);
-    }
-  };
-
-  const totalFiles = [...index.childAssets.values()].reduce((n, list) => n + list.length, 0);
   const shown = pageRows(x.rows, page, pageSize);
   const viewProps = {
     ...x.view,
@@ -91,31 +67,40 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
     rows: shown,
     selected: x.selectedIds,
     renaming: x.renaming,
-    actions: itemActions,
-    onKey,
+    actions: it.itemActions,
+    onKey: it.onKey,
     drag,
-    dragIds: ids,
-    cutIds,
-    canPaste: clip !== null,
+    dragIds: it.ids,
+    cutIds: it.cutIds,
+    canPaste: it.clip !== null,
+    tags: index.tags,
   };
+  const heading = x.listing === 'folder' ? (x.path.at(-1)?.name ?? t.allFiles) : x.listing === 'search' ? toolsText.search.label : toolsText.places[x.listing];
+  const emptyText = x.listing === 'search' ? toolsText.search.none : x.listing === 'starred' ? toolsText.emptyStarred : toolsText.emptyRecent;
 
   const list = (
     <section className="card mlib-main" aria-labelledby="mlib-path" data-drop={drop.over ? '' : undefined} {...drop.handlers}>
+      <MediaSearchBar filters={x.filters} tagNames={index.tagNames} resultCount={x.rows.length} onChange={x.setFilters} />
       <div className="card__head mlib-head">
-        <h2 id="mlib-path" className="sr-only">
-          {x.path.at(-1)?.name ?? t.allFiles}
+        <h2 id="mlib-path" className={x.listing === 'folder' ? 'sr-only' : undefined}>
+          {heading}
         </h2>
-        <MediaBreadcrumb path={x.path} onOpen={(id) => x.openFolder(id, x.folderId)} drag={drag} />
+        {x.listing === 'folder' ? <MediaBreadcrumb path={x.path} onOpen={(id) => x.openFolder(id, x.folderId)} drag={drag} /> : null}
         <MediaToolbar
           view={view}
           onView={setView}
-          selectedCount={x.selectedIds.size}
-          pasteCount={canPasteHere && clip ? selectionSize(clip.selection) : 0}
+          pasteCount={it.canPasteHere && it.clip ? selectionSize(it.clip.selection) : 0}
           onPaste={() => actions.paste(x.folderId)}
           onNewFolder={() => void x.onNewFolder()}
           onUpload={upload}
         />
       </div>
+      {x.selectedIds.size > 1 ? <MediaBulkBar {...it.bulk} /> : null}
+      {dl.progress ? (
+        <p className="note" role="status">
+          {dl.progress}
+        </p>
+      ) : null}
       {x.actionError ? (
         <p className="note note--bad" role="alert">
           {x.actionError}
@@ -128,7 +113,7 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
       ) : null}
       <div className="card__body mlib-list" ref={listRef}>
         {x.rows.length === 0 ? (
-          <MediaEmpty onNewFolder={() => void x.onNewFolder()} onUpload={upload} />
+          x.listing === 'folder' ? <MediaEmpty onNewFolder={() => void x.onNewFolder()} onUpload={upload} /> : <p className="muted">{emptyText}</p>
         ) : view === 'grid' ? (
           <MediaGrid {...viewProps} />
         ) : (
@@ -151,42 +136,64 @@ export function MediaExplorer({ client, index, trash, refresh }: MediaExplorerPr
     </section>
   );
 
+  const preview = x.preview && x.preview.kind === 'asset' ? x.preview : null;
   return (
-    <div className="mlib">
-      <MediaRail
-        index={index}
-        currentId={x.path[0]?.id ?? null}
-        place={x.place}
-        totalFiles={totalFiles}
-        trashCount={trash.length}
-        drag={drag}
-        onOpen={(id) => x.openFolder(id)}
-        onOpenPlace={x.openPlace}
-      />
-      {x.place === 'trash' ? (
-        <MediaTrashView client={client} index={index} rows={trash} refresh={refresh} />
-      ) : x.place === 'health' ? (
-        <MediaHealthView client={client} index={index} refresh={refresh} />
-      ) : x.place === 'shares' ? (
-        <MediaSharesView client={client} index={index} />
-      ) : (
-        <ListDetailLayout
-          list={list}
-          detailTitle={x.preview?.name}
-          onCloseDetail={x.closePreview}
-          detail={x.preview && x.preview.kind === 'asset' ? (
-              <MediaPreview
-                client={client}
-                asset={x.preview.item}
-                onStep={x.stepPreview}
-                refresh={refresh}
-                onShare={() => x.preview && setSharing({ type: 'asset', id: x.preview.id, name: x.preview.name })}
-              />
-            ) : null}
+    <>
+      <MediaNoticesView client={client} index={index} trash={trash} onOpenPlace={x.openPlace} />
+      <div className="mlib">
+        <MediaRail
+          index={index}
+          currentId={x.path[0]?.id ?? null}
+          place={x.place}
+          trashCount={trash.length}
+          drag={drag}
+          onOpen={(id) => x.openFolder(id)}
+          onOpenPlace={x.openPlace}
         />
-      )}
-      <MediaAskDialogs client={client} index={index} actions={actions} />
-      {sharing ? <ShareDialog client={client} target={sharing} onClose={() => setSharing(null)} /> : null}
-    </div>
+        {x.place === 'trash' ? (
+          <MediaTrashView client={client} index={index} rows={trash} refresh={refresh} />
+        ) : x.place === 'health' ? (
+          <MediaHealthView client={client} index={index} refresh={refresh} />
+        ) : x.place === 'shares' ? (
+          <MediaSharesView client={client} index={index} />
+        ) : x.place === 'activity' ? (
+          <MediaActivityView client={client} index={index} />
+        ) : (
+          <ListDetailLayout
+            list={list}
+            detailTitle={x.preview?.name}
+            onCloseDetail={x.closePreview}
+            detail={preview ? (
+                <MediaPreview
+                  client={client}
+                  asset={preview.item}
+                  onStep={x.stepPreview}
+                  refresh={refresh}
+                  onShare={() => it.setSharing({ type: 'asset', id: preview.id, name: preview.name })}
+                />
+              ) : null}
+          />
+        )}
+        <MediaAskDialogs client={client} index={index} actions={actions} />
+        <MediaCommandMenu
+          index={index}
+          onOpenFolder={(id) => x.openFolder(id)}
+          onOpenPlace={x.openPlace}
+          onReveal={x.reveal}
+          onSearch={(q) => x.setFilters({ ...NO_FILTERS, q })}
+          onNewFolder={() => void x.onNewFolder()}
+        />
+        {it.sharing ? <ShareDialog client={client} target={it.sharing} onClose={() => it.setSharing(null)} /> : null}
+        {it.tagging ? <TagDialog client={client} index={index} assetIds={it.tagging} refresh={refresh} onClose={it.closeTags} /> : null}
+        <ConfirmDialog
+          open={dl.big !== null}
+          title={toolsText.zip.bigTitle}
+          message={dl.big?.message ?? ''}
+          confirmLabel={toolsText.zip.go}
+          onConfirm={() => dl.big?.confirm()}
+          onCancel={() => dl.big?.cancel()}
+        />
+      </div>
+    </>
   );
 }

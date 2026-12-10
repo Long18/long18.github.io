@@ -8,7 +8,6 @@ import type { MediaView } from './use-media-view';
 type MediaToolbarProps = {
   view: MediaView;
   onView: (view: MediaView) => void;
-  selectedCount: number;
   /** Items waiting on the clipboard that can be pasted here; 0 hides Paste. */
   pasteCount: number;
   onPaste: () => void;
@@ -20,7 +19,6 @@ export function MediaToolbar(props: MediaToolbarProps) {
   const { view, onView } = props;
   return (
     <div className="toolbar">
-      {props.selectedCount > 1 ? <span className="badge">{t.selected(props.selectedCount)}</span> : null}
       <div className="seg" role="group" aria-label={t.viewLabel}>
         <button type="button" aria-pressed={view === 'table'} aria-label={t.viewTable} onClick={() => onView('table')}>
           <Menu size={14} aria-hidden />

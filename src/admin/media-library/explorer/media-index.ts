@@ -10,6 +10,9 @@ export type MediaIndex = {
   stats: Map<string, FolderStats>;
   /** How many places use each asset. */
   usage: Map<string, number>;
+  /** Tag names on each asset, and every tag in use, sorted. */
+  tags: Map<string, string[]>;
+  tagNames: string[];
 };
 
 export type MediaRow =
@@ -27,6 +30,7 @@ export function buildMediaIndex(
   folders: MediaFolder[],
   assets: MediaAsset[],
   usage: { asset_id: string }[],
+  assetTags: { asset_id: string; name: string }[] = [],
 ): MediaIndex {
   const live = folders.filter((f) => !f.deleted_at);
   const byId = new Map(live.map((f) => [f.id, f]));
@@ -60,26 +64,31 @@ export function buildMediaIndex(
     return result;
   };
   live.forEach(visit);
-  return { folders: byId, childFolders, childAssets, stats, usage: counts };
+  const tags = new Map<string, string[]>();
+  for (const t of assetTags) push(tags, t.asset_id, t.name);
+  const tagNames = [...new Set(assetTags.map((t) => t.name))].sort((a, b) => a.localeCompare(b));
+  return { folders: byId, childFolders, childAssets, stats, usage: counts, tags, tagNames };
 }
 
 /** Rows shown inside one folder (null is the top). */
 export function rowsIn(index: MediaIndex, folderId: string | null): MediaRow[] {
-  const folders: MediaRow[] = (index.childFolders.get(folderId) ?? []).map((f) => {
-    const s = index.stats.get(f.id);
-    return {
-      kind: 'folder',
-      id: f.id,
-      name: f.name,
-      size: s?.size ?? 0,
-      modified: s?.modified ?? f.updated_at,
-      items: s?.items ?? 0,
-      usedIn: null,
-      item: f,
-    };
-  });
+  const folders = (index.childFolders.get(folderId) ?? []).map((f) => folderRow(index, f));
   const assets = (index.childAssets.get(folderId) ?? []).map((a) => assetRow(index, a));
   return [...folders, ...assets];
+}
+
+export function folderRow(index: MediaIndex, f: MediaFolder): MediaRow {
+  const s = index.stats.get(f.id);
+  return {
+    kind: 'folder',
+    id: f.id,
+    name: f.name,
+    size: s?.size ?? 0,
+    modified: s?.modified ?? f.updated_at,
+    items: s?.items ?? 0,
+    usedIn: null,
+    item: f,
+  };
 }
 
 export function assetRow(index: MediaIndex, a: MediaAsset): MediaRow {

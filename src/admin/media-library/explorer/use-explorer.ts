@@ -9,12 +9,14 @@ import { mediaLibraryText as t } from '../media-library-text';
 import { folderPath, rowsIn, type MediaIndex, type MediaRow } from './media-index';
 import { explorerKeyAction } from './media-keys';
 import { emptySelection, selectAll, selectWithPointer, type Selection } from './media-selection';
+import { NO_FILTERS, filtersActive, filtersFrom, recentRows, searchRows, starredRows, withFilters, type MediaFilters } from './media-search';
 import { sortRows } from './media-sort';
 
 type Renaming = { id: string; error: string | null; attempt: number } | null;
 
-/** A place beside the folders: the Trash, the Health report or the shared links (`?place=`). */
-export type MediaPlace = 'trash' | 'health' | 'shares' | null;
+/** A place beside the folders (`?place=`): lists of files (starred, recent) or views of their own. */
+export type MediaPlace = 'starred' | 'recent' | 'trash' | 'health' | 'shares' | 'activity' | null;
+const PLACES = new Set(['starred', 'recent', 'trash', 'health', 'shares', 'activity']);
 
 /** State and actions of the explorer: current folder (in the URL), sort, selection, rename, preview and focus. */
 export function useExplorer(
@@ -26,7 +28,12 @@ export function useExplorer(
   const [params, setParams] = useSearchParams();
   const raw = params.get('folder');
   const rawPlace = params.get('place');
-  const place: MediaPlace = rawPlace === 'trash' || rawPlace === 'health' || rawPlace === 'shares' ? rawPlace : null;
+  const place = (rawPlace && PLACES.has(rawPlace) ? rawPlace : null) as MediaPlace;
+  const query = params.toString();
+  const filters = useMemo(() => filtersFrom(new URLSearchParams(query)), [query]);
+  const searching = filtersActive(filters);
+  // What the list shows: a search across the library, a place that lists files, or one folder.
+  const listing: 'search' | 'starred' | 'recent' | 'folder' = searching ? 'search' : place === 'starred' || place === 'recent' ? place : 'folder';
   const folderId = raw && index.folders.has(raw) ? raw : null;
   const [sort, setSort] = useState<ColumnSort>(null);
   // ?asset= (from "Show in library") selects and focuses that file on arrival.
@@ -39,7 +46,13 @@ export function useExplorer(
   const [actionError, setActionError] = useState<string | null>(null);
   const focusAfter = useRef<string | 'first' | null>(arrivedAt);
 
-  const rows = useMemo(() => sortRows(rowsIn(index, folderId), sort), [index, folderId, sort]);
+  const rows = useMemo(() => {
+    if (listing === 'starred' || listing === 'recent') {
+      const listed = listing === 'starred' ? starredRows(index) : recentRows(index);
+      return sort ? sortRows(listed, sort) : listed; // their own order until a column is sorted
+    }
+    return sortRows(listing === 'search' ? searchRows(index, filters) : rowsIn(index, folderId), sort);
+  }, [index, folderId, sort, listing, filters]);
   const order = useMemo(() => rows.map((r) => r.id), [rows]);
   const path = useMemo(() => folderPath(index, folderId), [index, folderId]);
   const files = useMemo(() => rows.filter((r) => r.kind === 'asset'), [rows]);
@@ -64,7 +77,7 @@ export function useExplorer(
       if (id) next.set('folder', id);
       else next.delete('folder');
       next.delete('place');
-      setParams(next);
+      setParams(withFilters(next, NO_FILTERS));
       setSelection(emptySelection);
       setPreviewId(null);
       setRenaming(null);
@@ -72,6 +85,13 @@ export function useExplorer(
     },
     [params, setParams],
   );
+
+  // Open a file's folder with the file chosen and in the detail (command menu, search results).
+  const reveal = (asset: { id: string; folder_id: string | null }) => {
+    openFolder(asset.folder_id, asset.id);
+    setSelection({ ids: new Set([asset.id]), anchor: asset.id });
+    setPreviewId(asset.id);
+  };
 
   const goUp = () => {
     if (path.length) openFolder(path.length > 1 ? path[path.length - 2].id : null, folderId);
@@ -151,12 +171,17 @@ export function useExplorer(
     onSort: (columnId: string) => setSort((s) => nextSort(s, columnId)),
     selectedIds,
     allSelected,
+    clearSelection: () => setSelection(emptySelection),
     place,
     openPlace,
+    listing,
+    filters,
+    setFilters: (next: MediaFilters) => setParams(withFilters(params, next), { replace: true }),
     renaming,
     preview,
     actionError,
     openFolder,
+    reveal,
     closePreview: () => setPreviewId(null),
     stepPreview,
     onNewFolder,
