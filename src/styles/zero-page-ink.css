@@ -1,40 +1,62 @@
 /*
- * Ink surface overrides for dark scene pages (M6-5)
- * .ink-card and .ink-pill are designed for light/paper surfaces.
- * Within the dark scene (.plain.zero), force them to the dark aesthetic:
- * dark semi-transparent backgrounds, subtle paper borders, paper text.
+ * Ink surface overrides for dark scene pages (M6-5, D85)
+ * Hard dither-era glass: flat fills, hairline borders, Bayer tile in the fill.
  */
 
 .plain.zero .ink-card,
 .plain.zero .ink-photo {
-  background: color-mix(in srgb, black 40%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, black 80%, transparent);
+  background:
+    var(--dither-bayer) 0 0 / var(--dither-cell) var(--dither-cell),
+    color-mix(in srgb, black 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lineage-orange-yellow) 6%, transparent);
   color: var(--color-paper);
+  image-rendering: pixelated;
 }
 
 .plain.zero .ink-pill {
-  background: color-mix(in srgb, black 35%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
-  box-shadow: 0 8px 20px -8px color-mix(in srgb, black 80%, transparent);
+  background:
+    var(--dither-bayer) 0 0 / var(--dither-cell) var(--dither-cell),
+    color-mix(in srgb, black 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
   color: var(--color-paper);
+  image-rendering: pixelated;
 }
 
 .plain.zero .ink-pill[data-pressed],
 .plain.zero .ink-pill:active {
-  box-shadow: 0 2px 6px -2px color-mix(in srgb, black 80%, transparent);
-  transform: translate(2px, 2px);
+  box-shadow: inset 2px 2px 0 color-mix(in srgb, black 50%, transparent);
+  transform: translate(1px, 1px);
 }
 
 .plain.zero .ink-meter {
-  background: color-mix(in srgb, black 40%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
+  background:
+    var(--dither-bayer) 0 0 / var(--dither-cell) var(--dither-cell),
+    color-mix(in srgb, black 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
 }
 
 .plain.zero .ink-label {
   color: var(--accent-quest);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body:has(.plain.zero)::before { animation: none; }
+.plain.zero .about__xp {
+  border-radius: var(--radius-sm);
+  border-color: color-mix(in srgb, var(--color-paper) 28%, transparent);
+  background: var(--lineage-smoky-black);
+}
+.plain.zero .about__xp span {
+  border-radius: 0;
+  background: linear-gradient(
+    90deg,
+    var(--accent-shipped) 0 33%,
+    var(--accent-skills) 33% 66%,
+    var(--accent-quest) 66% 100%
+  );
+  box-shadow: none;
 }

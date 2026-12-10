@@ -42,7 +42,7 @@
   display: grid;
   gap: var(--space-3);
   padding-top: var(--space-6);
-  border-top: 1px solid color-mix(in srgb, var(--color-paper) 16%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
 }
 .delete-account__lead,
 .delete-account__error {
@@ -53,8 +53,8 @@
   min-height: 44px;
   padding: 0 var(--space-5);
   border: 1px solid color-mix(in srgb, var(--color-paper) 24%, transparent);
-  border-radius: var(--radius-pill);
-  background: transparent;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, black 45%, transparent);
   color: inherit;
   font: inherit;
   font-weight: 800;

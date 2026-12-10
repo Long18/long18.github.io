@@ -3,11 +3,11 @@
  * zero-hud.css set here because prerendered pages carry no `data-scene` flag.
  */
 .hud.plain-hud {
-  --glass: color-mix(in srgb, black 40%, transparent);
-  --glass-line: color-mix(in srgb, var(--color-paper) 10%, transparent);
+  --glass: color-mix(in srgb, black 55%, transparent);
+  --glass-line: color-mix(in srgb, var(--color-paper) 22%, transparent);
   --hud-ink: var(--color-paper);
   --hud-soft: color-mix(in srgb, var(--color-paper) 60%, transparent);
-  --hud-dock: color-mix(in srgb, black 30%, transparent);
+  --hud-dock: color-mix(in srgb, black 45%, transparent);
   position: fixed;
   inset: 0;
   z-index: var(--z-hud);

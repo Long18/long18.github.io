@@ -17,13 +17,18 @@
   position: absolute;
   inset: 14%;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--accent) 50%, transparent) 0,
-    color-mix(in srgb, var(--lineage-vegas-gold) 16%, transparent) 45%,
-    transparent 70%
-  );
-  filter: blur(6px);
+  background:
+    var(--dither-bayer) center / var(--dither-cell) var(--dither-cell),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 70%, transparent) 0,
+      color-mix(in srgb, var(--lineage-vegas-gold) 35%, transparent) 42%,
+      transparent 68%
+    );
+  image-rendering: pixelated;
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  filter: none;
 }
 
 .orbit__pulse,
@@ -49,7 +54,7 @@
   border-radius: 50%;
   object-fit: cover;
   background: var(--lineage-eerie-black);
-  box-shadow: 0 0 48px color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 /* ---------- rings and coins ---------- */

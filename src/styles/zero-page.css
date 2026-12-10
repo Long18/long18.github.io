@@ -1,26 +1,17 @@
 /*
- * Plain About and Earlier versions as a dark scene of the experience (D53): the loading field's lineage dark with its
- * yellow glow at the foot, a second glow drifting behind and a film grain over it, the HUD on top (`PlainHud`,
- * zero-page-hud.css), and beats in Zero's serif that rise out of a blur as they scroll in.
- * Page layouts: about-page.css, skill-orbit.css, quest-log.css, versions.css.
+ * Plain About, Earlier versions and Your progress as a dark scene (D53, D85): Bayer-dithered lineage field
+ * (smoky / jet / vegas-gold / orange-yellow), hard glass surfaces, HUD on top (`PlainHud`, zero-page-hud.css).
+ * Page layouts: about-page.css, skill-orbit.css, quest-log.css, versions.css, me-page.css.
  */
 
 html:has(.plain.zero) {
   --font-title-serif: var(--font-scene-serif);
   --font-mono: var(--font-scene-label);
   --font-hud-sans: var(--font-ui);
-  background:
-    radial-gradient(circle at 8% 18%, color-mix(in srgb, var(--accent-shipped) 22%, transparent), transparent 40%) fixed,
-    radial-gradient(circle at 92% 62%, color-mix(in srgb, var(--accent-skills) 12%, transparent), transparent 35%) fixed,
-    radial-gradient(
-        ellipse 120vw 55vh at 50% 112%,
-        var(--loader-field-0) 0%,
-        var(--loader-field-1) 15%,
-        var(--loader-field-2) 40%,
-        transparent 75%
-      )
-      fixed,
-    var(--loader-field-3);
+  --dither-cell: 3px;
+  --dither-field: url('/assets/plain/field-dither.png?v=2');
+  --dither-bayer: url('/assets/plain/bayer8.png');
+  background: var(--loader-field-3);
   color-scheme: dark;
 }
 
@@ -30,31 +21,88 @@ body:has(.plain.zero) {
   color: var(--color-paper);
 }
 
+/*
+ * Field layers sit fixed behind the page, oversized so cover never gaps on
+ * tall/wide viewports and so scroll/drift can move them without revealing edges.
+ */
 body:has(.plain.zero)::before,
 body:has(.plain.zero)::after {
   content: '';
   position: fixed;
   z-index: -1;
   pointer-events: none;
-}
-body:has(.plain.zero)::before {
-  top: 10vh;
-  left: 55vw;
-  width: 60vmax;
-  height: 60vmax;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--lineage-vegas-gold) 22%, transparent), transparent 65%);
-  animation: zero-drift var(--duration-drift) var(--ease-in-out) infinite alternate;
-}
-body:has(.plain.zero)::after {
-  inset: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  image-rendering: pixelated;
+  will-change: transform;
 }
 
-@keyframes zero-drift {
-  to { translate: -45vw 40vh; }
+/* Bayer field: always cover the viewport (+bleed), lineage 4-step. */
+body:has(.plain.zero)::before {
+  top: -12vh;
+  right: -8vw;
+  bottom: -12vh;
+  left: -8vw;
+  background: var(--dither-field) 50% 50% / cover no-repeat;
+  background-color: var(--loader-field-3);
+}
+
+/* Fine Bayer veil; scrolls opposite the field for depth. */
+body:has(.plain.zero)::after {
+  inset: -8vh -4vw;
+  background: var(--dither-bayer) 0 0 / var(--dither-cell) var(--dither-cell);
+  opacity: 0.14;
+  mix-blend-mode: soft-light;
+}
+
+/* Ambient drift moves the image; scroll parallax moves the layer (no property clash). */
+@keyframes dither-drift {
+  to { background-position: 42% 58%; }
+}
+
+@keyframes dither-veil-drift {
+  to { background-position: 12px -10px; }
+}
+
+@keyframes dither-scroll-field {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -10vh, 0); }
+}
+
+@keyframes dither-scroll-veil {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 6vh, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.plain.zero)::before {
+    animation: dither-drift var(--duration-drift) var(--ease-in-out) infinite alternate;
+  }
+  body:has(.plain.zero)::after {
+    animation: dither-veil-drift calc(var(--duration-drift) * 1.25) var(--ease-in-out) infinite alternate;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    body:has(.plain.zero)::before {
+      animation:
+        dither-drift var(--duration-drift) var(--ease-in-out) infinite alternate,
+        dither-scroll-field linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0% 100%;
+    }
+    body:has(.plain.zero)::after {
+      animation:
+        dither-veil-drift calc(var(--duration-drift) * 1.25) var(--ease-in-out) infinite alternate,
+        dither-scroll-veil linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0% 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.plain.zero)::before,
+  body:has(.plain.zero)::after {
+    animation: none;
+  }
 }
 
 .plain.zero {
@@ -136,9 +184,10 @@ body:has(.plain.zero)::after {
   align-items: baseline;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, black 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 22%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, black 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lineage-orange-yellow) 8%, transparent);
 }
 .plain.zero .contact dt {
   font-family: var(--font-mono);

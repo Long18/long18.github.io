@@ -62,11 +62,10 @@
   justify-content: flex-end;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--radius-sm);
   background: linear-gradient(160deg, var(--lineage-onyx), var(--lineage-smoky-black));
-  box-shadow: 0 30px 60px -30px color-mix(in srgb, black 90%, transparent),
-    0 0 40px -10px color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
   text-align: left;
   text-decoration: none;
 }

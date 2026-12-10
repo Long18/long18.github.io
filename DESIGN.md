@@ -12,13 +12,13 @@ Agents read this before touching the interface. When it disagrees with `src/styl
 
 ## Visual system
 
-- **Mood:** two looks, one yellow. The experience and the plain About and Earlier versions pages are Zero's scenes personalised with the lineage of v1 to v3 (D41, D47, D53): dark or light fields, glass HUD, a serif for lines, mono for labels. Works, the project pages and the admin are paper and ink with rounded, friendly type.
+- **Mood:** two looks, one yellow. The experience keeps Zero's scenes; the plain About, Earlier versions and Your progress pages are a Bayer-dithered lineage field (D53, D85): four stepped colours, hard glass, serif for lines, mono for labels. Works, the project pages and the admin are paper and ink with rounded, friendly type.
 - **Tokens:** `src/styles/tokens.css` (`@theme`). Colours in OKLCH. Until that file exists, the names below are the contract.
 - **Base:** `--color-ink` (near-black ink), `--color-paper` (warm paper).
 - **Accent:** `--color-accent` (yellow, with `-soft` and `-strong` steps), used sparingly. `--color-signal` (red) marks small signals only: an error, a limit, a live state.
 - **HUD:** Zero's frosted glass pills and dark dock (`src/styles/zero-hud.css`); ink follows the scene. The dark plain pages draw the same HUD (`PlainHud`).
 - **Type:** display Fraunces (`--font-display`); interface Nunito (`--font-ui`); ink labels Nunito at 800 (`--font-label`), uppercase and tracked. Scene lines in Zero's serif (`--font-title-serif`), scene labels in its mono (`--font-mono`); both trial faces to replace before a push. The dark plain pages already set them in Fraunces and Nunito (`--font-scene-serif`, `--font-scene-label`).
-- **Accents on the dark plain pages:** each About section takes one lineage colour, amber for skills (`--accent-skills`), bittersweet for the shipped shelf (`--accent-shipped`), yellow for the quest log (`--accent-quest`); the XP bar, the quest line and the field's glows mix all three.
+- **Accents on the dark plain pages:** each About section takes one lineage colour, amber for skills (`--accent-skills`), bittersweet for the shipped shelf (`--accent-shipped`), yellow for the quest log (`--accent-quest`); the XP bar and quest line mix all three; the field itself is the four lineage steps dithered (D85).
 - **Surfaces:** on ink pages, paper pills and cards with `--border-ink` and `--shadow-hard` (`.ink-card`, `.ink-pill`); inside `.hud` the same classes are glass. On the dark plain pages, cards and tiles are dark glass with a hairline that lights yellow on hover.
 - **Shape:** round controls; 16–24 px radius on panels.
 - **Motion:** 150, 200, 300 ms in the interface; 600 ms for HUD recolour. Durations become 0 under reduced motion.
