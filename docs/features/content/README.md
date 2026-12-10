@@ -59,12 +59,10 @@ Approved stage UI copy lives in `site_text` with keys `stage.<stage-id>.<field>`
 ## Known gaps
 
 - **M3 close (owner):** push `main` so `pages.yml` is on GitHub, then admin **Publish site** → verify snapshot on Pages. Runbook: [m3-owner-runbook.md](../../operations/m3-owner-runbook.md), beads `63z.3` + epic `63z`.
-- Remote personal project `puoxwtvjchihwjgnstpg`: schema + portfolio seed loaded (2026-11-23); `pnpm db:check-remote-seed` / `pnpm content:snapshot` need `VITE_SUPABASE_*` (see [remaining-beads.md](../../operations/remaining-beads.md)).
-- `supabase/seed.sql` is English-first; Vietnamese exists only where `project-catalog.md` already had it. Profile, experience, education, category labels, stage titles, and most project roles/outcomes still need VI in the admin.
-- Skills pruned from legacy `skills.ts`: 32 rows; seven featured (C#, Modern C/C++, Unity, Unreal, OOP, SOLID, TDD).
-- Published projects on remote: **32** (fixture may still list 26 for offline builds). Project page sections/blocks are edited in admin; many projects still have no `project_section` rows until filled in.
-- Download fallbacks use parsed integers (200000 / 50000) with `as_of` 2025-01 for Heroic Defense and Ice Breaking Battle; heroic Android source is `com.hd.heroic.defense`. Mugen Horror dates are 2023-06 through 2023-11 (migration §3).
+- Remote personal project `puoxwtvjchihwjgnstpg`: portfolio content is edited in admin / hosted DB only (D86). `pnpm db:check-remote-seed` / `pnpm content:snapshot` need `VITE_SUPABASE_*` (see [remaining-beads.md](../../operations/remaining-beads.md)).
+- `supabase/seed.sql` is a local fixture (placeholder profile, two projects, minimal `site_text`). It must not mirror production. Offline builds use `src/content/snapshot/fixture.ts` (also placeholders). Stage UI copy for offline stays in `fixture-stage-text.ts`.
+- Vietnamese and project page sections/blocks are edited in admin on the hosted project.
 - How store figures like `250K+` sum and round is not specified in schema.
-- `tests/content/snapshot-order.test.ts` reads the gitignored `src/content/snapshot/generated/*.json` and treats any such file as production. A snapshot written from the local stack (`.env.local`, rows from `supabase/seed.sql` with placeholder `2026-01` dates and the seed order) fails both cases. The hosted rows sort newest first, but on 2026-12-07 `connect-music-tools` (sort 1) and `lijiang-trip` (sort 8) are unpublished there while the reviewed sequence expects them published; the owner decides which is current.
+- `tests/content/snapshot-order.test.ts` reads the gitignored `src/content/snapshot/generated/*.json` and treats any such file as production. A snapshot written from the local stack (`.env.local` + local fixture seed) is not the production order; CI must use hosted Supabase.
 - Profile `links` rows use `label` and `url` per the admin form; exact keys are not frozen in migrations yet.
 - `20261203100000_profile_contact.sql` is not applied to the remote project (D28). Until it is, the admin cannot save a phone or birthday there, and the snapshot and archives keep the archived values.

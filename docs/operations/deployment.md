@@ -63,4 +63,4 @@ An environment check fails the build when a required variable is missing, mistyp
 - Rollback procedure not written.
 - The remote project's Auth settings must allow `https://long18.github.io/admin/` as a redirect URL before the admin sign-in works in production (owner action).
 - Kill switch shipped at `public/sw.js`; delete that file after old installs expire.
-- Supabase project ref is `puoxwtvjchihwjgnstpg`. Remote schema applied 2026-11-23 (MCP): content, RLS, project sections, progression, tracking, `publish-workflow` Edge Function v2. Portfolio `seed.sql` loaded 2026-11-23 (MCP `execute_sql`, 9 batches); spot-check: 1 profile, 32 projects, 32 skills, 39 `site_text`. Actions snapshot secrets not set.
+- Supabase project ref is `puoxwtvjchihwjgnstpg`. Remote schema applied 2026-11-23 (MCP): content, RLS, project sections, progression, tracking, `publish-workflow` Edge Function v2. Portfolio content lives in hosted Supabase (D86); `supabase/seed.sql` is local fixture only. Spot-check historically: 1 profile, 32 projects, 32 skills, 39 `site_text`.

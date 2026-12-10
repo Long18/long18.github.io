@@ -69,7 +69,7 @@ The world canvas owns the screen; `StageLayer` draws only beat lines and, on Shi
 | Explore: the stage bar (Cards / Map switch, "See all projects") and list tiles | `src/panels/explore-layer.tsx`, `src/panels/explore-view-switch.tsx`, `src/styles/explore-layer.css` |
 | Test | `tests/panels/beat-slots.test.ts`, `tests/panels/stage-view.test.ts` |
 
-Beat phrases are site text `stage.<id>.beat-1..n` (EN and VI) in `supabase/seed.sql` and `src/content/snapshot/fixture-stage-text.ts`; they reuse the existing copy split into short phrases. Slots: `tl`, `tr`, `bl`, `br` (22% of the width, 96 px high at 1440; under 768 px all four are one bottom slot above the dock).
+Beat phrases are site text `stage.<id>.beat-1..n` (EN and VI) in hosted Supabase and `src/content/snapshot/fixture-stage-text.ts`; they reuse the existing copy split into short phrases. Slots: `tl`, `tr`, `bl`, `br` (22% of the width, 96 px high at 1440; under 768 px all four are one bottom slot above the dock).
 
 - Do not put a card, list or box over the scene: it covers the 3D subject; use a beat, a 3D label or the plain page.
 - Do not give two beats in the same slot overlapping windows: the later one replaces the earlier and the earlier vanishes.

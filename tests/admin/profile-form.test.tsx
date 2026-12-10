@@ -14,8 +14,8 @@ const render = (row = draft) =>
 describe('admin profile form', () => {
   it('edits the phone and the birthday', () => {
     const html = render();
-    expect(html).toMatch(/<input class="input" id="profile-phone" type="tel" value="\+84 918 399 443"/);
-    expect(html).toMatch(/<input class="input" id="profile-birthday" type="date" value="2000-06-18"/);
+    expect(html).toMatch(/<input class="input" id="profile-phone" type="tel" value="\+84 900 000 000"/);
+    expect(html).toMatch(/<input class="input" id="profile-birthday" type="date" value="1990-01-01"/);
   });
 
   it('shows empty inputs for a row without them', () => {

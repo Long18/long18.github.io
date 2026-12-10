@@ -44,7 +44,7 @@ RLS:
 - Service role key never in the browser; pgTAP tests for all policies
 
 SEED:
-- supabase/seed.sql for local development; realistic data; no production secrets
+- supabase/seed.sql is a tiny local fixture only (D86); production content stays in hosted Supabase
 
 CONTENT SNAPSHOT:
 - scripts/build-content-snapshot.mjs (pnpm content:snapshot), run by CI before the build

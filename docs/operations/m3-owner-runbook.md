@@ -6,7 +6,7 @@ Closes beads `long18_github_io-63z.1`–`63z.3` and the M3 epic when every step 
 
 Project ref (received 2026-11-22): `puoxwtvjchihwjgnstpg` — URL `https://puoxwtvjchihwjgnstpg.supabase.co`.
 
-Remote state (2026-11-23): **seven** migration records (adds `portfolio_seed_fixture` stub only — ignore for data); schema matches the table below; Edge Function **`publish` v1** (`verify_jwt` true). **Portfolio `seed.sql` loaded** via MCP `execute_sql` (`pnpm db:split-seed-remote` → `batch-00.sql` … `batch-08.sql` in one transaction; optional `pnpm db:seed-payloads` for JSON payloads). Counts: 1 profile, 32 projects, 32 skills, 39 `site_text`.
+Remote state (2026-11-23): **seven** migration records (adds `portfolio_seed_fixture` stub only — ignore for data); schema matches the table below; Edge Function **`publish` v1** (`verify_jwt` true). Portfolio content is maintained in hosted Supabase (admin); `supabase/seed.sql` is local-only (D86). Historical load counts: 1 profile, 32 projects, 32 skills, 39 `site_text` (verify with `pnpm db:check-remote-seed`).
 
 ## 0. Guard — right Supabase account
 
@@ -74,7 +74,7 @@ That runs `db:check-remote-ref`, `pnpm db:test`, and asks for `yes` before `supa
 | 5 | `20261123140000_tracking.sql` | Analytics tracking (local draft) |
 | 6 | `private_owner_rls` (repair migration) | Deny client access to `private.owner` |
 
-4. Load seed data: `supabase db push` applies migrations + seed; or `pnpm db:split-seed-remote` → run `supabase/.seed-batches/batch-*.sql` in order via MCP `execute_sql` or Dashboard SQL (~76 KiB total). After load, with Actions anon key in env: `pnpm db:check-remote-seed` (expects 1 profile, 32 projects, 32 skills, 39 `site_text`).
+4. Content (D86): portfolio rows stay in hosted Supabase / admin only. `supabase/seed.sql` is a local fixture — do **not** re-apply it remotely. Smoke with Actions anon key: `pnpm db:check-remote-seed` (expects hosted counts, not the local fixture).
 5. Deploy Edge Functions: `supabase functions deploy publish-workflow` (or Dashboard). **Already deployed** 2026-11-23 if you used MCP; redeploy after code changes.
 6. Close `63z.2` when remote schema matches the list above and seed is loaded (or you accept empty admin until seed).
 
