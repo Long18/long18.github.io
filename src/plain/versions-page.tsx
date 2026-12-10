@@ -12,7 +12,7 @@ import '../styles/version-browser.css';
 
 const VINTAGE = ['smoky-black', 'eerie-black', 'onyx', 'jet', 'orange-yellow', 'vegas-gold', 'bittersweet'].map((n) => `var(--lineage-${n})`);
 
-/** Each version's palette and type, read from the lineage tokens (D47); v4 is this site. */
+/** Each version's palette and era face for the summary (D47); the giant numeral uses Zero's scene serif. v4 is this site. */
 const VERSIONS = [
   { id: 'v1', href: '/archive/v1/', swatches: VINTAGE, font: 'var(--lineage-font-v1)' },
   { id: 'v2', href: '/archive/v2/', swatches: VINTAGE, font: 'var(--lineage-font-v1)' },
@@ -43,9 +43,9 @@ export function VersionsPage({ page, snapshot }: { page: PlainPage; snapshot: Co
       <ol className="versions">
         {VERSIONS.map((v) => (
           <li key={v.id} id={v.id} className="versions__item">
-            <span className="versions__ghost" aria-hidden="true" style={{ fontFamily: v.font }}>{v.id}</span>
+            <span className="versions__ghost" aria-hidden="true">{v.id}</span>
             <div className="versions__copy">
-              <h2 className="versions__name" style={{ fontFamily: v.font }}>
+              <h2 className="versions__name">
                 <a href={v.href} aria-label={`${open} ${v.id}`}>{v.id}</a>
               </h2>
               <p className="versions__summary" style={{ fontFamily: v.font }}>{text[`versions.${v.id}.summary`]}</p>

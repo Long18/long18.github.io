@@ -1,9 +1,12 @@
 /*
- * Plain /versions/ as a time machine (D53): each generation's palette and type (D47) beside a live window onto it
- * (version-browser.css), a giant outlined numeral drifting behind, and a sticky ruler like the HUD's that lights the
- * version in view (scroll-driven, Chrome and Edge; elsewhere the ruler stays a plain set of links).
+ * Plain /versions/ as a time machine (D53): each generation's palette and era face on the summary (D47) beside a live
+ * window onto it (version-browser.css), a giant italic Playfair numeral (stage-line face) drifting behind, and a
+ * sticky ruler like the HUD's that lights the version in view (scroll-driven, Chrome and Edge; elsewhere the ruler
+ * stays a plain set of links).
  */
 .plain.zero.versions-page {
+  /* stage-line serif (Playfair) on the numerals/ruler — matches the experience */
+  --font-title-serif: var(--font-stage-serif);
   max-width: 72rem;
   timeline-scope: --v1, --v2, --v3, --v4;
 }
@@ -32,9 +35,11 @@
   min-height: var(--control-size);
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
+  font-family: var(--font-title-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--text-body);
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   text-decoration: none;
   color: color-mix(in srgb, var(--color-paper) 55%, transparent);
@@ -87,11 +92,15 @@
   left: 50%;
   z-index: -1;
   translate: -50% -50%;
+  font-family: var(--font-title-serif);
+  font-style: italic;
   font-size: calc(var(--text-scene-version) * 2.4);
-  font-weight: 800;
+  font-weight: 300;
+  letter-spacing: -0.04em;
   line-height: 1;
+  text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--lineage-orange-yellow) 9%, transparent);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--lineage-orange-yellow) 14%, transparent);
   pointer-events: none;
   user-select: none;
 }
@@ -102,10 +111,17 @@
 }
 .versions__name {
   margin: 0;
+  font-family: var(--font-title-serif);
+  font-style: italic;
   font-size: var(--text-scene-version);
   font-weight: 300;
+  letter-spacing: -0.04em;
   line-height: 1;
+  text-transform: uppercase;
   color: var(--line-on-dark);
+  text-shadow:
+    0 0 0.35em color-mix(in srgb, var(--lineage-orange-yellow) 55%, transparent),
+    0 0 1.1em color-mix(in srgb, var(--lineage-orange-yellow) 28%, transparent);
 }
 .versions__name a {
   text-decoration: none;

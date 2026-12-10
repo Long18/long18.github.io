@@ -12,13 +12,15 @@ function render(locale: 'en' | 'vi') {
 }
 
 describe('plain versions page', () => {
-  it('shows every version with its palette swatches and type from tokens', () => {
+  it('shows every version with its palette swatches and era face on the summary', () => {
     const { html } = render('en');
     for (const v of ['v1', 'v2', 'v3']) expect(html).toContain(`href="/archive/${v}/"`);
     expect(html.match(/class="versions__swatch"/g)!.length).toBeGreaterThanOrEqual(12);
     expect(html).toContain('var(--lineage-orange-yellow)');
     expect(html).toContain('var(--lineage-font-v1)');
     expect(html).toContain('var(--font-display)');
+    expect(html).toMatch(/class="versions__name"/);
+    expect(html).toMatch(/class="versions__ghost"/);
     expect(html).not.toMatch(/#[0-9a-f]{6}/i);
   });
 
