@@ -1,6 +1,6 @@
 # Media Library
 
-Status: Draft (database, owner functions, purge function, backfill and the explorer page built and checked on the local stack; nothing applied to hosted)
+Status: Draft (local stack checked; hosted 2026-12-10: media SQL + review fixes, backfill 456 assets / 64 folders, Edge Functions `media-purge` + `media-share`, Vault purge secrets, migration history repaired for `20261209*`–`20261210*`)
 
 An admin page over the Storage bucket `media`: folders, upload, rename, move, copy, trash, usage, health, versions, share links and search, for one owner. Decisions D73 to D75 in `docs/decisions.md`. The approved plan and phase order are in §8.
 
@@ -161,7 +161,7 @@ Baseline measured on hosted on 2026-12-09, before the backfill: 456 objects (675
 
 `supabase/functions/media-purge/` (`handler.ts`, tests in `tests/supabase/media-purge.test.ts`) asks `media_purge_due()` what is due (trashed past `purge_after`, uploads pending for a day, versions past `max_versions`, never a key an asset that stays still holds), removes those objects through the Storage API in batches of 100, then calls `media_purge_done`. If Storage refuses, no row is deleted and the next run retries. It accepts the header `x-media-purge-secret` equal to the function secret `MEDIA_PURGE_SECRET`, or an owner session.
 
-pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret from Vault and does nothing until both exist. Setup on hosted, once, by the owner:
+pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret from Vault and does nothing until both exist. Hosted (2026-12-10): `MEDIA_PURGE_SECRET`, Vault `media_purge_url` / `media_purge_secret`, and `media-purge` are set; a manual purge with the secret returned 200. To recreate elsewhere:
 
 1. Choose a long random secret; set it as the function secret `MEDIA_PURGE_SECRET` (`supabase secrets set`).
 2. In SQL: `select vault.create_secret('<project url>/functions/v1/media-purge', 'media_purge_url');` and `select vault.create_secret('<the secret>', 'media_purge_secret');`.
@@ -183,11 +183,11 @@ pg_cron runs `media-purge-daily` at 03:17 UTC. It reads the URL and the secret f
 | 10 | Search, command menu, stars, tags, shortcuts, bulk bar, zip, activity, notices | Built locally |
 | 11 | QA against the acceptance list | Done locally |
 
-Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects`, `pg_cron` and `pg_net`, and the packages `tus-js-client` and `fflate`. Still the owner's to run: each migration on hosted, the backfill with `--apply` on hosted, and the purge secrets (§7).
+Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects`, `pg_cron` and `pg_net`, and the packages `tus-js-client` and `fflate`. Hosted apply (2026-12-10): review-fix SQL, migration history repair for media versions, `MEDIA_PURGE_SECRET` + Vault names, Edge Functions, backfill `--apply`.
 
 ## Known gaps
 
-- The migration is applied to the local stack by hand (`psql`), because `supabase migration up` stops at `20261207000000_insights_enhanced.sql` on this machine; it is not applied to hosted.
+- The migration is applied to the local stack by hand (`psql`), because `supabase migration up` stops at `20261207000000_insights_enhanced.sql` on this machine. Hosted media schema and functions are live; older non-media migration history still diverges (remote-only Dec 7 dashboard versions vs local `insights_enhanced`), so a full `db push` still needs a separate repair.
 - Local `service_role` has no SELECT on the content tables (hosted has), so a local backfill needs a local grant first.
 - The backfill leaves `width` and `height` empty; images get them when the explorer or an upload reads them.
 - The purge function has unit tests only; it has not run on the local edge runtime or on hosted.
@@ -209,4 +209,4 @@ Approved by the owner on 2026-12-09: the owner SELECT policy on `storage.objects
 - The zip is held in memory until saved; past the 500 MB warning a streamed save would be needed.
 - The storage notice counts current files and the Trash, not older versions, so it can read lower than Health.
 - Pausing an upload gives up its place in the queue (three at a time), so resuming can run four or more together.
-- The snapshot check compared storage URLs on the local stack (one reference) only; hosted has none of the media functions yet, and without them the snapshot rows pass through unchanged (tested).
+- The snapshot check compared storage URLs on the local stack (one reference) only; hosted now has the media functions and a backfilled library, but a hosted snapshot rebuild has not been re-checked after this apply.
