@@ -1,3 +1,4 @@
+import { backfillProjectMediaCaption } from '../../content/backfill-project-media-caption';
 import type { ProjectMediaRow } from '../../content/schema';
 
 export function blockMediaRows(
@@ -10,7 +11,8 @@ export function blockMediaRows(
       (row) =>
         row.project_id === projectId && row.slot === 'block' && row.block_id === blockId,
     )
-    .sort((a, b) => a.sort - b.sort);
+    .sort((a, b) => a.sort - b.sort)
+    .map(backfillProjectMediaCaption);
 }
 
 export function defaultBlockMediaRow(

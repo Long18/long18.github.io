@@ -1,3 +1,4 @@
+import { backfillProjectMediaCaption } from '../backfill-project-media-caption';
 import type { SnapshotLocale } from './resolve-i18n';
 import { resolveI18n } from './resolve-i18n';
 import {
@@ -63,11 +64,12 @@ function resolveMedia(
   row: ProjectMediaRow,
   locale: SnapshotLocale,
 ): ResolvedProjectMedia {
+  const filled = backfillProjectMediaCaption(row);
   return {
-    ...row,
-    alt: row.alt ? resolveI18n(row.alt, locale) : '',
-    caption: row.caption ? resolveI18n(row.caption, locale) : '',
-    asset_path: row.path ?? row.url ?? null,
+    ...filled,
+    alt: filled.alt ? resolveI18n(filled.alt, locale) : '',
+    caption: filled.caption ? resolveI18n(filled.caption, locale) : '',
+    asset_path: filled.path ?? filled.url ?? null,
   };
 }
 
