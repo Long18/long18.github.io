@@ -46,10 +46,10 @@ When `VITE_SUPABASE_URL` is `http://127.0.0.1` or `http://localhost` (any port),
 
 Add to `.env.local` (server-only, no `VITE_` prefix):
 
-- `SUPABASE_SERVICE_ROLE_KEY` — the service role key from `supabase status`
+- `SUPABASE_SERVICE_ROLE_KEY` — the **JWT** `SERVICE_ROLE_KEY` from `supabase status` (starts with `eyJ`). Do not use `SECRET_KEY` / `sb_secret_…`: Auth Admin (`generate_link`) answers `This endpoint requires a valid Bearer token` with that secret. If `.env.local` only has `sb_secret_…`, the Vite plugin falls back to `supabase status` for the JWT.
 - `LOCAL_OWNER_EMAIL` — the owner's address
 
-If either is missing the route answers 400 naming it. For any non-loopback URL the route answers 404 and the button is hidden. Do not put the service role key in a `VITE_` variable: those ship to the browser.
+If the email is missing the route answers 400 naming it. For any non-loopback URL the route answers 404 and the button is hidden. Do not put the service role key in a `VITE_` variable: those ship to the browser.
 
 Do not commit `.env.local`.
 

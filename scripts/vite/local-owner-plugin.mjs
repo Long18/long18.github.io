@@ -2,6 +2,7 @@ import { loadEnv } from 'vite';
 
 // Vite bundles the config, so this TS import resolves at dev time.
 import { isLocalSupabaseUrl } from '../../src/admin/local-supabase-url.ts';
+import { resolveServiceRoleJwt } from './local-owner-service-key.mjs';
 
 const ROUTE = '/__local-owner-session';
 
@@ -29,17 +30,19 @@ export function localOwnerPlugin() {
     name: 'local-owner-session',
     apply: 'serve',
     configResolved(config) {
-      env = { ...loadEnv(config.mode, config.root, ''), ...process.env };
+      env = { ...loadEnv(config.mode, config.root, ''), ...process.env, LOCAL_OWNER_ROOT: config.root };
     },
     configureServer(server) {
       server.middlewares.use(ROUTE, async (req, res) => {
         const url = env.VITE_SUPABASE_URL;
         if (req.method !== 'POST' || !isLocalSupabaseUrl(url)) return send(res, 404, { error: 'Not found' });
-        const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
         const email = env.LOCAL_OWNER_EMAIL;
-        if (!serviceKey) return send(res, 400, { error: 'SUPABASE_SERVICE_ROLE_KEY is not set' });
         if (!email) return send(res, 400, { error: 'LOCAL_OWNER_EMAIL is not set' });
+        if (!env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_SERVICE_ROLE_JWT) {
+          return send(res, 400, { error: 'SUPABASE_SERVICE_ROLE_KEY is not set' });
+        }
         try {
+          const serviceKey = await resolveServiceRoleJwt(env);
           const auth = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
           const link = await postJson(`${url}/auth/v1/admin/generate_link`, { type: 'magiclink', email }, auth);
           const tokenHash = link.hashed_token ?? link.properties?.hashed_token;
