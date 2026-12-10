@@ -79,6 +79,7 @@ export function BlockFormBlockMedia({
         }}
         disabled={disabled}
         embedOnly={embedOnly}
+        layout={embedOnly ? 'default' : 'compact'}
       />
     </Field>
   );

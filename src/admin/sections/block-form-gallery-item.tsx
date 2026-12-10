@@ -65,6 +65,7 @@ export function BlockFormGalleryItem({
         row={item.row}
         pending={item.pending}
         disabled={disabled}
+        layout="compact"
         onRowChange={onRowChange}
         onPendingChange={onPendingChange}
       />

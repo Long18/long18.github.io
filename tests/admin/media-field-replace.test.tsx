@@ -58,4 +58,22 @@ describe('MediaFieldCompact with media', () => {
     fireEvent.drop(container.querySelector('.media-form')!, { dataTransfer: { files: [file] } });
     expect(onFiles).toHaveBeenCalledWith([file]);
   });
+
+  it('shows the saved picture so gallery and cover are not an empty drop zone', () => {
+    const { container } = render(
+      <MediaFieldCompact
+        row={row}
+        pending={{}}
+        validation={ok}
+        onRowChange={vi.fn()}
+        onPendingChange={vi.fn()}
+        onFiles={vi.fn()}
+        onPasteUrl={vi.fn()}
+      />,
+    );
+    const img = container.querySelector('img');
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute('src')).toBe(BANNER);
+    expect(container.querySelector('.drop')).toBeNull();
+  });
 });

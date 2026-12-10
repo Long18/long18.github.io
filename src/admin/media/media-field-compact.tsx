@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { ProjectMediaRow } from '../../content/schema';
 import { I18nTextInput } from '../projects/project-form-i18n-input';
@@ -24,8 +24,7 @@ function mediaFacts(row: ProjectMediaRow, fileBytes?: number): string {
   return parts.join(' · ');
 }
 
-function thumbSrc(row: ProjectMediaRow, pending: MediaFieldPending): string | null {
-  if (pending.file?.file) return null;
+function savedThumbSrc(row: ProjectMediaRow): string | null {
   if (row.kind === 'embed') return null;
   return row.poster_path ?? row.path ?? row.url;
 }
@@ -56,8 +55,22 @@ export function MediaFieldCompact({
   library,
 }: MediaFieldCompactProps) {
   const hasMedia = Boolean(row.path || row.url || pending.file?.file);
+  const pendingFile = pending.file?.file ?? null;
+  const [pendingUrl, setPendingUrl] = useState<string | null>(null);
 
-  const imgSrc = thumbSrc(row, pending);
+  useEffect(() => {
+    if (!pendingFile) {
+      setPendingUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(pendingFile);
+    setPendingUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [pendingFile]);
+
+  const imgSrc = pendingUrl ?? savedThumbSrc(row);
+  const isVideoPreview =
+    !pendingUrl && row.kind === 'video' && !row.poster_path && Boolean(row.path || row.url);
   const sizeMsg = useMemo(() => {
     if (fileBytes == null || row.kind === 'embed') return null;
     return mediaSizeMessage(sizeCheck(row.kind, fileBytes));
@@ -78,7 +91,13 @@ export function MediaFieldCompact({
         if (!disabled) onFiles(e.dataTransfer.files);
       }}
     >
-      {imgSrc ? <img src={imgSrc} alt="" /> : <div className="media-form__stub" aria-hidden />}
+      {isVideoPreview ? (
+        <video src={row.path ?? row.url ?? undefined} muted playsInline preload="metadata" />
+      ) : imgSrc ? (
+        <img src={imgSrc} alt="" />
+      ) : (
+        <div className="media-form__stub" aria-hidden />
+      )}
       <div>
         <p className="facts">{mediaFacts(row, fileBytes)}</p>
         <MediaFieldPlaybackSeg row={row} disabled={disabled} onRowChange={onRowChange} />
@@ -91,6 +110,12 @@ export function MediaFieldCompact({
             value={row.alt ?? { en: '' }}
             required
             onChange={(alt) => onRowChange({ ...row, alt })}
+          />
+        </Field>
+        <Field label={mediaText.caption}>
+          <I18nTextInput
+            value={row.caption ?? { en: '' }}
+            onChange={(caption) => onRowChange({ ...row, caption })}
           />
         </Field>
         {sizeMsg && row.kind !== 'embed' ? (

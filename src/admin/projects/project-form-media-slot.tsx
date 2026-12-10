@@ -20,6 +20,8 @@ export type ProjectFormMediaSlotProps = {
   onStateChange: (slot: ProjectMediaSlot, state: SlotMediaState) => void;
   disabled?: boolean;
   compact?: boolean;
+  /** When set with compact, keep the field label (cover). Hero sits under a card title instead. */
+  labelled?: boolean;
 };
 
 function syncKey(saved: ProjectMediaRow | null, projectId: string, slot: ProjectMediaSlot): string {
@@ -34,6 +36,7 @@ export function ProjectFormMediaSlot({
   onStateChange,
   disabled,
   compact,
+  labelled,
 }: ProjectFormMediaSlotProps) {
   const saved = findSlotMedia(media, projectId, slot);
   const key = syncKey(saved, projectId, slot);
@@ -69,24 +72,16 @@ export function ProjectFormMediaSlot({
     report(latest.current.row, nextPending);
   };
 
-  return compact ? (
+  const field = (
     <MediaField
       row={row}
       onRowChange={onRowChange}
       pending={pending}
       onPendingChange={onPendingChange}
       disabled={disabled}
-      layout="compact"
+      layout={compact ? 'compact' : 'default'}
     />
-  ) : (
-    <Field label={label}>
-      <MediaField
-        row={row}
-        onRowChange={onRowChange}
-        pending={pending}
-        onPendingChange={onPendingChange}
-        disabled={disabled}
-      />
-    </Field>
   );
+  const showLabel = labelled ?? !compact;
+  return showLabel ? <Field label={label}>{field}</Field> : field;
 }

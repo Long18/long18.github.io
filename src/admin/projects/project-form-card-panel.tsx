@@ -80,6 +80,8 @@ export function ProjectFormCardPanel({
           label={projectMediaLabels.cover}
           onStateChange={onMediaState}
           disabled={mediaDisabled}
+          compact
+          labelled
         />
       </div>
     </section>
