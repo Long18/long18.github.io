@@ -8,7 +8,7 @@ import { SkeletonRegion } from '../../components/ui/skeleton-region';
 import { SkeletonStats } from '../kit/skeleton-stats';
 import { SkeletonTable } from '../kit/skeleton-table';
 import { overviewText } from './overview-text';
-import type { ExtendedPublishUiState, GitHubJob, GitHubStep } from './use-publish-site';
+import type { ExtendedPublishUiState, GitHubJob, GitHubRun, GitHubStep } from './use-publish-site';
 
 type OverviewContentViewProps = {
   loading: boolean;
@@ -16,6 +16,7 @@ type OverviewContentViewProps = {
   counts: OverviewCounts;
   lastBuildIso: string | null;
   editedSince: EditedSinceRow[];
+  recentRuns: GitHubRun[] | null;
   publishState: ExtendedPublishUiState;
   onPublish: () => void;
   onReset: () => void;
@@ -31,6 +32,7 @@ export function OverviewContentView({
   counts,
   lastBuildIso,
   editedSince,
+  recentRuns,
   publishState,
   onPublish,
   onReset,
@@ -92,6 +94,7 @@ export function OverviewContentView({
       <PublishSiteView
         lastBuildIso={lastBuildIso}
         editedSince={editedSince}
+        recentRuns={recentRuns}
         publishState={publishState}
         onReset={onReset}
         getJobStatusText={getJobStatusText}

@@ -10,6 +10,8 @@ export type PublishDeps = {
   dispatch: () => Promise<Response>;
   fetchRuns: () => Promise<Response>;
   fetchJobs: (runId: number) => Promise<Response>;
+  /** Latest runs of the Pages workflow, any event. */
+  fetchRecentRuns: () => Promise<Response>;
   now: () => Date;
 };
 
@@ -52,6 +54,7 @@ type GitHubRun = {
   html_url: string;
   jobs_url: string;
   run_started_at: string | null;
+  display_title?: string;
 };
 
 type GitHubRunsResponse = {
@@ -88,8 +91,18 @@ type GitHubJobsResponse = {
 export type PublishStatusResult = {
   run: GitHubRun | null;
   jobs: GitHubJob[];
+  recent: GitHubRun[];
   polledAt: string;
 };
+
+const RECENT_RUNS = 5;
+
+async function recentRuns(deps: PublishDeps): Promise<GitHubRun[]> {
+  const res = await deps.fetchRecentRuns();
+  if (!res.ok) return [];
+  const data: GitHubRunsResponse = await res.json();
+  return data.workflow_runs.slice(0, RECENT_RUNS);
+}
 
 async function findLatestPublishRun(deps: PublishDeps): Promise<GitHubRun | null> {
   const runsRes = await deps.fetchRuns();
@@ -153,24 +166,21 @@ export async function handlePublishStatus(
   }
 
   try {
-    const run = await findLatestPublishRun(deps);
+    const [run, recent] = await Promise.all([findLatestPublishRun(deps), recentRuns(deps)]);
+    const polledAt = deps.now().toISOString();
 
     if (!run) {
-      return json({ run: null, jobs: [], polledAt: deps.now().toISOString() }, 200, origin);
+      return json({ run: null, jobs: [], recent, polledAt }, 200, origin);
     }
 
     const jobsRes = await deps.fetchJobs(run.id);
     if (!jobsRes.ok) {
-      return json({ run, jobs: [], polledAt: deps.now().toISOString() }, 200, origin);
+      return json({ run, jobs: [], recent, polledAt }, 200, origin);
     }
 
     const jobsData: GitHubJobsResponse = await jobsRes.json();
 
-    return json(
-      { run, jobs: jobsData.jobs, polledAt: deps.now().toISOString() },
-      200,
-      origin,
-    );
+    return json({ run, jobs: jobsData.jobs, recent, polledAt }, 200, origin);
   } catch (error) {
     return json({ error: 'internal_error', message: String(error) }, 500, origin);
   }

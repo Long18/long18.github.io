@@ -66,6 +66,18 @@ function buildDeps(authHeader: string): PublishDeps {
         { headers: githubHeaders },
       );
     },
+    fetchRecentRuns: async () => {
+      if (!(await assertOwner())) {
+        return new Response('forbidden', { status: 403 });
+      }
+      if (!githubToken) {
+        return new Response('misconfigured', { status: 500 });
+      }
+      return fetch(
+        `${githubApiBase}/repos/${repository}/actions/workflows/pages.yml/runs?per_page=5`,
+        { headers: githubHeaders },
+      );
+    },
     now: () => new Date(),
   };
 }
@@ -80,6 +92,7 @@ Deno.serve(async (req) => {
       dispatch: async () => new Response(null, { status: 204 }),
       fetchRuns: async () => new Response('unauthorized', { status: 401 }),
       fetchJobs: async () => new Response('unauthorized', { status: 401 }),
+      fetchRecentRuns: async () => new Response('unauthorized', { status: 401 }),
       now: () => new Date(),
     };
 

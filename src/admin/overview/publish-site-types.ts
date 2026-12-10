@@ -33,11 +33,14 @@ export type GitHubRun = {
   html_url: string;
   jobs_url: string;
   run_started_at: string | null;
+  display_title?: string;
 };
 
 export type WorkflowStatus = {
   run: GitHubRun | null;
   jobs: GitHubJob[];
+  /** Latest Pages runs; absent from functions deployed before it existed. */
+  recent?: GitHubRun[];
   polledAt: string;
 };
 

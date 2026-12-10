@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -10,6 +10,7 @@ import { usePolling } from './publish-polling';
 import {
   type ExtendedPublishUiState,
   type GitHubJob,
+  type GitHubRun,
   type GitHubStep,
   type WorkflowStatus,
   readStoredState,
@@ -23,7 +24,7 @@ import {
 
 const FUNCTIONS_URL = import.meta.env.VITE_SUPABASE_URL?.replace('/rest/v1', '') + '/functions/v1';
 
-export type { ExtendedPublishUiState, GitHubJob, GitHubStep, WorkflowStatus };
+export type { ExtendedPublishUiState, GitHubJob, GitHubRun, GitHubStep, WorkflowStatus };
 
 export function usePublishSite(client: SupabaseClient) {
   const [state, setState] = useState<ExtendedPublishUiState>(() => {
@@ -66,6 +67,20 @@ export function usePublishSite(client: SupabaseClient) {
       return null;
     }
   }, [client]);
+
+  const [loadedRuns, setLoadedRuns] = useState<GitHubRun[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void fetchWorkflowStatus().then((status) => {
+      if (live) setLoadedRuns(status?.recent ?? []);
+    });
+    return () => {
+      live = false;
+    };
+  }, [fetchWorkflowStatus]);
+  // While a publish is tracked, its polls carry fresher runs than the first load.
+  const polled = state.kind === 'polling' || state.kind === 'done' ? state.workflowStatus.recent : undefined;
+  const recentRuns = polled?.length ? polled : loadedRuns;
 
   const stopPolling = useCallback(() => {
     // Implemented in usePolling
@@ -115,6 +130,7 @@ export function usePublishSite(client: SupabaseClient) {
 
   return {
     publishState: state,
+    recentRuns,
     publish,
     reset,
     getJobStatusText,

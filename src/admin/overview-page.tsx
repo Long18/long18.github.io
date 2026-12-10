@@ -21,12 +21,14 @@ import { computeOverviewCounts } from './overview/overview-counts';
 import { OverviewContentView } from './overview/overview-content-view';
 import { VisitorsView } from './overview/visitors/visitors-view';
 import { usePublishSite } from './overview/use-publish-site';
+import { lastSuccessfulBuild } from './overview/recent-runs';
 import { supabaseClient } from './supabase-client';
 
 export function OverviewPage() {
   const client = supabaseClient!;
   const {
     publishState,
+    recentRuns,
     publish,
     reset,
     getJobStatusText,
@@ -80,7 +82,7 @@ export function OverviewPage() {
       ? publishState.workflowStatus.run.created_at
       : publishState.kind === 'done'
       ? publishState.requestedAt
-      : readLastBuildRequest();
+      : (recentRuns && lastSuccessfulBuild(recentRuns)) ?? readLastBuildRequest();
 
   const counts = useMemo(
     () =>
@@ -130,6 +132,7 @@ export function OverviewPage() {
         counts={counts}
         lastBuildIso={lastBuildIso}
         editedSince={editedSince}
+        recentRuns={recentRuns}
         publishState={publishState}
         onPublish={() => void publish()}
         onReset={reset}
