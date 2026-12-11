@@ -1,0 +1,55 @@
+/* Visitor rows in Journeys and Live: who (with chips), a strip of visits, when last seen. */
+.admin-root .vwho { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.admin-root .vwho__text { display: grid; gap: var(--space-1); min-width: 0; }
+.admin-root .vwho__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-root .vwho__anon { color: var(--color-ink-muted); font-weight: 700; }
+.admin-root .vwho__id { font-family: var(--font-mono); font-size: var(--text-label); font-weight: 400; }
+.admin-root .vwho .avatar--anon { border: 1.5px dashed var(--color-line-strong); background: transparent; }
+
+.admin-root .vchips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.admin-root .vchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-sunk);
+  color: var(--color-ink-muted);
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+.admin-root .vchip svg { width: 0.95em; height: 0.95em; flex: none; }
+
+.admin-root .vstrip { display: grid; gap: 2px; min-width: 10rem; }
+.admin-root .vstrip__track {
+  position: relative;
+  height: 1.25rem;
+  margin: 0 6px;
+  border-bottom: 1px solid var(--color-line-strong);
+}
+.admin-root .vstrip__dot {
+  position: absolute;
+  bottom: 3px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  transform: translateX(-50%);
+}
+.admin-root .vstrip__dot--newest { background: var(--color-accent); box-shadow: 0 0 0 1.5px var(--color-accent-strong); }
+.admin-root .vstrip__axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+.admin-root .vseen { display: grid; justify-items: end; gap: 2px; text-align: right; white-space: nowrap; }
+.admin-root .vseen__when { font-weight: 700; }
+.admin-root .vseen__counts { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-ink-muted); font-size: var(--text-caption); }
+.admin-root .vseen__live { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-signal); font-weight: 800; }
+.admin-root .vseen__pulse { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-signal); }
+
+@media (max-width: 48rem) {
+  .admin-root .table.cards td.vstrip-cell { flex-basis: 100%; }
+  .admin-root .vseen { justify-items: start; text-align: left; }
+}

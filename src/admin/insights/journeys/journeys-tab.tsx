@@ -11,8 +11,9 @@ import { filterByVisitor } from './journeys-logic';
 import { SkeletonTable } from '../../kit/skeleton-table';
 import { journeysText as t } from './journeys-text';
 import { useJourneySessions } from './use-journey-sessions';
+import { groupSessionsByVisitor } from './visitor-group-logic';
 
-/** Sessions, newest first, narrowed by who, source, device, country or a page; Traffic links in with `?page=` or `?country=`. */
+/** Visitors, latest first, each folding their sessions; narrowed by who, source, device, country or a page; Traffic links in with `?page=` or `?country=`. */
 export function JourneysTab() {
   const [searchParams] = useSearchParams();
   const visitorFilter = searchParams.get('visitor');
@@ -22,7 +23,11 @@ export function JourneysTab() {
   const { rows, error, refresh, setRows } = useJourneySessions();
   /** Undefined until the owner picks or closes a row; a visitor link with one session opens it. */
   const [picked, setSelectedId] = useState<string | null | undefined>(undefined);
+  /** The visitor row opened; undefined follows a visitor link that matches one visitor. */
+  const [opened, setOpened] = useState<string | null | undefined>(undefined);
   const [filters, setFilters] = useState<JourneyFilters>({ ...NO_FILTERS, page: pageParam, country: countryParam });
+  // Fixed per mount: the visit strip measures "30 days" from when the list was opened.
+  const [now] = useState(() => Date.now());
   const [linked, setLinked] = useState(`${pageParam}|${countryParam}`);
 
   // A new link from Traffic replaces what was picked here (state adjusted while rendering, not in an effect).
@@ -33,9 +38,11 @@ export function JourneysTab() {
 
   const byVisitor = useMemo(() => filterByVisitor(rows ?? [], visitorFilter), [rows, visitorFilter]);
   const displayRows = useMemo(() => filterSessions(byVisitor, filters), [byVisitor, filters]);
+  const groups = useMemo(() => groupSessionsByVisitor(displayRows), [displayRows]);
 
   const selectedId = picked !== undefined ? picked : visitorFilter && byVisitor.length === 1 ? byVisitor[0].id : null;
   const selected = displayRows.find((row) => row.id === selectedId) ?? null;
+  const openId = opened !== undefined ? opened : visitorFilter && groups.length === 1 ? groups[0].id : null;
 
   if (rows === null && !error) {
     return (
@@ -56,9 +63,15 @@ export function JourneysTab() {
           detailTitle={selected ? selected.visitorName : t.detailTitle}
           list={
             <JourneysListView
-              rows={displayRows}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
+              groups={groups}
+              now={now}
+              openId={openId}
+              onToggle={(id) => {
+                setOpened(id === openId ? null : id);
+                setSelectedId(null);
+              }}
+              selectedSessionId={selectedId}
+              onSelectSession={setSelectedId}
               narrowedByFilter={Boolean(visitorFilter) || displayRows.length < byVisitor.length}
               toolbar={
                 <JourneysFilters

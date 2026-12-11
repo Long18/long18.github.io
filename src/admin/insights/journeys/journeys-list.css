@@ -52,3 +52,24 @@
   background: var(--color-paper-sunk);
   color: var(--color-ink-muted);
 }
+
+/* The chevron on a visitor row turns when the row is open; its sessions sit in a framed table. */
+.admin-root .vgroup__chev {
+  display: inline-flex;
+  color: var(--color-ink-muted);
+  transition: transform 160ms ease;
+}
+
+.admin-root tr[aria-expanded='true'] .vgroup__chev {
+  transform: rotate(180deg);
+}
+
+.admin-root .vgroup__sessions {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+}
+
+.admin-root .vgroup__sessions tr:first-child td {
+  border-top: 0;
+}

@@ -1,104 +1,121 @@
-import { Fragment, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
 import type { TableColumn } from '../../kit/resource-table';
 import { ResourceTable } from '../../kit/resource-table';
 import { PersonAvatar } from '../../../panels/visitor/person-avatar';
 import { formatDateTime } from '../enhanced-data';
 
-import { type JourneySessionRow, shortId, startedCell } from './journeys-logic';
+import { shortId, startedCell } from './journeys-logic';
 import { journeysText as t } from './journeys-text';
+import { JourneysVisitorSessions } from './journeys-visitor-sessions';
+import { VisitStrip } from './visit-strip';
+import { VisitorChips } from './visitor-chips';
+import type { VisitorSessions } from './visitor-group-logic';
+import { VisitorLastSeen } from './visitor-last-seen';
+import { visitorRowText as vt } from './visitor-row-text';
 import './journeys-kv.css';
 import './journeys-list.css';
 
+const WINDOW_MS = 30 * 86_400_000;
+
 type JourneysListViewProps = {
-  rows: JourneySessionRow[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+  groups: VisitorSessions[];
+  /** Clock for the visit strip, fixed when the list loads. */
+  now: number;
+  openId: string | null;
+  onToggle: (id: string) => void;
+  selectedSessionId: string | null;
+  onSelectSession: (id: string) => void;
   narrowedByFilter?: boolean;
   /** Filter bar above the table. */
   toolbar?: ReactNode;
 };
 
-const columns: TableColumn<JourneySessionRow>[] = [
-  {
-    id: 'visitor',
-    label: t.visitor,
-    getValue: (row) => `${row.visitor_id} ${row.visitorName} ${row.visitorEmail ?? ''}`,
-    render: (row) => (
-      <span className="who who--inline">
-        <PersonAvatar
-          name={row.visitorName}
-          url={row.avatarUrl}
-          className={row.user_id ? 'avatar avatar--sm' : 'avatar avatar--sm avatar--anon'}
-        />
-        <span className="cell-2">
-          <b>{row.visitorName}</b>
-          {row.visitorEmail ? <span className="muted">{row.visitorEmail}</span> : null}
-          <span className="muted">
-            <code title={row.visitor_id}>{shortId(row.visitor_id)}</code> · {row.user_id ? t.signedIn : t.anonymous}
+function visitorColumns(now: number): TableColumn<VisitorSessions>[] {
+  return [
+    {
+      id: 'visitor',
+      label: t.visitor,
+      getValue: (g) => `${g.id} ${g.who.visitorName} ${g.who.visitorEmail ?? ''} ${g.sources.join(' ')}`,
+      render: ({ who, latest, sources }) => (
+        <span className="vwho">
+          <PersonAvatar
+            name={who.visitorName}
+            url={who.avatarUrl}
+            className={who.user_id ? 'avatar' : 'avatar avatar--anon'}
+          />
+          <span className="vwho__text">
+            {who.user_id ? (
+              <b className="vwho__name" title={who.visitorEmail ?? undefined}>
+                {who.visitorName}
+              </b>
+            ) : (
+              <b className="vwho__anon">
+                {vt.anonymous} · <span className="vwho__id">{shortId(who.visitor_id)}</span>
+              </b>
+            )}
+            <VisitorChips country={latest.country} device={latest.device_type} source={sources.join(', ')} />
           </span>
         </span>
-      </span>
-    ),
-  },
-  {
-    id: 'path',
-    label: t.path,
-    getValue: (row) => row.visited.join(' '),
-    render: (row) => (
-      <span className="jpath">
-        {row.path.pages.map((page, i) => (
-          <Fragment key={`${i}${page}`}>
-            {i > 0 ? (
-              <span className="jpath__sep" aria-hidden="true">
-                →
-              </span>
-            ) : null}
-            <span>{page}</span>
-          </Fragment>
-        ))}
-        {row.path.more ? <span className="jpath__more">{t.morePages(row.path.more)}</span> : null}
-      </span>
-    ),
-  },
-  { id: 'source', label: t.source, getValue: (row) => row.source },
-  {
-    id: 'place',
-    label: t.place,
-    getValue: (row) => `${row.country ?? ''} ${row.city ?? ''} ${row.device_type}`,
-    render: (row) => (
-      <span className="cell-2">
-        <span>{row.country ?? t.unknown}</span>
-        <span className="muted">{[row.city, row.device_type].filter(Boolean).join(' · ') || t.unknown}</span>
-      </span>
-    ),
-  },
-  { id: 'events', label: t.events, className: 'num', getValue: (row) => String(row.events) },
-  {
-    id: 'started',
-    label: t.started,
-    // ISO strings sort in time order.
-    getValue: (row) => row.started_at,
-    render: (row) => (
-      <time className="muted" dateTime={row.started_at} title={formatDateTime(row.started_at)}>
-        {startedCell(row.started_at)}
-      </time>
-    ),
-  },
-];
+      ),
+    },
+    {
+      id: 'visits',
+      label: t.visits,
+      className: 'vstrip-cell',
+      getValue: (g) => String(g.sessions.length),
+      render: (g) => (
+        <VisitStrip
+          visits={g.sessions.map((s) => ({ id: s.id, at: s.started_at, events: s.events }))}
+          now={now}
+          windowMs={WINDOW_MS}
+          windowLabel={t.stripWindow}
+        />
+      ),
+    },
+    {
+      id: 'lastSeen',
+      label: t.lastSeen,
+      // ISO strings sort in time order.
+      getValue: ({ latest }) => latest.started_at,
+      render: (g) => (
+        <VisitorLastSeen
+          at={g.latest.started_at}
+          label={startedCell(g.latest.started_at)}
+          title={formatDateTime(g.latest.started_at)}
+          visits={g.sessions.length}
+          events={g.events}
+        />
+      ),
+    },
+  ];
+}
 
-/** Row click (or Enter) opens the session detail; the visitor timeline link lives there. */
-export function JourneysListView({ rows, selectedId, onSelect, narrowedByFilter, toolbar }: JourneysListViewProps) {
+/** One row per visitor; a click opens their sessions under it, and a session opens its detail. */
+export function JourneysListView({
+  groups,
+  now,
+  openId,
+  onToggle,
+  selectedSessionId,
+  onSelectSession,
+  narrowedByFilter,
+  toolbar,
+}: JourneysListViewProps) {
+  const columns = useMemo(() => visitorColumns(now), [now]);
   return (
     <ResourceTable
-      rows={rows}
+      rows={groups}
       columns={columns}
-      selectedId={selectedId}
-      onSelect={onSelect}
-      title={t.recentSessions}
-      searchPlaceholder={t.searchSessions}
+      selectedId={openId}
+      onSelect={onToggle}
+      title={t.visitors(groups.length)}
+      searchPlaceholder={t.searchVisitors}
       narrowedByFilter={narrowedByFilter}
       toolbar={toolbar}
+      expandedRow={(g) => (
+        <JourneysVisitorSessions sessions={g.sessions} selectedId={selectedSessionId} onSelect={onSelectSession} />
+      )}
     />
   );
 }

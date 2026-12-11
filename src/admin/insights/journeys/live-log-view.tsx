@@ -27,6 +27,7 @@ export function LiveLogView({ autoRefresh = false, refreshIntervalMs = 5000, fil
   const [error, setError] = useState(false);
   const [paused, setPaused] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -106,7 +107,17 @@ export function LiveLogView({ autoRefresh = false, refreshIntervalMs = 5000, fil
           detailTitle={selected ? getEventDisplayName(selected.eventName) : t.detailTitle}
           list={
             <section className="card">
-              <LiveLogTable events={rows} selectedId={selectedId} onSelect={setSelectedId} />
+              <LiveLogTable
+                events={rows}
+                now={now}
+                openId={openId}
+                onToggle={(id) => {
+                  setOpenId((prev) => (prev === id ? null : id));
+                  setSelectedId(null);
+                }}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+              />
             </section>
           }
           detail={selected ? <EventDetailPanel event={selected} /> : null}

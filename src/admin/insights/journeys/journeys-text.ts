@@ -1,6 +1,10 @@
 export const journeysText = {
-  recentSessions: 'Recent sessions',
-  searchSessions: 'Search sessions',
+  visitors: (n: number) => `${n} visitor${n === 1 ? '' : 's'}`,
+  searchVisitors: 'Search visitors',
+  sessionsOf: (n: number) => `${n} session${n === 1 ? '' : 's'} of this visitor`,
+  lastSeen: 'Last seen',
+  stripWindow: '30 days',
+  visits: 'Visits',
   visitor: 'Visitor',
   source: 'Source',
   campaign: 'Campaign',
