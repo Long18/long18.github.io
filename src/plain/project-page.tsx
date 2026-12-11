@@ -6,6 +6,7 @@ import { translate } from '../i18n/messages';
 import { type PlainPage } from './plain-page-list';
 import { PlainPageFrame } from './plain-page-frame';
 import { PlainTopbar } from './plain-topbar';
+import { MediaRevealOff } from '../components/media-load-reveal/media-reveal-off';
 import { MediaFrame } from './project/media-frame';
 import { figureShape } from './project/media-steps';
 import { GamePlayer } from './project/game-player';
@@ -88,13 +89,16 @@ export function ProjectPage({ page, snapshot }: { page: PlainPage; snapshot: Con
           ))}
         </ul>
       ) : null}
-      <MediaFrame
-        media={heroMedia}
-        soon={soon}
-        className="frame--hero project__hero"
-        locale={page.locale}
-        style={heroAspect ? { aspectRatio: heroAspect } : undefined}
-      />
+      {/* The card's picture flies into the hero; a dissolve on top of that landing reads as a second, broken reveal. */}
+      <MediaRevealOff.Provider value>
+        <MediaFrame
+          media={heroMedia}
+          soon={soon}
+          className="frame--hero project__hero"
+          locale={page.locale}
+          style={heroAspect ? { aspectRatio: heroAspect } : undefined}
+        />
+      </MediaRevealOff.Provider>
       <ProjectIntro project={project} locale={page.locale} />
       <div className="project__figures" style={{ ['--figure-label' as string]: `"${worksLabel(page.locale, 'figure')} "` }}>
         {project.highlights.length ? (

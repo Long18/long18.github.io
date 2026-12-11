@@ -4,6 +4,7 @@ import {
   Children,
   cloneElement,
   isValidElement,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -26,6 +27,7 @@ import {
   readPalette,
   sampleSource,
 } from './pixel-dissolve';
+import { MediaRevealOff } from './media-reveal-off';
 
 type Phase = 'waiting' | 'dissolving' | 'ready';
 
@@ -36,7 +38,7 @@ function mediaReady(el: HTMLImageElement | HTMLVideoElement): boolean {
 
 /**
  * Canvas cell dissolve while an img or video loads. Variant from `seed` (stable per media).
- * Reduced motion: paper fill until load, then show at once.
+ * Reduced motion: paper fill until load, then show at once. Under `MediaRevealOff` the media renders as is.
  */
 export function MediaLoadReveal({
   seed,
@@ -49,6 +51,7 @@ export function MediaLoadReveal({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const off = useContext(MediaRevealOff);
   const [phase, setPhase] = useState<Phase>('waiting');
   const reduced = prefersReducedMotion();
   const variant = pickVariant(seed);
@@ -56,7 +59,7 @@ export function MediaLoadReveal({
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (off || !root) return;
     const media = root.querySelector(':scope > img, :scope > video') as HTMLImageElement | HTMLVideoElement | null;
     if (!media) return;
 
@@ -170,12 +173,14 @@ export function MediaLoadReveal({
       media.removeEventListener('loadeddata', onReady);
       if (slotHeld) releaseDissolveSlot();
     };
-  }, [seed, seedHash, variant, reduced]);
+  }, [off, seed, seedHash, variant, reduced]);
 
   const child = Children.only(children);
   if (!isValidElement(child)) return null;
 
+  // Same CORS mode everywhere, so the hero reuses the card's cached response.
   const mediaChild = cloneElement(child as ReactElement<{ crossOrigin?: string }>, { crossOrigin: 'anonymous' });
+  if (off) return mediaChild;
   const cls = ['media-load-reveal', className, reduced ? 'is-waiting-static' : '', `is-${phase}`].filter(Boolean).join(' ');
 
   return (

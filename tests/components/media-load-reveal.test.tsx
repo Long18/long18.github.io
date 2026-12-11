@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { MediaLoadReveal } from '../../src/components/media-load-reveal/media-load-reveal';
+import { MediaRevealOff } from '../../src/components/media-load-reveal/media-reveal-off';
 import {
   VARIANTS,
   acquireDissolveSlot,
@@ -112,5 +113,19 @@ describe('MediaLoadReveal reduced motion', () => {
     expect(markup).toContain('is-waiting-static');
     expect(markup).not.toContain('media-load-reveal__canvas');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('MediaLoadReveal under MediaRevealOff', () => {
+  it('renders the media as is: no wrapper, no canvas, no hidden phase', () => {
+    const markup = renderToStaticMarkup(
+      <MediaRevealOff.Provider value>
+        <MediaLoadReveal seed="hero">
+          <img src="/a.webp" alt="" />
+        </MediaLoadReveal>
+      </MediaRevealOff.Provider>,
+    );
+    expect(markup).not.toContain('media-load-reveal');
+    expect(markup).toContain('crossorigin="anonymous"');
   });
 });

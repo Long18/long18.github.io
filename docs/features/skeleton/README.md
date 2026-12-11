@@ -26,7 +26,7 @@ Public pages render from the build-time snapshot and do not wait on a content re
 - `src/components/ui/skeleton-region.tsx`: a `role="status"` wrapper with `aria-busy="true"` and a visually hidden label taken from content.
 - `src/admin/kit/skeleton-table.tsx`, `skeleton-form.tsx`, `skeleton-stats.tsx`, `skeleton-chart.tsx`: the admin shapes. Each takes an optional `label`. Pass one when it is the only loading region on screen; leave it out when a parent region already announces the load, so screen readers do not hear it twice.
 - `src/styles/skeleton.css`: colours and spacing from tokens only. The sweep stops under `prefers-reduced-motion`, leaving static blocks.
-- `src/components/media-load-reveal/media-load-reveal.tsx` and `pixel-dissolve.ts`: wrap one `img` or `video`; waiting noise, then a cell dissolve sampled from the loaded frame. Variant from `hash(seed)`; seed is the media id when known, else the src. `src/styles/media-load-reveal.css` positions the overlay. Concurrent dissolves are capped; reduced motion skips the canvas.
+- `src/components/media-load-reveal/media-load-reveal.tsx` and `pixel-dissolve.ts`: wrap one `img` or `video`; waiting noise, then a cell dissolve sampled from the loaded frame. Variant from `hash(seed)`; seed is the media id when known, else the src. `src/styles/media-load-reveal.css` positions the overlay. Concurrent dissolves are capped; reduced motion skips the canvas. `media-reveal-off.ts` exports `MediaRevealOff`; the project page wraps its hero in it, so the hero renders its media plainly (same `crossOrigin`).
 
 ## 3. Rules
 
@@ -35,10 +35,11 @@ Public pages render from the build-time snapshot and do not wait on a content re
 - The label text comes from the feature's own text module (`projectsText.loading`, `insightsText.loading` and so on). No loading copy is typed into a component.
 - Do not put admin copy in the public bundle: the lazy-route fallback has no text for that reason.
 - Wrap every concrete image or video that fetches bytes with `MediaLoadReveal`. Skip icons, iframes and empty "Coming soon" posters.
+- Do not dissolve media that a shared-element flight lands on (the project hero): the flown picture lands, then pixel noise covers it and redraws it a second time. Wrap such media in `MediaRevealOff`.
 
 ## 4. Verification
 
-`tests/components/skeleton.test.tsx` checks the status region and its label, that blocks carry no text, the row and column counts of the table, and that the markup has no colour literal. `tests/components/media-load-reveal.test.ts` checks hash stability, variant pick, distance fields, cell sizing and the dissolve concurrency cap. Visual checks at 1440 px and 500 px are not yet done.
+`tests/components/skeleton.test.tsx` checks the status region and its label, that blocks carry no text, the row and column counts of the table, and that the markup has no colour literal. `tests/components/media-load-reveal.test.tsx` checks hash stability, variant pick, distance fields, cell sizing, the dissolve concurrency cap, and that `MediaRevealOff` renders the media without the overlay. Visual checks at 1440 px and 500 px are not yet done.
 
 ## Known gaps
 
