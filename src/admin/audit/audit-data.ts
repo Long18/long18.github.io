@@ -13,7 +13,7 @@ export const AUDIT_PAGE = 100;
 export const AUDIT_TABLES = [
   'profile', 'experience', 'education', 'skill', 'category', 'project', 'project_section', 'project_block',
   'project_media', 'stage_content', 'site_text', 'explore_map', 'explore_map_pins', 'xp_rule', 'xp_level',
-  'game_setting', 'visitor_profile', 'xp_award', 'user_tracking_ignored_users', 'owner', 'audit_log',
+  'game_setting', 'visitor_profile', 'xp_award', 'user_tracking_ignored_users', 'owner', 'audit_log', 'tracking',
 ];
 
 /** Newest first; `to` is a whole day, so it reads up to the next midnight (UTC), as in Media Activity. */
@@ -37,12 +37,12 @@ export const allAudit = (client: SupabaseClient, f: AuditFilters) =>
 
 export const revertEntry = (client: SupabaseClient, id: number) => client.rpc('owner_audit_revert', { p_id: id });
 
-/** Deletes the given entries from both logs, or (with `before`) every entry older than it. */
-export function deleteEntries(client: SupabaseClient, entries: AuditEntry[], before: Date | null = null) {
+/** Deletes the given entries from both logs, or every entry older than `before` ('all': every entry). */
+export function deleteEntries(client: SupabaseClient, entries: AuditEntry[], before: Date | 'all' | null = null) {
   const ids = (source: AuditEntry['source']) => entries.filter((e) => e.source === source).map((e) => e.id);
   return client.rpc('owner_audit_delete', {
     p_data_ids: ids('data'),
     p_media_ids: ids('media'),
-    p_before: before?.toISOString() ?? null,
+    p_before: before === 'all' ? 'infinity' : (before?.toISOString() ?? null),
   });
 }

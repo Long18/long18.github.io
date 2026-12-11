@@ -15,7 +15,11 @@ const t = auditText;
 const PURGE_DAYS = [30, 90, 180, 365];
 const DAY = 86_400_000;
 
-type Ask = { kind: 'revert'; entry: AuditEntry } | { kind: 'delete'; entries: AuditEntry[] } | { kind: 'purge'; days: number };
+type Ask =
+  | { kind: 'revert'; entry: AuditEntry }
+  | { kind: 'delete'; entries: AuditEntry[] }
+  | { kind: 'purge'; days: number }
+  | { kind: 'all' };
 
 /** The audit log (D89): every data change and Media Library action, with revert, delete and CSV. */
 export function AuditSection() {
@@ -44,7 +48,7 @@ export function AuditSection() {
     showToast({ message: t.toast.reverted });
     done();
   };
-  const remove = async (entries: AuditEntry[], before: Date | null) => {
+  const remove = async (entries: AuditEntry[], before: Date | 'all' | null) => {
     const { data, error } = await deleteEntries(client, entries, before);
     if (error) return showToast({ message: t.toast.deleteError, tone: 'bad' });
     showToast({ message: t.toast.deleted(Number(data ?? 0)) });
@@ -69,7 +73,9 @@ export function AuditSection() {
         ? { title: t.confirm.deleteTitle(ask.entries.length), message: t.confirm.deleteMessage, label: t.confirm.delete, run: () => void remove(ask.entries, null) }
         : ask?.kind === 'purge'
           ? { title: t.confirm.purgeTitle(ask.days), message: t.confirm.deleteMessage, label: t.confirm.delete, run: () => void remove([], new Date(Date.now() - ask.days * DAY)) }
-          : null;
+          : ask?.kind === 'all'
+            ? { title: t.confirm.allTitle, message: t.confirm.allMessage, label: t.confirm.delete, run: () => void remove([], 'all') }
+            : null;
 
   return (
     <div>
@@ -100,6 +106,9 @@ export function AuditSection() {
             </select>
             <button type="button" className="btn btn--sm btn--danger" onClick={() => setAsk({ kind: 'purge', days })}>
               {t.bulk.purge}
+            </button>
+            <button type="button" className="btn btn--sm btn--danger" onClick={() => setAsk({ kind: 'all' })}>
+              {t.bulk.all}
             </button>
             <button type="button" className="btn btn--sm" disabled={!current?.rows.length} onClick={() => void exportCsv()}>
               {t.export}

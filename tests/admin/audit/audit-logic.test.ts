@@ -64,6 +64,10 @@ describe('recordLabel', () => {
     expect(recordLabel(entry({ table_name: 'audit_log', operation: 'DELETE', new_data: null, old_data: { entries: 2, media_entries: 1 } }))).toBe('3 entries deleted');
   });
 
+  it('names an Insights delete note by its visits', () => {
+    expect(recordLabel(entry({ table_name: 'tracking', operation: 'DELETE', new_data: null, old_data: { sessions: 1 } }))).toBe('1 visit deleted from Insights');
+  });
+
   it('names a media entry by the name it logged', () => {
     expect(recordLabel(entry({ source: 'media', record: 'f-1', new_data: { name: 'cover.png' } }))).toBe('cover.png');
     expect(recordLabel(entry({ source: 'media', record: 'f-1', new_data: {} }))).toBe('f-1');
@@ -77,6 +81,7 @@ describe('canRevert', () => {
     expect(canRevert(entry({ source: 'media' }))).toBe(false);
     expect(canRevert(entry({ table_name: 'audit_log' }))).toBe(false);
     expect(canRevert(entry({ table_name: 'owner' }))).toBe(false);
+    expect(canRevert(entry({ table_name: 'tracking' }))).toBe(false);
   });
 });
 

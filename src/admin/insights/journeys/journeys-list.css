@@ -73,3 +73,7 @@
 .admin-root .vgroup__sessions tr:first-child td {
   border-top: 0;
 }
+
+/* Bulk delete (D90): the bar above the filters and the tick column. */
+.admin-root .jbulk { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: flex-end; margin-bottom: var(--space-2); }
+.admin-root .table td.jpick { width: 2.5rem; }

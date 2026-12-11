@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 
 import { ListDetailLayout } from '../../kit/list-detail-layout';
 
+import { JourneysBulkBar } from './journeys-bulk-bar';
 import { JourneysDetailView } from './journeys-detail-view';
 import { filterSessions, NO_FILTERS, optionValues, type JourneyFilters } from './journeys-filter-logic';
 import { JourneysFilters } from './journeys-filters';
@@ -29,6 +30,7 @@ export function JourneysTab() {
   // Fixed per mount: the visit strip measures "30 days" from when the list was opened.
   const [now] = useState(() => Date.now());
   const [linked, setLinked] = useState(`${pageParam}|${countryParam}`);
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set());
 
   // A new link from Traffic replaces what was picked here (state adjusted while rendering, not in an effect).
   if (linked !== `${pageParam}|${countryParam}`) {
@@ -73,7 +75,20 @@ export function JourneysTab() {
               selectedSessionId={selectedId}
               onSelectSession={setSelectedId}
               narrowedByFilter={Boolean(visitorFilter) || displayRows.length < byVisitor.length}
+              chosen={chosen}
+              onChoose={setChosen}
               toolbar={
+                <>
+                <JourneysBulkBar
+                  groups={groups}
+                  chosen={chosen}
+                  onChoose={setChosen}
+                  onDeleted={() => {
+                    setSelectedId(null);
+                    setOpened(null);
+                    refresh();
+                  }}
+                />
                 <JourneysFilters
                   filters={filters}
                   sources={optionValues(byVisitor, (r) => r.source)}
@@ -83,6 +98,7 @@ export function JourneysTab() {
                   total={byVisitor.length}
                   onChange={setFilters}
                 />
+                </>
               }
             />
           }

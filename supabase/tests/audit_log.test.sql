@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(18);
+SELECT plan(19);
 
 \set owner_id 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 \set visitor_id 'dddddddd-dddd-dddd-dddd-dddddddddddd'
@@ -124,6 +124,14 @@ SELECT results_eq(
   $$ SELECT table_name, (old_data ->> 'entries')::int FROM public.audit_log WHERE table_name IN ('stage_content', 'audit_log') $$,
   $$ VALUES ('audit_log', 3) $$,
   'deleted entries are gone and a note stays'
+);
+
+-- Delete all ('infinity'): only the note of that delete stays.
+SELECT public.owner_audit_delete(NULL, NULL, 'infinity');
+SELECT results_eq(
+  $$ SELECT table_name, record_key ->> 'before' FROM public.audit_log $$,
+  $$ VALUES ('audit_log', 'infinity') $$,
+  'delete all leaves one note'
 );
 
 SELECT * FROM finish();

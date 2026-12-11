@@ -26,6 +26,7 @@ export const auditText = {
   isRevert: 'Revert',
   forVisitor: (name: string) => `for ${name}`,
   deletedNote: (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'} deleted`,
+  visitsDeletedNote: (n: number) => `${n} ${n === 1 ? 'visit' : 'visits'} deleted from Insights`,
   detail: {
     field: 'Field',
     before: 'Before',
@@ -42,6 +43,7 @@ export const auditText = {
     olderThan: 'Older than',
     days: (n: number) => `${n} days`,
     purge: 'Delete older',
+    all: 'Delete all',
   },
   confirm: {
     revertTitle: 'Revert this change?',
@@ -50,6 +52,8 @@ export const auditText = {
     deleteTitle: (n: number) => (n === 1 ? 'Delete this entry?' : `Delete ${n} entries?`),
     deleteMessage: 'The entries are removed from the log for good. The data they describe stays as it is. One entry records how many were deleted.',
     purgeTitle: (days: number) => `Delete entries older than ${days} days?`,
+    allTitle: 'Delete every entry?',
+    allMessage: 'Every entry in the audit log and the Media Library log is removed for good, not only the ones shown. The data they describe stays as it is. One entry records how many were deleted.',
     delete: 'Delete',
   },
   toast: {

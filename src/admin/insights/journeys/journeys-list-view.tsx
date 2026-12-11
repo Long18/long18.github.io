@@ -29,10 +29,36 @@ type JourneysListViewProps = {
   narrowedByFilter?: boolean;
   /** Filter bar above the table. */
   toolbar?: ReactNode;
+  /** Visitor rows ticked for a bulk delete. */
+  chosen: Set<string>;
+  onChoose: (next: Set<string>) => void;
 };
 
-function visitorColumns(now: number): TableColumn<VisitorSessions>[] {
+function visitorColumns(now: number, chosen: Set<string>, onChoose: (next: Set<string>) => void): TableColumn<VisitorSessions>[] {
+  const toggle = (id: string) => {
+    const next = new Set(chosen);
+    if (!next.delete(id)) next.add(id);
+    onChoose(next);
+  };
   return [
+    {
+      id: 'pick',
+      label: ' ',
+      sortable: false,
+      className: 'jpick',
+      getValue: () => '',
+      render: (g) => (
+        <input
+          type="checkbox"
+          aria-label={t.bulk.pick(g.who.user_id ? g.who.visitorName : `${vt.anonymous} ${shortId(g.who.visitor_id)}`)}
+          checked={chosen.has(g.id)}
+          // The row opens on click and Enter; the box only ticks.
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+          onChange={() => toggle(g.id)}
+        />
+      ),
+    },
     {
       id: 'visitor',
       label: t.visitor,
@@ -101,8 +127,10 @@ export function JourneysListView({
   onSelectSession,
   narrowedByFilter,
   toolbar,
+  chosen,
+  onChoose,
 }: JourneysListViewProps) {
-  const columns = useMemo(() => visitorColumns(now), [now]);
+  const columns = useMemo(() => visitorColumns(now, chosen, onChoose), [now, chosen, onChoose]);
   return (
     <ResourceTable
       rows={groups}

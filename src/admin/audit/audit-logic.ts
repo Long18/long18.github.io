@@ -47,6 +47,7 @@ export function recordLabel(e: AuditEntry): string {
     return typeof named === 'string' ? named : e.record || e.table_name;
   }
   if (e.table_name === 'audit_log') return auditText.deletedNote(Number(row.entries ?? 0) + Number(row.media_entries ?? 0));
+  if (e.table_name === 'tracking') return auditText.visitsDeletedNote(Number(row.sessions ?? 0));
   for (const f of NAME_FIELDS) {
     const v = row[f];
     if (typeof v === 'string' && v) return v;
@@ -59,9 +60,9 @@ export function recordLabel(e: AuditEntry): string {
   }
 }
 
-// owner is private.owner: owner_audit_revert refuses it, so the admin does not offer it.
-export const canRevert = (e: AuditEntry) =>
-  e.source === 'data' && e.reverted_by === null && e.table_name !== 'audit_log' && e.table_name !== 'owner';
+// owner and tracking are private (the owner list, Insights delete notes): owner_audit_revert refuses them.
+const NOT_REVERTABLE = new Set(['audit_log', 'owner', 'tracking']);
+export const canRevert = (e: AuditEntry) => e.source === 'data' && e.reverted_by === null && !NOT_REVERTABLE.has(e.table_name);
 
 const t = auditText.revertErrors;
 
