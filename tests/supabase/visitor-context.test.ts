@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  browserFromBrands,
   isPublicIp,
+  osFromPlatform,
   parseNetworkLookup,
   parseUserAgent,
   sessionContext,
@@ -44,5 +46,47 @@ describe('visitor context', () => {
     expect(declined.country).toBe('Vietnam')
     expect(declined).not.toHaveProperty('city')
     expect(declined).not.toHaveProperty('network_org')
+  })
+
+  it('names browser and OS from Client Hints when present', () => {
+    expect(browserFromBrands([
+      { brand: 'Not A;Brand', version: '99.0.0.0' },
+      { brand: 'Chromium', version: '131.0.6778.85' },
+      { brand: 'Google Chrome', version: '131.0.6778.85' },
+    ])).toBe('Google Chrome 131')
+    expect(browserFromBrands([{ brand: 'Not A;Brand', version: '99' }])).toBeNull()
+    expect(osFromPlatform('macOS', '14.5.0')).toBe('macOS 14.5.0')
+    expect(osFromPlatform('Windows', '')).toBe('Windows')
+    expect(osFromPlatform(null, '14')).toBeNull()
+  })
+
+  it('prefers Client Hints over the user agent and keeps the model', () => {
+    const withHints = sessionContext(CHROME_MAC, network, true, {
+      device_model: 'Pixel 8',
+      ua_platform: 'Android',
+      ua_platform_version: '14.0.0',
+      ua_brands: [
+        { brand: 'Not A;Brand', version: '99.0.0.0' },
+        { brand: 'Google Chrome', version: '131.0.6778.85' },
+      ],
+    })
+    expect(withHints).toMatchObject({
+      browser: 'Google Chrome 131',
+      os: 'Android 14.0.0',
+      device_model: 'Pixel 8',
+      country: 'Vietnam',
+      city: 'Hanoi',
+    })
+  })
+
+  it('ignores an empty model and falls back to the user agent without hints', () => {
+    expect(sessionContext(EDGE, null, false, { device_model: '  ' })).toEqual({
+      browser: 'Edge',
+      os: 'Windows',
+    })
+    expect(sessionContext(EDGE, null, false, null)).toEqual({
+      browser: 'Edge',
+      os: 'Windows',
+    })
   })
 })

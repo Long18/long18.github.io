@@ -9,6 +9,10 @@ export interface TrackingSessionPayload {
   device_type: string | null
   viewport: string | null
   timezone: string | null
+  device_model?: string | null
+  ua_platform?: string | null
+  ua_platform_version?: string | null
+  ua_brands?: { brand: string; version: string }[] | null
   privacy_tier: 'experience' | 'pseudonymous'
 }
 

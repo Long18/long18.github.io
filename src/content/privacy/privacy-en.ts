@@ -38,7 +38,7 @@ export const PRIVACY_EN: PrivacyPolicy = {
       items: [
         'Pages viewed and actions on the site: passing the gate, stages, projects opened, links followed, language and sound switches, and error messages.',
         'An id for this visit only, forgotten when you close the tab.',
-        'Your country, looked up from your IP address; your browser and operating system names, read from its user agent; your screen size and time zone.',
+        'Your country, looked up from your IP address; your browser and operating system names, read from its user agent or from Client Hints when the browser provides them; a device model string when Client Hints include one; your screen size and time zone.',
         'Your IP address and user agent only as one-way hashes, used to limit abuse. The address itself is not stored.',
       ],
     },

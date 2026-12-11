@@ -120,7 +120,7 @@ export function visitSource(session: Pick<VisitorJourneySession, 'landingReferre
 export function visitContextLine(session: VisitorJourneySession): string {
   const place = [session.city, session.country].filter(Boolean).join(', ') || session.timezone;
   const browser = session.browser && session.os ? t.on(session.browser, session.os) : session.browser ?? session.os;
-  const device = [session.deviceType, session.viewport].filter(Boolean).join(' ');
+  const device = [session.deviceModel, session.deviceType, session.viewport].filter(Boolean).join(' ');
   return [place, session.networkOrg, browser, device, t.from(visitSource(session))].filter(Boolean).join(' · ');
 }
 

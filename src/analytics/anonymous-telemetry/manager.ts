@@ -6,7 +6,7 @@ import { pseudonymousSubjectKey } from '../pseudonym'
 import { watchAuthSession } from '../watch-auth-session'
 import { SESSION_STORAGE_KEY, MAX_QUEUE, FLUSH_BATCH, FLUSH_DELAY_MS, PAGE_DEDUP_MS, BLOCKED_PROPERTY_KEYS } from './constants'
 import { sessionId, deviceType } from './utils'
-import { visitContext } from '../visit-context'
+import { clientHints, visitContext } from '../visit-context'
 import { AnonymousTelemetryFlush } from './flush'
 import type { TrackEventInput } from '../journey-tracking/types'
 
@@ -37,6 +37,11 @@ class AnonymousTelemetryManager {
       device_type: deviceType(navigator.userAgent),
       ...visitContext(),
       privacy_tier: 'pseudonymous',
+    })
+    void clientHints().then((hints) => {
+      const current = this.flush.getSession()
+      if (!current || !hints || current.id !== id) return
+      this.flush.setSession({ ...current, ...hints })
     })
 
     try {

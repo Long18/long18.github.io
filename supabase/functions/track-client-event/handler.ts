@@ -1,5 +1,12 @@
 import { ALLOWED_TRACKING_EVENT_NAMES } from './allowlist.ts';
-import { isPublicIp, type NetworkContext, type SessionContext, sessionContext } from './visitor-context.ts';
+import {
+  clientHintsPatch,
+  isPublicIp,
+  type ClientHintsInput,
+  type NetworkContext,
+  type SessionContext,
+  sessionContext,
+} from './visitor-context.ts';
 import { awardXpForEvents, type XpAwardDeps, type XpAwardResult } from './xp-awards.ts';
 
 export { ALLOWED_TRACKING_EVENT_NAMES };
@@ -47,6 +54,10 @@ export type TrackingSessionInput = {
   locale?: string | null;
   viewport?: string | null;
   timezone?: string | null;
+  device_model?: string | null;
+  ua_platform?: string | null;
+  ua_platform_version?: string | null;
+  ua_brands?: { brand: string; version: string }[] | null;
   /** `experience` when the visitor accepted Experience tracking. */
   privacy_tier?: string | null;
 };
@@ -88,7 +99,7 @@ export type TrackClientEventDeps = XpAwardDeps & {
     userId: string | null;
     ipHash: string | null;
     userAgentHash: string | null;
-    /** Set on the batch that starts the session; later batches leave the stored context alone. */
+    /** Full place/browser context on `session_started`; later batches may pass a Client Hints patch only. */
     context: SessionContext | null;
   }) => Promise<void>;
   lookupNetwork: (ip: string) => Promise<NetworkContext | null>;
@@ -247,10 +258,25 @@ export async function handleTrackClientEvent(
     return json({ accepted: 0, rejected }, 422, origin);
   }
 
+  const hints: ClientHintsInput = {
+    device_model: session.device_model,
+    ua_platform: session.ua_platform,
+    ua_platform_version: session.ua_platform_version,
+    ua_brands: session.ua_brands,
+  };
+  const hasHints = Boolean(
+    normalizeText(session.device_model, 120) ||
+      normalizeText(session.ua_platform, 120) ||
+      (Array.isArray(session.ua_brands) && session.ua_brands.length > 0),
+  );
+
   let context: SessionContext | null = null;
   if (acceptedRows.some((row) => row.event_name === 'session_started')) {
     const network = isPublicIp(clientIp) ? await deps.lookupNetwork(clientIp).catch(() => null) : null;
-    context = sessionContext(userAgent, network, session.privacy_tier === 'experience');
+    context = sessionContext(userAgent, network, session.privacy_tier === 'experience', hints);
+  } else if (hasHints) {
+    // Late Client Hints after session_started: only patch fields hints provide (keep stored UA values).
+    context = clientHintsPatch(hints) as SessionContext;
   }
 
   await deps.upsertSession({

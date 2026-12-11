@@ -38,7 +38,7 @@ export const PRIVACY_VI: PrivacyPolicy = {
       items: [
         'Các trang đã xem và thao tác trên trang: vượt cổng, các màn, dự án đã mở, link đã bấm, đổi ngôn ngữ hay âm thanh, và thông báo lỗi.',
         'Một mã chỉ dùng cho lượt này, bị quên khi bạn đóng tab.',
-        'Quốc gia, tra từ địa chỉ IP; tên trình duyệt và hệ điều hành, đọc từ user agent; kích thước màn hình và múi giờ.',
+        'Quốc gia, tra từ địa chỉ IP; tên trình duyệt và hệ điều hành, đọc từ user agent hoặc Client Hints khi trình duyệt cung cấp; mã model thiết bị khi Client Hints có; kích thước màn hình và múi giờ.',
         'Địa chỉ IP và user agent chỉ dưới dạng mã băm một chiều, dùng để chặn lạm dụng. Bản thân địa chỉ IP không được lưu.',
       ],
     },

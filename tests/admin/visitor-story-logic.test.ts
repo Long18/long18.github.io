@@ -19,6 +19,7 @@ const session: VisitorJourneySession = {
   os: 'iOS',
   viewport: '390x844',
   timezone: 'Asia/Ho_Chi_Minh',
+  deviceModel: null,
   eventCount: 0,
 };
 
@@ -75,6 +76,9 @@ describe('visitor story', () => {
     expect(visitContextLine(session)).toBe('Hanoi, Vietnam · Viettel Group · Safari on iOS · mobile 390x844 · from LinkedIn');
     expect(visitContextLine({ ...session, city: null, country: null, networkOrg: null, browser: null, os: null })).toBe(
       'Asia/Ho_Chi_Minh · mobile 390x844 · from LinkedIn',
+    );
+    expect(visitContextLine({ ...session, deviceModel: 'Pixel 8' })).toBe(
+      'Hanoi, Vietnam · Viettel Group · Safari on iOS · Pixel 8 mobile 390x844 · from LinkedIn',
     );
   });
 

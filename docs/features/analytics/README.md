@@ -67,22 +67,22 @@ Rules:
 - Do not statically import `src/admin/**`, `@supabase/supabase-js` or `@refinedev/*` from public code: the client lands in the public entry chunk and `scripts/check-admin-split.mjs` fails (`tests/analytics/admin-split.test.ts`).
 - `/admin` sends nothing: the page view hook and the delegated listeners live in `SiteRoute`.
 - Do not listen for `page_left` on `document` or without capture: the trackers flush on `document` `visibilitychange`, so a later listener queues the event after the beacon and it is lost until the next visit.
-- Do not fingerprint (canvas, fonts, audio, hardware): the session carries viewport and time zone only (`src/analytics/visit-context.ts`).
+- Do not fingerprint (canvas, fonts, audio, hardware): the session carries viewport, time zone and optional Client Hints (`src/analytics/visit-context.ts` `visitContext`, `clientHints`).
 
-Tests: `tests/analytics/track.test.ts`, `tests/analytics/allowlist-db-parity.test.ts`, `tests/app/use-track-page-views.test.tsx`, `tests/app/attach-experience-tracking.test.ts`, `tests/app/attach-click-tracking.test.ts`, `tests/app/attach-error-tracking.test.ts`.
+Tests: `tests/analytics/track.test.ts`, `tests/analytics/visit-context.test.ts`, `tests/analytics/allowlist-db-parity.test.ts`, `tests/app/use-track-page-views.test.tsx`, `tests/app/attach-experience-tracking.test.ts`, `tests/app/attach-click-tracking.test.ts`, `tests/app/attach-error-tracking.test.ts`, `tests/supabase/visitor-context.test.ts`.
 
 ## 5. Backend
 
 | Table | Purpose |
 |---|---|
-| `user_tracking_sessions` | One row per visit; hashed IP and user agent, landing context, optional `user_id`; `country`, `city`, `network_org`, `browser`, `os`, `viewport`, `timezone` (D62) |
+| `user_tracking_sessions` | One row per visit; hashed IP and user agent, landing context, optional `user_id`; `country`, `city`, `network_org`, `browser`, `os`, `device_model`, `viewport`, `timezone` (D62) |
 | `user_tracking_events` | Timeline rows with `properties` JSONB and the `user_tracking_events_name_check` constraint |
 | `user_attributions` | First/last UTM touch per `visitor_id` or `user_id` |
 | `user_tracking_ignored_users` | Authenticated users whose events the function skips |
 
 RLS: `authenticated` may select only when `private.is_owner()`; writes use the Edge Function service role. `supabase/functions/track-client-event/`: `handler.ts` (pure, Vitest) and `index.ts` (Deno) validate the session, filter by the allowlist, rate limit (120 events per minute per session, 600 per IP hash) and insert each batch in one statement. For a signed-in Experience session the stored events then earn XP through `award_xp` (`xp-awards.ts`, `docs/features/progression/README.md` § 6.4 step 3); the reply carries `awards`. Retention: `tracking_purge_stale_sessions(days default 90)`.
 
-Visit context (D62, `supabase/functions/track-client-event/visitor-context.ts`): on the batch holding `session_started` the function looks the client IP up at ipapi.co (1.5 s timeout, public addresses only, failure stores nothing) and parses browser and OS from the user agent. Country is kept for every visit; city and network name (`network_org`, the ISP or company owning the address) only when the session says `privacy_tier: 'experience'`. The IP is never stored. The client sends `viewport`, `timezone` and `privacy_tier` with the session. `owner_insights_visitor_journey` returns the new columns; the admin's visitor page reads each visit as a story (`src/admin/insights/journeys/visitor-story*.ts(x)`): who (place, network, browser, source), then each step in words with the time spent on it.
+Visit context (D62, `supabase/functions/track-client-event/visitor-context.ts`): on the batch holding `session_started` the function looks the client IP up at ipapi.co (1.5 s timeout, public addresses only, failure stores nothing) and parses browser and OS from the user agent, preferring Client Hints from the session when present (`ua_platform`, `ua_platform_version`, `ua_brands`, `device_model`). Country is kept for every visit; city and network name (`network_org`, the ISP or company owning the address) only when the session says `privacy_tier: 'experience'`. The IP is never stored. The client sends `viewport`, `timezone`, optional Client Hints (`clientHints` in `src/analytics/visit-context.ts`, patched onto the session before the first flush) and `privacy_tier`. A later flush that only carries hints patches `browser` / `os` / `device_model` without a second IP lookup. `owner_insights_visitor_journey` returns those columns; the admin's visitor page reads each visit as a story (`src/admin/insights/journeys/visitor-story*.ts(x)`): who (place, network, browser, device model, source), then each step in words with the time spent on it.
 
 ## Known gaps
 
@@ -95,6 +95,7 @@ Visit context (D62, `supabase/functions/track-client-event/visitor-context.ts`):
 - Scheduled cron for `tracking_purge_stale_sessions` is not configured.
 - `TRACKING_IP_HASH_SALT` must be set in production; the local stack uses a dev default.
 - Migration `20261208100000_visitor_context.sql` and `track-client-event` are live (2026-12-08); viewport, time zone, `page_left` and `project_section_viewed` arrive only once the site with the new client is deployed. Sessions before that have no place, network, browser or OS.
+- Migration `20261211120000_visitor_device_model.sql` and a redeployed `track-client-event` are on hosted (2026-12-11); Client Hints arrive after the next site deploy.
 - ipapi.co's free tier allows 1000 lookups a day; past that a session keeps browser and OS only.
 - The privacy page must name the IP lookup (ipapi.co) and the stored place and network.
 - Stage dwell is the time to the next event; a visitor idle on one stage counts as dwelling on it.

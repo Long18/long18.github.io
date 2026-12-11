@@ -13,7 +13,7 @@ import { getAnonymousId, setAnonymousId, setSessionId } from './session'
 import { watchAuthSession } from '../watch-auth-session'
 import { MAX_QUEUE, FLUSH_BATCH, FLUSH_DELAY_MS, PAGE_DEDUP_MS, BLOCKED_PROPERTY_KEYS } from './constants'
 import { sessionId, deviceType } from './utils'
-import { visitContext } from '../visit-context'
+import { clientHints, visitContext } from '../visit-context'
 import { JourneyTrackingFlush } from './flush-manager'
 import type { TrackEventInput } from './types'
 
@@ -51,6 +51,11 @@ class JourneyTrackingManager {
       device_type: deviceType(navigator.userAgent),
       ...visitContext(),
       privacy_tier: 'experience',
+    })
+    void clientHints().then((hints) => {
+      const current = this.flush.getSession()
+      if (!current || !hints || current.id !== id) return
+      this.flush.setSession({ ...current, ...hints })
     })
 
     this.active = true

@@ -76,6 +76,7 @@ export type VisitorJourneySession = {
   landingReferrer: string | null;
   entryLink: string;
   deviceType: string | null;
+  deviceModel: string | null;
   locale: string | null;
   country: string | null;
   city: string | null;
