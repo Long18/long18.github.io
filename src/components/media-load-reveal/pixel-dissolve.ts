@@ -71,11 +71,12 @@ export function readPalette(el: HTMLElement): DissolvePalette {
   const probe = document.createElement('span');
   probe.style.cssText = 'position:absolute;visibility:hidden';
   el.appendChild(probe);
-  const rgb = (token: string) => {
+  const tokenColour = (token: string) => {
     probe.style.color = s.getPropertyValue(token).trim();
     return getComputedStyle(probe).color;
   };
-  const palette = { paper: rgb('--color-paper'), sunk: rgb('--color-paper-sunk'), ink: rgb('--color-ink'), accent: rgb('--color-accent') };
+  const [paper, sunk, ink, accent] = ['--color-paper', '--color-paper-sunk', '--color-ink', '--color-accent'].map(tokenColour);
+  const palette = { paper, sunk, ink, accent };
   probe.remove();
   return palette;
 }
