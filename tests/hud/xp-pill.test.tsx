@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadSnapshot } from '../../src/content/snapshot/load-snapshot';
 import { XpPill } from '../../src/hud/xp-pill';
 import { DURATIONS } from '../../src/motion/durations';
+import { levelFor } from '../../src/progression/level-for';
 import { useVisitorStore } from '../../src/store/visitor-store';
 import { useXpStore } from '../../src/store/xp-store';
 
@@ -59,8 +60,10 @@ describe('XpPill', () => {
     useVisitorStore.setState({ user: { id: 'u', email: 'p@example.test', name: null, avatarUrl: null }, profile: { xp_total: 260, level: 3 } });
     render(<XpPill locale="en" />);
     const pill = screen.getByRole('button', { name: 'Your experience points: 260 XP' });
-    const title = loadSnapshot('en').progression?.levels.find((level) => level.level === 3)?.title ?? '';
-    expect(pill).toHaveTextContent(title);
+    // The title is the level the total reaches, whichever snapshot loads (the fixture has two levels).
+    const title = levelFor(loadSnapshot('en').progression?.levels ?? [], 260).current?.title;
+    expect(title).toBeTruthy();
+    expect(pill).toHaveTextContent(title!);
   });
 
   it('counts the device XP for a signed-in visitor the server has not awarded yet', () => {
