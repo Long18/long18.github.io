@@ -9,6 +9,7 @@ export const sectionLinks = [
   { to: '/admin/story', label: adminText.sections.story, end: false, id: 'story' },
   { to: '/admin/insights', label: adminText.sections.insights, end: false, id: 'insights' },
   { to: '/admin/game-design', label: adminText.sections.gameDesign, end: false, id: 'game-design' },
+  { to: '/admin/audit', label: adminText.sections.audit, end: false, id: 'audit' },
 ] as const;
 
 export type SectionLinkId = (typeof sectionLinks)[number]['id'];

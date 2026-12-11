@@ -1,0 +1,24 @@
+/* Audit section (D89). */
+.admin-root .card__head.audit-head { flex-direction: column; align-items: stretch; }
+.admin-root .card__head.audit-head > .toolbar { flex: none; }
+.admin-root .audit-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.admin-root .card__head .audit-filters .input { max-width: 12rem; }
+.admin-root .audit-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: flex-end; }
+.admin-root .audit-body { display: grid; gap: var(--space-3); overflow-x: auto; }
+.admin-root .audit-table td { vertical-align: middle; }
+.admin-root .audit-table tr[data-open] td { background: var(--color-paper-sunk); }
+.admin-root .audit-when { white-space: nowrap; }
+.admin-root .audit-table .badge + .badge { margin-left: var(--space-1); }
+.admin-root .audit-table .badge[data-op='DELETE'] { color: var(--color-signal); }
+.admin-root .audit-open { display: inline-flex; gap: var(--space-2); align-items: center; max-width: 16rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.admin-root .audit-open__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-root .audit-open:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.admin-root .audit-detail-row > td { padding: var(--space-3) var(--space-4) var(--space-4); background: var(--color-paper-sunk); }
+.admin-root .audit-detail { display: grid; gap: var(--space-3); }
+.admin-root .audit-diff { table-layout: fixed; }
+.admin-root .audit-diff th:first-child { width: 10rem; }
+.admin-root .audit-diff th[scope='row'] { font-family: var(--font-mono); font-size: var(--text-caption); white-space: nowrap; }
+.admin-root .audit-diff td { font-family: var(--font-mono); font-size: var(--text-caption); overflow-wrap: anywhere; }
+.admin-root .audit-diff del { color: var(--color-signal); }
+.admin-root .audit-diff ins { text-decoration: none; background: var(--color-accent-soft); }
+.admin-root .audit-detail__client { margin: 0; font-size: var(--text-caption); }

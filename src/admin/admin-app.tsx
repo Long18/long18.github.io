@@ -16,6 +16,7 @@ import {
   adminResources,
 } from './admin-resources';
 import { NotOwnerPage } from './not-owner-page';
+import { AuditSection } from './audit/audit-section';
 import { GameDesignSection } from './game-design/game-design-section';
 import { InsightsSection } from './insights/insights-section';
 import { MediaLibrarySection } from './media-library/media-library-section';
@@ -94,6 +95,7 @@ export default function AdminApp() {
             <Route path="story" element={<StorySection />} />
             <Route path="insights" element={<InsightsSection />} />
             <Route path="game-design" element={<GameDesignSection />} />
+            <Route path="audit" element={<AuditSection />} />
             {ADMIN_RESOURCE_NAMES.map((name) => (
               <Route
                 key={name}
