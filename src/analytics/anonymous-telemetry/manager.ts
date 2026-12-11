@@ -38,10 +38,9 @@ class AnonymousTelemetryManager {
       ...visitContext(),
       privacy_tier: 'pseudonymous',
     })
-    void clientHints().then((hints) => {
-      const current = this.flush.getSession()
-      if (!current || !hints || current.id !== id) return
-      this.flush.setSession({ ...current, ...hints })
+    void clientHints().then((h) => {
+      const s = this.flush.getSession()
+      if (s?.id === id && h) this.flush.setSession({ ...s, ...h })
     })
 
     try {

@@ -52,10 +52,9 @@ class JourneyTrackingManager {
       ...visitContext(),
       privacy_tier: 'experience',
     })
-    void clientHints().then((hints) => {
-      const current = this.flush.getSession()
-      if (!current || !hints || current.id !== id) return
-      this.flush.setSession({ ...current, ...hints })
+    void clientHints().then((h) => {
+      const s = this.flush.getSession()
+      if (s?.id === id && h) this.flush.setSession({ ...s, ...h })
     })
 
     this.active = true
