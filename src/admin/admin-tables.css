@@ -102,3 +102,8 @@
   }
   .admin-root .table.cards td[data-label]:has(b)::before { display: none; }
 }
+
+/* The row a table opens under the selected row. */
+.admin-root .table tr.table__expanded,
+.admin-root .table tbody tr.table__expanded:hover { background: var(--color-paper-sunk); }
+.admin-root .table tr.table__expanded > td { padding: var(--space-2) var(--space-4) var(--space-4); border-top: 0; }

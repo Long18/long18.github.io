@@ -9,6 +9,8 @@ type ResourceTableRowProps<T extends { id: string }> = {
   row: T;
   columns: TableColumn<T>[];
   selectedId: string | null;
+  /** Set when the table expands rows: whether this one is open. */
+  expanded?: boolean;
   showGrip: boolean;
   gripEnabled: boolean;
   reorderMode: boolean;
@@ -25,6 +27,7 @@ export function ResourceTableRow<T extends { id: string }>({
   row,
   columns,
   selectedId,
+  expanded,
   showGrip,
   gripEnabled,
   reorderMode,
@@ -70,6 +73,7 @@ export function ResourceTableRow<T extends { id: string }>({
       key={row.id}
       data-row-link=""
       aria-selected={row.id === selectedId}
+      aria-expanded={expanded}
       tabIndex={reorderMode ? -1 : 0}
       onClick={() => !reorderMode && onSelect(row.id)}
       onKeyDown={(e) => {

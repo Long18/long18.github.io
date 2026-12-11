@@ -45,6 +45,8 @@ type ResourceTableProps<T extends { id: string }> = {
   narrowedByFilter?: boolean;
   dragReorder?: DragReorderProps;
   pagedReorder?: PagedReorderProps;
+  /** Content shown in a full-width row under the selected row; the row then toggles it. */
+  expandedRow?: (row: T) => ReactNode;
 };
 
 export function ResourceTable<T extends { id: string }>({
@@ -58,6 +60,7 @@ export function ResourceTable<T extends { id: string }>({
   narrowedByFilter = false,
   dragReorder,
   pagedReorder,
+  expandedRow,
 }: ResourceTableProps<T>) {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<ColumnSort>(null);
@@ -137,6 +140,7 @@ export function ResourceTable<T extends { id: string }>({
         hasPagedReorder={Boolean(pagedReorder)}
         rankLabel={pagedReorder?.rankLabel}
         dragSortable={Boolean(dragReorder) && gripEnabled}
+        expandedRow={expandedRow}
         onSort={onSort}
         onSelect={onSelect}
         onMoveRow={onMoveRow}

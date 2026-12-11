@@ -1,3 +1,5 @@
+import { Fragment, type ReactNode } from 'react';
+
 import type { ColumnSort, TableColumn } from './resource-table-state';
 import { ResourceTableRow } from './resource-table-row';
 import { ResourceTableSortButton } from './resource-table-sort-button';
@@ -16,6 +18,7 @@ type ResourceTableTableProps<T extends { id: string }> = {
   hasPagedReorder: boolean;
   rankLabel?: string;
   dragSortable: boolean;
+  expandedRow?: (row: T) => ReactNode;
   onSort: (columnId: string) => void;
   onSelect: (id: string) => void;
   onMoveRow?: (id: string, delta: -1 | 1) => void;
@@ -37,6 +40,7 @@ export function ResourceTableTable<T extends { id: string }>({
   hasPagedReorder,
   rankLabel,
   dragSortable,
+  expandedRow,
   onSort,
   onSelect,
   onMoveRow,
@@ -87,11 +91,12 @@ export function ResourceTableTable<T extends { id: string }>({
           </tr>
         ) : (
           displayRows.map((row, index) => (
+            <Fragment key={row.id}>
             <ResourceTableRow
-              key={row.id}
               row={row}
               columns={columns}
               selectedId={selectedId}
+              expanded={expandedRow ? row.id === selectedId : undefined}
               showGrip={showGrip}
               gripEnabled={gripEnabled}
               reorderMode={reordering}
@@ -103,6 +108,12 @@ export function ResourceTableTable<T extends { id: string }>({
               onDragOver={onDragOver}
               onDragEnd={onDragEnd}
             />
+            {expandedRow && row.id === selectedId ? (
+              <tr className="table__expanded">
+                <td colSpan={colSpan}>{expandedRow(row)}</td>
+              </tr>
+            ) : null}
+            </Fragment>
           ))
         )}
       </tbody>
