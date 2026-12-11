@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { csvCell } from '../../kit/csv-cell';
 import { fetchAllRows } from '../../kit/fetch-all-rows';
 import type { MediaIndex } from '../explorer/media-index';
 
@@ -61,17 +62,11 @@ export const activityDetail = (row: ActivityRow, index: MediaIndex) =>
     })
     .join(', ');
 
-// A cell a spreadsheet would run as a formula (=, +, -, @) is quoted as text.
-const cell = (value: string) => {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-};
-
 export function activityCsv(rows: ActivityRow[], index: MediaIndex): string {
   const head = ['when', 'action', 'type', 'item', 'item_id', 'detail', 'ip', 'user_agent'];
   const lines = rows.map((r) =>
     [r.created_at, r.action, r.target_type, activityItem(r, index), r.target_id ?? '', activityDetail(r, index), r.ip ?? '', r.user_agent ?? '']
-      .map(cell)
+      .map(csvCell)
       .join(','),
   );
   return [head.join(','), ...lines].join('\r\n') + '\r\n';
