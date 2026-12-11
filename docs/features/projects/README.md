@@ -70,6 +70,7 @@ Plain pages list and describe each project. Stage 5 Explore defaults to the illu
 - Plain pages: `ProjectFigure` draws a `figcaption` only when Caption is set. Do not fall back to Alt under the image — that made Alt look like editable page copy. The skip link (`.plain__skip`) stays clipped until `:focus-visible`, then a paper/ink pill (`--shadow-hard`, `--z-overlay`).
 
 - Opening a project from any plain page (the list in every layout, About, ...) is a router navigation inside a View Transition: `useProjectFlight` (`src/plain/use-project-flight.ts`, mounted in `PlainScreen`) catches clicks on `/projects/<slug>/` links, takes the picture of the card the link sits in (`closest('article, li')` then `.frame`), names it `project-cover` through `usePageNavigate` and scrolls the new page to the top inside the transition. Before this, the list's link did not contain the picture, so `page-swap.ts` found no cover and only the page slide played. Modifier clicks and new-tab links stay normal. The list also names the card under the pointer in a `CursorChip` (`data-title` on each card) and opens each card's picture like a mask when it scrolls into view (`useWorksReveal`).
+- Do not intercept same-document project hashes in `useProjectFlight` (`isSameDocumentNav`): Top (`#main`) and section chips share the open project's pathname, so `preventDefault` plus `usePageNavigate` skipped `scrollTo` whenever the href had a `#` and the page stayed put.
 
 ## Known gaps
 
